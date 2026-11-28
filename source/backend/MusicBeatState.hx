@@ -177,6 +177,7 @@ class MusicBeatState extends FlxState
 			stage.stepHit();
 		});
 		#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxStateScripts.onStepHit(this, curStep); #end
+		#if FLUX_LUASLICE flux.luaslice.FluxLuaSliceStates.stepHit(this, curStep); #end // Flux Engine: scripts de LuaSlice de los menús
 
 		if (curStep % 4 == 0)
 			beatHit();
@@ -192,6 +193,7 @@ class MusicBeatState extends FlxState
 			stage.beatHit();
 		});
 		#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxStateScripts.onBeatHit(this, curBeat); #end
+		#if FLUX_LUASLICE flux.luaslice.FluxLuaSliceStates.beatHit(this, curBeat); #end // Flux Engine: scripts de LuaSlice de los menús
 	}
 
 	public function sectionHit():Void

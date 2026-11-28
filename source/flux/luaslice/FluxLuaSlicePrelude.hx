@@ -1,0 +1,510 @@
+package flux.luaslice;
+
+#if FLUX_LUASLICE
+/**
+ * Los ayudantes de Lua de la API de LuaSlice (sprite.create, tween.to, timer.after,
+ * song.atBeat, event.on, options.page, save.get, task.run, LuaSlice.api...), que usan las
+ * funciones de FluxLuaSliceApi.
+ *
+ * Adaptado de LuaApiPrelude.hx, LuaTaskPrelude.hx y LuaRuntime.hx de LuaSlice, de Fla-man-Max
+ * (https://github.com/Fla-man-Max/LuaSlice, licencia Apache 2.0). Cambios de Flux:
+ *  - song.atBeat, song.atStep, event.on, timer.after/every y el onComplete de tween.to no
+ *    reemplazan onBeatHit/onTimerCompleted... globales: se anotan aparte y FluxLuaSlice los
+ *    llama después de las funciones globales (en LuaSlice dejaban de andar si un `.luag`
+ *    tenía su propio onBeatHit).
+ *  - `timer.every` sigue llamando a su función después de la primera vez.
+ *  - `__fluxTraceback` agrega el traceback de Lua a los errores.
+ */
+class FluxLuaSlicePrelude
+{
+	/** La versión de LuaSlice que sigue Flux (LuaSlice.version). */
+	public static inline var VERSION:String = '0.1.0';
+
+	public static final SOURCE:String = "
+-- Flux Engine: ayudantes de la API de Lua de LuaSlice (de Fla-man-Max, Apache 2.0)
+table.unpack = table.unpack or unpack
+table.pack = table.pack or function(...) return { n = select('#', ...), ... } end
+luaRuntime = type(jit) == 'table' and jit.version or _VERSION
+local __traceback = debug.traceback
+function __fluxTraceback(message) return __traceback(tostring(message), 2) end
+
+LuaSlice = LuaSlice or {}
+LuaSlice.version = '" + VERSION + "'
+LuaSlice.engine = 'Flux Engine'
+luaslice = LuaSlice
+local function v(value, fallback) if value == nil then return fallback end return value end
+local function tbl(value) return type(value) == 'table' end
+local function invoke(name, ...) local f = _G[name]; if type(f) ~= 'function' then return false end; return f(...) end
+local function available(name) return type(_G[name]) == 'function' end
+local function clamp(value, low, high) value = tonumber(value) or low; return math.max(low, math.min(high, value)) end
+function LuaSlice.versionAtLeast(version)
+  local function parts(s) local a, b, c = tostring(s):match('(%d+)%.(%d+)%.(%d+)'); return tonumber(a) or 0, tonumber(b) or 0, tonumber(c) or 0 end
+  local a, b, c = parts(LuaSlice.version)
+  local x, y, z = parts(version)
+  if a ~= x then return a > x end
+  if b ~= y then return b > y end
+  return c >= z
+end
+function requiresLuaSlice(version)
+  if LuaSlice.versionAtLeast(version) then return true end
+  if available('debugPrint') then debugPrint('This script needs LuaSlice ' .. tostring(version) .. '+') end
+  return false
+end
+
+LuaSlice.api = LuaSlice.api or {}
+LuaSlice.api.entries = {}
+local function __api(name, category, description, args, example, deprecated, replacement)
+  table.insert(LuaSlice.api.entries, { name = name, category = category, description = description, args = args or {}, example = example or '', deprecated = deprecated == true, replacement = replacement or '' })
+end
+function LuaSlice.api.list(category) local out = {}; for _, e in ipairs(LuaSlice.api.entries) do if category == nil or e.category == category then table.insert(out, e) end end; return out end
+function LuaSlice.api.find(name) for _, e in ipairs(LuaSlice.api.entries) do if e.name == name then return e end end end
+function LuaSlice.api.docs()
+  local lines = { '# LuaSlice Lua API', '' }
+  for _, e in ipairs(LuaSlice.api.entries) do
+    table.insert(lines, '## ' .. e.name)
+    table.insert(lines, e.description or '')
+    if e.replacement ~= '' then table.insert(lines, 'Use: ' .. e.replacement) end
+    if e.example ~= '' then table.insert(lines, 'Example: ' .. e.example) end
+    table.insert(lines, '')
+  end
+  return table.concat(lines, '\\n')
+end
+function LuaSlice.api.writeDocs(path) return invoke('writeTextFile', path or 'LuaSlice Lua API.md', LuaSlice.api.docs()) end
+LuaSlice.layers = LuaSlice.layers or { background = -1000, stage = 0, characters = 300, foreground = 700, hud = 900, top = 1000 }
+local function __layerZ(layer) if type(layer) == 'number' then return layer end; return LuaSlice.layers[tostring(layer or '')] or 0 end
+local __luaTweenFunction = tween
+
+-- Flux: los ayudantes (song.atBeat, timer.after...) se anotan aparte de las funciones globales
+local __helpers = {}
+local function __helperHook(name, fn)
+  local list = __helpers[name]
+  if not list then
+    list = {}
+    __helpers[name] = list
+    __fluxHelperAdded(name)
+  end
+  table.insert(list, fn)
+end
+function __fluxRunHelpers(name, ...)
+  local list = __helpers[name]
+  if not list then return end
+  for i = 1, #list do list[i](...) end
+end
+
+function addLuaMainMenu(id, position, target, assetPath, animName) return invoke('addLuaMainMenuItem', id, assetPath or 'images:mainmenu/storymode', v(position, 999), animName or 'storymode', target or '') end
+function makeLuaMenuSimple(id, items, x, y, spacing) local px, py = v(x, 80), v(y, 120); local ok = invoke('createLuaMenu', id, items or {}, px, py, 600, 'hud', 'white', 'yellow'); invoke('setLuaMenuPosition', id, px, py, v(spacing, 34)); return ok end
+function makeLuaImageMenuSimple(id, items, x, y, spacing) return invoke('createLuaImageMenu', id, items or {}, v(x, 80), v(y, 120), v(spacing, 95), 'hud', {}) end
+function initLuaShader(name, tag) return invoke('initLuaShaderRaw', name, tag) end
+function makeLuaShader(tag, pathOrSource, vertexPathOrSource) if pathOrSource == nil then return initLuaShader(tag) end; return invoke('createShader', tag, pathOrSource, vertexPathOrSource) end
+function setLuaShader(tag, target) return invoke('applyShader', tag, target) end
+function setShaderOnSprite(sprite, tag) return invoke('applyShader', tag, sprite) end
+function removeLuaShader(target) return invoke('clearShader', target) end
+function setLuaCameraShader(tag, camera) return invoke('applyCameraShader', tag, camera or 'game') end
+function removeLuaCameraShader(camera) return invoke('clearCameraShader', camera or 'game') end
+function setLuaShaderFloatSimple(tag, name, value) return invoke('setShaderFloat', tag, name, value) end
+
+debug = debug or {}
+debug.print = function(message) return invoke('debugPrint', message) end
+debug.info = function(message) return invoke('debugInfo', message) end
+debug.warn = function(message) return invoke('debugWarn', message) end
+debug.error = function(message) return invoke('debugError', message) end
+
+property = property or {}
+property.get = function(path) return invoke('getProperty', path) end
+property.set = function(path, value) return invoke('setProperty', path, value) end
+property.setMany = function(target, values) if values == nil then return invoke('setProperties', target) end; return invoke('setProperties', target, values) end
+property.getMany = function(paths) return invoke('getProperties', paths) end
+property.ref = function(path) return { get = function() return invoke('getPropertyRef', path) end, set = function(value) return invoke('setPropertyRef', path, value) end, path = path } end
+LuaSlice.runtimeInfo = function() local hasJit = type(jit) == 'table'; return { runtime = hasJit and jit.version or _VERSION, jit = hasJit and jit.status() or false } end
+LuaSlice.profiler = {
+  start = function() return invoke('scriptProfiler', 'start') end,
+  stop = function() return invoke('scriptProfiler', 'stop') end,
+  reset = function() return invoke('scriptProfiler', 'reset') end,
+  snapshot = function() return invoke('scriptProfiler', 'snapshot') end
+}
+
+window = window or {}
+window.setTitle = function(title) return invoke('setLuaWindowTitle', tostring(title or 'LuaSlice')) end
+
+sprite = sprite or {}
+sprite.create = function(tag, data, x, y)
+  if tbl(data) then
+    local ok
+    if data.animated then ok = invoke('loadSparrow', tag, data.image or data.asset or '', v(data.x, 0), v(data.y, 0))
+    else ok = invoke('loadGraphic', tag, data.image or data.asset or '', v(data.x, 0), v(data.y, 0)) end
+    if not ok then return false end
+    if data.alpha ~= nil then invoke('setObjectAlpha', tag, data.alpha) end
+    if data.scale ~= nil then invoke('setObjectScale', tag, data.scale, data.scale) end
+    if data.visible ~= nil then invoke('setProperty', tag .. '.visible', data.visible) end
+    if data.antialiasing ~= nil then invoke('setProperty', tag .. '.antialiasing', data.antialiasing) end
+    if data.camera ~= nil then invoke('setObjectCamera', tag, data.camera) end
+    if data.layer ~= nil then invoke('setObjectZIndex', tag, __layerZ(data.layer))
+    elseif data.front ~= nil then invoke('setObjectZIndex', tag, data.front and LuaSlice.layers.top or LuaSlice.layers.stage) end
+    return true
+  end
+  return invoke('loadGraphic', tag, data or '', v(x, 0), v(y, 0))
+end
+sprite.add = function(tag, options) if tbl(options) and options.layer ~= nil then invoke('setObjectZIndex', tag, __layerZ(options.layer)) end; return invoke('objectExists', tag) end
+sprite.remove = function(tag) return invoke('removeSprite', tag) end
+sprite.exists = function(tag) return invoke('objectExists', tag) end
+sprite.set = function(tag, values) return invoke('setProperties', tag, values or {}) end
+sprite.setAlpha = function(tag, value) if type(value) ~= 'number' then debug.warn('sprite.setAlpha expected a number for alpha.'); return false end; return invoke('setObjectAlpha', tag, value) end
+sprite.setCamera = function(tag, camera) return invoke('setObjectCamera', tag, camera) end
+sprite.setLayer = function(tag, layer) return invoke('setObjectZIndex', tag, __layerZ(layer)) end
+
+group = group or {}
+LuaSlice.groups = LuaSlice.groups or {}
+group.create = function(name) LuaSlice.groups[tostring(name)] = LuaSlice.groups[tostring(name)] or {}; return true end
+group.add = function(name, tag) group.create(name); if invoke('objectExists', tag) then table.insert(LuaSlice.groups[tostring(name)], tag); return true end; return false end
+group.each = function(name, callback) for _, tag in ipairs(LuaSlice.groups[tostring(name)] or {}) do if invoke('objectExists', tag) then callback(tag) end end end
+group.set = function(name, values) group.each(name, function(tag) invoke('setProperties', tag, values or {}) end); return true end
+group.setAlpha = function(name, alpha) group.each(name, function(tag) invoke('setObjectAlpha', tag, alpha) end); return true end
+group.setLayer = function(name, layer) group.each(name, function(tag) invoke('setObjectZIndex', tag, __layerZ(layer)) end); return true end
+group.tween = function(name, values, duration, options) options = options or {}; local i = 0; group.each(name, function(tag) i = i + 1; tween.to(tag, values or {}, duration or 1, { ease = options.ease or 'linear', tag = (options.tag or tostring(name)) .. '_' .. tostring(i) }) end); return true end
+group.remove = function(name, tag)
+  local g = LuaSlice.groups[tostring(name)]
+  if not g then return false end
+  if tag == nil then
+    for _, t in ipairs(g) do if invoke('objectExists', t) then invoke('removeSprite', t) end end
+    LuaSlice.groups[tostring(name)] = {}
+    return true
+  end
+  for i, t in ipairs(g) do if t == tag then table.remove(g, i); return true end end
+  return false
+end
+
+camera = camera or {}
+camera.setZoom = function(cameraName, zoom) if zoom == nil then return invoke('setCamZoom', cameraName, 'game') end; return invoke('setCameraZoom', cameraName or 'game', zoom) end
+camera.flash = function(cameraName, color, duration) return invoke('cameraFlash', cameraName or 'game', color or 'FFFFFF', v(duration, 1)) end
+camera.shake = function(cameraName, intensity, duration) return invoke('cameraShake', cameraName or 'game', v(intensity, 0.01), v(duration, 0.5)) end
+camera.tween = function(cameraName, values, duration, ease) local targets = { game = 'camGame', hud = 'camHUD', other = 'camOther' }; local target = targets[cameraName] or cameraName or 'camGame'; return tween('__camera_' .. tostring(cameraName or 'game'), target, values or {}, v(duration, 1), ease or 'linear') end
+
+shader = shader or {}
+shader.init = function(name, tag) return initLuaShader(name, tag) end
+shader.make = function(tag, path, vertex) return makeLuaShader(tag, path, vertex) end
+shader.apply = function(target, tag) return setShaderOnSprite(target, tag) end
+shader.remove = function(target) return removeLuaShader(target) end
+shader.exists = function(tag) return invoke('luaShaderExists', tag) end
+shader.configure = function(tag, values)
+  local ok = true
+  for key, value in pairs(values or {}) do
+    local result
+    if type(value) == 'boolean' then result = invoke('setShaderBool', tag, key, value)
+    elseif type(value) == 'table' then result = invoke('setShaderFloatArray', tag, key, value)
+    elseif type(value) == 'number' then result = invoke('setShaderFloat', tag, key, value)
+    else result = false end
+    ok = result and ok
+  end
+  return ok
+end
+shader.setColor = function(tag, property, color) return invoke('setShaderColor', tag, property or 'color', color or '#FFFFFF') end
+shader.tween = function(tag, property, from, to, duration, ease, tweenTag) return invoke('tweenShaderFloat', tag, property or 'amount', v(from, 0), v(to, 1), v(duration, 1), ease or 'linear', tweenTag) end
+
+character = character or {}
+character.exists = function(target) return invoke('objectExists', target) end
+character.playAnim = function(target, animation, force, reversed, frame) if not invoke('objectExists', target) then return false end; return invoke('playAnim', target, animation, force == true, reversed == true, v(frame, 0)) end
+
+stage = stage or {}
+stage.exists = function(id) return invoke('luaStageExists', id) end
+stage.change = function(id) return invoke('changeStage', id) end
+
+option = option or {}
+option.exists = function(key) return invoke('hasLuaOption', key) end
+
+save = save or {}
+save.get = function(key, fallback) return invoke('getLuaSave', key, fallback) end
+save.set = function(key, value) return invoke('setLuaSave', key, value) end
+save.flush = function() return invoke('flushSave') end
+
+sound = sound or {}
+sound.play = function(tag, key, volume, looped)
+  if tbl(volume) then
+    local ok = invoke('playSound', tag, key, v(volume.volume, 1), volume.looped == true)
+    if ok and volume.pitch ~= nil then return invoke('setSoundPitch', tag, volume.pitch) end
+    return ok
+  end
+  return invoke('playSound', tag, key, v(volume, 1), looped == true)
+end
+sound.stop = function(tag) return invoke('stopSound', tag) end
+sound.exists = function(tag) return invoke('soundExists', tag) end
+
+script = script or {}
+script.disableHook = function(name) return invoke('disableLuaHook', name) end
+script.enableHook = function(name) return invoke('enableLuaHook', name) end
+script.getPath = function() return invoke('getCurrentLuaScriptPath') end
+script.getName = function() local path = script.getPath(); if type(path) ~= 'string' then path = '' end; return path:match('([^/\\\\]+)$') or path end
+script.reload = function() return invoke('reloadLuaScripts') end
+script.stop = function() return invoke('stopCurrentLuaScript') end
+script.setPriority = function(priority) return invoke('setCurrentLuaScriptPriority', priority) end
+
+tween = setmetatable({}, { __call = function(_, ...) if type(__luaTweenFunction) == 'function' then return __luaTweenFunction(...) end; return false end })
+local function __ensureTweenHook()
+  if _G.__luaTweenHookReady then return end
+  _G.__luaTweenHookReady = true
+  __helperHook('onTweenCompleted', function(tag)
+    local cb = _G.__luaTweenCallbacks and _G.__luaTweenCallbacks[tag]
+    if cb then _G.__luaTweenCallbacks[tag] = nil; cb(tag) end
+  end)
+end
+tween.to = function(target, values, duration, options)
+  options = options or {}
+  local tag = options.tag or target
+  if options.onComplete then __ensureTweenHook(); _G.__luaTweenCallbacks = _G.__luaTweenCallbacks or {}; _G.__luaTweenCallbacks[tag] = options.onComplete end
+  return tween(tag, target, values or {}, v(duration, 1), options.ease or 'linear')
+end
+tween.cancel = function(tag) return invoke('cancelTween', tag) end
+tween.pause = function(tag) return invoke('pauseTween', tag) end
+tween.resume = function(tag) return invoke('resumeTween', tag) end
+
+timer = timer or {}
+local __timerCounter = 0
+local function __ensureTimerHook()
+  if _G.__luaTimerHookReady then return end
+  _G.__luaTimerHookReady = true
+  __helperHook('onTimerCompleted', function(tag, loopsLeft, loops)
+    local cb = _G.__luaTimerCallbacks and _G.__luaTimerCallbacks[tag]
+    if cb then
+      -- Flux: los de timer.every (loops = 0) no terminan
+      if loops ~= 0 and loopsLeft ~= nil and loopsLeft <= 0 then _G.__luaTimerCallbacks[tag] = nil end
+      cb(loopsLeft, loops)
+    end
+  end)
+end
+local function __newTimerTag(prefix) __timerCounter = __timerCounter + 1; return prefix .. tostring(__timerCounter) end
+timer.after = function(delay, callback)
+  __ensureTimerHook()
+  local tag = __newTimerTag('__after_')
+  _G.__luaTimerCallbacks = _G.__luaTimerCallbacks or {}
+  _G.__luaTimerCallbacks[tag] = callback
+  if not invoke('runTimer', tag, delay, 1) then _G.__luaTimerCallbacks[tag] = nil; return nil end
+  return tag
+end
+timer.every = function(delay, callback)
+  __ensureTimerHook()
+  local tag = __newTimerTag('__every_')
+  _G.__luaTimerCallbacks = _G.__luaTimerCallbacks or {}
+  _G.__luaTimerCallbacks[tag] = callback
+  if not invoke('runTimer', tag, delay, 0) then _G.__luaTimerCallbacks[tag] = nil; return nil end
+  return tag
+end
+timer.cancel = function(tag) if _G.__luaTimerCallbacks then _G.__luaTimerCallbacks[tag] = nil end; return invoke('cancelTimer', tag) end
+
+song = song or {}
+song.getPosition = function() return invoke('getSongPosition') end
+local function __ensureBeatHook()
+  if _G.__luaBeatHookReady then return end
+  _G.__luaBeatHookReady = true
+  __helperHook('onBeatHit', function(beat)
+    local b = beat or curBeat
+    local callbacks = _G.__luaBeatCallbacks and _G.__luaBeatCallbacks[b]
+    if callbacks then for _, cb in ipairs(callbacks) do cb(b) end end
+  end)
+end
+local function __ensureStepHook()
+  if _G.__luaStepHookReady then return end
+  _G.__luaStepHookReady = true
+  __helperHook('onStepHit', function(step)
+    local s = step or curStep
+    local callbacks = _G.__luaStepCallbacks and _G.__luaStepCallbacks[s]
+    if callbacks then for _, cb in ipairs(callbacks) do cb(s) end end
+  end)
+end
+song.atBeat = function(beat, callback) __ensureBeatHook(); _G.__luaBeatCallbacks = _G.__luaBeatCallbacks or {}; _G.__luaBeatCallbacks[beat] = _G.__luaBeatCallbacks[beat] or {}; table.insert(_G.__luaBeatCallbacks[beat], callback); return callback end
+song.atStep = function(step, callback) __ensureStepHook(); _G.__luaStepCallbacks = _G.__luaStepCallbacks or {}; _G.__luaStepCallbacks[step] = _G.__luaStepCallbacks[step] or {}; table.insert(_G.__luaStepCallbacks[step], callback); return callback end
+
+event = event or {}
+local function __eventList(name) _G.__luaEventCallbacks = _G.__luaEventCallbacks or {}; _G.__luaEventCallbacks[name] = _G.__luaEventCallbacks[name] or {}; return _G.__luaEventCallbacks[name] end
+local function __runEventList(name, ...)
+  local list = _G.__luaEventCallbacks and _G.__luaEventCallbacks[name]
+  if not list then return end
+  local copy = {}
+  for i, cb in ipairs(list) do copy[i] = cb end
+  for _, cb in ipairs(copy) do cb(...) end
+end
+local function __ensureNamedEventHook(name)
+  if name == 'beat' and not _G.__luaNamedBeatHookReady then
+    _G.__luaNamedBeatHookReady = true
+    __ensureBeatHook()
+    __helperHook('onBeatHit', function(beat) __runEventList('beat', beat or curBeat) end)
+  elseif name == 'step' and not _G.__luaNamedStepHookReady then
+    _G.__luaNamedStepHookReady = true
+    __ensureStepHook()
+    __helperHook('onStepHit', function(step) __runEventList('step', step or curStep) end)
+  elseif name == 'songStart' and not _G.__luaSongStartHookReady then
+    _G.__luaSongStartHookReady = true
+    __helperHook('onSongStart', function(...) __runEventList('songStart', ...) end)
+  elseif name == 'update' and not _G.__luaUpdateHookReady then
+    _G.__luaUpdateHookReady = true
+    __helperHook('onUpdate', function(elapsed) __runEventList('update', elapsed) end)
+  end
+end
+event.on = function(name, callback) __ensureNamedEventHook(name); table.insert(__eventList(name), callback); return callback end
+event.off = function(name, callback)
+  local list = _G.__luaEventCallbacks and _G.__luaEventCallbacks[name]
+  if not list then return false end
+  for i = #list, 1, -1 do if list[i] == callback then table.remove(list, i); return true end end
+  return false
+end
+event.once = function(name, valueOrCallback, callback)
+  local wanted = callback and valueOrCallback or nil
+  local cb = callback or valueOrCallback
+  local wrapper
+  wrapper = function(...) if wanted ~= nil and select(1, ...) ~= wanted then return end; event.off(name, wrapper); cb(...) end
+  return event.on(name, wrapper)
+end
+song.betweenBeats = function(firstBeat, lastBeat, callback) return event.on('beat', function(beat) if beat >= firstBeat and beat <= lastBeat then callback(beat) end end) end
+
+options = options or {}
+options.page = function(id, config)
+  config = config or {}
+  local ok = invoke('createLuaOptionPage', id, config.name or config.title or id, v(config.position, -1))
+  if not ok then return false end
+  for _, item in ipairs(config.items or {}) do
+    local kind = item.type or 'checkbox'
+    if kind == 'checkbox' then invoke('addLuaCheckbox', id, item.key, item.name or item.label or item.key, item.description or '', item.default == true)
+    elseif kind == 'number' then invoke('addLuaNumber', id, item.key, item.name or item.label or item.key, item.description or '', v(item.default, 0), v(item.min, 0), v(item.max, 100), v(item.step, 1), v(item.precision, 0))
+    elseif kind == 'enum' then invoke('addLuaEnum', id, item.key, item.name or item.label or item.key, item.description or '', item.values or {}, tostring(item.default or '')) end
+  end
+  return true
+end
+
+mobile = mobile or {}
+mobile.isAvailable = function() return invoke('mobileC') == true end
+mobile.isTouchSupported = function() return invoke('mobileTouchSupported') == true end
+mobile.createButton = function(tag, x, y, width, height, color) return invoke('createMobileButton', tag, v(x, 0), v(y, 0), v(width, 100), v(height, 100), v(color, 0xFFFFFFFF)) end
+mobile.button = function(tag, config) config = config or {}; local ok = mobile.createButton(tag, config.x, config.y, config.width, config.height, config.color); if not ok then return false end; if config.alpha ~= nil then mobile.setAlpha(tag, config.alpha) end; if config.visible ~= nil then mobile.setVisible(tag, config.visible) end; return true end
+mobile.removeButton = function(tag) return invoke('removeMobileButton', tag) end
+mobile.removeAll = function() return invoke('removeAllMobileButtons') end
+mobile.clear = mobile.removeAll
+mobile.exists = function(tag) return invoke('mobileButtonExists', tag) end
+mobile.pressed = function(tag) return invoke('mobileButtonPressed', tag) end
+mobile.justPressed = function(tag) return invoke('mobileButtonJustPressed', tag) end
+mobile.justReleased = function(tag) return invoke('mobileButtonJustReleased', tag) end
+mobile.setVisible = function(tag, visible) return invoke('setMobileButtonVisible', tag, visible ~= false) end
+mobile.setAlpha = function(tag, alpha) return invoke('setMobileButtonAlpha', tag, clamp(alpha, 0, 1)) end
+mobile.setPosition = function(tag, x, y) return invoke('setMobileButtonPosition', tag, x, y) end
+mobile.setSize = function(tag, width, height) return invoke('setMobileButtonSize', tag, width, height) end
+mobile.setCamera = function(tag, cameraName) return invoke('setMobileButtonCamera', tag, cameraName or 'hud') end
+mobile.createPad = function(dpad, actions) return invoke('addTouchPad', dpad or 'DPad', actions or 'A_B') end
+mobile.removePad = function() return invoke('removeTouchPad') end
+mobile.padPressed = function(button) return invoke('touchPadPressed', button) end
+mobile.padJustPressed = function(button) return invoke('touchPadJustPressed', button) end
+mobile.padJustReleased = function(button) return invoke('touchPadJustReleased', button) end
+mobile.padVisible = function(visible) return invoke('setTouchPadVisible', visible ~= false) end
+mobile.padAlpha = function(alpha) return invoke('setTouchPadAlpha', clamp(alpha, 0, 1)) end
+mobile.padCamera = function(cameraName) return invoke('addTouchPadCamera', cameraName or 'hud') end
+mobile.layout = function(config)
+  if not tbl(config) then return false end
+  local seen = {}
+  for _, item in ipairs(config) do if not tbl(item) or type(item.tag) ~= 'string' or item.tag == '' or seen[item.tag] or mobile.exists(item.tag) then return false end; seen[item.tag] = true end
+  local created = {}
+  for _, item in ipairs(config) do if not mobile.button(item.tag, item) then for _, tag in ipairs(created) do mobile.removeButton(tag) end; return false end; table.insert(created, item.tag) end
+  return true
+end
+mobile.has = function(feature) local checks = { buttons = 'createMobileButton', touchpad = 'addTouchPad', camera = 'setMobileButtonCamera', padCamera = 'addTouchPadCamera' }; return available(checks[feature] or tostring(feature)) end
+
+-- tareas (task.run / task.wait)
+do
+  local tasks = {}
+  local nextId = 0
+  local clock = 0
+  local function resumeTask(id, item, ...)
+    local previousPath = __luaTaskPath
+    __luaTaskPath = item.path
+    local ok, delay = coroutine.resume(item.thread, ...)
+    __luaTaskPath = previousPath
+    if not ok then
+      tasks[id] = nil
+      debugPrint('Task error in ' .. tostring(item.path) .. ': ' .. tostring(delay))
+    elseif coroutine.status(item.thread) == 'dead' then
+      tasks[id] = nil
+    else
+      delay = tonumber(delay) or 0
+      if delay ~= delay or delay < 0 or delay == math.huge then delay = 0 end
+      item.wake = clock + delay
+    end
+  end
+  task = {}
+  function task.run(callback, ...)
+    assert(type(callback) == 'function', 'task.run expects a function')
+    nextId = nextId + 1
+    local id = nextId
+    local item = { thread = coroutine.create(callback), wake = clock, path = getCurrentLuaScriptPath() }
+    tasks[id] = item
+    resumeTask(id, item, ...)
+    return id
+  end
+  function task.wait(seconds)
+    seconds = seconds or 0
+    assert(type(seconds) == 'number' and seconds == seconds and seconds >= 0 and seconds < math.huge, 'task.wait expects finite non-negative seconds')
+    return coroutine.yield(seconds)
+  end
+  function task.cancel(id)
+    local exists = tasks[id] ~= nil
+    tasks[id] = nil
+    return exists
+  end
+  function __luaTaskUpdate(elapsed)
+    if type(elapsed) ~= 'number' or elapsed ~= elapsed or elapsed < 0 then return end
+    clock = clock + elapsed
+    if next(tasks) == nil then return end
+    local ready = {}
+    for id, item in pairs(tasks) do if item.wake <= clock then ready[#ready + 1] = id end end
+    table.sort(ready)
+    for _, id in ipairs(ready) do local item = tasks[id]; if item then resumeTask(id, item) end end
+  end
+end
+
+__api('LuaSlice.api.list', 'docs', 'Returns registered LuaSlice helper entries.', { 'category?' }, [==[for _, api in ipairs(LuaSlice.api.list()) do debug.info(api.name) end]==])
+__api('LuaSlice.api.writeDocs', 'docs', 'Writes a markdown API reference from the live registry.', { 'path?' }, [==[LuaSlice.api.writeDocs('LuaSlice Lua API.md')]==])
+__api('sprite.create', 'sprite', 'Creates a Lua sprite from a table or image path.', { 'tag', 'data' }, [==[sprite.create('box', { image = 'menuDesat', x = 20, y = 20, layer = 'hud' })]==])
+__api('sprite.setLayer', 'sprite', 'Moves a sprite to a named or numeric z layer.', { 'tag', 'layer' }, [==[sprite.setLayer('box', 'top')]==])
+__api('group.create', 'group', 'Creates a simple Lua tag group.', { 'name' }, [==[group.create('hudStuff')]==])
+__api('group.add', 'group', 'Adds an existing Lua object tag to a group.', { 'name', 'tag' }, [==[group.add('hudStuff', 'box')]==])
+__api('group.set', 'group', 'Sets multiple properties on every valid object in a group.', { 'name', 'values' }, [==[group.set('hudStuff', { alpha = 0.5 })]==])
+__api('group.tween', 'group', 'Tweens every valid object in a group.', { 'name', 'values', 'duration', 'options?' }, [==[group.tween('hudStuff', { alpha = 0 }, 0.5)]==])
+__api('shader.init', 'shader', 'Loads a shader by name or tag.', { 'name', 'tag?' }, [==[shader.init('glitchShader')]==])
+__api('shader.apply', 'shader', 'Applies a shader to a Lua sprite, character, or named stage object.', { 'target', 'tag' }, [==[shader.apply('object:streetLamp', 'glitchShader')]==])
+__api('shader.exists', 'shader', 'Checks whether a shader tag is loaded.', { 'tag' }, [==[shader.exists('glitchShader')]==])
+__api('shader.setColor', 'shader', 'Sets a color property on a supported shader.', { 'tag', 'property', 'color' }, [==[shader.setColor('rim', 'color', '#52351D')]==])
+__api('window.setTitle', 'window', 'Changes the game window title.', { 'title' }, [==[window.setTitle('LuaSlice Test')]==])
+__api('character.playAnim', 'character', 'Safely plays a character animation.', { 'target', 'animation', 'force?' }, [==[character.playAnim('dad', 'singLEFT')]==])
+__api('stage.exists', 'stage', 'Checks whether a stage is registered.', { 'id' }, [==[stage.exists('mainStage')]==])
+__api('tween.pause', 'tween', 'Pauses a tagged tween.', { 'tag' }, [==[tween.pause('boyfriend')]==])
+__api('song.betweenBeats', 'song', 'Runs a callback for beats in an inclusive range.', { 'firstBeat', 'lastBeat', 'callback' }, [==[song.betweenBeats(64, 96, function(beat) end)]==])
+__api('options.page', 'options', 'Creates a table-configured options page.', { 'id', 'config' }, [==[options.page('example', { name = 'Example', items = {} })]==])
+__api('script.setPriority', 'script', 'Sets this script order for later hooks. Higher values run first.', { 'priority' }, [==[script.setPriority(10)]==])
+__api('save.get', 'save', 'Reads a persistent Lua save value.', { 'key', 'fallback?' }, [==[save.get('coins', 0)]==])
+__api('save.set', 'save', 'Writes a persistent Lua save value.', { 'key', 'value' }, [==[save.set('coins', 10)]==])
+__api('debug.warn', 'debug', 'Logs a warning through LuaSlice.', { 'message' }, [==[debug.warn('careful')]==])
+__api('setProperty', 'legacy/raw', 'Supported raw property assignment.', { 'path', 'value' }, [==[setProperty('boyfriend.x', 700)]==])
+__api('setProperties', 'property', 'Supported overloads: (target, fields) or (fullPathTable). Returns false when any assignment fails; remaining assignments continue.', { 'targetOrPaths', 'fields?' }, [==[setProperties({['boyfriend.x'] = 700})]==])
+__api('getProperties', 'property', 'Reads complete paths into a path-keyed table. Missing values are nil.', { 'paths' }, [==[getProperties({'boyfriend.x', 'camGame.zoom'})]==])
+__api('property.getMany', 'property', 'Alias of getProperties.', { 'paths' }, [==[property.getMany({'boyfriend.x'})]==])
+__api('property.setMany', 'property', 'Both setProperties overloads are supported.', { 'targetOrPaths', 'fields?' }, [==[property.setMany('boyfriend', {alpha = 1})]==])
+__api('sound.play', 'sound', 'Positional volume/loop or a volume, looped, pitch configuration table.', { 'tag', 'key', 'volumeOrConfig?', 'looped?' }, [==[sound.play('confirm', 'confirmMenu', {volume = 0.8, pitch = 1.2})]==])
+__api('shader.configure', 'shader', 'Sets float, boolean, and float-array uniforms.', { 'tag', 'values' }, [==[shader.configure('glitch', {amount = 0.4})]==])
+__api('LuaSlice.runtimeInfo', 'debug', 'Reports the real LuaJIT version and current JIT status.', {}, [==[debugPrint(LuaSlice.runtimeInfo().runtime)]==])
+__api('makeLuaSprite', 'Psych compatibility', 'Supported Psych-style alias; no rewrite required.', { 'tag', 'image', 'x?', 'y?' }, [==[makeLuaSprite('bg', 'stage/bg', 0, 0)]==])
+__api('task.run', 'task', 'Starts a coroutine; task.wait(seconds) yields until a later update. Cancel with task.cancel(id). Tasks are cleared on reload/destruction.', { 'callback', '...' }, [==[task.run(function() task.wait(1); debugPrint('Ready') end)]==])
+__api('timer.after', 'timer', 'Runs a function once after a delay. Returns the timer tag.', { 'delay', 'callback' }, [==[timer.after(1, function() debugPrint('Ready') end)]==])
+__api('timer.every', 'timer', 'Runs a function every delay seconds until timer.cancel(tag).', { 'delay', 'callback' }, [==[local tag = timer.every(0.5, function() end)]==])
+function LuaSlice.api.luaLS()
+  local out = { '---@meta' }
+  local namespaces = {}
+  for _, e in ipairs(LuaSlice.api.entries) do
+    local path = ''
+    for part in e.name:gmatch('[%w_]+%.') do path = path .. part:sub(1, -2); if not namespaces[path] then namespaces[path] = true; out[#out + 1] = path .. ' = ' .. path .. ' or {}' end; path = path .. '.' end
+  end
+  for _, e in ipairs(LuaSlice.api.entries) do
+    out[#out + 1] = '---' .. e.description
+    local args = {}
+    for _, arg in ipairs(e.args) do local name = arg:gsub('%?', ''):gsub('[^%w_]', ''); if name ~= '' then args[#args + 1] = name end end
+    out[#out + 1] = 'function ' .. e.name .. '(' .. table.concat(args, ', ') .. ') end'
+  end
+  return table.concat(out, '\\n')
+end
+function LuaSlice.api.writeLuaLS(path) return invoke('writeTextFile', path or 'LuaSlice API.d.lua', LuaSlice.api.luaLS()) end
+";
+}
+#end

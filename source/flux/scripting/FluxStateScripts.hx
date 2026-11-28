@@ -236,6 +236,7 @@ class FluxStateScripts
 		entries.sort(function(a:String, b:String):Int return a < b ? -1 : (a > b ? 1 : 0));
 		for (entry in entries)
 			if (FluxScriptHandler.isSupported(entry) || (includeGlobal && FluxScriptHandler.isGlobalScript(entry)))
+				#if FLUX_LUASLICE if (!flux.luaslice.FluxLuaSliceMods.owns(folder + entry)) #end // los .lua/.luag de LuaSlice no
 				result.push(folder + entry);
 		return result;
 	}
@@ -250,6 +251,7 @@ class FluxStateScripts
 		entries.sort(function(a:String, b:String):Int return a < b ? -1 : (a > b ? 1 : 0));
 		for (entry in entries)
 			if (FluxScriptHandler.isGlobalScript(entry))
+				#if FLUX_LUASLICE if (!flux.luaslice.FluxLuaSliceMods.owns(folder + entry)) #end // los .luag de LuaSlice son de LuaSlice
 				result.push(folder + entry);
 		return result;
 	}

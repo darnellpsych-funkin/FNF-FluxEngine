@@ -114,11 +114,14 @@ class FluxVSliceModules
 		FlxG.signals.postUpdate.add(onPostUpdate);
 		FlxG.signals.focusLost.add(function() if (hasModules()) callEvent(new FocusScriptEvent(ScriptEventType.FOCUS_LOST)));
 		FlxG.signals.focusGained.add(function() if (hasModules()) callEvent(new FocusScriptEvent(ScriptEventType.FOCUS_GAINED)));
+		#if FLUX_LUASLICE
+		flux.luaslice.FluxLuaSliceStates.init(); // los scripts de Lua de los mods de LuaSlice en los menús
+		#end
 	}
 
 	/** Si hay algo a quien mandarle eventos (módulos, tipos de nota o eventos de la canción). */
 	public static inline function hasModules():Bool
-		return modules.length > 0 || noteKindCount > 0 || activeEvents.length > 0;
+		return modules.length > 0 || noteKindCount > 0 || activeEvents.length > 0 #if FLUX_LUASLICE || flux.luaslice.FluxLuaSlice.hasScripts() #end;
 
 	static var noteKindCount:Int = 0;
 
@@ -394,16 +397,22 @@ class FluxVSliceModules
 			if (!event.shouldPropagate)
 				return;
 		}
-		if (PlayState.instance == null || FlxG.state != PlayState.instance)
-			return;
-		for (songEvent in activeEvents.copy())
+		if (PlayState.instance != null && FlxG.state == PlayState.instance)
 		{
-			dispatchTo(songEvent, event);
-			if (!event.shouldPropagate)
-				return;
+			for (songEvent in activeEvents.copy())
+			{
+				dispatchTo(songEvent, event);
+				if (!event.shouldPropagate)
+					return;
+			}
+			if (noteKindCount > 0)
+				callNoteKinds(event);
 		}
-		if (noteKindCount > 0)
-			callNoteKinds(event);
+		#if FLUX_LUASLICE
+		// Flux Engine: al final, los scripts de Lua de los mods de LuaSlice (como en LuaSlice)
+		if (event.shouldPropagate)
+			flux.luaslice.FluxLuaSlice.dispatchEvent(event);
+		#end
 	}
 
 	/**
@@ -510,6 +519,14 @@ class FluxVSliceModules
 	{
 		if (modules.length > 1)
 			haxe.ds.ArraySort.sort(modules, function(a:Module, b:Module):Int return a.priority - b.priority);
+	}
+
+	/** Cambia el mod de los assets de los scripts y devuelve el anterior (lo usan los scripts de LuaSlice). */
+	public static function swapCurrentMod(mod:String):String
+	{
+		var previous:String = currentMod;
+		currentMod = mod;
+		return previous;
 	}
 
 	/**
