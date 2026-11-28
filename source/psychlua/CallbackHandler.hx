@@ -10,6 +10,11 @@ class CallbackHandler
 		var luaGlobal = flux.scripting.FluxLuaGlobal.ofState(l);
 		if(luaGlobal != null) return luaGlobal.handleCallback(l, fname);
 		#end
+		// Flux Engine: los scripts de los mods de LuaSlice tienen la API de LuaSlice
+		#if FLUX_LUASLICE
+		var luaSlice = flux.luaslice.FluxLuaSlice.ofState(l);
+		if(luaSlice != null) return luaSlice.handleCallback(l, fname);
+		#end
 
 		try
 		{

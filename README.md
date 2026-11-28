@@ -1,6 +1,6 @@
 # Flux Engine
 
-Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas), **modcharts** (FunkinModchart) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
+Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas), **modcharts** (FunkinModchart) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
 
 ## Scripting de Flux Engine
 
@@ -252,6 +252,22 @@ Límites por ahora:
 
 Necesita RuleScript (`RULESCRIPT_ALLOWED`). Para desactivar los módulos, comenta `FLUX_VSLICE_SCRIPTS` en `Project.xml`.
 
+## Mods de LuaSlice (`.lua` y `.luag`)
+
+[LuaSlice](https://github.com/Fla-man-Max/LuaSlice) es el fork de V-Slice con Lua de **Fla-man-Max**. Flux corre los scripts de Lua de sus mods con la API de LuaSlice: pon el mod (la carpeta con `_polymod_meta.json`) en `mods/` y actívalo. La API de Lua y sus ayudantes están adaptados del código de LuaSlice (licencia Apache 2.0); gracias a Fla-man-Max.
+
+- **`.lua`**: cada script tiene sus propias variables (las globales se leen por detrás). **`.luag`**: comparten las variables globales.
+- **En las canciones**: `global.lua(g)` (en el mod o en `scripts/`), `scripts/*.lua(g)`, `scripts/lua/`, `scripts/luag/`, `scripts/pause/`, los de la canción (`scripts/<canción>.lua(g)`, `scripts/song-<canción>.lua(g)`, `songs/<canción>/`, `data/songs/<canción>/`, `gameplay/songs/<canción>/`, `scripts/songs/<canción>/`), los del escenario (`scripts/stage-<id>`, `scripts/stages/<id>`, `stages/<id>`) y los de los personajes (`scripts/characters/<id>`). Se cargan de todos los mods de LuaSlice activos.
+- **En los menús**: `scripts/menu` (menú principal), `scripts/freeplay` (`onFreeplayCreate`/`Update`/`Close`), `scripts/story` (`onStoryCreate`/`Update`/`Close`), `scripts/options` y `<Clase>.luag` (por ejemplo `MainMenuState.luag`, en el mod, en `scripts/` o en `scripts/states/`).
+- **Funciones**: `onCreate`, `onUpdate(elapsed)`, `onBeatHit(beat)`, `onStepHit(step)`, `onSectionHit`, `onDestroy`, `onReload`, `onFocusGained`/`Lost` y los eventos de V-Slice como tablas (`onEvent(tipo, datos)`, `onNoteHit(event)`, `onNoteMiss`, `onNoteIncoming`, `onSongEvent`, `onCountdownStart`, `onSongStart`, `onPause`, `onGameOver`...). Se llaman primero las de los `.luag` y después por prioridad (`script.setPriority`). `cancelEvent()` cancela el evento como un módulo `.hxc`. Si una función falla, se avisa (con el traceback en la consola) y no se vuelve a llamar.
+- **API**: `getProperty`/`setProperty` con los nombres de V-Slice (`boyfriend.x`, `camGame.zoom`, `playerStrumline`, `currentStage`...), `addSprite`, `makeSolidSprite`, `addText`, `tween`, `runTimer`, `playSound`, `playMusic`, cámaras (`cameraFlash`, `tweenCameraZoom`, `setCameraFollow`...), `setHealth`, `addScore`, `getTallies`, `setBotplay`, flechas (`setStrumlineAlpha`...), shaders (`createShader`, `applyShader`...), `jsonParse`, archivos, teclas, `require` y los ayudantes de Lua (`sprite.create`, `tween.to`, `timer.after`/`every`, `song.atBeat`, `event.on`, `task.run`/`task.wait`, `save.get`/`set`, `options.page`, `LuaSlice.api.list()`...). También las funciones de Psych que trae LuaSlice (`makeLuaSprite`, `makeGraphic`, `doTweenAlpha`, `makeLuaText`...).
+- **Opciones**: las páginas de `scripts/options` (`options.page`, `addLuaCheckbox`, `addLuaNumber`, `addLuaEnum`) aparecen en el menú de opciones con su título; al cambiar algo se llama a `onLuaOptionChanged(página, clave, valor)`.
+- **`.luap` y `.luapg`**: Lua de Psych (la API de siempre) en las carpetas de LuaSlice: `*.luapg` en el mod o en `scripts/` y `scripts/*.luap` (todas las canciones), `data/<canción>/`, `data/songs/<canción>/` y `songs/<canción>/` (esa canción), `stages/<id>.luap`, `characters/<id>.luap`, `custom_notetypes/<tipo>.luap` y `custom_events/<evento>.luap`.
+
+En un mod de LuaSlice, Psych y los `.luag` de Flux no cargan sus `.lua`/`.luag`. Si tu mod tiene `_polymod_meta.json` pero sus `.lua` son de Psych, pon `"luaslice": false` en el `_polymod_meta.json`. Los menús propios de LuaSlice (`createLuaMenu`, el menú de pausa con Lua) y `changeStage` todavía no están: avisan una vez y devuelven `false`.
+
+Necesita Lua (`LUA_ALLOWED`) y los módulos de V-Slice (`FLUX_VSLICE_SCRIPTS`). Para desactivarlo, comenta `FLUX_LUASLICE` en `Project.xml`.
+
 ## Modcharts (FunkinModchart)
 
 Flux trae [FunkinModchart 1.2.5](https://github.com/TheoDevelops/FunkinModchart) (de TheoDevelops, licencia Apache 2.0, incluido en `source/flux/vendor/funkinmodchart`): efectos como los de NotITG en las flechas (`drunk`, `tipsy`, `reverse`, `rotate`, `beat`, `bounce`, `stealth`...), que cambian en el beat que quieras y con eases.
@@ -460,6 +476,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * CheemsAndFriends - Creator of FlxAnimate.
 * Ezhalt - Pessy's Easter Egg Jingle.
 * MaliciousBunny - Video for the Final Update.
+* Fla-man-Max - LuaSlice (Flux usa su API de Lua para los mods de LuaSlice).
 
 ***
 
