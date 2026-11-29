@@ -10,6 +10,8 @@ if not exist ".haxelib\" (
 	echo Creando la carpeta de librerias de Flux: .haxelib
 	haxelib newrepo
 )
+rem Las mismas que setup/unix.sh, hmm.json y Project.xml. FluxScript, SScript, Luau, hscript-improved,
+rem hscript-plus, FunkinModchart, Moonchart y ZS vienen incluidos en source/flux/vendor (no se instalan).
 @echo on
 haxelib install hxcpp 4.3.2
 haxelib install hxcpp-debug-server
