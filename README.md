@@ -17,8 +17,9 @@ Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad c
 | FluxScript | `.flux` | [FluxScript](https://github.com/darnellpsych-funkin/FluxScript), el addon de HScript de Flux (incluido en `source/flux/vendor/fluxscript`) |
 | FluxScript X | `.fluxx` | FluxScript expandido: clases en el script (también de `FlxSprite`), propiedades, `is`, `cast`... lo de RuleScript y SScript |
 | TScript | `.tscript` | [TScript](https://github.com/TGlas/tscript) de Tobias Glasmachers, hecho de cero en Haxe para Flux (`source/flux/langs/tscript`) |
+| TScript clásico | `.tss` | El TScript tipo C de Kevery (2004, [tscripta.sourceforge.net](http://tscripta.sourceforge.net)), hecho de cero en Haxe para Flux (`source/flux/langs/tsclassic`) |
 | ZS Script | `.zs` | El transpilador de ZS a Lua de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (incluido en `source/flux/vendor/zsscript`): se corre como un `.lua` |
-| Globales | `.hxsg`, `.luaug`, `.ssg`, `.fluxg`, `.fluxgx`, `.tscriptg`... y `.luag` | Los mismos lenguajes, pero corren en todo el juego (ver abajo) |
+| Globales | `.hxsg`, `.luaug`, `.ssg`, `.fluxg`, `.fluxgx`, `.tscriptg`, `.tssg`... y `.luag` | Los mismos lenguajes, pero corren en todo el juego (ver abajo) |
 
 Los scripts nuevos se cargan en los mismos lugares que los `.hx`: `scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`. Reciben los mismos callbacks (`onCreate`, `onCreatePost`, `onUpdate`, `onBeatHit`, `goodNoteHit`, ...) y las mismas variables (`game`, `FlxG`, `FlxSprite`, `FlxTween`, `PlayState`, `setVar`, `debugPrint`, `Function_Stop`, ...). Corren después de HScript y respetan `Function_StopHScript` / `Function_StopAll`. Para cambiar valores del juego usa `game.` (`game.health`, `game.combo`...).
 
@@ -31,6 +32,7 @@ Los scripts nuevos se cargan en los mismos lugares que los `.hx`: `scripts/`, `d
 - **FluxScript (`.flux`)**: nuestro propio lenguaje, el HScript de Psych con cosas extra, ver la sección de abajo.
 - **FluxScript X (`.fluxx`)**: FluxScript expandido, con clases y lo de RuleScript y SScript, ver la sección de abajo.
 - **TScript (`.tscript`)**: el lenguaje para aprender a programar de Tobias Glasmachers, ver la sección de abajo.
+- **TScript clásico (`.tss`)**: el otro TScript, el de Kevery, que se parece a C. Ver la sección de abajo.
 - **ZS Script (`.zs`)**: el lenguaje "natural" de ZS Engine, que se pasa a Lua. Ver la sección de abajo.
 
 ### HScript expandido (`.hxs`)
@@ -161,6 +163,27 @@ Para el juego:
 
 Desde Lua: `runTScript(código, ?función, ?argumentos)`. Ejemplo: [`ejemplo.tscript`](docs/flux-examples/ejemplo.tscript).
 
+### TScript clásico (`.tss`)
+
+El TScript de Kevery (2004-2005) es otro lenguaje con el mismo nombre, parecido a C. Flux lo trae hecho de cero en Haxe (`source/flux/langs/tsclassic`), siguiendo su compilador y sus demos (su batería de pruebas `test.tss` pasa entera):
+
+- **Tipos**: `int`, `float`, `bool`, `char`, `string`, `array` y `object` (para los objetos del juego). `long` es `int` y `double` es `float`.
+- **Funciones**: `int sumar(int a, int b = 1) { ... }`, parámetros por referencia `void f(string& s)`, declararlas antes (`int f(int x);`) y `::nombre` para usar la global aunque haya una local que se llame igual.
+- **Control**: `if`/`else`, `while`, `do ... while`, `for (;;)`, `break`, `continue`, `return` y `goto` con etiquetas.
+- **Como en C**: la división entera y `%`, `++`/`--`, `+=`..., `&&`/`||`, `#include "otro.tss"`, `#define`, `#undef` y comentarios `//` y `/* */`.
+- **La biblioteca**: `DisplayString`, `IntToString`, `StringToInt`, `Random`, `Quit`, los métodos de string (`s.Append(...)`, `GetLength`, `Mid`, `Find`, `Replace`, `MakeUpper`...) y los arrays de int (`NewArray1D/2D/3D`, `Array1D_GetAt`, `Array1D_SetAt`...).
+- Si el script tiene `void main()`, corre al cargarse.
+
+Para el juego:
+- **Objetos de Haxe**: en variables `object`, con `.` (`game.boyfriend.x = 100;`). Las clases de Haxe y las funciones del preset se llaman como funciones (`FlxText(20, 120, 0, "", 24)`, `tween(...)`, `debugPrint(...)`), y los campos del estado se usan directo (`add(texto);`).
+- **Callbacks**: las funciones de siempre (`void onCreate()`, `void goodNoteHit(object note)`...). Los argumentos de más se ignoran.
+- **`NewObject()`** (de Flux): como no hay diccionarios, da un objeto vacío para llenarlo (`o.alpha = 0;`) y pasárselo al juego, por ejemplo a `tween(sprite, o, 1)`.
+- **Funciones del script como callbacks**: se pasan por su nombre (`timer(1, cadaSegundo, 0);`).
+- **Strings**: como en el original, `\` no es un escape dentro de `"..."`. Los archivos viejos en GBK (chino) también se leen.
+- **Lo que no se puede en el juego**: `GetChar()` no espera una tecla (avisa y devuelve -1).
+
+Desde Lua: `runTScriptClassic(código, ?función, ?argumentos)`. Ejemplo: [`ejemplo.tss`](docs/flux-examples/ejemplo.tss).
+
 ### ZS Script (`.zs`)
 
 Los scripts de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (por SuperHero2010) funcionan como en ese engine: su transpilador convierte el `.zs` en Lua y Flux lo corre como un script de Lua de Psych. Tienen las mismas funciones y callbacks que los `.lua` y se cargan en los mismos lugares (`scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`). `addLuaScript('scripts/x.zs')`, `isRunning`, `callScript` y `removeLuaScript` también los aceptan.
@@ -188,7 +211,7 @@ Funcionan con todos los lenguajes de Flux:
 - **Menús**: `mods/TuMod/states/<Menú>.hxs` (o `.luau`, `.ss`...), por ejemplo `states/MainMenuState.hxs`, `states/FreeplayState.hxs`, `states/TitleState.hxs` o `states/OptionsState.hxs`. Corre mientras ese menú está abierto, y `game` es el menú. Funciones: `onCreate`, `onCreatePost`, `onUpdate(elapsed)`, `onUpdatePost(elapsed)`, `onBeatHit(beat)`, `onStepHit(step)`, `onDestroy`, `onFocusLost` y `onFocus`.
 - **Menús nuevos**: `switchState('MiMenu')` abre `states/MiMenu.hxs` como un menú propio, aunque no exista en el código del engine.
 - **Globales**: corren siempre, en todos los menús y canciones, y no se reinician al cambiar de menú (las variables se mantienen). Hay dos formas de hacerlos:
-  - Con la extensión del lenguaje más una `g`, en `mods/TuMod/scripts/`: `.hxsg`, `.luaug`, `.ssg`, `.fluxg`, `.tscriptg`, `.rhxg`, `.nxg`, `.nxsg` y `.hspg`. FluxScript X usa `.fluxgx` y Lua usa `.luag` (ver abajo).
+  - Con la extensión del lenguaje más una `g`, en `mods/TuMod/scripts/`: `.hxsg`, `.luaug`, `.ssg`, `.fluxg`, `.tscriptg`, `.tssg`, `.rhxg`, `.nxg`, `.nxsg` y `.hspg`. FluxScript X usa `.fluxgx` y Lua usa `.luag` (ver abajo).
   - Con cualquier script de Flux en `mods/TuMod/scripts/global/`.
 
   Funciones: `onCreate`, `onStateCreate(menú)`, `onStateCreatePost(menú)`, `onStateSwitch(menú)`, `onUpdate(elapsed)`, `onBeatHit`, `onStepHit`, `onFocusLost` y `onFocus`. En las canciones también reciben todos los callbacks de la canción (`goodNoteHit`, `noteMiss`, `onSongStart`, `onEvent`, `onPause`, `onUpdatePost`...), con los mismos argumentos que un script normal, y pueden devolver `Function_Stop`.
@@ -233,8 +256,9 @@ Experimental: para que las clases de un `.hxs` puedan heredar de clases de Flixe
 | `runFluxScript(código, ?función, ?argumentos)` | Igual, con FluxScript (`.flux`) |
 | `runFluxScriptX(código, ?función, ?argumentos)` | Igual, con FluxScript X (`.fluxx`) |
 | `runTScript(código, ?función, ?argumentos)` | Igual, con TScript (`.tscript`) |
-| `runFluxFunction(lenguaje, función, ?argumentos)` | Llama una función creada antes con `run...` (`"rulescript"`, `"nxscript"`, `"hscriptplus"`, `"hxs"`, `"luau"`, `"sscript"`, `"fluxscript"`, `"fluxscriptx"` o `"tscript"`) |
-| `addFluxScript(archivo)` / `removeFluxScript(archivo)` | Carga o quita un script `.rhx`, `.nx`, `.nxs`, `.hsp`, `.hxs`, `.luau`, `.ss`, `.flux`, `.fluxx` o `.tscript` (la extensión es opcional) |
+| `runTScriptClassic(código, ?función, ?argumentos)` | Igual, con TScript clásico (`.tss`) |
+| `runFluxFunction(lenguaje, función, ?argumentos)` | Llama una función creada antes con `run...` (`"rulescript"`, `"nxscript"`, `"hscriptplus"`, `"hxs"`, `"luau"`, `"sscript"`, `"fluxscript"`, `"fluxscriptx"`, `"tscript"` o `"tscriptclassic"`) |
+| `addFluxScript(archivo)` / `removeFluxScript(archivo)` | Carga o quita un script `.rhx`, `.nx`, `.nxs`, `.hsp`, `.hxs`, `.luau`, `.ss`, `.flux`, `.fluxx`, `.tscript` o `.tss` (la extensión es opcional) |
 | `isFluxScriptRunning(archivo)` / `getRunningFluxScripts()` | Saber qué scripts están corriendo |
 | `callFluxScript(archivo, función, ?argumentos)` | Llama una función de un script de archivo |
 | `getFluxScriptVar(archivo, variable)` / `setFluxScriptVar(archivo, variable, valor)` | Lee o cambia una variable de un script |
@@ -494,7 +518,7 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 | funkin.vis | git `22b1ce0` | El visualizador de audio del juego base |
 | grig.audio | git `cbf91e2` | Lo usa funkin.vis |
 
-Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, hscript-improved, hscript-plus, FunkinModchart, Moonchart y el transpilador de ZS. TScript está hecho en Haxe dentro de Flux (`source/flux/langs/`).
+Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, hscript-improved, hscript-plus, FunkinModchart, Moonchart y el transpilador de ZS. TScript y TScript clásico están hechos en Haxe dentro de Flux (`source/flux/langs/`).
 
 Si aparece "Could not load lime.ndll" o "Library lime is not installed", falta el paso 1: se estaban usando las librerías de otro engine (por ejemplo el Lime de Git de V-Slice, que no trae `lime.ndll`). Si compilas a mano en tu carpeta de librerías de siempre, usa `haxelib set hscript 2.6.0` (RuleScript 0.2.0 no compila con hscript 2.7 o más nuevo).
 
@@ -504,9 +528,9 @@ Las librerías quedan en la carpeta `.haxelib` dentro de Flux. Si bajas una vers
 
 Luau se compila junto con el juego desde `source/flux/vendor/luau` (necesita C++17; en Windows sirve el Visual Studio que instala `setup/windows-msvc.bat`). La máquina virtual de SScript también se compila con el juego (`source/flux/vendor/sscript/ssvm`, C++11). Por eso la primera compilación tarda un poco más.
 
-Ejemplos: [`docs/flux-examples/`](docs/flux-examples). Para desactivar un lenguaje, comenta `NXSCRIPT_ALLOWED`, `RULESCRIPT_ALLOWED`, `HSCRIPT_PLUS_ALLOWED`, `HSCRIPT_IMPROVED_ALLOWED`, `LUAU_ALLOWED`, `SSCRIPT_ALLOWED` o `TSCRIPT_ALLOWED` en `Project.xml`. Para desactivar los `.luag`, comenta `LUA_GLOBAL_ALLOWED`.
+Ejemplos: [`docs/flux-examples/`](docs/flux-examples). Para desactivar un lenguaje, comenta `NXSCRIPT_ALLOWED`, `RULESCRIPT_ALLOWED`, `HSCRIPT_PLUS_ALLOWED`, `HSCRIPT_IMPROVED_ALLOWED`, `LUAU_ALLOWED`, `SSCRIPT_ALLOWED` o `TSCRIPT_ALLOWED` (los dos TScript) en `Project.xml`. Para desactivar los `.luag`, comenta `LUA_GLOBAL_ALLOWED`.
 
-Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts) y `source/flux/moonchart/` (charts de otros juegos).
+Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript y TScript clásico), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts) y `source/flux/moonchart/` (charts de otros juegos).
 
 ---
 
@@ -554,6 +578,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * MaliciousBunny - Video for the Final Update.
 * Fla-man-Max - LuaSlice (Flux usa su API de Lua para los mods de LuaSlice).
 * Tobias Glasmachers - TScript (Flux trae un intérprete hecho en Haxe que sigue su documentación).
+* Kevery - TScript clásico, el TScriptVM y TSCompiler (Flux trae un intérprete hecho en Haxe que sigue su compilador y sus demos).
 
 ***
 

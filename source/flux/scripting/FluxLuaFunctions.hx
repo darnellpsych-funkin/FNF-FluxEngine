@@ -90,6 +90,9 @@ class FluxLuaFunctions
 		funk.addLocalCallback("runTScript", function(code:String, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null) {
 			return runCode(funk, '.tscript', code, funcToRun, funcArgs);
 		});
+		funk.addLocalCallback("runTScriptClassic", function(code:String, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null) {
+			return runCode(funk, '.tss', code, funcToRun, funcArgs);
+		});
 		#end
 		funk.addLocalCallback("runFluxFunction", function(language:String, funcToRun:String, ?funcArgs:Array<Dynamic> = null) {
 			var ext:String = extensionOf(language);
@@ -217,6 +220,7 @@ class FluxLuaFunctions
 			case 'fluxscript' | 'flux': '.flux';
 			case 'fluxscriptx' | 'fluxx' | 'fluxscriptexpandido': '.fluxx';
 			case 'tscript': '.tscript';
+			case 'tscriptclassic' | 'tscriptclasico' | 'tss': '.tss';
 			default: null;
 		}
 	}
@@ -234,6 +238,7 @@ class FluxLuaFunctions
 			case '.flux': 'FluxScript';
 			case '.fluxx': 'FluxScriptX';
 			case '.tscript': 'TScript';
+			case '.tss': 'TScriptClassic';
 			default: '?';
 		}
 	}
