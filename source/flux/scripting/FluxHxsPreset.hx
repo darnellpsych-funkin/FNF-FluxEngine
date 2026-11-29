@@ -368,6 +368,7 @@ class FluxHxsPreset
 				case 'SScript': '.ss';
 				case 'FluxScript': '.flux';
 				case 'FluxScript X': '.fluxx';
+				case 'TScript': '.tscript';
 				default: '.hxs';
 			};
 			var file:String = findFile(path);
