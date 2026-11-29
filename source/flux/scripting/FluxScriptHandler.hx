@@ -21,6 +21,7 @@ using StringTools;
  *                   la API de Lua de Psych (define FLUXSCRIPT_ALLOWED)
  *   .fluxx       -> FluxScript X: FluxScript expandido, con clases, propiedades, `is`,
  *                   `cast`... (lo de RuleScript y SScript) (define FLUXSCRIPT_ALLOWED)
+ *   .tscript     -> TScript de Tobias Glasmachers, hecho en Haxe (define TSCRIPT_ALLOWED)
  *
  * Versiones globales: la misma extensión con una "g" al final (.hxsg, .luaug, .ssg,
  * .fluxg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X y .luag para Lua. Corren
@@ -35,6 +36,7 @@ class FluxScriptHandler
 	public static var LUAU_EXTENSIONS(default, null):Array<String> = ['.luau'];
 	public static var SS_EXTENSIONS(default, null):Array<String> = ['.ss'];
 	public static var FLUX_EXTENSIONS(default, null):Array<String> = ['.flux', '.fluxx'];
+	public static var TSCRIPT_EXTENSIONS(default, null):Array<String> = ['.tscript'];
 	/** Lua global (FluxLuaGlobal) */
 	public static var LUA_GLOBAL_EXTENSION(default, null):String = '.luag';
 
@@ -51,6 +53,7 @@ class FluxScriptHandler
 		#if LUAU_ALLOWED exts = exts.concat(LUAU_EXTENSIONS); #end
 		#if SSCRIPT_ALLOWED exts = exts.concat(SS_EXTENSIONS); #end
 		#if FLUXSCRIPT_ALLOWED exts = exts.concat(FLUX_EXTENSIONS); #end
+		#if TSCRIPT_ALLOWED exts = exts.concat(TSCRIPT_EXTENSIONS); #end
 		return exts;
 	}
 
@@ -143,6 +146,14 @@ class FluxScriptHandler
 				PlayState.instance.addTextToDebug(text, FlxColor.YELLOW);
 		};
 
+		// print(...) de TScript y los otros lenguajes propios: al texto de debug de la canción
+		FluxLangScript.printHandler = function(script:FluxScript, text:String) {
+			if (PlayState.instance != null && FlxG.state == PlayState.instance)
+				PlayState.instance.addTextToDebug(text, FlxColor.WHITE);
+			else
+				trace('[${script.language}] $text');
+		};
+
 		#if LUAU_ALLOWED
 		// require() e import() de los .luau buscan igual que los .hxs
 		FluxLuau.fileResolver = FluxHxsPreset.findFile;
@@ -214,6 +225,11 @@ class FluxScriptHandler
 			for (ext in FLUX_EXTENSIONS)
 				if (lower.endsWith(ext)) script = new FluxScriptLang(origin, code, FlxG.state, null, ext == '.fluxx');
 		#end
+		#if TSCRIPT_ALLOWED
+		if (script == null)
+			for (ext in TSCRIPT_EXTENSIONS)
+				if (lower.endsWith(ext)) script = new FluxTScript(origin, code, FlxG.state);
+		#end
 
 		if (script == null) return null;
 
@@ -233,6 +249,8 @@ class FluxScriptHandler
 		#if SSCRIPT_ALLOWED
 		if (script is FluxSScript) FluxHxsPreset.apply(script);
 		#end
+		// los lenguajes propios de Flux (TScript...) también tienen el preset de los .hxs
+		if (script is FluxLangScript) FluxHxsPreset.apply(script);
 		if (extraVars != null)
 			for (name => value in extraVars)
 				script.set(name, value);
