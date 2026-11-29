@@ -431,10 +431,47 @@ La conversión respeta la dirección de cada flecha (una izquierda sigue siendo 
 
 ## Compilar
 
+Necesitas [Haxe 4.3](https://haxe.org/download).
+
 En Windows:
 
-1. Abre `setup\windows.bat`. La primera vez crea la carpeta `.haxelib` con las librerías de Flux, separadas de las de otros engines, e instala todo (también hxcpp 4.3.2, `nxscript`, `rulescript` y `hscript 2.6.0`).
+1. Abre `setup\windows.bat`. La primera vez crea la carpeta `.haxelib` con las librerías de Flux, separadas de las de otros engines, e instala todo (ver la lista de abajo).
 2. Abre `art\buildScripts\build_x64.bat`.
+
+En Linux y Mac:
+
+1. En Linux instala g++ y las librerías de VLC para los videos (`sudo apt install build-essential libvlc-dev libvlccore-dev vlc-bin`). En Mac, las herramientas de Xcode (`xcode-select --install`).
+2. Ejecuta `sh setup/unix.sh`: crea la misma carpeta `.haxelib` e instala lo mismo que en Windows.
+3. Ejecuta `sh art/buildScripts/build_unix.sh` (o `build_unix-debug.sh`).
+
+Con [hmm](https://github.com/andywhite37/hmm) también sirve `haxelib run hmm install`: `hmm.json` tiene la misma lista.
+
+### Librerías
+
+Los setups instalan estas librerías, con las mismas versiones que pide `Project.xml`:
+
+| Librería | Versión | Para qué |
+|---|---|---|
+| hxcpp | 4.3.2 | Compilar a C++ |
+| hxcpp-debug-server | la última | Solo para los scripts de debug |
+| lime | 8.1.2 | Ventana, audio y archivos |
+| openfl | 9.3.3 | Gráficos |
+| flixel | 5.6.1 | El motor del juego |
+| flixel-addons | 3.2.2 | FlxBackdrop, transiciones, shaders... |
+| flixel-tools | 1.5.1 | Herramientas de Flixel |
+| hscript-iris | 1.1.3 | HScript (`.hx`) y la base de FluxScript (`.flux`, `.fluxx`) |
+| hscript | 2.6.0 | La base de RuleScript (no funciona con la 2.7 o más nueva) |
+| rulescript | 0.2.0 | RuleScript (`.rhx`) y los módulos `.hxc` de V-Slice y Dave Engine |
+| nxscript | 0.5.8 | NXScript (`.nx`, `.nxs`) |
+| tjson | 1.4.0 | Leer los JSON de los charts |
+| hxdiscord_rpc | 1.2.4 | Discord |
+| hxvlc | 2.0.1 | Videos |
+| flxanimate | git `768740a` | Los atlas de Adobe Animate |
+| linc_luajit | git `1906c4a` | Lua (`.lua`, `.luag`, `.zs` y LuaSlice) |
+| funkin.vis | git `22b1ce0` | El visualizador de audio del juego base |
+| grig.audio | git `cbf91e2` | Lo usa funkin.vis |
+
+Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, hscript-improved, hscript-plus, FunkinModchart, Moonchart y el transpilador de ZS.
 
 Si aparece "Could not load lime.ndll" o "Library lime is not installed", falta el paso 1: se estaban usando las librerías de otro engine (por ejemplo el Lime de Git de V-Slice, que no trae `lime.ndll`). Si compilas a mano en tu carpeta de librerías de siempre, usa `haxelib set hscript 2.6.0` (RuleScript 0.2.0 no compila con hscript 2.7 o más nuevo).
 
