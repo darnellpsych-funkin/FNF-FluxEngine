@@ -82,6 +82,9 @@ class FluxLuaFunctions
 		funk.addLocalCallback("runFluxScript", function(code:String, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null) {
 			return runCode(funk, '.flux', code, funcToRun, funcArgs);
 		});
+		funk.addLocalCallback("runFluxScriptX", function(code:String, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null) {
+			return runCode(funk, '.fluxx', code, funcToRun, funcArgs);
+		});
 		#end
 		funk.addLocalCallback("runFluxFunction", function(language:String, funcToRun:String, ?funcArgs:Array<Dynamic> = null) {
 			var ext:String = extensionOf(language);
@@ -207,6 +210,7 @@ class FluxLuaFunctions
 			case 'luau' | 'roblox': '.luau';
 			case 'sscript' | 'ss' | 'superlativescript': '.ss';
 			case 'fluxscript' | 'flux': '.flux';
+			case 'fluxscriptx' | 'fluxx' | 'fluxscriptexpandido': '.fluxx';
 			default: null;
 		}
 	}
@@ -222,6 +226,7 @@ class FluxLuaFunctions
 			case '.luau': 'Luau';
 			case '.ss': 'SScript';
 			case '.flux': 'FluxScript';
+			case '.fluxx': 'FluxScriptX';
 			default: '?';
 		}
 	}

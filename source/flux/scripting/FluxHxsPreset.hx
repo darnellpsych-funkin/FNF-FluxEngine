@@ -367,6 +367,7 @@ class FluxHxsPreset
 				case 'Luau': '.luau';
 				case 'SScript': '.ss';
 				case 'FluxScript': '.flux';
+				case 'FluxScript X': '.fluxx';
 				default: '.hxs';
 			};
 			var file:String = findFile(path);
