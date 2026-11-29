@@ -19,10 +19,12 @@ using StringTools;
  *   .ss          -> SScript 24, con el mismo preset que los .hxs (define SSCRIPT_ALLOWED)
  *   .flux        -> FluxScript, el addon de HScript de Flux, con el preset de los .hxs y
  *                   la API de Lua de Psych (define FLUXSCRIPT_ALLOWED)
+ *   .fluxx       -> FluxScript X: FluxScript expandido, con clases, propiedades, `is`,
+ *                   `cast`... (lo de RuleScript y SScript) (define FLUXSCRIPT_ALLOWED)
  *
  * Versiones globales: la misma extensión con una "g" al final (.hxsg, .luaug, .ssg,
- * .fluxg, .rhxg, .nxg, .nxsg, .hspg) y .luag para Lua. Corren siempre, en todos los menús
- * y canciones (ver FluxStateScripts y FluxLuaGlobal).
+ * .fluxg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X y .luag para Lua. Corren
+ * siempre, en todos los menús y canciones (ver FluxStateScripts y FluxLuaGlobal).
  */
 class FluxScriptHandler
 {
@@ -32,7 +34,7 @@ class FluxScriptHandler
 	public static var HXS_EXTENSIONS(default, null):Array<String> = ['.hxs'];
 	public static var LUAU_EXTENSIONS(default, null):Array<String> = ['.luau'];
 	public static var SS_EXTENSIONS(default, null):Array<String> = ['.ss'];
-	public static var FLUX_EXTENSIONS(default, null):Array<String> = ['.flux'];
+	public static var FLUX_EXTENSIONS(default, null):Array<String> = ['.flux', '.fluxx'];
 	/** Lua global (FluxLuaGlobal) */
 	public static var LUA_GLOBAL_EXTENSION(default, null):String = '.luag';
 
@@ -52,10 +54,14 @@ class FluxScriptHandler
 		return exts;
 	}
 
-	/** Extensiones de los scripts globales: las de arriba con una "g" (.hxsg, .luaug...) y .luag */
+	/** La versión global de una extensión: con una "g" al final (.hxsg, .luaug...), o .fluxgx para .fluxx */
+	public static function globalExtensionOf(ext:String):String
+		return ext == '.fluxx' ? '.fluxgx' : ext + 'g';
+
+	/** Extensiones de los scripts globales: las de arriba con una "g" (.hxsg, .luaug...), .fluxgx y .luag */
 	public static function getGlobalExtensions():Array<String>
 	{
-		var exts:Array<String> = [for (ext in getExtensions()) ext + 'g'];
+		var exts:Array<String> = [for (ext in getExtensions()) globalExtensionOf(ext)];
 		#if LUA_GLOBAL_ALLOWED exts.push(LUA_GLOBAL_EXTENSION); #end
 		return exts;
 	}
@@ -93,7 +99,7 @@ class FluxScriptHandler
 		#end
 
 		for (ext in getExtensions())
-			if (lower.endsWith(ext + 'g'))
+			if (lower.endsWith(globalExtensionOf(ext)))
 				return createFromCode(path, ext, File.getContent(path), modFolder);
 		return null;
 	}
@@ -206,7 +212,7 @@ class FluxScriptHandler
 		#if FLUXSCRIPT_ALLOWED
 		if (script == null)
 			for (ext in FLUX_EXTENSIONS)
-				if (lower.endsWith(ext)) script = new FluxScriptLang(origin, code, FlxG.state);
+				if (lower.endsWith(ext)) script = new FluxScriptLang(origin, code, FlxG.state, null, ext == '.fluxx');
 		#end
 
 		if (script == null) return null;
@@ -257,8 +263,13 @@ class FluxScriptHandler
 			var wrapper:FluxScript = target == runtime ? script : FluxScriptLang.wrap(target);
 			preset(wrapper);
 			FluxHxsPreset.apply(wrapper);
+			// FluxScript X: Std.isOfType también con las clases del script (el preset puso el Std de Haxe)
+			if (target.expanded)
+				target.set('Std', fluxscript.FluxStd);
 		});
 		fluxscript.psych.FluxPsych.apply(runtime); // la API de Lua de Psych (makeLuaSprite, doTweenX...)
+		if (runtime.expanded)
+			runtime.set('Std', fluxscript.FluxStd);
 	}
 	#end
 

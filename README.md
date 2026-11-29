@@ -15,8 +15,9 @@ Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad c
 | Luau | `.luau` | [Luau](https://github.com/luau-lang/luau), el Lua de Roblox (incluido en `source/flux/vendor/luau`, se compila con el juego) |
 | SScript | `.ss` | [SScript 24.0.0](https://github.com/ThomasDarkson/SScript) (incluido en `source/flux/vendor/sscript`, se compila con el juego) |
 | FluxScript | `.flux` | [FluxScript](https://github.com/darnellpsych-funkin/FluxScript), el addon de HScript de Flux (incluido en `source/flux/vendor/fluxscript`) |
+| FluxScript X | `.fluxx` | FluxScript expandido: clases en el script (también de `FlxSprite`), propiedades, `is`, `cast`... lo de RuleScript y SScript |
 | ZS Script | `.zs` | El transpilador de ZS a Lua de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (incluido en `source/flux/vendor/zsscript`): se corre como un `.lua` |
-| Globales | `.hxsg`, `.luaug`, `.ssg`, `.fluxg`... y `.luag` | Los mismos lenguajes, pero corren en todo el juego (ver abajo) |
+| Globales | `.hxsg`, `.luaug`, `.ssg`, `.fluxg`, `.fluxgx`... y `.luag` | Los mismos lenguajes, pero corren en todo el juego (ver abajo) |
 
 Los scripts nuevos se cargan en los mismos lugares que los `.hx`: `scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`. Reciben los mismos callbacks (`onCreate`, `onCreatePost`, `onUpdate`, `onBeatHit`, `goodNoteHit`, ...) y las mismas variables (`game`, `FlxG`, `FlxSprite`, `FlxTween`, `PlayState`, `setVar`, `debugPrint`, `Function_Stop`, ...). Corren después de HScript y respetan `Function_StopHScript` / `Function_StopAll`. Para cambiar valores del juego usa `game.` (`game.health`, `game.combo`...).
 
@@ -27,6 +28,7 @@ Los scripts nuevos se cargan en los mismos lugares que los `.hx`: `scripts/`, `d
 - **Luau (`.luau`)**: Lua con los objetos del juego directo (`game.boyfriend.alpha = 0.5`), ver la sección de abajo.
 - **SScript (`.ss`)**: HScript que corre en su propia máquina virtual de C++ (rápido), ver la sección de abajo.
 - **FluxScript (`.flux`)**: nuestro propio lenguaje, el HScript de Psych con cosas extra, ver la sección de abajo.
+- **FluxScript X (`.fluxx`)**: FluxScript expandido, con clases y lo de RuleScript y SScript, ver la sección de abajo.
 - **ZS Script (`.zs`)**: el lenguaje "natural" de ZS Engine, que se pasa a Lua. Ver la sección de abajo.
 
 ### HScript expandido (`.hxs`)
@@ -122,7 +124,20 @@ Ejemplo: [`ejemplo.ss`](docs/flux-examples/ejemplo.ss).
 
 Desde Lua: `runFluxScript(código, ?función, ?argumentos)` y `runFluxFunction('fluxscript', función, argumentos)`.
 
-La lista completa está en el [README de FluxScript](https://github.com/darnellpsych-funkin/FluxScript) (Flux trae la versión 1.1). Ejemplos: [`ejemplo.flux`](docs/flux-examples/ejemplo.flux), [`estilo-lua.flux`](docs/flux-examples/estilo-lua.flux), [`estilo-luau.flux`](docs/flux-examples/estilo-luau.flux) (con el módulo [`modules/cuenta.flux`](docs/flux-examples/modules/cuenta.flux)), [`states/MainMenuState.flux`](docs/flux-examples/states/MainMenuState.flux) y [`scripts/global/contador.flux`](docs/flux-examples/scripts/global/contador.flux).
+La lista completa está en el [README de FluxScript](https://github.com/darnellpsych-funkin/FluxScript) (Flux trae la versión 1.2). Ejemplos: [`ejemplo.flux`](docs/flux-examples/ejemplo.flux), [`estilo-lua.flux`](docs/flux-examples/estilo-lua.flux), [`estilo-luau.flux`](docs/flux-examples/estilo-luau.flux) (con el módulo [`modules/cuenta.flux`](docs/flux-examples/modules/cuenta.flux)), [`states/MainMenuState.flux`](docs/flux-examples/states/MainMenuState.flux) y [`scripts/global/contador.flux`](docs/flux-examples/scripts/global/contador.flux).
+
+### FluxScript X (`.fluxx` y `.fluxgx`)
+
+FluxScript X es FluxScript expandido: todo lo de los `.flux` y además lo de RuleScript y SScript. Va en los mismos lugares que un `.flux` (canciones, escenarios, personajes, eventos, `states/`...), y `.fluxgx` es su versión global (en `mods/TuMod/scripts/`, o un `.fluxx` en `mods/TuMod/scripts/global/`).
+
+- **Clases en el script**: `class Estrella extends FlxSprite { ... }`, con variables, `static`, propiedades `var vida(default, set)`, `super(...)`, `super.update(elapsed)`, `override`, `abstract class` y herencia entre clases del script. Con `FlxSprite`, `FlxText`, `FlxSpriteGroup`, `FlxGroup`, `FlxObject`, `FlxBasic` y `FlxSubState`, `new` da el objeto real (se puede `add`) y el juego llama al `update`, `draw`, `destroy`, `kill` y `revive` del script (y a `create` y `close` en un substate).
+- **Clases de otros archivos**: `import enemigos.Jefe;` carga la clase de `enemigos/Jefe.fluxx`, y `require('enemigos/Jefe')` también.
+- `valor is Tipo`, `cast(valor, Tipo)`, valores por defecto (`function f(a, b = 2)`), `...resto` y `f(...lista)`, `for (clave => valor in mapa)`, propiedades fuera de las clases, `import ... in`, `import Reflect.getProperty;` y el paquete completo sin `import` (`flixel.util.FlxColor.RED`).
+- Los tipos se revisan como en SScript: `var n:Int = 1.5;` es un error.
+
+Desde Lua: `runFluxScriptX(código, ?función, ?argumentos)` y `runFluxFunction('fluxscriptx', función, argumentos)`.
+
+Ejemplos: [`clases.fluxx`](docs/flux-examples/clases.fluxx) (con la clase de [`modules/Marcador.fluxx`](docs/flux-examples/modules/Marcador.fluxx)) y el global [`scripts/tiempo.fluxgx`](docs/flux-examples/scripts/tiempo.fluxgx).
 
 ### ZS Script (`.zs`)
 
@@ -151,7 +166,7 @@ Funcionan con todos los lenguajes de Flux:
 - **Menús**: `mods/TuMod/states/<Menú>.hxs` (o `.luau`, `.ss`...), por ejemplo `states/MainMenuState.hxs`, `states/FreeplayState.hxs`, `states/TitleState.hxs` o `states/OptionsState.hxs`. Corre mientras ese menú está abierto, y `game` es el menú. Funciones: `onCreate`, `onCreatePost`, `onUpdate(elapsed)`, `onUpdatePost(elapsed)`, `onBeatHit(beat)`, `onStepHit(step)`, `onDestroy`, `onFocusLost` y `onFocus`.
 - **Menús nuevos**: `switchState('MiMenu')` abre `states/MiMenu.hxs` como un menú propio, aunque no exista en el código del engine.
 - **Globales**: corren siempre, en todos los menús y canciones, y no se reinician al cambiar de menú (las variables se mantienen). Hay dos formas de hacerlos:
-  - Con la extensión del lenguaje más una `g`, en `mods/TuMod/scripts/`: `.hxsg`, `.luaug`, `.ssg`, `.fluxg`, `.rhxg`, `.nxg`, `.nxsg` y `.hspg`. Para Lua es `.luag` (ver abajo).
+  - Con la extensión del lenguaje más una `g`, en `mods/TuMod/scripts/`: `.hxsg`, `.luaug`, `.ssg`, `.fluxg`, `.rhxg`, `.nxg`, `.nxsg` y `.hspg`. FluxScript X usa `.fluxgx` y Lua usa `.luag` (ver abajo).
   - Con cualquier script de Flux en `mods/TuMod/scripts/global/`.
 
   Funciones: `onCreate`, `onStateCreate(menú)`, `onStateCreatePost(menú)`, `onStateSwitch(menú)`, `onUpdate(elapsed)`, `onBeatHit`, `onStepHit`, `onFocusLost` y `onFocus`. En las canciones también reciben todos los callbacks de la canción (`goodNoteHit`, `noteMiss`, `onSongStart`, `onEvent`, `onPause`, `onUpdatePost`...), con los mismos argumentos que un script normal, y pueden devolver `Function_Stop`.
@@ -194,8 +209,9 @@ Experimental: para que las clases de un `.hxs` puedan heredar de clases de Flixe
 | `runLuau(código, ?función, ?argumentos)` | Igual, con Luau (`.luau`) |
 | `runSScript(código, ?función, ?argumentos)` | Igual, con SScript (`.ss`) |
 | `runFluxScript(código, ?función, ?argumentos)` | Igual, con FluxScript (`.flux`) |
-| `runFluxFunction(lenguaje, función, ?argumentos)` | Llama una función creada antes con `run...` (`"rulescript"`, `"nxscript"`, `"hscriptplus"`, `"hxs"`, `"luau"`, `"sscript"` o `"fluxscript"`) |
-| `addFluxScript(archivo)` / `removeFluxScript(archivo)` | Carga o quita un script `.rhx`, `.nx`, `.nxs`, `.hsp`, `.hxs`, `.luau`, `.ss` o `.flux` (la extensión es opcional) |
+| `runFluxScriptX(código, ?función, ?argumentos)` | Igual, con FluxScript X (`.fluxx`) |
+| `runFluxFunction(lenguaje, función, ?argumentos)` | Llama una función creada antes con `run...` (`"rulescript"`, `"nxscript"`, `"hscriptplus"`, `"hxs"`, `"luau"`, `"sscript"`, `"fluxscript"` o `"fluxscriptx"`) |
+| `addFluxScript(archivo)` / `removeFluxScript(archivo)` | Carga o quita un script `.rhx`, `.nx`, `.nxs`, `.hsp`, `.hxs`, `.luau`, `.ss`, `.flux` o `.fluxx` (la extensión es opcional) |
 | `isFluxScriptRunning(archivo)` / `getRunningFluxScripts()` | Saber qué scripts están corriendo |
 | `callFluxScript(archivo, función, ?argumentos)` | Llama una función de un script de archivo |
 | `getFluxScriptVar(archivo, variable)` / `setFluxScriptVar(archivo, variable, valor)` | Lee o cambia una variable de un script |
