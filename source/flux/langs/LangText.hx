@@ -8,6 +8,18 @@ import haxe.io.Bytes;
  */
 class LangText
 {
+	/** Sin la marca BOM del principio (la ponen algunos editores al guardar en UTF-8). */
+	public static function stripBom(text:String):String
+	{
+		if (text == null)
+			return null;
+		if (StringTools.startsWith(text, '\u{FEFF}'))
+			return text.substr(1);
+		if (text.length >= 3 && text.charCodeAt(0) == 0xEF && text.charCodeAt(1) == 0xBB && text.charCodeAt(2) == 0xBF)
+			return text.substr(3);
+		return text;
+	}
+
 	public static function decode(bytes:Bytes):String
 	{
 		if (bytes == null)

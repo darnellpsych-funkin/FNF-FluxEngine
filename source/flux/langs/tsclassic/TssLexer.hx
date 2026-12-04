@@ -1,6 +1,7 @@
 package flux.langs.tsclassic;
 
 import flux.langs.LangError;
+import flux.langs.LangText;
 
 enum TssToken
 {
@@ -56,7 +57,7 @@ class TssLexer
 		define('SZMSG_SUBSCRIPTOUTOFRANGE', [TStr('Error: array subscript out of range')]);
 		define('SZMSG_STRING_UNINIT', [TStr('Error: array uninitialized')]);
 		included.set(file.toLowerCase(), true);
-		lexFile(code, file);
+		lexFile(LangText.stripBom(code), file);
 		tokens.push(TEof);
 		lines.push(lines.length > 0 ? lines[lines.length - 1] : 1);
 		files.push(file);
