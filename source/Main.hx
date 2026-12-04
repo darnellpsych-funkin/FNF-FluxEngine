@@ -185,6 +185,21 @@ class Main extends Sprite
 		FlxG.fixedTimestep = false;
 		FlxG.game.focusLostFramerate = 60;
 		FlxG.keys.preventDefaultKeys = [TAB];
+
+		#if desktop
+		// Flux Engine: F11 pone o saca la pantalla completa en cualquier menú o canción (y se guarda para la próxima vez)
+		FlxG.signals.preUpdate.add(function() {
+			if (FlxG.keys.justPressed.F11)
+			{
+				FlxG.fullscreen = !FlxG.fullscreen;
+				if (FlxG.save.data != null)
+				{
+					FlxG.save.data.fullscreen = FlxG.fullscreen;
+					FlxG.save.flush();
+				}
+			}
+		});
+		#end
 		
 		#if CRASH_HANDLER
 		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);
