@@ -1,0 +1,18 @@
+{
+	"playfields": 2,
+	"modifiers": [
+		["drunk", "DrunkXModifier", "", -1],
+		["tipsy", "TipsyYModifier", "player", -1],
+		["ola", "Ola", "", -1],
+		["copiaZ", "ZModifier", "", 1],
+		["copiaAlpha", "StealthModifier", "", 1]
+	],
+	"events": [
+		["set", [0, "1, copiaAlpha"]],
+		["ease", [8, 2, "cubeOut", "1, drunk, 2, drunk:speed"]],
+		["ease", [16, 2, "cubeInOut", "0, drunk, 1, tipsy"]],
+		["ease", [24, 4, "sineInOut", "-400, copiaZ, 0.5, copiaAlpha"]],
+		["set", [32, "1, ola"], [true, 3, 8]],
+		["set", [36, "0, ola"], [true, 3, 8]]
+	]
+}

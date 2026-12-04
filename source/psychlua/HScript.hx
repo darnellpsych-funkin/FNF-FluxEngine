@@ -163,6 +163,9 @@ class HScript extends Iris
 		#if MODCHARTS_ALLOWED
 		set('startModchart', flux.modchart.FluxModchart.start); // Flux Engine: el modchart.Manager de la canción (FunkinModchart)
 		#end
+		#if FLUXMODCHART_ALLOWED
+		modcharting.ModchartFuncs.loadHScriptFunctions(this); // Flux Engine: startMod, setModValue, easeModValue... de Modcharting Tools (FluxModChart)
+		#end
 		set('Paths', Paths);
 		set('Conductor', Conductor);
 		set('ClientPrefs', ClientPrefs);
