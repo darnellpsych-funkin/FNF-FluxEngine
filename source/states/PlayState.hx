@@ -346,6 +346,7 @@ class PlayState extends MusicBeatState
 		instakillOnMiss = ClientPrefs.getGameplaySetting('instakill');
 		practiceMode = ClientPrefs.getGameplaySetting('practice');
 		cpuControlled = ClientPrefs.getGameplaySetting('botplay');
+		if (flux.keys.FluxKeys.needsBotplay) cpuControlled = true; // Flux Engine: con más de 17 teclas no hay controles, se juega con botplay
 		guitarHeroSustains = ClientPrefs.data.guitarHeroSustains;
 
 		// var gameCam:FlxCamera = FlxG.camera;
@@ -2678,7 +2679,7 @@ class PlayState extends MusicBeatState
 					MusicBeatState.switchState(new StoryMenuState());
 
 					// if ()
-					if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay') #if FLUX_VSLICE_SCRIPTS && fluxCampaignValid #end) {
+					if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay') && !flux.keys.FluxKeys.needsBotplay #if FLUX_VSLICE_SCRIPTS && fluxCampaignValid #end) { // Flux Engine: el botplay de las 1000 teclas tampoco cuenta
 						StoryMenuState.weekCompleted.set(WeekData.weeksList[storyWeek], true);
 						Highscore.saveWeekScore(WeekData.getWeekFileName(), campaignScore, storyDifficulty);
 
@@ -3020,6 +3021,7 @@ class PlayState extends MusicBeatState
 			for (i in 0...arr.length)
 			{
 				var note:Array<FlxKey> = Controls.instance.keyboardBinds[arr[i]];
+				if(note == null) continue; // Flux Engine: con más de 17 teclas los carriles no tienen controles
 				for (noteKey in note)
 					if(key == noteKey)
 						return i;

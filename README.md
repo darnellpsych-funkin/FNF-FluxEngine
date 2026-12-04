@@ -1,6 +1,6 @@
 # Flux Engine
 
-Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas), **modcharts** (FunkinModchart y los de Modcharting Tools con FluxModChart) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
+Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas, y hasta 1000 con botplay), **modcharts** (FunkinModchart y los de Modcharting Tools con FluxModChart) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
 
 **F11** pone o saca la pantalla completa en cualquier menú o canción, y el juego la recuerda para la próxima vez.
 
@@ -516,12 +516,13 @@ Los mods de fans usan los personajes y escenarios de VsDnB (`bf`, `gf`, `dave`..
 
 Para desactivarlo, comenta `FLUX_DAVE` en `Project.xml` (o `FLUX_DAVE_SCRIPTS` para dejar solo las canciones).
 
-## Multi-Keys (de 4 a 17 teclas)
+## Multi-Keys (de 4 a 17 teclas, y hasta 1000)
 
 Cualquier canción se puede jugar con más (o menos) teclas, como en Psych Online. En Freeplay abre **Gameplay Changers** (Ctrl) y en **Multi-Keys** elige con izquierda/derecha:
 
 - `Chart`: las teclas que trae el chart (4 en las canciones normales).
 - `4K` a `17K`: convierte la canción a esa cantidad de teclas.
+- `18K` a `1000K` (18, 20, 21, 24, 25, 30, 32, 40, 50, 64, 75, 100, 128, 150, 200, 250, 256, 300, 400, 500, 512, 750 y 1000): como en los videos de 1000 teclas. No hay controles para tantas teclas, así que se juega con **botplay** (no guarda puntaje ni completa semanas).
 
 La conversión respeta la dirección de cada flecha (una izquierda sigue siendo izquierda; abajo y arriba también usan el círculo del centro), mantiene los jacks y los acordes, no pone notas encima de una sostenida y reparte las notas por todas las teclas. Siempre sale igual para la misma canción. Si bajas de teclas (por ejemplo un chart de 9K a 4K), los acordes más grandes que las teclas pierden notas.
 
@@ -547,6 +548,7 @@ La conversión respeta la dirección de cada flecha (una izquierda sigue siendo 
 - **Nota del centro**: es un círculo (`images/noteSkins/NOTE_circle` y `images/pixelUI/noteSkins/NOTE_circle`). Una skin de un mod puede traer el suyo como `<skin>-circle.png/.xml` (frames `white0000`, `white hold piece`, `white hold end`, `arrowCIRCLE`, `circle press` y `circle confirm`); si no tiene, el centro usa la flecha de arriba.
 - **Charts de más teclas**: se juegan tal cual con `"keyCount": 7` en el JSON (carriles `0` a `keyCount - 1` del jugador y el resto del oponente) o con el `mania` de Psych Extra Keys (`mania + 1` teclas) o del mod de Shaggy (0 = 4K, 1 = 6K, 2 = 7K, 3 = 9K, 4 = 5K). Los charts viejos con `mustHitSection` también.
 - **Scripts**: en Lua está la variable `keyCount`; en HScript, `FluxKeys.current` (con `import flux.keys.FluxKeys;`) y `FluxKeys.chartCount` (las teclas del chart). `defaultPlayerStrumX0`... existen para todas las teclas, y los colores extra se cambian en `flux.keys.FluxKeysData.extraColors`. Ejemplo: [`docs/flux-examples/multikeys.lua`](docs/flux-examples/multikeys.lua).
+- **Más de 17 teclas**: los carriles repiten ← ↓ ↑ → (con el círculo ● en el medio si son impares), los colores van en arcoíris de izquierda a derecha (se cambian en `flux.keys.FluxKeysData.rainbowColors`) y cada lado ocupa el mismo ancho, así que con cientos de teclas las flechas miden menos de un píxel. Los charts con `"keyCount"` de hasta 1000 también se juegan tal cual.
 - Los dos lados juegan con la misma cantidad de teclas. El editor de charts sigue siendo de 4K, y los charts de osu!mania y Quaver siguen siendo solo de 4 teclas.
 
 ## Compilar

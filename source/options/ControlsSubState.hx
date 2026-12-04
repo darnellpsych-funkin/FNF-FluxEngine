@@ -517,7 +517,7 @@ class ControlsSubState extends MusicBeatSubstate
 	// Flux Engine: multi-keys, cambia la página de teclas (4K, 5K ... 17K)
 	function changeKeyPage(change:Int)
 	{
-		keyPage = FlxMath.wrap(keyPage + change, flux.keys.FluxKeysData.MIN_SETTING, flux.keys.FluxKeysData.MAX_KEYS);
+		keyPage = FlxMath.wrap(keyPage + change, flux.keys.FluxKeysData.MIN_SETTING, flux.keys.FluxKeysData.MAX_BIND_KEYS);
 		options = (keyPage == 4) ? baseOptions : flux.keys.FluxKeys.controlOptions(keyPage, defaultKey);
 		keyPageText.text = 'Q/E ${keyPage}K';
 		curSelected = 0;

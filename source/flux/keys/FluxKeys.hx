@@ -8,10 +8,11 @@ import objects.Note;
 import objects.StrumNote;
 
 /**
- * Flux Engine: multi-keys (de 4 a 17 teclas).
+ * Flux Engine: multi-keys (de 4 a 17 teclas, y hasta 1000 con botplay).
  *
  * - En Gameplay Changers está la opción "Multi-Keys": "Chart" usa las teclas del chart y
- *   "4K"..."17K" convierte cualquier canción a esa cantidad de teclas (se elige con izquierda/derecha).
+ *   "4K"..."1000K" convierte cualquier canción a esa cantidad de teclas (se elige con izquierda/derecha).
+ * - Con más de 17 teclas no hay controles: la canción se juega con botplay (como en los videos de 1000 teclas).
  * - Los charts que ya traen más teclas (`keyCount` o `mania` de Psych Extra Keys / Shaggy) se juegan tal cual.
  * - Las teclas se cambian en Opciones > Controles con Q/E.
  *
@@ -60,6 +61,25 @@ class FluxKeys
 		noteScale = laneWidth / Note.swagWidth;
 		splashShift = (keys == 4) ? 0 : Note.swagWidth / 2 * (1 - noteScale);
 		return keys;
+	}
+
+	/** true si las teclas de la canción no tienen controles (más de 17): se juega con botplay. */
+	public static var needsBotplay(get, never):Bool;
+
+	static function get_needsBotplay():Bool
+		return !FluxKeysData.hasBinds(current);
+
+	/**
+	 * `setGraphicSize(Std.int(width * factor * noteScale))` de Psych. Con cientos de teclas las flechas
+	 * miden menos de un píxel y ese redondeo daría 0 (y Flixel no cambiaría el tamaño): ahí usa la escala directa.
+	 */
+	public static function fitSize(sprite:FlxSprite, factor:Float):Void
+	{
+		var size:Int = Std.int(sprite.width * factor * noteScale);
+		if (size >= 1)
+			sprite.setGraphicSize(size);
+		else
+			sprite.scale.set(factor * noteScale, factor * noteScale);
 	}
 
 	/** Vuelve a 4K (al salir de la canción). */
@@ -163,6 +183,12 @@ class FluxKeys
 	{
 		if (slot < 0) return null;
 		if (slot < 4) return pixel ? ClientPrefs.data.arrowRGBPixel[slot] : ClientPrefs.data.arrowRGB[slot];
+		if (slot >= FluxKeysData.RAINBOW_SLOT)
+		{
+			// el arcoíris de más de 17 teclas (igual en pixel)
+			var rainbow:Array<Int> = FluxKeysData.rainbowColors[(slot - FluxKeysData.RAINBOW_SLOT) % FluxKeysData.rainbowColors.length];
+			return rainbow == null ? null : [for (c in rainbow) (c : FlxColor)];
+		}
 		var list:Array<Array<Int>> = pixel ? FluxKeysData.extraColorsPixel : FluxKeysData.extraColors;
 		var colors:Array<Int> = list[slot - 4];
 		return colors == null ? null : [for (c in colors) (c : FlxColor)];
@@ -319,7 +345,7 @@ class FluxKeys
 	/** Agrega los controles por defecto de 1 a 17 teclas (lo llama ClientPrefs.loadDefaultKeys). */
 	public static function addDefaultBinds(keyboard:Map<String, Array<FlxKey>>, gamepad:Map<String, Array<FlxGamepadInputID>>):Void
 	{
-		for (keys in FluxKeysData.MIN_KEYS...FluxKeysData.MAX_KEYS + 1)
+		for (keys in FluxKeysData.MIN_KEYS...FluxKeysData.MAX_BIND_KEYS + 1)
 		{
 			if (keys == 4) continue;
 			var keyNames:Array<Array<String>> = FluxKeysData.defaultKeyNames(keys);

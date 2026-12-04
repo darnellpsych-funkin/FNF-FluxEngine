@@ -46,7 +46,7 @@ import states.TitleState;
 	public var checkForUpdates:Bool = true;
 	public var comboStacking:Bool = true;
 	public var gameplaySettings:Map<String, Dynamic> = [
-		'keycount' => 'Chart', // Flux Engine: multi-keys ("Chart" o "4K"..."17K")
+		'keycount' => 'Chart', // Flux Engine: multi-keys ("Chart" o "4K"..."1000K")
 		'scrollspeed' => 1.0,
 		'scrolltype' => 'multiplicative', 
 		// anyone reading this, amod is multiplicative speed mod, cmod is constant speed mod, and xmod is bpm based speed mod.
