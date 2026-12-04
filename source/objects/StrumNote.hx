@@ -77,7 +77,7 @@ class StrumNote extends FlxSprite
 			loadGraphic(Paths.image('pixelUI/' + texture), true, Math.floor(width), Math.floor(height));
 
 			antialiasing = false;
-			setGraphicSize(Std.int(width * PlayState.daPixelZoom * flux.keys.FluxKeys.noteScale));
+			flux.keys.FluxKeys.fitSize(this, PlayState.daPixelZoom); // Flux Engine: multi-keys (en 4K es setGraphicSize(Std.int(width * daPixelZoom)))
 
 			animation.add('green', [6]);
 			animation.add('red', [7]);
@@ -116,7 +116,7 @@ class StrumNote extends FlxSprite
 			animation.addByPrefix('red', 'arrowRIGHT');
 
 			antialiasing = ClientPrefs.data.antialiasing;
-			setGraphicSize(Std.int(width * 0.7 * flux.keys.FluxKeys.noteScale));
+			flux.keys.FluxKeys.fitSize(this, 0.7); // Flux Engine: multi-keys (en 4K es setGraphicSize(Std.int(width * 0.7)))
 
 			switch (flux.keys.FluxKeys.strumDir(noteData, this)) // Flux Engine: multi-keys (en 4K es noteData % 4)
 			{

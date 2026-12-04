@@ -396,7 +396,7 @@ class Note extends FlxSprite
 				var graphic = Paths.image('pixelUI/' + skinPixel + skinPostfix);
 				loadGraphic(graphic, true, Math.floor(graphic.width / 4), Math.floor(graphic.height / 5));
 			}
-			setGraphicSize(Std.int(width * PlayState.daPixelZoom * flux.keys.FluxKeys.noteScale));
+			flux.keys.FluxKeys.fitSize(this, PlayState.daPixelZoom); // Flux Engine: multi-keys (en 4K es setGraphicSize(Std.int(width * daPixelZoom)))
 			loadPixelNoteAnims();
 			antialiasing = false;
 
@@ -446,7 +446,7 @@ class Note extends FlxSprite
 		}
 		else animation.addByPrefix(color + 'Scroll', color + '0');
 
-		setGraphicSize(Std.int(width * 0.7 * flux.keys.FluxKeys.noteScale));
+		flux.keys.FluxKeys.fitSize(this, 0.7); // Flux Engine: multi-keys (en 4K es setGraphicSize(Std.int(width * 0.7)))
 		updateHitbox();
 	}
 

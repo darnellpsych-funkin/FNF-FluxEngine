@@ -9,6 +9,9 @@ using StringTools;
  * Direcciones de cada carril: 0 izquierda, 1 abajo, 2 arriba, 3 derecha, 4 centro (círculo).
  * Colores ("slots"): 0-3 son los colores de flecha del jugador (morado, azul, verde, rojo),
  * 4 amarillo, 5 violeta, 6 rojo oscuro, 7 azul oscuro y 8 blanco (el centro).
+ * Con más de 17 teclas (hasta 1000, como en los videos) los carriles repiten izquierda, abajo,
+ * arriba y derecha (con el círculo en el medio si son impares), los colores van en arcoíris
+ * (slots 9 a 24) y se juega con botplay porque no hay controles para tantas teclas.
  */
 class FluxKeysData
 {
@@ -18,9 +21,21 @@ class FluxKeysData
 	public static inline var RIGHT:Int = 3;
 	public static inline var CENTER:Int = 4;
 
-	/** Menos y más teclas que puede tener un chart. */
+	/** Menos y más teclas que puede tener un chart (o elegirse en Gameplay Changers). */
 	public static inline var MIN_KEYS:Int = 1;
-	public static inline var MAX_KEYS:Int = 17;
+	public static inline var MAX_KEYS:Int = 1000;
+
+	/** Hasta cuántas teclas hay controles (y tablas hechas a mano); con más se juega con botplay. */
+	public static inline var MAX_BIND_KEYS:Int = 17;
+
+	/** Las cantidades de más de 17 teclas que se pueden elegir en Gameplay Changers. */
+	public static final BIG_SETTINGS:Array<Int> = [18, 20, 21, 24, 25, 30, 32, 40, 50, 64, 75, 100, 128, 150, 200, 250, 256, 300, 400, 500, 512, 750, 1000];
+
+	/** Slot del blanco del centro y del primer color del arcoíris (más de 17 teclas). */
+	public static inline var WHITE_SLOT:Int = 8;
+	public static inline var RAINBOW_SLOT:Int = 9;
+	/** Cuántos colores tiene el arcoíris. */
+	public static inline var RAINBOW_COLORS:Int = 16;
 
 	/** Teclas que se pueden elegir en Gameplay Changers. */
 	public static inline var MIN_SETTING:Int = 4;
@@ -50,6 +65,29 @@ class FluxKeysData
 	public static inline function isValid(keys:Int):Bool
 		return keys >= MIN_KEYS && keys <= MAX_KEYS;
 
+	/** true si con esas teclas hay controles (de 1 a 17); con más, la canción se juega con botplay. */
+	public static inline function hasBinds(keys:Int):Bool
+		return keys >= MIN_KEYS && keys <= MAX_BIND_KEYS;
+
+	/** Con más de 17 teclas: izquierda, abajo, arriba, derecha una y otra vez, y el círculo en el medio si son impares. */
+	static function bigLayoutString(keys:Int):String
+	{
+		var center:Int = keys % 2 == 1 ? keys >> 1 : -1;
+		var buf:StringBuf = new StringBuf();
+		var n:Int = 0;
+		for (i in 0...keys)
+		{
+			if (i == center)
+			{
+				buf.add('S');
+				continue;
+			}
+			buf.add('LDUR'.charAt(n % 4));
+			n++;
+		}
+		return buf.toString();
+	}
+
 	/** Direcciones de los carriles: L izquierda, D abajo, U arriba, R derecha, S centro (círculo). */
 	public static function layoutString(keys:Int):String
 	{
@@ -72,11 +110,11 @@ class FluxKeysData
 			case 15: 'LDURLURSLDRLDUR';
 			case 16: 'LDURLDURLDURLDUR';
 			case 17: 'LDURLDURSLDURLDUR';
-			default: null;
+			default: (keys > MAX_BIND_KEYS && keys <= MAX_KEYS) ? bigLayoutString(keys) : null;
 		}
 	}
 
-	/** Colores de los carriles: p morado, b azul, g verde, r rojo, y amarillo, v violeta, d rojo oscuro, k azul oscuro, w blanco. */
+	/** Colores de los carriles: p morado, b azul, g verde, r rojo, y amarillo, v violeta, d rojo oscuro, k azul oscuro, w blanco (hasta 17 teclas; con más es el arcoíris de colorSlots). */
 	public static function colorString(keys:Int):String
 	{
 		return switch (keys)
@@ -153,9 +191,15 @@ class FluxKeysData
 		return [for (i in 0...str.length) 'LDURS'.indexOf(str.charAt(i))];
 	}
 
-	/** Color (slot 0-8) de cada carril. */
+	/** Color (slot 0-8, o del arcoíris con más de 17 teclas) de cada carril. */
 	public static function colorSlots(keys:Int):Array<Int>
 	{
+		if (keys > MAX_BIND_KEYS && keys <= MAX_KEYS)
+		{
+			// el arcoíris de izquierda a derecha; el círculo del medio, blanco
+			var center:Int = keys % 2 == 1 ? keys >> 1 : -1;
+			return [for (i in 0...keys) i == center ? WHITE_SLOT : RAINBOW_SLOT + Std.int(i * RAINBOW_COLORS / keys)];
+		}
 		var str:String = colorString(keys);
 		if (str == null) return [];
 		return [for (i in 0...str.length) 'pbgryvdkw'.indexOf(str.charAt(i))];
@@ -178,12 +222,40 @@ class FluxKeysData
 		return total > 1 ? '${DIRECTION_NAMES[dir]} $index' : DIRECTION_NAMES[dir];
 	}
 
-	/** Valores de la opción de Gameplay Changers: "Chart", "4K" ... "17K". */
+	/** Valores de la opción de Gameplay Changers: "Chart", "4K" ... "17K" y después hasta "1000K". */
 	public static function settingValues():Array<String>
 	{
 		var list:Array<String> = ['Chart'];
-		for (k in MIN_SETTING...MAX_KEYS + 1) list.push('${k}K');
+		for (k in MIN_SETTING...MAX_BIND_KEYS + 1) list.push('${k}K');
+		for (k in BIG_SETTINGS) list.push('${k}K');
 		return list;
+	}
+
+	/** Colores (relleno, brillo, borde) del color `index` del arcoíris (0 a 15). Se pueden cambiar desde scripts. */
+	public static var rainbowColors:Array<Array<Int>> = [for (i in 0...RAINBOW_COLORS) makeRainbow(i)];
+
+	static function makeRainbow(index:Int):Array<Int>
+	{
+		var hue:Float = index * 360 / RAINBOW_COLORS;
+		return [hsv(hue, 0.8, 1), 0xFFFFFFFF, hsv(hue, 0.9, 0.35)];
+	}
+
+	/** Un color ARGB a partir de tono (0-360), saturación y brillo (0-1). */
+	public static function hsv(hue:Float, saturation:Float, value:Float):Int
+	{
+		var h:Float = ((hue % 360) + 360) % 360 / 60;
+		var c:Float = value * saturation;
+		var x:Float = c * (1 - Math.abs(h % 2 - 1));
+		var m:Float = value - c;
+		var r:Float = 0, g:Float = 0, b:Float = 0;
+		if (h < 1) { r = c; g = x; }
+		else if (h < 2) { r = x; g = c; }
+		else if (h < 3) { g = c; b = x; }
+		else if (h < 4) { g = x; b = c; }
+		else if (h < 5) { r = x; b = c; }
+		else { r = c; b = x; }
+		inline function byte(v:Float):Int return Std.int(Math.max(0, Math.min(255, Math.round((v + m) * 255))));
+		return 0xFF000000 | (byte(r) << 16) | (byte(g) << 8) | byte(b);
 	}
 
 	/** Lee el valor de la opción ("7K"); devuelve null si es "Chart" o no se entiende. */
