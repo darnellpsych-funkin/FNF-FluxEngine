@@ -23,6 +23,7 @@ using StringTools;
  *                   `cast`... (lo de RuleScript y SScript) (define FLUXSCRIPT_ALLOWED)
  *   .tscript     -> TScript de Tobias Glasmachers, hecho en Haxe (define TSCRIPT_ALLOWED)
  *   .tss         -> TScript clásico, el lenguaje tipo C de Kevery, hecho en Haxe (define TSCRIPT_ALLOWED)
+ *   .fss         -> FScript, el lenguaje tipo F# de Magnus Opera, hecho en Haxe (define FSCRIPT_ALLOWED)
  *
  * Versiones globales: la misma extensión con una "g" al final (.hxsg, .luaug, .ssg,
  * .fluxg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X y .luag para Lua. Corren
@@ -38,6 +39,7 @@ class FluxScriptHandler
 	public static var SS_EXTENSIONS(default, null):Array<String> = ['.ss'];
 	public static var FLUX_EXTENSIONS(default, null):Array<String> = ['.flux', '.fluxx'];
 	public static var TSCRIPT_EXTENSIONS(default, null):Array<String> = ['.tscript', '.tss'];
+	public static var FSCRIPT_EXTENSIONS(default, null):Array<String> = ['.fss'];
 	/** Lua global (FluxLuaGlobal) */
 	public static var LUA_GLOBAL_EXTENSION(default, null):String = '.luag';
 
@@ -55,7 +57,22 @@ class FluxScriptHandler
 		#if SSCRIPT_ALLOWED exts = exts.concat(SS_EXTENSIONS); #end
 		#if FLUXSCRIPT_ALLOWED exts = exts.concat(FLUX_EXTENSIONS); #end
 		#if TSCRIPT_ALLOWED exts = exts.concat(TSCRIPT_EXTENSIONS); #end
+		#if FSCRIPT_ALLOWED exts = exts.concat(FSCRIPT_EXTENSIONS); #end
 		return exts;
+	}
+
+	/**
+	 * La extensión de un archivo de script, o null. Gana la más larga: "x.tss" y "x.fss"
+	 * también terminan en ".ss" (SScript), pero son TScript clásico y FScript.
+	 */
+	public static function extensionOf(file:String):String
+	{
+		if (file == null) return null;
+		var lower = file.toLowerCase();
+		var best:String = null;
+		for (ext in getExtensions())
+			if (lower.endsWith(ext) && (best == null || ext.length > best.length)) best = ext;
+		return best;
 	}
 
 	/** La versión global de una extensión: con una "g" al final (.hxsg, .luaug...), o .fluxgx para .fluxx */
@@ -102,9 +119,13 @@ class FluxScriptHandler
 		}
 		#end
 
+		// la más larga: ".tssg" y ".fssg" también terminan en ".ssg"
+		var best:String = null;
 		for (ext in getExtensions())
-			if (lower.endsWith(globalExtensionOf(ext)))
-				return createFromCode(path, ext, File.getContent(path), modFolder);
+			if (lower.endsWith(globalExtensionOf(ext)) && (best == null || globalExtensionOf(ext).length > globalExtensionOf(best).length))
+				best = ext;
+		if (best != null)
+			return createFromCode(path, best, File.getContent(path), modFolder);
 		return null;
 	}
 
@@ -189,47 +210,53 @@ class FluxScriptHandler
 	public static function createFromCode(origin:String, extOrPath:String, code:String, ?modFolder:String, ?extraVars:Map<String, Dynamic>):FluxScript
 	{
 		init();
-		var lower = extOrPath.toLowerCase();
+		// la extensión exacta (la más larga), para que ".tss" o ".fss" no se tomen como ".ss"
+		var matched:String = extensionOf(extOrPath);
 		var script:FluxScript = null;
 
 		#if NXSCRIPT_ALLOWED
 		for (ext in NX_EXTENSIONS)
-			if (lower.endsWith(ext)) script = new FluxNXScript(origin, code);
+			if (matched == ext) script = new FluxNXScript(origin, code);
 		#end
 		#if RULESCRIPT_ALLOWED
 		if (script == null)
 			for (ext in RULE_EXTENSIONS)
-				if (lower.endsWith(ext)) script = new FluxRuleScript(origin, code, FlxG.state);
+				if (matched == ext) script = new FluxRuleScript(origin, code, FlxG.state);
 		#end
 		#if HSCRIPT_PLUS_ALLOWED
 		if (script == null)
 			for (ext in HSPLUS_EXTENSIONS)
-				if (lower.endsWith(ext)) script = new FluxHScriptPlus(origin, code);
+				if (matched == ext) script = new FluxHScriptPlus(origin, code);
 		#end
 		#if HSCRIPT_IMPROVED_ALLOWED
 		if (script == null)
 			for (ext in HXS_EXTENSIONS)
-				if (lower.endsWith(ext)) script = new FluxHScriptImproved(origin, code, FlxG.state);
+				if (matched == ext) script = new FluxHScriptImproved(origin, code, FlxG.state);
 		#end
 		#if LUAU_ALLOWED
 		if (script == null)
 			for (ext in LUAU_EXTENSIONS)
-				if (lower.endsWith(ext)) script = new FluxLuau(origin, code);
+				if (matched == ext) script = new FluxLuau(origin, code);
 		#end
 		#if SSCRIPT_ALLOWED
 		if (script == null)
 			for (ext in SS_EXTENSIONS)
-				if (lower.endsWith(ext)) script = new FluxSScript(origin, code, FlxG.state);
+				if (matched == ext) script = new FluxSScript(origin, code, FlxG.state);
 		#end
 		#if FLUXSCRIPT_ALLOWED
 		if (script == null)
 			for (ext in FLUX_EXTENSIONS)
-				if (lower.endsWith(ext)) script = new FluxScriptLang(origin, code, FlxG.state, null, ext == '.fluxx');
+				if (matched == ext) script = new FluxScriptLang(origin, code, FlxG.state, null, ext == '.fluxx');
 		#end
 		#if TSCRIPT_ALLOWED
 		if (script == null)
 			for (ext in TSCRIPT_EXTENSIONS)
-				if (lower.endsWith(ext)) script = ext == '.tss' ? new FluxTsClassic(origin, code, FlxG.state) : new FluxTScript(origin, code, FlxG.state);
+				if (matched == ext) script = ext == '.tss' ? new FluxTsClassic(origin, code, FlxG.state) : new FluxTScript(origin, code, FlxG.state);
+		#end
+		#if FSCRIPT_ALLOWED
+		if (script == null)
+			for (ext in FSCRIPT_EXTENSIONS)
+				if (matched == ext) script = new FluxFScript(origin, code, FlxG.state);
 		#end
 
 		if (script == null) return null;

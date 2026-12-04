@@ -1,6 +1,7 @@
 package flux.langs.tscript;
 
 import flux.langs.LangError;
+import flux.langs.LangText;
 
 enum TsToken
 {
@@ -38,7 +39,7 @@ class TsLexer
 
 	public function new(code:String, ?file:String)
 	{
-		this.code = code;
+		this.code = LangText.stripBom(code);
 		this.file = file;
 		read();
 	}
