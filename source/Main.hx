@@ -204,6 +204,10 @@ class Main extends Sprite
 		#if CRASH_HANDLER
 		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);
 		#end
+		#if (cpp && HXCPP_DEBUGGER)
+		// Flux Engine: en las versiones debug (-debug) un error solo decía "Uncatchable Throw", sin el archivo ni la línea
+		untyped __global__.__hxcpp_set_critical_error_handler(onDebugCrash);
+		#end
 
 		#if DISCORD_ALLOWED
 		DiscordClient.prepare();
@@ -229,6 +233,41 @@ class Main extends Sprite
 			sprite.__cacheBitmapData = null;
 		}
 	}
+
+	#if (cpp && HXCPP_DEBUGGER)
+	/**
+	 * Flux Engine: el aviso de error de las versiones debug. hxcpp lo llama en el momento del error
+	 * (antes de su cartel "Critical Error"), así que la pila todavía dice dónde pasó. También se guarda en crash/.
+	 */
+	static function onDebugCrash(message:Dynamic):Void
+	{
+		var errMsg:String = '';
+		for (item in haxe.CallStack.callStack())
+		{
+			switch (item)
+			{
+				case FilePos(Method(_, 'onDebugCrash'), _, _, _):
+				case FilePos(_, file, line, _):
+					errMsg += file + ' (line ' + line + ')\n';
+				default:
+			}
+		}
+		errMsg += '\nUncaught Error: ' + message;
+
+		var path:String = './crash/FluxEngine_debug_' + Date.now().toString().replace(' ', '_').replace(':', "'") + '.txt';
+		try
+		{
+			if (!sys.FileSystem.exists('./crash/'))
+				sys.FileSystem.createDirectory('./crash/');
+			sys.io.File.saveContent(path, errMsg + '\n');
+			errMsg += '\n\nCrash dump saved in ' + Path.normalize(path);
+		}
+		catch (e:Dynamic) {}
+
+		Sys.println(errMsg);
+		Application.current.window.alert(errMsg, 'Error!');
+	}
+	#end
 
 	// Code was entirely made by sqirra-rng for their fnf engine named "Izzy Engine", big props to them!!!
 	// very cool person for real they don't get enough credit for their work
