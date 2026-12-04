@@ -2,6 +2,8 @@
 
 Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas), **modcharts** (FunkinModchart) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
 
+**F11** pone o saca la pantalla completa en cualquier menú o canción, y el juego la recuerda para la próxima vez.
+
 ## Scripting de Flux Engine
 
 | Lenguaje | Extensión | Librería |
