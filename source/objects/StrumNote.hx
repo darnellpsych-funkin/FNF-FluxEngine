@@ -110,10 +110,13 @@ class StrumNote extends FlxSprite
 		else
 		{
 			frames = Paths.getSparrowAtlas(texture);
-			animation.addByPrefix('green', 'arrowUP');
-			animation.addByPrefix('blue', 'arrowDOWN');
-			animation.addByPrefix('purple', 'arrowLEFT');
-			animation.addByPrefix('red', 'arrowRIGHT');
+			if (!flux.keys.FluxKeys.isCircle(this)) // Flux Engine: multi-keys, el círculo no tiene estas flechas (en debug salía un aviso por cada una)
+			{
+				animation.addByPrefix('green', 'arrowUP');
+				animation.addByPrefix('blue', 'arrowDOWN');
+				animation.addByPrefix('purple', 'arrowLEFT');
+				animation.addByPrefix('red', 'arrowRIGHT');
+			}
 
 			antialiasing = ClientPrefs.data.antialiasing;
 			flux.keys.FluxKeys.fitSize(this, 0.7); // Flux Engine: multi-keys (en 4K es setGraphicSize(Std.int(width * 0.7)))
