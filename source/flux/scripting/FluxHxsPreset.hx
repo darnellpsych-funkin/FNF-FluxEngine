@@ -119,6 +119,10 @@ class FluxHxsPreset
 		script.set('startModchart', flux.modchart.FluxModchart.start); // devuelve el modchart.Manager de la canción
 		script.set('ModchartConfig', modchart.Config);
 		#end
+		#if FLUXMODCHART_ALLOWED
+		// ---------- Modcharting Tools (FluxModChart) ----------
+		modcharting.ModchartFuncs.loadHScriptFunctions(script); // startMod, setMod, setModValue, easeModValue, PlayfieldRenderer...
+		#end
 
 		// ---------- Haxe ----------
 		script.set('Reflect', Reflect);

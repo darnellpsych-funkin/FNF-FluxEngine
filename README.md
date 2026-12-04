@@ -1,6 +1,6 @@
 # Flux Engine
 
-Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas), **modcharts** (FunkinModchart) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
+Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas), **modcharts** (FunkinModchart y los de Modcharting Tools con FluxModChart) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
 
 **F11** pone o saca la pantalla completa en cualquier menú o canción, y el juego la recuerda para la próxima vez.
 
@@ -400,7 +400,7 @@ Usa el modchart en `onCreatePost` (o en `onCountdownStarted` si la canción empi
 | `modchartCallback(beat, 'función', ?campo)` | Llama una función de tu script en ese beat (recibe el beat) |
 | `modchartRepeater(beat, duración, 'función', ?campo)` | Llama esa función en cada frame durante la duración |
 | `aliasModifier(nombre, otroNombre, ?campo)` | Le pone otro nombre a un valor |
-| `addPlayfield()` | Agrega otro grupo de flechas (devuelve su número). Los modificadores agregados antes no pasan al nuevo |
+| `addPlayfield()` | Agrega otro grupo de flechas (devuelve su número). Los modificadores agregados antes no pasan al nuevo. Con `x, y, z` es el de Modcharting Tools (ver abajo) |
 | `setModchartConfig(opción, valor)` | Cambia una opción de `modchart.Config` (por ejemplo `'RENDER_ARROW_PATHS'`) |
 
 `jugador`: `0` es el oponente, `1` el jugador y `-1` (o nada) los dos. `campo`: el grupo de flechas, `-1` (o nada) es todos.
@@ -416,6 +416,29 @@ function onCreatePost() {
 ```
 
 Las opciones de `modchart.Config` (en los `.hxs` también como `ModchartConfig`) son globales: si cambias una, vuelve a ponerla como estaba en `onDestroy`. Para desactivar los modcharts, comenta `MODCHARTS_ALLOWED` en `Project.xml`.
+
+### Modcharts de Modcharting Tools (FluxModChart)
+
+Flux también juega los modcharts hechos con [Modcharting Tools](https://github.com/TheZoroForce240/FNF-Modcharting-Tools) (el de los mods de Psych 0.6.3 y 0.7) gracias a [FluxModChart](https://github.com/darnellpsych-funkin/FluxModChart), el add-on de modcharts de Flux (incluido en `source/flux/vendor/fluxmodchart`). Hace las mismas cuentas que Modcharting Tools y FunkinModchart dibuja las flechas y las notas con esas posiciones (las notas largas, curvas). No hay que cambiar nada del mod:
+
+- **`modchart.json`** en `data/<canción>/` (o `modchart-<dificultad>.json`): se carga solo, con sus modificadores, eventos `set`/`ease` (y sus repeticiones), playfields y los modificadores propios de `customMods/*.hx`.
+- **Lua**: `startMod`, `setMod`, `setSubMod`, `setModTargetLane`, `setModPlayfield`, `addPlayfield(x, y, z)`, `removePlayfield`, `set`, `ease`, `tweenModifier`, `tweenModifierSubValue`, `setModEaseFunc` y la función `onModifierComplete(tag)`. Extras de Flux: `getMod(nombre)`, `getSubMod(nombre, sub)` y `setModchartingToolsVersion(versión)`.
+- **HScript y los otros lenguajes**: lo mismo, con `set` y `ease` llamados `setModValue` y `easeModValue` (como en Psych 0.7), las clases (`PlayfieldRenderer`, `Modifier`, `NotePositionData`...) y `game.playfieldRenderer.modifiers.get('nombre').noteMath = function(...)`.
+- **Más de 240 modificadores**: los de Modcharting Tools y los de los forks de EdwhakKB y Glowsoony. Como algunos forks cambiaron las cuentas, `setModchartingToolsVersion('original')` (Modcharting Tools 1.0.1, Psych 0.6.3), `'edwhak'` (la de siempre, Psych 0.7) o `'glow'` (el de Glowsoony) elige cuáles usar; también `"mtVersion"` en el json.
+
+```lua
+function onCreatePost()
+	startMod('reverse', 'ReverseModifier', '', -1)
+	startMod('drunk', 'DrunkXModifier', 'player', -1)
+	ease(16, 2, 'expoOut', [[
+		1, reverse,
+		1.5, drunk,
+		4, drunk:speed
+	]])
+end
+```
+
+Ejemplo completo: [`docs/flux-examples/modcharting-tools/`](docs/flux-examples/modcharting-tools) (un `modchart.json`, un modificador propio y lo mismo en Lua). Todos los detalles en el [README de FluxModChart](https://github.com/darnellpsych-funkin/FluxModChart). Para desactivarlo, comenta `FLUXMODCHART_ALLOWED` en `Project.xml`.
 
 ## Charts de otros juegos (Moonchart)
 
@@ -568,7 +591,7 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 | funkin.vis | git `22b1ce0` | El visualizador de audio del juego base |
 | grig.audio | git `cbf91e2` | Lo usa funkin.vis |
 
-Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, hscript-improved, hscript-plus, FunkinModchart, Moonchart y el transpilador de ZS. TScript, TScript clásico, FScript y EScript están hechos en Haxe dentro de Flux (`source/flux/langs/`).
+Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart y el transpilador de ZS. TScript, TScript clásico, FScript y EScript están hechos en Haxe dentro de Flux (`source/flux/langs/`).
 
 Si aparece "Could not load lime.ndll" o "Library lime is not installed", falta el paso 1: se estaban usando las librerías de otro engine (por ejemplo el Lime de Git de V-Slice, que no trae `lime.ndll`). Si compilas a mano en tu carpeta de librerías de siempre, usa `haxelib set hscript 2.6.0` (RuleScript 0.2.0 no compila con hscript 2.7 o más nuevo).
 
@@ -580,7 +603,7 @@ Luau se compila junto con el juego desde `source/flux/vendor/luau` (necesita C++
 
 Ejemplos: [`docs/flux-examples/`](docs/flux-examples). Para desactivar un lenguaje, comenta `NXSCRIPT_ALLOWED`, `RULESCRIPT_ALLOWED`, `HSCRIPT_PLUS_ALLOWED`, `HSCRIPT_IMPROVED_ALLOWED`, `LUAU_ALLOWED`, `SSCRIPT_ALLOWED`, `TSCRIPT_ALLOWED` (los dos TScript) o `FSCRIPT_ALLOWED` en `Project.xml`. Para desactivar los `.luag`, comenta `LUA_GLOBAL_ALLOWED`.
 
-Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript, TScript clásico, FScript y EScript), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts) y `source/flux/moonchart/` (charts de otros juegos).
+Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript, TScript clásico, FScript y EScript), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts), `source/flux/vendor/fluxmodchart/` (FluxModChart, copia de su repo) y `source/flux/moonchart/` (charts de otros juegos).
 
 ---
 
@@ -631,6 +654,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * Kevery - TScript clásico, el TScriptVM y TSCompiler (Flux trae un intérprete hecho en Haxe que sigue su compilador y sus demos).
 * Magnus Opera (FScriptLang) - FScript (Flux trae un intérprete hecho en Haxe que sigue su parser, su evaluador y su documentación).
 * Claudius Jähn (y Benjamin Eikel) - EScript (MIT; Flux trae su parser, compilador y máquina rehechos en Haxe, siguiendo EScript 0.7.2).
+* TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; FluxModChart trae sus modificadores).
 
 ***
 
