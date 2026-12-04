@@ -24,6 +24,7 @@ using StringTools;
  *   .tscript     -> TScript de Tobias Glasmachers, hecho en Haxe (define TSCRIPT_ALLOWED)
  *   .tss         -> TScript clásico, el lenguaje tipo C de Kevery, hecho en Haxe (define TSCRIPT_ALLOWED)
  *   .fss         -> FScript, el lenguaje tipo F# de Magnus Opera, hecho en Haxe (define FSCRIPT_ALLOWED)
+ *   .escript     -> EScript de Claudius Jähn, hecho en Haxe (define ESCRIPT_ALLOWED)
  *
  * Versiones globales: la misma extensión con una "g" al final (.hxsg, .luaug, .ssg,
  * .fluxg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X y .luag para Lua. Corren
@@ -40,6 +41,7 @@ class FluxScriptHandler
 	public static var FLUX_EXTENSIONS(default, null):Array<String> = ['.flux', '.fluxx'];
 	public static var TSCRIPT_EXTENSIONS(default, null):Array<String> = ['.tscript', '.tss'];
 	public static var FSCRIPT_EXTENSIONS(default, null):Array<String> = ['.fss'];
+	public static var ESCRIPT_EXTENSIONS(default, null):Array<String> = ['.escript'];
 	/** Lua global (FluxLuaGlobal) */
 	public static var LUA_GLOBAL_EXTENSION(default, null):String = '.luag';
 
@@ -58,6 +60,7 @@ class FluxScriptHandler
 		#if FLUXSCRIPT_ALLOWED exts = exts.concat(FLUX_EXTENSIONS); #end
 		#if TSCRIPT_ALLOWED exts = exts.concat(TSCRIPT_EXTENSIONS); #end
 		#if FSCRIPT_ALLOWED exts = exts.concat(FSCRIPT_EXTENSIONS); #end
+		#if ESCRIPT_ALLOWED exts = exts.concat(ESCRIPT_EXTENSIONS); #end
 		return exts;
 	}
 
@@ -257,6 +260,11 @@ class FluxScriptHandler
 		if (script == null)
 			for (ext in FSCRIPT_EXTENSIONS)
 				if (matched == ext) script = new FluxFScript(origin, code, FlxG.state);
+		#end
+		#if ESCRIPT_ALLOWED
+		if (script == null)
+			for (ext in ESCRIPT_EXTENSIONS)
+				if (matched == ext) script = new FluxEScript(origin, code, FlxG.state);
 		#end
 
 		if (script == null) return null;
