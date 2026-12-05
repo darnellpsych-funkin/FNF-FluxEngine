@@ -771,7 +771,7 @@ class VSFunkinMemory
 		var path:String = VSAssets.contentPath(key);
 		if (path.startsWith('sounds/'))
 			path = path.substr('sounds/'.length);
-		for (ext in ['.ogg', '.mp3', '.wav'])
+		for (ext in ['.ogg', '.mp3', '.wav', '.flac', '.m4a', '.mp4'])
 			if (path.endsWith(ext))
 				path = path.substr(0, path.length - ext.length);
 		return path;
@@ -946,7 +946,7 @@ class VSAssets
 	{
 		var file:String = findFile(path);
 		if (file != null)
-			return openfl.media.Sound.fromFile(file);
+			return #if FLUX_AUDIO flux.audio.FluxAudio.load(file) #else openfl.media.Sound.fromFile(file) #end;
 		return (path != null && openfl.utils.Assets.exists(path, SOUND)) ? openfl.utils.Assets.getSound(path) : null;
 	}
 
@@ -954,7 +954,7 @@ class VSAssets
 	{
 		var file:String = findFile(path);
 		if (file != null)
-			return openfl.media.Sound.fromFile(file);
+			return #if FLUX_AUDIO flux.audio.FluxAudio.load(file) #else openfl.media.Sound.fromFile(file) #end;
 		return (path != null && openfl.utils.Assets.exists(path, MUSIC)) ? openfl.utils.Assets.getMusic(path) : null;
 	}
 
@@ -1018,7 +1018,7 @@ class VSAssets
 		{
 			case TEXT: ['json', 'txt', 'xml', 'frag', 'vert', 'hx', 'hxc', 'hxs', 'lua', 'csv', 'yaml', 'srt'];
 			case IMAGE: ['png', 'jpg', 'jpeg', 'bmp'];
-			case SOUND | MUSIC: ['ogg', 'wav', 'mp3'];
+			case SOUND | MUSIC: #if FLUX_AUDIO [Paths.SOUND_EXT].concat(flux.audio.FluxAudio.EXTENSIONS) #else ['ogg', 'wav', 'mp3'] #end;
 			case FONT: ['ttf', 'otf'];
 			default: null;
 		}

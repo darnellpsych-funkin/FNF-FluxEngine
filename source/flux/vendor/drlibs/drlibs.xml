@@ -1,0 +1,27 @@
+<xml>
+	<!--
+		dr_mp3, dr_flac y dr_wav (dr_libs de David Reid, dominio público o MIT-0: ver LICENSE)
+		compilados dentro del juego para el audio .mp3, .flac y .wav de los mods.
+		Lo incluye flux.audio.FluxAudio con @:buildXml (ver flux/audio/AudioBuild.hx).
+		Es C, así que va en su propio grupo de archivos.
+	-->
+	<files id="flux_drlibs" dir="${FLUX_DRLIBS_PATH}">
+		<compilerflag value="-I${FLUX_DRLIBS_PATH}" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" unless="mingw" />
+		<file name="flux_audio.c">
+			<depend name="${FLUX_DRLIBS_PATH}flux_audio.h" />
+			<depend name="${FLUX_DRLIBS_PATH}dr_mp3.h" />
+			<depend name="${FLUX_DRLIBS_PATH}dr_flac.h" />
+			<depend name="${FLUX_DRLIBS_PATH}dr_wav.h" />
+		</file>
+	</files>
+
+	<!-- El código de hxcpp solo ve flux_audio.h -->
+	<files id="haxe">
+		<compilerflag value="-I${FLUX_DRLIBS_PATH}" />
+	</files>
+
+	<target id="haxe">
+		<files id="flux_drlibs" />
+	</target>
+</xml>

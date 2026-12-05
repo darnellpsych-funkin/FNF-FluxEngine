@@ -455,6 +455,11 @@ class FluxMoonchart
 	static function loadSound(path:String):Sound
 	{
 		if (path == null) return null;
+		#if FLUX_AUDIO
+		// .mp3 (como los de osu!), .wav, .flac o .mp4: Flux los lee todos; si no está, el mismo nombre en otro formato
+		path = flux.audio.FluxAudio.findFile(path);
+		if (path == null) return null;
+		#else
 		var ext:String = Path.extension(path).toLowerCase();
 		if (ext != 'ogg' && ext != 'wav')
 		{
@@ -472,9 +477,10 @@ class FluxMoonchart
 			path = ogg;
 		}
 		if (!FileSystem.exists(path)) return null;
+		#end
 
 		if (!Paths.currentTrackedSounds.exists(path))
-			Paths.currentTrackedSounds.set(path, Sound.fromFile(path));
+			Paths.currentTrackedSounds.set(path, #if FLUX_AUDIO flux.audio.FluxAudio.load(path) #else Sound.fromFile(path) #end);
 		Paths.localTrackedAssets.push(path);
 		return Paths.currentTrackedSounds.get(path);
 	}
