@@ -216,6 +216,7 @@ class PlayState extends MusicBeatState
 	public var camZooming:Bool = false;
 	public var camZoomingMult:Float = 1;
 	public var camZoomingDecay:Float = 1;
+	public var camZoomingFrequency:Float = 0; // Flux Engine: el "bop" de la cámara cada tantos beats (0 = en cada sección, como Psych; lo usan P-Slice y V-Slice)
 	private var curSong:String = "";
 
 	public var gfSpeed:Int = 1;
@@ -268,6 +269,7 @@ class PlayState extends MusicBeatState
 	public static var deathCounter:Int = 0;
 
 	public var defaultCamZoom:Float = 1.05;
+	public var defaultStageZoom:Float = 1.05; // Flux Engine: el zoom del escenario (como en P-Slice)
 
 	// how big to stretch the pixel art assets
 	public static var daPixelZoom:Float = 6;
@@ -410,6 +412,7 @@ class PlayState extends MusicBeatState
 		}
 		#end
 		defaultCamZoom = stageData.defaultZoom;
+		defaultStageZoom = defaultCamZoom; // Flux Engine: para "Zoom Camera" de P-Slice
 
 		stageUI = "normal";
 		if (stageData.stageUI != null && stageData.stageUI.trim().length > 0)
@@ -458,6 +461,7 @@ class PlayState extends MusicBeatState
 			case 'phillyStreets': new PhillyStreets(); 	//Weekend 1 - Darnell, Lit Up, 2Hot
 			case 'phillyBlazin': new PhillyBlazin();	//Weekend 1 - Blazin
 		}
+		#if FLUX_PSLICE flux.pslice.PicoCapableStage.addToBaseStage(curStage); #end // Flux Engine: Nene con su ABot, como en P-Slice
 		if(isPixelStage) introSoundsSuffix = '-pixel';
 
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED || FLUX_SCRIPTS_ALLOWED)
@@ -2528,6 +2532,7 @@ class PlayState extends MusicBeatState
 		}
 
 		#if FLUX_VSLICE flux.vslice.FluxVSliceEvents.trigger(this, eventName, value1, value2); #end
+		#if FLUX_PSLICE flux.pslice.PSliceEvents.trigger(this, eventName, value1, value2, flValue1, flValue2); #end // Flux Engine: eventos de P-Slice (Zoom Camera, Target Camera...)
 		#if FLUX_CODENAME flux.codename.CodenameEvents.trigger(this, eventName, value1, value2); #end // eventos de Codename (Camera Zoom, Camera Flash...) // eventos de V-Slice (ZoomCamera, SetCameraBop, SetHealthIcon, SetTargetBopSpeed)
 		stagesFunc(function(stage:BaseStage) stage.eventCalled(eventName, value1, value2, flValue1, flValue2, strumTime));
 		callOnScripts('onEvent', [eventName, value1, value2, strumTime]);
@@ -2692,12 +2697,13 @@ class PlayState extends MusicBeatState
 
 				if (storyPlaylist.length <= 0)
 				{
+					#if FLUX_PSLICE var stickers:Bool = flux.pslice.FluxPSlice.stickersToMenu(this); #end // Flux Engine: stickers de P-Slice si el mod los usa
 					Mods.loadTopMod();
-					FlxG.sound.playMusic(Paths.music('freakyMenu'));
+					#if FLUX_PSLICE if (!stickers) #end FlxG.sound.playMusic(Paths.music('freakyMenu'));
 					#if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
 
 					canResync = false;
-					MusicBeatState.switchState(new StoryMenuState());
+					#if FLUX_PSLICE if (!stickers) #end MusicBeatState.switchState(new StoryMenuState());
 
 					// if ()
 					if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay') && !flux.keys.FluxKeys.needsBotplay #if FLUX_VSLICE_SCRIPTS && fluxCampaignValid #end) { // Flux Engine: el botplay de las 1000 teclas tampoco cuenta
@@ -2731,12 +2737,15 @@ class PlayState extends MusicBeatState
 			else
 			{
 				trace('WENT BACK TO FREEPLAY??');
+				#if FLUX_PSLICE var stickers:Bool = flux.pslice.FluxPSlice.stickersToMenu(this); #end // Flux Engine: stickers de P-Slice si el mod los usa
 				Mods.loadTopMod();
 				#if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
 
 				canResync = false;
+				#if FLUX_PSLICE if (!stickers) { #end
 				MusicBeatState.switchState(new FreeplayState());
 				FlxG.sound.playMusic(Paths.music('freakyMenu'));
+				#if FLUX_PSLICE } #end
 				changedDifficulty = false;
 			}
 			transitioning = true;
@@ -3502,6 +3511,7 @@ class PlayState extends MusicBeatState
 		iconP2.updateHitbox();
 
 		characterBopper(curBeat);
+		if (camZoomingFrequency > 0 && curBeat % camZoomingFrequency == 0) cameraBop(); // Flux Engine: el "bop" cada tantos beats (P-Slice y V-Slice)
 
 		super.beatHit();
 		lastBeatHit = curBeat;
@@ -3509,6 +3519,16 @@ class PlayState extends MusicBeatState
 		setOnScripts('curBeat', curBeat);
 		callOnScripts('onBeatHit');
 		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onBeatHit(this, curBeat, curStep); #end
+	}
+
+	/** Flux Engine: el "bop" de la cámara (lo que hacía sectionHit; con camZoomingFrequency, cada tantos beats) */
+	public function cameraBop():Void
+	{
+		if (camZooming && FlxG.camera.zoom < 1.35 && ClientPrefs.data.camZooms #if FLUX_DAVE_SCRIPTS && !flux.dave.DaveAdapter.handlesZoomBop(this) #end) // Flux Engine: o el de Dave (game.camGameZoom)
+		{
+			FlxG.camera.zoom += 0.015 * camZoomingMult;
+			camHUD.zoom += 0.03 * camZoomingMult;
+		}
 	}
 
 	public function characterBopper(beat:Int):Void
@@ -3535,11 +3555,7 @@ class PlayState extends MusicBeatState
 			if (generatedMusic && !endingSong && !isCameraOnForcedPos)
 				moveCameraSection();
 
-			if (camZooming && FlxG.camera.zoom < 1.35 && ClientPrefs.data.camZooms #if FLUX_DAVE_SCRIPTS && !flux.dave.DaveAdapter.handlesZoomBop(this) #end) // Flux Engine: o el de Dave (game.camGameZoom)
-			{
-				FlxG.camera.zoom += 0.015 * camZoomingMult;
-				camHUD.zoom += 0.03 * camZoomingMult;
-			}
+			if (camZoomingFrequency <= 0) cameraBop(); // Flux Engine: el "bop" de Psych (en cada sección), ahora en cameraBop()
 
 			if (SONG.notes[curSection].changeBPM)
 			{

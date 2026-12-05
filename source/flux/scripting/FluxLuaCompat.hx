@@ -17,10 +17,15 @@ class FluxLuaCompat
 	/** Opciones de ClientPrefs de Psych 0.6 con otro nombre en ClientPrefs.data. */
 	static final RENAMED:Map<String, String> = ['globalAntialiasing' => 'antialiasing'];
 
+	/** Clases de otros engines con su equivalente en Flux (`mikolka.vslice.StickerSubState` de P-Slice...). */
+	public static var aliases:Map<String, Dynamic> = new Map();
+
 	/** `Type.resolveClass`, y si no existe, el nombre de Psych 0.6 ("ClientPrefs" es backend.ClientPrefs). */
 	public static function resolveClass(name:String):Class<Dynamic>
 	{
 		var cls:Class<Dynamic> = Type.resolveClass(name);
+		if (cls == null && name != null && aliases.exists(name))
+			return aliases.get(name);
 		if (cls != null || name == null || name.indexOf('.') != -1)
 			return cls;
 		for (pack in PACKAGES)

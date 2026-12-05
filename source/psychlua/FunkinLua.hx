@@ -1575,6 +1575,7 @@ class FunkinLua {
 		HScript.implement(this);
 		#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxLuaFunctions.implement(this); #end // Flux Engine: Lua usa RuleScript/NXScript/hscript-plus
 		#if MODCHARTS_ALLOWED flux.modchart.FluxModchart.implement(this); #end // Flux Engine: modcharts (FunkinModchart)
+		#if FLUX_PSLICE flux.pslice.FluxPSlice.implement(this); #end // Flux Engine: API de Lua de P-Slice (versionPS, changeTransStickers...)
 		#if FLUXMODCHART_ALLOWED modcharting.ModchartFuncs.loadLuaFunctions(this); #end // Flux Engine: funciones de Modcharting Tools (FluxModChart)
 		#if flxanimate FlxAnimateFunctions.implement(this); #end
 		ReflectionFunctions.implement(this);

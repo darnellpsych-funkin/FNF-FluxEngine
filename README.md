@@ -551,6 +551,20 @@ Los mods de fans usan los personajes y escenarios de VsDnB (`bf`, `gf`, `dave`..
 
 Para desactivarlo, comenta `FLUX_DAVE` en `Project.xml` (o `FLUX_DAVE_SCRIPTS` para dejar solo las canciones).
 
+## Mods de P-Slice (fase 1)
+
+Los mods hechos para [P-Slice](https://github.com/Psych-Slice/P-Slice) (el Psych con cosas de V-Slice, de Mikolka9144) que usan su API:
+
+- **Lua**: `versionPS` (la versión de P-Slice que imita Flux, `3.4.2`), `markAsPicoCapable(forzar)`, `changeTransStickers(set, pack)`, `getFreeplayCharacter()` y `setFreeplayCharacter(personaje, delMod)`.
+- **Stickers al salir de la canción** (con la pausa o al terminarla): salen si el mod los pide con `changeTransStickers`, con `setPropertyFromClass('mikolka.vslice.StickerSubState', 'STICKER_SET', ...)` o con un `import mikolka.vslice.StickerSubState;` en HScript, o si el mod trae `images/transitionSwag/`. Si no, la transición es la de siempre. Los sets son como los de P-Slice: `images/transitionSwag/<set>/stickers.json` con las imágenes; Flux trae `stickers-set-1` y `stickers-set-2` y los sonidos de `sounds/stickersounds/`.
+- **Eventos de chart**: `Vslice Scroll Speed`, `Set Camera Bopping`, `Target Camera` y `Zoom Camera`, también en el editor de charts. En Lua están `camZoomingFrequency` (el "bop" cada tantos beats; 0 = en cada sección, como Psych) y `defaultStageZoom`.
+- **Nene con su ABot** (`markAsPicoCapable`): el ABot detrás de Nene (el pixelado en escenarios pixel), Nene saca el cuchillo cuando la vida baja de la mitad y la muerte usa los sonidos de Pico si existen. En los escenarios del juego base sale solo cuando la GF es Nene, como en P-Slice.
+- `data/LoadingScreen.hx` (la pantalla de carga del mod) ya funcionaba igual que en P-Slice.
+
+Falta el Freeplay de V-Slice con el DJ y lo que usa (`metadata.json`, `registry/players`, estilos, álbumes y `registry/cards`): va con el nuevo Freeplay.
+
+Portado de P-Slice (Mikolka9144, licencia Apache 2.0); cada archivo de `source/flux/pslice/` dice de dónde viene y qué cambió. Los stickers y el ABot son imágenes del juego base. Para desactivarlo, comenta `FLUX_PSLICE` en `Project.xml`.
+
 ## Multi-Keys (de 4 a 17 teclas, y hasta 1000)
 
 Cualquier canción se puede jugar con más (o menos) teclas, como en Psych Online. En Freeplay abre **Gameplay Changers** (Ctrl) y en **Multi-Keys** elige con izquierda/derecha:
@@ -708,6 +722,8 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * Magnus Opera (FScriptLang) - FScript (Flux trae un intérprete hecho en Haxe que sigue su parser, su evaluador y su documentación).
 * Claudius Jähn (y Benjamin Eikel) - EScript (MIT; Flux trae su parser, compilador y máquina rehechos en Haxe, siguiendo EScript 0.7.2).
 * TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; FluxModChart trae sus modificadores).
+* [Mikolka9144](https://github.com/Psych-Slice/P-Slice) - P-Slice (Apache 2.0; Flux trae su API de Lua, los stickers, sus eventos y la Nene con ABot, en `source/flux/pslice/`).
+* David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
 
 ***
 

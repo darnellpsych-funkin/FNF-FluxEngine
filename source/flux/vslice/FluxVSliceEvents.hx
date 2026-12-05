@@ -99,7 +99,8 @@ class FluxVSliceEvents
 				if (v == null) return;
 				var rate:Float = v.rate != null ? v.rate : 4;
 				var intensity:Float = v.intensity != null ? v.intensity : 1.015;
-				// Psych hace el "bop" en cada sección; se ajusta la fuerza (rate 0 = sin bop)
+				// el "bop" cada `rate` beats con esa fuerza (rate 0 = sin bop)
+				game.camZoomingFrequency = rate <= 0 ? 0 : rate;
 				game.camZoomingMult = rate <= 0 ? 0 : Math.max(0, (intensity - 1) / 0.015);
 
 			case 'Subtitles':
