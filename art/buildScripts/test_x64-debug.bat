@@ -1,14 +1,26 @@
 @echo off
 color 0a
-cd ../..
+rem la carpeta de Flux, aunque se abra desde otro lado
+cd /d "%~dp0..\.."
 if not exist ".haxelib\" (
 	echo Falta la carpeta de librerias de Flux: primero abre setup\windows.bat
 	echo.
 	pause
 	exit /b 1
 )
+call setup\revisar_librerias.bat debug
+if errorlevel 1 (
+	pause
+	exit /b 1
+)
 echo BUILDING GAME
 haxelib run lime test windows -debug
+if errorlevel 1 (
+	echo.
+	echo No se pudo compilar: revisa el error de arriba.
+	pause
+	exit /b 1
+)
 echo.
 echo done.
 pause
