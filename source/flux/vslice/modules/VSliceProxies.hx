@@ -1394,4 +1394,17 @@ class VSSongDifficulty
 	public function toString():String
 		return 'SongDifficulty(${song.id} $variation $difficulty)';
 }
+/**
+ * PlayState.comboPopUps de V-Slice (displayRating / displayCombo). No hace nada:
+ * Psych ya muestra el rating y el combo cuando se pega la nota.
+ */
+@:keep
+class VSPopUpStuff
+{
+	public function new() {}
+
+	public function displayRating(?rating:String):Void {}
+
+	public function displayCombo(?combo:Int):Void {}
+}
 #end

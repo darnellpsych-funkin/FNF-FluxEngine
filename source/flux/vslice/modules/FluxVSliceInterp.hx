@@ -181,6 +181,13 @@ class FluxVSliceInterp extends FluxRuleScriptInterp
 	override function cnew(cl:String, args:Array<Dynamic>):Dynamic
 	{
 		var type:Dynamic = variables.get(cl);
+		if (type == null)
+		{
+			// una clase de otro .hxc (ej: `new MiMenuSubState(...)`)
+			var scripted:Dynamic = FluxVSliceModules.createScripted(cl, args);
+			if (scripted != null)
+				return scripted;
+		}
 		if (type == null && (cl == 'Map' || cl == 'StringMap'))
 			return new haxe.ds.StringMap<Dynamic>();
 		if (type == VSMissing)

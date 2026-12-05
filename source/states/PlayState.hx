@@ -1137,8 +1137,11 @@ class PlayState extends MusicBeatState
 			if (skipCountdown || startOnTime > 0) skipArrowStartTween = true;
 
 			canPause = true;
-			generateStaticArrows(0);
-			generateStaticArrows(1);
+			if (strumLineNotes.length == 0) // Flux Engine: los módulos de V-Slice ya los tienen (FluxVSliceModules.onCountdownStart)
+			{
+				generateStaticArrows(0);
+				generateStaticArrows(1);
+			}
 			#if FLUXMODCHART_ALLOWED fluxmodchart.FluxModChart.onStrumsCreated(this); #end // Flux Engine: modchart.json de Modcharting Tools
 			for (i in 0...playerStrums.length) {
 				setOnScripts('defaultPlayerStrumX' + i, playerStrums.members[i].x);

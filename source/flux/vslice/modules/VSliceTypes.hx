@@ -18,6 +18,24 @@ class VSliceTypes
 {
 	static var aliases:Map<String, Dynamic>;
 
+	/** Clase de Flux/Psych -> su nombre en V-Slice (para ReflectUtil.getClassNameOf). */
+	static var vsliceNames:Map<String, String>;
+
+	/**
+	 * El nombre que tendría la clase en V-Slice: "substates.PauseSubState" ->
+	 * "funkin.play.PauseSubState" (los mods comparan con esos nombres).
+	 */
+	public static function vsliceClassName(cls:Dynamic):String
+	{
+		if (cls == null)
+			return null;
+		if (aliases == null)
+			init();
+		var name:String = Type.getClassName(cls);
+		var vsliceName:String = vsliceNames.get(name);
+		return vsliceName != null ? vsliceName : name;
+	}
+
 	public static function resolve(path:String):Dynamic
 	{
 		if (aliases == null)
@@ -73,7 +91,21 @@ class VSliceTypes
 	static function init():Void
 	{
 		aliases = new Map<String, Dynamic>();
-		var add = function(names:Array<String>, type:Dynamic) for (name in names) aliases.set(name, type);
+		vsliceNames = new Map<String, String>();
+		var add = function(names:Array<String>, type:Dynamic)
+		{
+			for (name in names)
+			{
+				aliases.set(name, type);
+				if (name.startsWith('funkin.') && Std.isOfType(type, Class))
+				{
+					var className:String = Type.getClassName(type);
+					// solo las de Psych y Flux (las de Flixel se llaman igual en V-Slice)
+					if (className != null && !className.startsWith('funkin.') && !className.startsWith('flixel.') && !vsliceNames.exists(className))
+						vsliceNames.set(className, name);
+				}
+			}
+		}
 
 		// Polymod cambia Reflect por ReflectUtil
 		add(['Reflect', 'funkin.util.ReflectUtil'], VSReflectUtil);
@@ -160,6 +192,10 @@ class VSliceTypes
 		add(['funkin.FunkinMemory'], VSFunkinMemory);
 		add(['funkin.util.FlxTweenUtil'], VSFlxTweenUtil);
 		add(['flixel.util.FlxColor'], VSFlxColor); // un abstract: el script no lo puede usar directo
+		add(['flixel.input.keyboard.FlxKey'], VSFlxKey); // también abstracts
+		add(['flixel.input.FlxInput.FlxInputState', 'flixel.input.FlxInputState'], VSFlxInputState);
+		add(['funkin.input.PreciseInputManager'], VSPreciseInputManager);
+		add(['funkin.graphics.shaders.HSVShader'], flux.vslice.api.VSHSVShader);
 		// tipos de datos que solo se usan en anotaciones (así no avisa que faltan)
 		add([
 			'funkin.data.stage.StageData',
