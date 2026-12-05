@@ -392,9 +392,9 @@ class Paths
 		var xml:String = modsXml(key);
 		if(FileSystem.exists(xml)) xmlExists = true;
 
-		return FlxAtlasFrames.fromSparrow(imageLoaded, (xmlExists ? File.getContent(xml) : getPath(Language.getFileTranslation('images/$key') + '.xml', TEXT, parentFolder)));
+		return FlxAtlasFrames.fromSparrow(imageLoaded, (xmlExists ? File.getContent(xml) : atlasData(getPath(Language.getFileTranslation('images/$key') + '.xml', TEXT, parentFolder))));
 		#else
-		return FlxAtlasFrames.fromSparrow(imageLoaded, getPath(Language.getFileTranslation('images/$key') + '.xml', TEXT, parentFolder));
+		return FlxAtlasFrames.fromSparrow(imageLoaded, atlasData(getPath(Language.getFileTranslation('images/$key') + '.xml', TEXT, parentFolder)));
 		#end
 	}
 
@@ -407,9 +407,9 @@ class Paths
 		var txt:String = modsTxt(key);
 		if(FileSystem.exists(txt)) txtExists = true;
 
-		return FlxAtlasFrames.fromSpriteSheetPacker(imageLoaded, (txtExists ? File.getContent(txt) : getPath(Language.getFileTranslation('images/$key') + '.txt', TEXT, parentFolder)));
+		return FlxAtlasFrames.fromSpriteSheetPacker(imageLoaded, (txtExists ? File.getContent(txt) : atlasData(getPath(Language.getFileTranslation('images/$key') + '.txt', TEXT, parentFolder))));
 		#else
-		return FlxAtlasFrames.fromSpriteSheetPacker(imageLoaded, getPath(Language.getFileTranslation('images/$key') + '.txt', TEXT, parentFolder));
+		return FlxAtlasFrames.fromSpriteSheetPacker(imageLoaded, atlasData(getPath(Language.getFileTranslation('images/$key') + '.txt', TEXT, parentFolder)));
 		#end
 	}
 
@@ -422,10 +422,27 @@ class Paths
 		var json:String = modsImagesJson(key);
 		if(FileSystem.exists(json)) jsonExists = true;
 
-		return FlxAtlasFrames.fromTexturePackerJson(imageLoaded, (jsonExists ? File.getContent(json) : getPath(Language.getFileTranslation('images/$key') + '.json', TEXT, parentFolder)));
+		return FlxAtlasFrames.fromTexturePackerJson(imageLoaded, (jsonExists ? File.getContent(json) : atlasData(getPath(Language.getFileTranslation('images/$key') + '.json', TEXT, parentFolder))));
 		#else
-		return FlxAtlasFrames.fromTexturePackerJson(imageLoaded, getPath(Language.getFileTranslation('images/$key') + '.json', TEXT, parentFolder));
+		return FlxAtlasFrames.fromTexturePackerJson(imageLoaded, atlasData(getPath(Language.getFileTranslation('images/$key') + '.json', TEXT, parentFolder)));
 		#end
+	}
+
+	/**
+	 * Flux Engine: el xml/txt/json de una imagen para Flixel. Flixel lo busca en la lista de assets del juego
+	 * (manifest/default.json): si la compilación trae una lista vieja, un archivo nuevo de assets/ no está ahí
+	 * y Flixel lo leía como texto y se cerraba ("Null Object Reference"). Así se lee de la carpeta, y si no
+	 * existe en ningún lado da null: la imagen queda sin animaciones en vez de cerrar el juego.
+	 */
+	static function atlasData(path:String):String
+	{
+		if (OpenFlAssets.exists(path))
+			return path;
+		#if sys
+		if (FileSystem.exists(path))
+			return File.getContent(path);
+		#end
+		return null;
 	}
 
 	inline static public function formatToSongPath(path:String) {

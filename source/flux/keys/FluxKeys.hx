@@ -270,10 +270,31 @@ class FluxKeys
 
 		var circle:String = null;
 		var folder:String = PlayState.isPixelStage ? 'images/pixelUI/' : 'images/';
-		if (Paths.fileExists('$folder$skin-circle.png', IMAGE)) circle = '$skin-circle'; // la skin trae su propio círculo
-		else if (skin.startsWith(Note.defaultNoteSkin) || skin.startsWith('NOTE_assets')) circle = CIRCLE_SKIN;
+		if (canLoad(folder, '$skin-circle')) circle = '$skin-circle'; // la skin trae su propio círculo
+		else if ((skin.startsWith(Note.defaultNoteSkin) || skin.startsWith('NOTE_assets')) && canLoad(folder, CIRCLE_SKIN)) circle = CIRCLE_SKIN;
 		circleCache.set(key, circle == null ? '' : circle);
 		return circle != null ? circle : skin;
+	}
+
+	/**
+	 * true si la textura de notas se puede cargar entera: el png y el xml (en pixel, el png de las sostenidas).
+	 * Si no, el carril del centro usa la flecha de arriba en vez de quedar sin animaciones.
+	 */
+	static function canLoad(folder:String, skin:String):Bool
+	{
+		if (!fileFound('$folder$skin.png', openfl.utils.AssetType.IMAGE)) return false;
+		return PlayState.isPixelStage ? fileFound('$folder${skin}ENDS.png', openfl.utils.AssetType.IMAGE) : fileFound('$folder$skin.xml', openfl.utils.AssetType.TEXT);
+	}
+
+	/** Paths.fileExists, y también la carpeta del juego (una compilación puede traer un manifest/default.json viejo). */
+	static function fileFound(key:String, type:openfl.utils.AssetType):Bool
+	{
+		if (Paths.fileExists(key, type)) return true;
+		#if sys
+		return FileSystem.exists(Paths.getPath(key, type, null, false));
+		#else
+		return false;
+		#end
 	}
 
 	/** true si el sprite tiene cargada una textura de círculo. */
