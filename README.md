@@ -597,9 +597,11 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 
 Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart y el transpilador de ZS. TScript, TScript clásico, FScript y EScript están hechos en Haxe dentro de Flux (`source/flux/langs/`).
 
-Si aparece "Could not load lime.ndll" o "Library lime is not installed", falta el paso 1: se estaban usando las librerías de otro engine (por ejemplo el Lime de Git de V-Slice, que no trae `lime.ndll`). Si compilas a mano en tu carpeta de librerías de siempre, usa `haxelib set hscript 2.6.0` (RuleScript 0.2.0 no compila con hscript 2.7 o más nuevo).
+Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib list`.
 
-Si aparece `Could not find haxelib "hxcpp-debug-server"`, abriste el script de debug (`build_x64-debug.bat` o `test_x64-debug.bat`) y falta esa librería: abre otra vez `setup\windows.bat` (ahora la instala), o escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib install hxcpp-debug-server`. Para jugar normal alcanza con `build_x64.bat`.
+Si aparece "Could not load lime.ndll", se estaban usando las librerías de otro engine (por ejemplo el Lime de Git de V-Slice, que no trae `lime.ndll`): falta el paso 1. Si compilas a mano en tu carpeta de librerías de siempre, usa `haxelib set hscript 2.6.0` (RuleScript 0.2.0 no compila con hscript 2.7 o más nuevo).
+
+Los scripts de debug (`build_x64-debug.bat` y `test_x64-debug.bat`) también necesitan `hxcpp-debug-server` (la instala el setup). Para jugar normal alcanza con `build_x64.bat`.
 
 Las librerías quedan en la carpeta `.haxelib` dentro de Flux. Si bajas una versión nueva, copia esa carpeta a la carpeta nueva para no instalar todo otra vez.
 
