@@ -47,6 +47,7 @@
 	<define name="FLUX_CODENAME" if="MODS_ALLOWED" /> <!-- mods de Codename Engine: personajes, escenarios y semanas en XML, eventos de los charts -->
 	<define name="FLUX_DAVE" if="MODS_ALLOWED" /> <!-- mods de Dave Engine (VS Dave and Bambi Volume 1): canciones y Freeplay -->
 	<define name="FLUX_DAVE_SCRIPTS" if="FLUX_DAVE FLUX_VSLICE_SCRIPTS" /> <!-- personajes y escenarios de Dave Engine con sus .hxc (usa RuleScript) -->
+	<define name="FLUX_PSLICE" if="MODS_ALLOWED" /> <!-- mods de P-Slice: su API de Lua, stickers, eventos y Nene con ABot (source/flux/pslice) -->
 	<define name="MODCHARTS_ALLOWED" if="desktop" /> <!-- FunkinModchart 1.2.5: modcharts (drunk, tipsy...) desde Lua y los otros lenguajes (source/flux/vendor/funkinmodchart) -->
 	<define name="FLUXMODCHART_ALLOWED" if="MODCHARTS_ALLOWED" /> <!-- FluxModChart: los modcharts de Modcharting Tools (modchart.json, startMod, ease...) encima de FunkinModchart (source/flux/vendor/fluxmodchart) -->
 	<define name="MOONCHART_ALLOWED" if="desktop" /> <!-- Moonchart 0.5.1: jugar charts de osu!mania, StepMania, Quaver y Codename (source/flux/vendor/moonchart) -->

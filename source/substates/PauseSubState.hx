@@ -379,13 +379,16 @@ class PauseSubState extends MusicBeatSubstate
 					PlayState.seenCutscene = false;
 
 					PlayState.instance.canResync = false;
+					#if FLUX_PSLICE var stickers:Bool = flux.pslice.FluxPSlice.stickersToMenu(this); #end // Flux Engine: stickers de P-Slice si el mod los usa
 					Mods.loadTopMod();
+					#if FLUX_PSLICE if (!stickers) { #end
 					if(PlayState.isStoryMode)
 						MusicBeatState.switchState(new StoryMenuState());
 					else 
 						MusicBeatState.switchState(new FreeplayState());
 
 					FlxG.sound.playMusic(Paths.music('freakyMenu'));
+					#if FLUX_PSLICE } #end
 					PlayState.changedDifficulty = false;
 					PlayState.chartingMode = false;
 					FlxG.camera.followLerp = 0;

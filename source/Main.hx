@@ -159,6 +159,7 @@ class Main extends Sprite
 		#end
 		#if FLUX_VSLICE_SCRIPTS
 		flux.vslice.modules.FluxVSliceModules.init(); // módulos .hxc de V-Slice (se cargan al crear el primer estado)
+		#if FLUX_PSLICE flux.pslice.FluxPSlice.init(); #end // Flux Engine: mods de P-Slice (las clases mikolka.* que usan)
 		#end
 		addChild(new FlxGame(game.width, game.height, game.initialState, game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
 
