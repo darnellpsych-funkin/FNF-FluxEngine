@@ -331,7 +331,12 @@ class Paths
 			#end
 		}
 		#end
+		#if FLUX_AUDIO
+		if (OpenFlAssets.exists(getPath(key, type, parentFolder, false))) return true;
+		return flux.audio.FluxAudio.otherExists(key, type, ignoreMods, parentFolder); // Flux Engine: el .ogg puede estar como .mp3, .wav, .flac o .mp4
+		#else
 		return (OpenFlAssets.exists(getPath(key, type, parentFolder, false)));
+		#end
 	}
 
 	static public function getAtlas(key:String, ?parentFolder:String = null, ?allowGPU:Bool = true):FlxAtlasFrames
@@ -456,13 +461,16 @@ class Paths
 	public static function returnSound(key:String, ?path:String, ?modsAllowed:Bool = true, ?beepOnNull:Bool = true)
 	{
 		var file:String = getPath(Language.getFileTranslation(key) + '.$SOUND_EXT', SOUND, path, modsAllowed);
+		#if FLUX_AUDIO
+		file = flux.audio.FluxAudio.resolve(file, Language.getFileTranslation(key), path, modsAllowed); // Flux Engine: también .mp3, .wav, .flac y el audio de los .mp4
+		#end
 
 		//trace('precaching sound: $file');
 		if(!currentTrackedSounds.exists(file))
 		{
 			#if sys
 			if(FileSystem.exists(file))
-				currentTrackedSounds.set(file, Sound.fromFile(file));
+				currentTrackedSounds.set(file, #if FLUX_AUDIO flux.audio.FluxAudio.load(file) #else Sound.fromFile(file) #end); // Flux Engine: lee cualquiera de esos formatos
 			#else
 			if(OpenFlAssets.exists(file, SOUND))
 				currentTrackedSounds.set(file, OpenFlAssets.getSound(file));

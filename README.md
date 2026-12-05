@@ -490,7 +490,7 @@ Cómo agregar una canción:
 
 1. Copia los archivos del chart a `mods/<tu mod>/data/<canción>/`. Para Codename, copia la carpeta de la canción completa a `mods/<tu mod>/songs/<canción>/`.
 2. Agrega la canción a una semana (`weeks/*.json`) con esas dificultades en `"difficulties"`, por ejemplo `"Easy, Hard, Insane"`. Si el chart trae una sola dificultad, sirve para todas. Si falta una, Freeplay muestra cuáles trae el chart.
-3. Audio: Flux usa el que pide el chart (`AudioFilename` de osu!, `AudioFile` de Quaver, `#MUSIC` de StepMania) o `Inst.ogg`. **En PC no se pueden reproducir MP3**: conviértelo a OGG con el mismo nombre (`audio.mp3` → `audio.ogg`). En Codename se usan `song/Inst.ogg` y `song/Voices.ogg`.
+3. Audio: Flux usa el que pide el chart (`AudioFilename` de osu!, `AudioFile` de Quaver, `#MUSIC` de StepMania) o `Inst.ogg`, en `.ogg`, `.mp3`, `.wav`, `.flac` o `.mp4` (ver [Audio y videos](#audio-y-videos-de-los-mods)); si no está, prueba el mismo nombre en los otros formatos. En Codename se usan `song/Inst.ogg` y `song/Voices.ogg`.
 
 - En osu!mania, Quaver y StepMania todas las notas son del jugador (esos juegos no tienen oponente). En Codename, las notas de cada personaje van a su lado y la cámara sigue los eventos `Camera Movement`.
 - Las minas de StepMania y las `Hurt Note` son notas de daño. Los otros tipos de nota de Codename pasan con su nombre: para que hagan algo, crea en `custom_notetypes/` un script con ese nombre.
@@ -586,6 +586,20 @@ La conversión respeta la dirección de cada flecha (una izquierda sigue siendo 
 - **Más de 17 teclas**: los carriles repiten ← ↓ ↑ → (con el círculo ● en el medio si son impares), los colores van en arcoíris de izquierda a derecha (se cambian en `flux.keys.FluxKeysData.rainbowColors`) y cada lado ocupa el mismo ancho, así que con cientos de teclas las flechas miden menos de un píxel. Los charts con `"keyCount"` de hasta 1000 también se juegan tal cual.
 - Los dos lados juegan con la misma cantidad de teclas. El editor de charts sigue siendo de 4K, y los charts de osu!mania y Quaver siguen siendo solo de 4 teclas.
 
+## Audio y videos de los mods
+
+**Audio**: `Inst`, `Voices`, la música (`music/`) y los sonidos (`sounds/`) de un mod pueden ser `.ogg` (como siempre), `.mp3`, `.wav`, `.flac` o el audio de un `.mp4` o un `.m4a`, sin pasarlos a `.ogg`. Por ejemplo, `songs/onslaught/Inst.mp4` con un video bajado de YouTube suena como instrumental.
+
+- Si están el `.ogg` y otro formato, gana el `.ogg`; un archivo de un mod (en el formato que sea) gana al de `assets/`.
+- Sirve para todo lo que carga audio: Psych, Lua (`playSound`, `playMusic`, `precacheSound`...), HScript (`Paths.sound`, `Paths.inst`...), los mods de V-Slice, Codename y Dave, y los charts de Moonchart (los `.mp3` de osu! ya suenan).
+- Los `.wav` pueden ser de 16, 24 o 32 bits (también float); los de más de 2 canales (5.1) se mezclan en estéreo. A los `.mp3` se les quita el silencio que agrega el encoder (si el archivo lo dice, como casi todos) y a los `.mp4` el bloque que VLC no entrega, así que las notas no se corren.
+- Los `.mp3`, `.wav` y `.flac` se leen con [dr_libs](https://github.com/mackron/dr_libs) (David Reid, dominio público o MIT-0; incluido en `source/flux/vendor/drlibs`). Los `.mp4` y `.m4a` con VLC, el mismo de los videos: tardan un poco más en cargar (menos de un segundo por minuto de audio).
+- En `assets/` los `.mp3` no se copian al compilar (son los de la versión web de Psych): ahí usa `.ogg`.
+
+**Videos**: los `.mp4` de `videos/` (`startVideo` en Lua, las cinemáticas de V-Slice...) ahora funcionan siempre; Psych solo los activaba en sus builds oficiales. Usan [hxvlc](https://github.com/MAJigsaw77/hxvlc), que suma unos 115 MB al juego en Windows (la carpeta `plugins`). En las versiones de 32 bits no hay videos ni audio de `.mp4`.
+
+Para desactivarlos, comenta `VIDEOS_ALLOWED` (videos y audio de `.mp4`) o `FLUX_AUDIO` (los formatos nuevos de audio) en `Project.xml`. Código: `source/flux/audio/`.
+
 ## Compilar
 
 Necesitas [Haxe 4.3](https://haxe.org/download).
@@ -622,13 +636,13 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 | nxscript | 0.5.8 | NXScript (`.nx`, `.nxs`) |
 | tjson | 1.4.0 | Leer los JSON de los charts |
 | hxdiscord_rpc | 1.2.4 | Discord |
-| hxvlc | 2.0.1 | Videos |
+| hxvlc | 2.0.1 | Videos y el audio de los `.mp4` |
 | flxanimate | git `768740a` | Los atlas de Adobe Animate |
 | linc_luajit | git `1906c4a` | Lua (`.lua`, `.luag`, `.zs` y LuaSlice) |
 | funkin.vis | git `22b1ce0` | El visualizador de audio del juego base |
 | grig.audio | git `cbf91e2` | Lo usa funkin.vis |
 
-Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, los tipos de Roblox de luau-roblox (Scythe Technology, MIT), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart y el transpilador de ZS. TScript, TScript clásico, FScript y EScript están hechos en Haxe dentro de Flux (`source/flux/langs/`).
+Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart y el transpilador de ZS. TScript, TScript clásico, FScript y EScript están hechos en Haxe dentro de Flux (`source/flux/langs/`).
 
 Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib list`.
 

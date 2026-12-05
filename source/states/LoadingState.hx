@@ -769,13 +769,16 @@ class LoadingState extends MusicBeatState
 	static function preloadSound(key:String, ?path:String, ?modsAllowed:Bool = true, ?beepOnNull:Bool = true):Null<Sound>
 	{
 		var file:String = Paths.getPath(Language.getFileTranslation(key) + '.${Paths.SOUND_EXT}', SOUND, path, modsAllowed);
+		#if FLUX_AUDIO
+		file = flux.audio.FluxAudio.resolve(file, Language.getFileTranslation(key), path, modsAllowed); // Flux Engine: también .mp3, .wav, .flac y el audio de los .mp4
+		#end
 
 		//trace('precaching sound: $file');
 		if(!Paths.currentTrackedSounds.exists(file))
 		{
 			if (#if sys FileSystem.exists(file) || #end OpenFlAssets.exists(file, SOUND))
 			{
-				var sound:Sound = #if sys Sound.fromFile(file) #else OpenFlAssets.getSound(file, false) #end;
+				var sound:Sound = #if sys #if FLUX_AUDIO flux.audio.FluxAudio.load(file) #else Sound.fromFile(file) #end #else OpenFlAssets.getSound(file, false) #end; // Flux Engine: lee cualquiera de esos formatos
 				mutex.acquire();
 				Paths.currentTrackedSounds.set(file, sound);
 				mutex.release();

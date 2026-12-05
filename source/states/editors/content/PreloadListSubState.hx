@@ -153,7 +153,7 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 		{
 			if(!fileDialog.completed) return;
 			
-			fileDialog.open(null, 'Load a .PNG/.OGG File...', [#if !mac new FileFilter('Image/Audio', '*.png;*.ogg') #end], function()
+			fileDialog.open(null, 'Load a .PNG/.OGG File...', [#if !mac new FileFilter('Image/Audio', #if FLUX_AUDIO '*.png;*.ogg;*.mp3;*.wav;*.flac;*.m4a;*.mp4' #else '*.png;*.ogg' #end) #end], function() // Flux Engine: también los otros formatos de audio
 			{
 				var path:Path = new Path(fileDialog.path.replace('\\', '/'));
 	
@@ -164,6 +164,10 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 				{
 					case 'png', 'ogg':
 						addToList(path, false);
+					#if FLUX_AUDIO
+					case 'mp3', 'wav', 'flac', 'm4a', 'mp4': // Flux Engine: audio en otros formatos
+						addToList(path, false);
+					#end
 					default:
 						showOutput('Unsupported Extension: $ext', true);
 				}
