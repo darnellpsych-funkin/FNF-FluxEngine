@@ -1,0 +1,6 @@
+2hot (BF Mix)
+Flux Engine::@flux-engine::Cover de 2hot, BF canta con la voz de Pico una octava más aguda::https://github.com/darnellpsych-funkin/FNF-FluxEngine::31B0D1
+
+Canción original
+Kawai Sprite::@kawaisprite::Compositor de 2hot (Friday Night Funkin', Weekend 1)::https://x.com/kawaisprite::378FC7
+Jenny Crowe, Spazkid y ninjamuffin99::@ninjamuffin99::Chart original de 2hot, que el cover usa igual::https://github.com/FunkinCrew/Funkin::CF2D2D

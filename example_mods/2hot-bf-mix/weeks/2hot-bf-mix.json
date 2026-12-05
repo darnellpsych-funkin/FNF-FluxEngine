@@ -1,0 +1,27 @@
+{
+	"songs": [
+		[
+			"2hot (BF Mix)",
+			"bf",
+			[
+				49,
+				176,
+				209
+			]
+		]
+	],
+	"weekCharacters": [
+		"darnell",
+		"bf",
+		"gf"
+	],
+	"weekBackground": "phillystreets",
+	"storyName": "2hot (BF Mix)",
+	"weekBefore": "",
+	"weekName": "2hot (BF Mix)",
+	"startUnlocked": true,
+	"hiddenUntilUnlocked": false,
+	"hideStoryMode": true,
+	"hideFreeplay": false,
+	"difficulties": "Easy, Normal, Hard"
+}
