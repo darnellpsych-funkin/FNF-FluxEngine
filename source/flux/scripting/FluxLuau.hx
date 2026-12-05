@@ -68,6 +68,9 @@ class FluxLuau extends FluxScript
 	var callRef:Int = -1;
 	var stepRef:Int = -1;
 
+	/** Luau clásico: las listas, mapas y objetos anónimos de Haxe llegan como tablas de Luau (como en el Lua de Psych). */
+	var tables:Bool = false;
+
 	public function new(origin:String, code:String)
 	{
 		super(origin, code);
@@ -89,6 +92,7 @@ class FluxLuau extends FluxScript
 		set('__flux_warn', function(text:String) FluxScript.onWarning(this, text));
 		set('__flux_findmodule', findModule);
 		set('__flux_readfile', function(path:String):String return sys.io.File.getContent(path));
+		set('__flux_roblox', robloxSource);
 		set('import', importType);
 	}
 
@@ -97,6 +101,10 @@ class FluxLuau extends FluxScript
 	// ------------------------------------------------------------------
 
 	override public function execute():Bool
+		return runChunk('@' + origin, code);
+
+	/** Carga y corre código en el script (lo que devuelve queda en returnValue). */
+	function runChunk(chunkname:String, source:String):Bool
 	{
 		if (closed || !active)
 			return false;
@@ -106,7 +114,7 @@ class FluxLuau extends FluxScript
 		var L:LuauState = current;
 		var top:Int = LuauNative.gettop(L);
 		LuauNative.getref(L, callRef);
-		if (load(L, '@' + origin, code) != 0)
+		if (load(L, chunkname, source) != 0)
 		{
 			error(popError(L, top));
 			return false;
@@ -347,6 +355,9 @@ class FluxLuau extends FluxScript
 	// ------------------------------------------------------------------
 
 	function push(L:LuauState, value:Dynamic):Void
+		pushValue(L, value, 0);
+
+	function pushValue(L:LuauState, value:Dynamic, level:Int):Void
 	{
 		switch (Type.typeof(value))
 		{
@@ -361,8 +372,61 @@ class FluxLuau extends FluxScript
 			case TClass(c) if (c == String):
 				pushString(L, value);
 			default:
-				pushObject(L, value);
+				if (!tables || level > 16 || !pushTable(L, value, level))
+					pushObject(L, value);
 		}
+	}
+
+	/** Luau clásico: una lista, un mapa o un objeto anónimo de Haxe como tabla de Luau. false si no es ninguno de esos. */
+	function pushTable(L:LuauState, value:Dynamic, level:Int):Bool
+	{
+		if (Std.isOfType(value, Array))
+		{
+			var list:Dynamic = value;
+			var length:Int = list.length;
+			LuauNative.checkstack(L, 4);
+			LuauNative.newtable(L, length, 0);
+			for (i in 0...length)
+			{
+				pushValue(L, list[i], level + 1);
+				LuauNative.rawseti(L, -2, i + 1);
+			}
+			return true;
+		}
+		if (Std.isOfType(value, IMap))
+		{
+			var map:IMap<Dynamic, Dynamic> = value;
+			LuauNative.checkstack(L, 4);
+			LuauNative.newtable(L, 0, 0);
+			var keys:Iterator<Dynamic> = map.keys();
+			while (keys.hasNext())
+			{
+				var key:Dynamic = keys.next(); // Dynamic a propósito: si no, hxcpp lo pasa a Int (las claves de texto quedaban en 0)
+				pushValue(L, map.get(key), level + 1);
+				if (Std.isOfType(key, Int))
+					LuauNative.rawseti(L, -2, key);
+				else
+					rawSetField(L, -2, Std.string(key));
+			}
+			return true;
+		}
+		if (Type.typeof(value) == TObject && !isClass(value))
+		{
+			LuauNative.checkstack(L, 4);
+			LuauNative.newtable(L, 0, 0);
+			for (field in Reflect.fields(value))
+			{
+				pushValue(L, Reflect.field(value, field), level + 1);
+				rawSetField(L, -2, field);
+			}
+			return true;
+		}
+		return false;
+	}
+
+	static function rawSetField(L:LuauState, idx:Int, name:String):Void
+	{
+		untyped __cpp__('fluxluau_rawsetfield({0}, {1}, {2}.utf8_str())', L, idx, name);
 	}
 
 	function pushObject(L:LuauState, value:Dynamic):Void
@@ -428,7 +492,11 @@ class FluxLuau extends FluxScript
 			case LuauNative.TSTRING:
 				return toString(L, idx);
 			case LuauNative.TTABLE:
-				return level > 32 ? null : tableToHaxe(L, LuauNative.absindex(L, idx), level + 1);
+				var table:Int = LuauNative.absindex(L, idx);
+				var typed:Dynamic = robloxToHaxe(L, table);
+				if (typed != null)
+					return typed;
+				return level > 32 ? null : tableToHaxe(L, table, level + 1);
 			case LuauNative.TFUNCTION:
 				var id:Int = LuauNative.functionid(L, idx);
 				if (id >= 0)
@@ -436,6 +504,8 @@ class FluxLuau extends FluxScript
 				return luaFunction(L, idx);
 			case LuauNative.TOBJECT:
 				return objects.get(LuauNative.objectid(L, idx));
+			case LuauNative.TVECTOR:
+				return {x: LuauNative.vectorcomponent(L, idx, 0), y: LuauNative.vectorcomponent(L, idx, 1), z: LuauNative.vectorcomponent(L, idx, 2)};
 			default:
 				return null;
 		}
@@ -452,6 +522,76 @@ class FluxLuau extends FluxScript
 				return Std.int(n - 4294967296.0);
 		}
 		return n;
+	}
+
+	/**
+	 * Los tipos de Roblox que tienen equivalente en Haxe: Color3 y BrickColor llegan como
+	 * color (0xFFRRGGBB), Vector2 como {x, y}, Vector3 como {x, y, z} y un valor de un Enum
+	 * (Enum.EasingStyle.Quad) como su nombre. null si es otra tabla.
+	 */
+	function robloxToHaxe(L:LuauState, idx:Int):Dynamic
+	{
+		var kind:String = metaType(L, idx);
+		if (kind == null)
+			return null;
+		switch (kind)
+		{
+			case 'Color3':
+				return colorOf(rawNumber(L, idx, 'R'), rawNumber(L, idx, 'G'), rawNumber(L, idx, 'B'));
+			case 'BrickColor':
+				return colorOf(rawNumber(L, idx, 'r'), rawNumber(L, idx, 'g'), rawNumber(L, idx, 'b'));
+			case 'Vector2' | 'Vector3':
+				var type:Int = rawGetField(L, idx, '_internal');
+				var point:Dynamic = null;
+				if (type == LuauNative.TVECTOR)
+				{
+					var x:Float = LuauNative.vectorcomponent(L, -1, 0);
+					var y:Float = LuauNative.vectorcomponent(L, -1, 1);
+					point = kind == 'Vector2' ? {x: x, y: y} : {x: x, y: y, z: LuauNative.vectorcomponent(L, -1, 2)};
+				}
+				LuauNative.settop(L, -2);
+				return point;
+			case 'EnumItem':
+				var name:String = rawGetField(L, idx, 'Name') == LuauNative.TSTRING ? toString(L, -1) : null;
+				LuauNative.settop(L, -2);
+				return name;
+		}
+		return null;
+	}
+
+	/** El `__type` de la metatabla (como hacen los tipos de luau-roblox), o null. */
+	static function metaType(L:LuauState, idx:Int):String
+	{
+		var type:Int = untyped __cpp__('fluxluau_getmetafield({0}, {1}, "__type")', L, idx);
+		if (type == LuauNative.TNIL)
+			return null;
+		var kind:String = type == LuauNative.TSTRING ? toString(L, -1) : null;
+		LuauNative.settop(L, -2);
+		return kind;
+	}
+
+	static function rawGetField(L:LuauState, idx:Int, name:String):Int
+	{
+		return untyped __cpp__('fluxluau_rawgetfield({0}, {1}, {2}.utf8_str())', L, idx, name);
+	}
+
+	static function rawNumber(L:LuauState, idx:Int, name:String):Float
+	{
+		var value:Float = rawGetField(L, idx, name) == LuauNative.TNUMBER ? LuauNative.tonumber(L, -1) : 0;
+		LuauNative.settop(L, -2);
+		return value;
+	}
+
+	/** De 0-1 a un color de Flixel (0xFFRRGGBB). */
+	static function colorOf(r:Float, g:Float, b:Float):Int
+	{
+		return (0xFF << 24) | (channel(r) << 16) | (channel(g) << 8) | channel(b);
+	}
+
+	static function channel(value:Float):Int
+	{
+		var c:Int = Math.round(value * 255);
+		return c < 0 ? 0 : (c > 255 ? 255 : c);
 	}
 
 	/** {1, 2, 3} -> Array, {x = 1} -> objeto anónimo, {} -> Array vacío */
@@ -773,6 +913,16 @@ class FluxLuau extends FluxScript
 		return value;
 	}
 
+	/** El código de un tipo de Roblox (source/flux/vendor/luau-roblox, metido en el juego al compilar), o null. */
+	static function robloxSource(name:String):String
+	{
+		if (robloxModules == null)
+			robloxModules = flux.scripting.luau.LuauBuild.robloxModules();
+		return robloxModules.get(name);
+	}
+
+	static var robloxModules:Map<String, String> = null;
+
 	function findModule(name:String):String
 	{
 		if (name == null || name.length == 0)
@@ -887,7 +1037,9 @@ class FluxLuau extends FluxScript
 	static var PRELUDE:String = "
 local report, hxprint, hxwarn = __flux_report, __flux_print, __flux_warn
 local findmodule, readfile, load = __flux_findmodule, __flux_readfile, __flux_load
+local robloxsource, findglobal = __flux_roblox, __flux_findglobal
 __flux_report, __flux_print, __flux_warn, __flux_findmodule, __flux_readfile, __flux_load = nil, nil, nil, nil, nil, nil
+__flux_roblox, __flux_findglobal = nil, nil
 
 local co_create, co_resume, co_status, co_running, co_yield, co_yieldable =
 	coroutine.create, coroutine.resume, coroutine.status, coroutine.running, coroutine.yield, coroutine.isyieldable
@@ -1005,18 +1157,62 @@ function loadstring(source, chunkname)
 end
 
 local modules = {}
-function require(name)
+local function requireModule(name)
 	if type(name) ~= 'string' then error('require: se esperaba el nombre del archivo', 2) end
 	local cached = modules[name]
 	if cached ~= nil then return cached end
-	local path = findmodule(name)
-	if path == nil then error('require: no existe \"' .. name .. '\"', 2) end
-	local fn, err = load(readfile(path), '@' .. path)
+	local source, chunkname
+	if name == '@roblox' or string.sub(name, 1, 8) == '@roblox/' then
+		-- los tipos de Roblox que trae Flux (source/flux/vendor/luau-roblox)
+		local id = if name == '@roblox' then 'init' else string.sub(name, 9)
+		source, chunkname = robloxsource(id), '=roblox/' .. id
+	else
+		local path = findmodule(name)
+		if path ~= nil then source, chunkname = readfile(path), '@' .. path end
+	end
+	if source == nil then error('require: no existe \"' .. name .. '\"', 2) end
+	local fn, err = load(source, chunkname)
 	if fn == nil then error(err, 0) end
 	local result = fn()
 	if result == nil then result = true end
 	modules[name] = result
 	return result
+end
+require = requireModule
+
+-- Color3, Vector2, UDim2, Enum... se cargan la primera vez que el script los usa
+local ROBLOX = {
+	Color3 = 'Color3', BrickColor = 'BrickColor', Vector2 = 'Vector2', Vector3 = 'Vector3',
+	UDim = 'UDim', UDim2 = 'UDim2', CFrame = 'CFrame', Ray = 'Ray', Rect = 'Rect',
+	NumberRange = 'NumberRange', NumberSequence = 'NumberSequence', NumberSequenceKeypoint = 'NumberSequenceKeypoint',
+	ColorSequence = 'ColorSequence', ColorSequenceKeypoint = 'ColorSequenceKeypoint',
+	DateTime = 'DateTime', Enum = 'Enums',
+}
+setmetatable(_G, {__index = function(t, k)
+	if type(k) ~= 'string' then return nil end
+	local value = nil
+	local module = ROBLOX[k]
+	if module ~= nil then
+		local m = requireModule('@roblox/' .. module)
+		value = if type(m) == 'table' and m.DataType ~= nil then m.DataType else m
+	elseif findglobal ~= nil then
+		value = findglobal(k)
+	end
+	if value ~= nil then rawset(t, k, value) end
+	return value
+end})
+
+-- como en Roblox: typeof(Vector3.new()) es 'Vector3'
+local rawtypeof = typeof
+function typeof(value)
+	if type(value) == 'table' then
+		local meta = getmetatable(value)
+		if type(meta) == 'table' then
+			local kind = rawget(meta, '__type')
+			if type(kind) == 'string' then return kind end
+		end
+	end
+	return rawtypeof(value)
 end
 
 local function convert(value, level)

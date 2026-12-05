@@ -4,6 +4,7 @@ package flux.scripting.luau;
 import haxe.io.Path;
 import haxe.macro.Context;
 import haxe.macro.Expr;
+#end
 
 /**
  * Le agrega a FluxLuau el `@:buildXml` que compila Luau dentro del juego.
@@ -14,6 +15,7 @@ import haxe.macro.Expr;
  */
 class LuauBuild
 {
+	#if macro
 	public static function inject():Array<Field>
 	{
 		var xmlFile:String = Context.resolvePath('flux/vendor/luau/luau.xml');
@@ -24,5 +26,26 @@ class LuauBuild
 		cls.meta.add(':buildXml', [macro $v{xml}], cls.pos);
 		return null;
 	}
+	#end
+
+	/**
+	 * Los tipos de Roblox de `source/flux/vendor/luau-roblox/` (nombre -> código),
+	 * metidos dentro del juego al compilar: así no hace falta copiarlos a assets.
+	 */
+	public static macro function robloxModules():haxe.macro.Expr.ExprOf<Map<String, String>>
+	{
+		var dir:String = Path.directory(Context.resolvePath('flux/vendor/luau-roblox/init.luau'));
+		var entries:Array<Expr> = [];
+		var files:Array<String> = sys.FileSystem.readDirectory(dir);
+		files.sort(Reflect.compare);
+		for (file in files)
+		{
+			if (Path.extension(file) != 'luau')
+				continue;
+			var path:String = Path.join([dir, file]);
+			Context.registerModuleDependency(Context.getLocalModule(), path);
+			entries.push(macro $v{Path.withoutExtension(file)} => $v{sys.io.File.getContent(path)});
+		}
+		return macro [$a{entries}];
+	}
 }
-#end

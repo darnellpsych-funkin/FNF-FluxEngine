@@ -37,6 +37,7 @@
 	<define name="TSCRIPT_ALLOWED" /> <!-- .tscript: TScript de Tobias Glasmachers, hecho en Haxe (source/flux/langs/tscript) -->
 	<define name="FSCRIPT_ALLOWED" /> <!-- .fss: FScript, el lenguaje tipo F# de Magnus Opera, hecho en Haxe (source/flux/langs/fscript) -->
 	<define name="ESCRIPT_ALLOWED" /> <!-- .escript: EScript de Claudius Jähn, hecho en Haxe (source/flux/langs/escript) -->
+	<define name="LUAU_CLASSIC" if="LUA_ALLOWED LUAU_ALLOWED" /> <!-- .luauc: los scripts de Lua de Psych (getProperty, makeLuaSprite...) corriendo en Luau -->
 	<define name="FLUX_ZS" if="LUA_ALLOWED" /> <!-- .zs: los scripts de ZS Engine, pasados a Lua con su transpilador (source/flux/vendor/zsscript) -->
 	<define name="FLUX_SCRIPTS_ALLOWED" if="NXSCRIPT_ALLOWED || RULESCRIPT_ALLOWED || HSCRIPT_PLUS_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || LUAU_ALLOWED || SSCRIPT_ALLOWED || FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED" />
 	<define name="LUA_GLOBAL_ALLOWED" if="LUA_ALLOWED FLUX_SCRIPTS_ALLOWED" /> <!-- .luag: Lua que corre en todos los menús y canciones -->
