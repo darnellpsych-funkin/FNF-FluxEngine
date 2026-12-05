@@ -64,5 +64,6 @@ extern class LuauNative
 	@:native('fluxluau_rawseti') static function rawseti(L:LuauState, idx:Int, n:Int):Void;
 	@:native('fluxluau_objlen') static function objlen(L:LuauState, idx:Int):Int;
 	@:native('fluxluau_next') static function next(L:LuauState, idx:Int):Int;
+	@:native('fluxluau_vectorcomponent') static function vectorcomponent(L:LuauState, idx:Int, i:Int):Float;
 }
 #end

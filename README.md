@@ -17,6 +17,7 @@ Los mods de Lua hechos para **Psych 0.6** que usan los nombres viejos, como `get
 | hscript-plus | `.hsp` | [hscript-plus](https://github.com/DleanJeans/hscript-plus) (incluido en `source/flux/vendor/hsplus`) |
 | HScript expandido | `.hxs` | [hscript-improved](https://github.com/CodenameCrew/hscript-improved) de Codename Engine (incluido en `source/flux/vendor/hsimproved`) |
 | Luau | `.luau` | [Luau](https://github.com/luau-lang/luau), el Lua de Roblox (incluido en `source/flux/vendor/luau`, se compila con el juego) |
+| Luau clásico | `.luauc` | Los `.lua` de Psych (`getProperty`, `makeLuaSprite`...) corriendo en Luau |
 | SScript | `.ss` | [SScript 24.0.0](https://github.com/ThomasDarkson/SScript) (incluido en `source/flux/vendor/sscript`, se compila con el juego) |
 | FluxScript | `.flux` | [FluxScript](https://github.com/darnellpsych-funkin/FluxScript), el addon de HScript de Flux (incluido en `source/flux/vendor/fluxscript`) |
 | FluxScript X | `.fluxx` | FluxScript expandido: clases en el script (también de `FlxSprite`), propiedades, `is`, `cast`... lo de RuleScript y SScript |
@@ -34,6 +35,7 @@ Los scripts nuevos se cargan en los mismos lugares que los `.hx`: `scripts/`, `d
 - **hscript-plus**: agrega clases con herencia (`class Jefe extends Enemigo`). Es una versión vieja de hscript (2017): no tiene `() -> {}`, `?.` ni `??`. Dentro de una clase usa `campo = campo + 1` en vez de `+=`. Flux corrige un bug del original que evaluaba dos veces el lado derecho de `a = b`.
 - **HScript expandido (`.hxs`)**: el más completo, ver la sección de abajo.
 - **Luau (`.luau`)**: Lua con los objetos del juego directo (`game.boyfriend.alpha = 0.5`), ver la sección de abajo.
+- **Luau clásico (`.luauc`)**: un `.lua` de Psych que corre en Luau, ver la sección de Luau.
 - **SScript (`.ss`)**: HScript que corre en su propia máquina virtual de C++ (rápido), ver la sección de abajo.
 - **FluxScript (`.flux`)**: nuestro propio lenguaje, el HScript de Psych con cosas extra, ver la sección de abajo.
 - **FluxScript X (`.fluxx`)**: FluxScript expandido, con clases y lo de RuleScript y SScript, ver la sección de abajo.
@@ -94,9 +96,38 @@ texto.text = `Puntos: {game.songScore}`  -- interpolación de Luau
 - **Funciones de Luau en Haxe**: se pueden pasar como callbacks (`FlxTimer.new():start(1, function(t) ... end)`, `{onComplete = function() ... end}` en los tweens, señales...).
 - **Como en Roblox**: `task.wait(seg)`, `task.spawn`, `task.delay`, `task.defer`, `task.cancel`, `wait(seg)`, `print`, `warn` y `typeof`. `task.wait` funciona en cualquier función del script: pausa solo esa función y sigue sola (se mueve con `onUpdate`, así que en pausa también se pausa).
 - **Extras**: `require('utilidades')` carga `utilidades.luau` (primero al lado del script, después en el mod), `import('flixel.addons.display.FlxBackdrop')` trae cualquier clase, `loadstring(código)` e `importScript('scripts/otro')`.
+- **Tipos de Roblox**: `Color3`, `BrickColor`, `Vector2`, `Vector3`, `UDim`, `UDim2`, `CFrame`, `Rect`, `Ray`, `NumberRange`, `NumberSequence`, `ColorSequence`, `DateTime` y `Enum` (`Enum.EasingStyle`, `Enum.EasingDirection`), como en Roblox. Un `Color3` o un `BrickColor` sirve directo como color (`spr.color = Color3.fromRGB(255, 0, 0)`), un `Vector2` llega a Haxe como `{x, y}` y un `Vector3` como `{x, y, z}`. También `require('@roblox')` y `typeof(v) == 'Vector3'`. Vienen de luau-roblox (ver `source/flux/vendor/luau-roblox`).
 - Los números enteros llegan a Haxe como `Int` (`0xFFFF0000` sirve como color). Los errores muestran el archivo y la línea; el script sigue funcionando.
 
 Desde Lua: `runLuau(código, ?función, ?argumentos)` y `runFluxFunction('luau', función, argumentos)`.
+
+#### Luau clásico (`.luauc`)
+
+Un `.luauc` es un script de Lua de Psych (con `getProperty`, `makeLuaSprite`, `doTweenX`, `onCreate`, `onBeatHit`...) que corre en Luau en vez de LuaJIT. Tiene las mismas funciones y callbacks que un `.lua` y se carga en los mismos lugares (`scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/`, `custom_events/` y `addLuaScript('scripts/x.luauc')`). Para pasar un `.lua` a Luau alcanza con cambiarle la extensión; además tiene lo de Luau:
+
+```lua
+function onCreate()
+	makeLuaSprite('fondo', nil, 0, 0)
+	makeGraphic('fondo', 1280, 720, Color3.fromRGB(20, 20, 40):ToHex())
+	addLuaSprite('fondo')
+	task.spawn(function()
+		task.wait(2)                       -- espera sin timers
+		doTweenAlpha('chau', 'fondo', 0, 1, 'quadOut')
+	end)
+end
+
+function onBeatHit()
+	if curBeat % 4 ~= 0 then return end   -- continue, +=, if-expresiones, tipos...
+	setProperty('camGame.zoom', getProperty('camGame.zoom') + 0.015)
+end
+```
+
+- Las listas y objetos que devuelven las funciones de Psych llegan como tablas, igual que en LuaJIT; los objetos de Haxe (`getProperty('boyfriend')`) se pueden usar directo.
+- `bit` (`bit.band`, `bit.tohex`...) y `unpack` funcionan como en LuaJIT. Luau no tiene `io` ni `os.execute`.
+- Los errores salen como en el Lua de Psych: con `luaDebugMode = true` aparecen en pantalla ("ERROR (onUpdate): ..."), y si el script no carga sale la ventana de error.
+- También tiene `require`, `import` y los tipos de Roblox de los `.luau`.
+
+Ejemplo: [`ejemplo.luauc`](docs/flux-examples/ejemplo.luauc).
 
 Ejemplos: [`ejemplo.luau`](docs/flux-examples/ejemplo.luau) (usa [`utilidades.luau`](docs/flux-examples/utilidades.luau)) y [`states/MainMenuState.luau`](docs/flux-examples/states/MainMenuState.luau).
 
@@ -597,7 +628,7 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 | funkin.vis | git `22b1ce0` | El visualizador de audio del juego base |
 | grig.audio | git `cbf91e2` | Lo usa funkin.vis |
 
-Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart y el transpilador de ZS. TScript, TScript clásico, FScript y EScript están hechos en Haxe dentro de Flux (`source/flux/langs/`).
+Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, los tipos de Roblox de luau-roblox (Scythe Technology, MIT), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart y el transpilador de ZS. TScript, TScript clásico, FScript y EScript están hechos en Haxe dentro de Flux (`source/flux/langs/`).
 
 Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib list`.
 
@@ -609,7 +640,7 @@ Las librerías quedan en la carpeta `.haxelib` dentro de Flux. Si bajas una vers
 
 Luau se compila junto con el juego desde `source/flux/vendor/luau` (necesita C++17; en Windows sirve el Visual Studio que instala `setup/windows-msvc.bat`). La máquina virtual de SScript también se compila con el juego (`source/flux/vendor/sscript/ssvm`, C++11). Por eso la primera compilación tarda un poco más.
 
-Ejemplos: [`docs/flux-examples/`](docs/flux-examples). Para desactivar un lenguaje, comenta `NXSCRIPT_ALLOWED`, `RULESCRIPT_ALLOWED`, `HSCRIPT_PLUS_ALLOWED`, `HSCRIPT_IMPROVED_ALLOWED`, `LUAU_ALLOWED`, `SSCRIPT_ALLOWED`, `TSCRIPT_ALLOWED` (los dos TScript) o `FSCRIPT_ALLOWED` en `Project.xml`. Para desactivar los `.luag`, comenta `LUA_GLOBAL_ALLOWED`.
+Ejemplos: [`docs/flux-examples/`](docs/flux-examples). Para desactivar un lenguaje, comenta `NXSCRIPT_ALLOWED`, `RULESCRIPT_ALLOWED`, `HSCRIPT_PLUS_ALLOWED`, `HSCRIPT_IMPROVED_ALLOWED`, `LUAU_ALLOWED`, `LUAU_CLASSIC` (los `.luauc`), `SSCRIPT_ALLOWED`, `TSCRIPT_ALLOWED` (los dos TScript) o `FSCRIPT_ALLOWED` en `Project.xml`. Para desactivar los `.luag`, comenta `LUA_GLOBAL_ALLOWED`.
 
 Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript, TScript clásico, FScript y EScript), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts), `source/flux/vendor/fluxmodchart/` (FluxModChart, copia de su repo) y `source/flux/moonchart/` (charts de otros juegos).
 

@@ -538,6 +538,10 @@ class PlayState extends MusicBeatState
 				if(flux.scripting.FluxZS.isZS(file)) // Flux Engine: .zs de ZS Engine (se pasa a Lua)
 					flux.scripting.FluxZS.start(folder + file);
 				#end
+				#if LUAU_CLASSIC
+				if(flux.scripting.FluxLuauClassic.isClassic(file)) // Flux Engine: .luauc = el Lua de Psych en Luau
+					new FunkinLua(folder + file);
+				#end
 
 				#if HSCRIPT_ALLOWED
 				if(file.toLowerCase().endsWith('.hx') || file.toLowerCase().endsWith('.hscript')) // Flux Engine: .hscript es igual que .hx
@@ -570,6 +574,7 @@ class PlayState extends MusicBeatState
 		#if LUA_ALLOWED startLuasNamed('stages/' + curStage + '.lua'); #end
 		#if FLUX_LUASLICE flux.luaslice.FluxLuaSliceMods.startPsychNamed(this, 'stages/' + curStage); #end // Flux Engine: .luap de LuaSlice
 		#if FLUX_ZS flux.scripting.FluxZS.startNamed('stages/' + curStage + '.zs'); #end
+		#if LUAU_CLASSIC startLuasNamed('stages/' + curStage + '.luauc'); #end // Flux Engine: .luauc = el Lua de Psych en Luau
 		#if HSCRIPT_ALLOWED startHScriptsNamed('stages/' + curStage + '.hx'); startHScriptsNamed('stages/' + curStage + '.hscript'); #end
 		#if FLUX_SCRIPTS_ALLOWED startFluxScriptsNamed('stages/' + curStage); #end
 
@@ -696,6 +701,12 @@ class PlayState extends MusicBeatState
 		for (event in eventsPushed)
 			flux.scripting.FluxZS.startNamed('custom_events/' + event + '.zs');
 		#end
+		#if LUAU_CLASSIC // Flux Engine: .luauc = el Lua de Psych en Luau
+		for (notetype in noteTypes)
+			startLuasNamed('custom_notetypes/' + notetype + '.luauc');
+		for (event in eventsPushed)
+			startLuasNamed('custom_events/' + event + '.luauc');
+		#end
 
 		#if HSCRIPT_ALLOWED
 		for (notetype in noteTypes)
@@ -727,6 +738,10 @@ class PlayState extends MusicBeatState
 				#if FLUX_ZS
 				if(flux.scripting.FluxZS.isZS(file)) // Flux Engine: .zs de ZS Engine (se pasa a Lua)
 					flux.scripting.FluxZS.start(folder + file);
+				#end
+				#if LUAU_CLASSIC
+				if(flux.scripting.FluxLuauClassic.isClassic(file)) // Flux Engine: .luauc = el Lua de Psych en Luau
+					new FunkinLua(folder + file);
 				#end
 
 				#if HSCRIPT_ALLOWED
@@ -898,6 +913,9 @@ class PlayState extends MusicBeatState
 		#end
 		#if FLUX_ZS
 		flux.scripting.FluxZS.startNamed('characters/$name.zs'); // Flux Engine: .zs de ZS Engine
+		#end
+		#if LUAU_CLASSIC
+		startLuasNamed('characters/$name.luauc'); // Flux Engine: .luauc = el Lua de Psych en Luau
 		#end
 		// Lua
 		#if LUA_ALLOWED

@@ -466,6 +466,33 @@ void fluxluau_rawsetfield(void* L, int idx, const char* k)
     lua_rawsetfield((lua_State*)L, idx, k);
 }
 
+int fluxluau_rawgetfield(void* L, int idx, const char* k)
+{
+    lua_rawgetfield((lua_State*)L, idx, k);
+    return fluxluau_type(L, -1);
+}
+
+int fluxluau_getmetafield(void* L, int idx, const char* k)
+{
+    lua_State* state = (lua_State*)L;
+    if (!lua_getmetatable(state, idx))
+        return FLUXLUAU_TNIL;
+    lua_rawgetfield(state, -1, k);
+    lua_remove(state, -2);
+    int type = fluxluau_type(L, -1);
+    if (type == FLUXLUAU_TNIL)
+        lua_pop(state, 1);
+    return type;
+}
+
+double fluxluau_vectorcomponent(void* L, int idx, int i)
+{
+    const LUA_VECTOR_TYPE* v = lua_tovector((lua_State*)L, idx);
+    if (v == NULL || i < 0 || i > 2)
+        return 0;
+    return v[i];
+}
+
 int fluxluau_objlen(void* L, int idx)
 {
     return lua_objlen((lua_State*)L, idx);

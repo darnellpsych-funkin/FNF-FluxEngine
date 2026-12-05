@@ -1,0 +1,50 @@
+-- Luau clásico (.luauc): un script de Lua de Psych que corre en Luau.
+-- Ponelo en mods/TuMod/scripts/ (o en data/<canción>/). Usa las mismas funciones que un .lua
+-- (makeLuaText, setProperty, doTweenAlpha...) y además lo de Luau: task.wait, +=, continue,
+-- interpolación con `...` y los tipos de Roblox (Color3, Vector2, Enum...).
+
+luaDebugMode = true -- los errores salen en pantalla, como en un .lua
+
+local golpes = 0
+local colores = {
+	Color3.fromRGB(194, 75, 153), -- izquierda
+	Color3.fromRGB(0, 255, 255), -- abajo
+	Color3.fromRGB(18, 250, 5), -- arriba
+	Color3.fromRGB(249, 57, 63), -- derecha
+}
+
+function onCreatePost()
+	makeLuaText('golpes', 'Golpes: 0', 400, 20, 120)
+	setTextSize('golpes', 24)
+	setObjectCamera('golpes', 'hud')
+	addLuaText('golpes')
+
+	makeLuaSprite('cuadro', nil, 20, 170)
+	makeGraphic('cuadro', 40, 40, 'FFFFFF')
+	setObjectCamera('cuadro', 'hud')
+	addLuaSprite('cuadro', true)
+
+	-- task.wait pausa solo esta función: el juego sigue y después continúa acá
+	setProperty('boyfriend.alpha', 0)
+	task.wait(0.5)
+	doTweenAlpha('bfVuelve', 'boyfriend', 1, 0.4, 'quadOut')
+end
+
+function goodNoteHit(id, direccion, tipo, esLarga)
+	if esLarga then return end
+	golpes += 1
+	setTextString('golpes', `Golpes: {golpes}`)
+	setProperty('cuadro.color', colores[direccion + 1]) -- un Color3 sirve directo como color
+end
+
+function onBeatHit()
+	if curBeat % 4 ~= 0 then return end
+	setProperty('camGame.zoom', getProperty('camGame.zoom') + 0.015)
+end
+
+function onSongStart()
+	-- las listas que devuelven las funciones de Psych son tablas, como en LuaJIT
+	local scripts = getRunningScripts()
+	debugPrint(`Scripts corriendo: {#scripts}`)
+	debugPrint(`Hoy es {DateTime.now():FormatLocalTime('DD/MM/YYYY', 'es')}`)
+end

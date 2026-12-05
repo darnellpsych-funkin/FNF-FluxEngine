@@ -96,6 +96,12 @@ int fluxluau_rawgeti(void* L, int idx, int n);
 void fluxluau_rawseti(void* L, int idx, int n);
 // t[k] = valor de arriba (lo saca de la pila)
 void fluxluau_rawsetfield(void* L, int idx, const char* k);
+// Pone t[k] en la pila (sin metamétodos) y devuelve su tipo
+int fluxluau_rawgetfield(void* L, int idx, const char* k);
+// Pone el campo k de la metatabla del valor y devuelve su tipo. Si no hay, no pone nada y devuelve FLUXLUAU_TNIL.
+int fluxluau_getmetafield(void* L, int idx, const char* k);
+// La coordenada i (0, 1 o 2) de un vector de Luau, o 0 si no es un vector.
+double fluxluau_vectorcomponent(void* L, int idx, int i);
 int fluxluau_objlen(void* L, int idx);
 // lua_next: deja clave y valor, devuelve 0 cuando termina
 int fluxluau_next(void* L, int idx);
