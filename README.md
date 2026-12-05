@@ -4,6 +4,8 @@ Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad c
 
 **F11** pone o saca la pantalla completa en cualquier menú o canción, y el juego la recuerda para la próxima vez.
 
+Los mods de Lua hechos para **Psych 0.6** que usan los nombres viejos, como `getPropertyFromClass('ClientPrefs', 'globalAntialiasing')` o `'PlayState'` sin el paquete, también funcionan: Flux busca la clase en los paquetes de Psych 1.0 (`backend.ClientPrefs`, `states.PlayState`...) y las opciones en `ClientPrefs.data`.
+
 ## Scripting de Flux Engine
 
 | Lenguaje | Extensión | Librería |
@@ -545,7 +547,7 @@ La conversión respeta la dirección de cada flecha (una izquierda sigue siendo 
 - **Controles**: en Opciones > Controles, **Q/E** (con mando, los gatillos) cambia entre 4K, 5K... 17K. "Reset to Default Keys" en esas páginas solo reinicia las de esa cantidad de teclas. Con mando, de 5K a 9K ya vienen asignadas. En teclado en español, `;` puede ser la Ñ: si no responde, cámbiala ahí.
 - Si una nota usa la R (la tecla de reinicio), en esa canción la R no te mata.
 - **Colores**: izquierda, abajo, arriba y derecha usan tus colores de "Note Colors"; las teclas extra usan amarillo, violeta, rojo oscuro y azul oscuro, y el centro (●) es blanco.
-- **Nota del centro**: es un círculo (`images/noteSkins/NOTE_circle` y `images/pixelUI/noteSkins/NOTE_circle`). Una skin de un mod puede traer el suyo como `<skin>-circle.png/.xml` (frames `white0000`, `white hold piece`, `white hold end`, `arrowCIRCLE`, `circle press` y `circle confirm`); si no tiene, el centro usa la flecha de arriba.
+- **Nota del centro**: es un círculo (`images/noteSkins/NOTE_circle` y `images/pixelUI/noteSkins/NOTE_circle`). Una skin de un mod puede traer el suyo como `<skin>-circle.png/.xml` (frames `white0000`, `white hold piece`, `white hold end`, `arrowCIRCLE`, `circle press` y `circle confirm`); si no tiene (o no se encuentra el png o el xml), el centro usa la flecha de arriba.
 - **Charts de más teclas**: se juegan tal cual con `"keyCount": 7` en el JSON (carriles `0` a `keyCount - 1` del jugador y el resto del oponente) o con el `mania` de Psych Extra Keys (`mania + 1` teclas) o del mod de Shaggy (0 = 4K, 1 = 6K, 2 = 7K, 3 = 9K, 4 = 5K). Los charts viejos con `mustHitSection` también.
 - **Scripts**: en Lua está la variable `keyCount`; en HScript, `FluxKeys.current` (con `import flux.keys.FluxKeys;`) y `FluxKeys.chartCount` (las teclas del chart). `defaultPlayerStrumX0`... existen para todas las teclas, y los colores extra se cambian en `flux.keys.FluxKeysData.extraColors`. Ejemplo: [`docs/flux-examples/multikeys.lua`](docs/flux-examples/multikeys.lua).
 - **Más de 17 teclas**: los carriles repiten ← ↓ ↑ → (con el círculo ● en el medio si son impares), los colores van en arcoíris de izquierda a derecha (se cambian en `flux.keys.FluxKeysData.rainbowColors`) y cada lado ocupa el mismo ancho, así que con cientos de teclas las flechas miden menos de un píxel. Los charts con `"keyCount"` de hasta 1000 también se juegan tal cual.

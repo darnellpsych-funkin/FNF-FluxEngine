@@ -465,6 +465,7 @@ class Note extends FlxSprite
 
 	function attemptToAddAnimationByPrefix(name:String, prefix:String, framerate:Float = 24, doLoop:Bool = true)
 	{
+		if (frames == null) return; // Flux Engine: textura sin xml (o que no existe), no hay animaciones que buscar
 		var animFrames = [];
 		@:privateAccess
 		animation.findByPrefix(animFrames, prefix); // adds valid frames to animFrames

@@ -32,12 +32,13 @@ class ReflectionFunctions
 			return value;
 		});
 		Lua_helper.add_callback(lua, "getPropertyFromClass", function(classVar:String, variable:String, ?allowMaps:Bool = false) {
-			var myClass:Dynamic = Type.resolveClass(classVar);
+			var myClass:Dynamic = flux.scripting.FluxLuaCompat.resolveClass(classVar); // Flux Engine: también los nombres de Psych 0.6 ("ClientPrefs")
 			if(myClass == null)
 			{
 				FunkinLua.luaTrace('getPropertyFromClass: Class $classVar not found', false, false, FlxColor.RED);
 				return null;
 			}
+			variable = flux.scripting.FluxLuaCompat.fixVariable(myClass, variable); // Flux Engine: ClientPrefs.downScroll de Psych 0.6 es ClientPrefs.data.downScroll
 
 			var split:Array<String> = variable.split('.');
 			if(split.length > 1) {
@@ -50,12 +51,13 @@ class ReflectionFunctions
 			return LuaUtils.getVarInArray(myClass, variable, allowMaps);
 		});
 		Lua_helper.add_callback(lua, "setPropertyFromClass", function(classVar:String, variable:String, value:Dynamic, ?allowMaps:Bool = false, ?allowInstances:Bool = false) {
-			var myClass:Dynamic = Type.resolveClass(classVar);
+			var myClass:Dynamic = flux.scripting.FluxLuaCompat.resolveClass(classVar); // Flux Engine: también los nombres de Psych 0.6 ("ClientPrefs")
 			if(myClass == null)
 			{
 				FunkinLua.luaTrace('setPropertyFromClass: Class $classVar not found', false, false, FlxColor.RED);
 				return null;
 			}
+			variable = flux.scripting.FluxLuaCompat.fixVariable(myClass, variable); // Flux Engine: ClientPrefs.downScroll de Psych 0.6 es ClientPrefs.data.downScroll
 
 			var split:Array<String> = variable.split('.');
 			if(split.length > 1) {
@@ -213,7 +215,7 @@ class ReflectionFunctions
 			return Reflect.callMethod(null, parent, parseInstances(args));
 		});
 		Lua_helper.add_callback(lua, "callMethodFromClass", function(className:String, funcToRun:String, ?args:Array<Dynamic>) {
-			return callMethodFromObject(Type.resolveClass(className), funcToRun, parseInstances(args));
+			return callMethodFromObject(flux.scripting.FluxLuaCompat.resolveClass(className), funcToRun, parseInstances(args)); // Flux Engine: nombres de Psych 0.6
 		});
 
 		Lua_helper.add_callback(lua, "createInstance", function(variableToSave:String, className:String, ?args:Array<Dynamic>) {
@@ -222,7 +224,7 @@ class ReflectionFunctions
 			if(MusicBeatState.getVariables().get(variableToSave) == null)
 			{
 				if(args == null) args = [];
-				var myType:Dynamic = Type.resolveClass(className);
+				var myType:Dynamic = flux.scripting.FluxLuaCompat.resolveClass(className); // Flux Engine: nombres de Psych 0.6
 		
 				if(myType == null)
 				{
