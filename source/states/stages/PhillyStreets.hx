@@ -131,10 +131,15 @@ class PhillyStreets extends BaseStage
 			darkenable.push(picoFade);
 		}
 
-		abot = new ABotSpeaker(gfGroup.x, gfGroup.y + 550);
-		updateABotEye(true);
-		add(abot);
-		
+		// Flux Engine: el ABot es el parlante de Nene; otra chica (como GF en 2hot (BF Mix)) trae el suyo
+		var gfVersion:String = PlayState.SONG.gfVersion;
+		if(gfVersion == null || gfVersion.length < 1 || gfVersion.startsWith('nene'))
+		{
+			abot = new ABotSpeaker(gfGroup.x, gfGroup.y + 550);
+			updateABotEye(true);
+			add(abot);
+		}
+
 		if(ClientPrefs.data.shaders)
 			setupRainShader();
 
@@ -390,6 +395,7 @@ class PhillyStreets extends BaseStage
 
 	function updateABotEye(finishInstantly:Bool = false)
 	{
+		if(abot == null) return; // Flux Engine: sin ABot cuando la chica no es Nene
 		if(PlayState.SONG.notes[Std.int(FlxMath.bound(curSection, 0, PlayState.SONG.notes.length - 1))].mustHitSection == true)
 			abot.lookRight();
 		else
@@ -400,7 +406,7 @@ class PhillyStreets extends BaseStage
 
 	override function startSong()
 	{
-		abot.snd = FlxG.sound.music;
+		if(abot != null) abot.snd = FlxG.sound.music; // Flux Engine: sin ABot cuando la chica no es Nene
 		gf.animation.finishCallback = onNeneAnimationFinished;
 	}
 	
@@ -502,7 +508,10 @@ class PhillyStreets extends BaseStage
 	{
 		rainShader = new RainShader();
 		rainShader.scale = FlxG.height / 200;
-		switch (songName)
+		// Flux Engine: un mix (como 2hot (BF Mix), carpeta 2hot-(bf-mix)) usa la lluvia de su canción original
+		var song:String = songName;
+		if(song.indexOf('-(') > 0) song = song.substr(0, song.indexOf('-('));
+		switch (song)
 		{
 			case 'darnell':
 				rainShaderStartIntensity = 0;
@@ -532,7 +541,8 @@ class PhillyStreets extends BaseStage
 			rainShader.update(elapsed);
 		}
 		
-		if(gf == null || !game.startedCountdown) return;
+		// Flux Engine: el cuchillo es solo de Nene; otra chica (como GF) sigue bailando con la vida baja
+		if(gf == null || !game.startedCountdown || !gf.hasAnimation('raiseKnife')) return;
 
 		animationFinished = gf.isAnimationFinished();
 		transitionState();
@@ -808,9 +818,11 @@ class PhillyStreets extends BaseStage
 		{
 			case 'weekend-1-cockgun': // HE'S PULLING HIS COCK OUT
 				boyfriend.holdTimer = 0;
-				boyfriend.playAnim('cock', true);
+				// Flux Engine: un jugador sin pistola (como BF en 2hot (BF Mix)) se prepara para golpear la lata
+				var hasGun:Bool = boyfriend.hasAnimation('cock');
+				boyfriend.playAnim(hasGun ? 'cock' : 'pre-attack', true);
 				boyfriend.specialAnim = true;
-				gunPrepSnd.play();
+				if(hasGun) gunPrepSnd.play();
 
 				boyfriend.animation.callback = function(name:String, frameNumber:Int, frameIndex:Int)
 				{
@@ -835,9 +847,11 @@ class PhillyStreets extends BaseStage
 
 			case 'weekend-1-firegun':
 				boyfriend.holdTimer = 0;
-				boyfriend.playAnim('shoot', true);
+				// Flux Engine: un jugador sin pistola (como BF en 2hot (BF Mix)) le pega a la lata con el micrófono
+				var hasGun:Bool = boyfriend.hasAnimation('shoot');
+				boyfriend.playAnim(hasGun ? 'shoot' : 'attack', true);
 				boyfriend.specialAnim = true;
-				FlxG.sound.play(Paths.soundRandom('shots/shot', 1, 4));
+				FlxG.sound.play(hasGun ? Paths.soundRandom('shots/shot', 1, 4) : Paths.sound('Kick_Can_FORWARD'));
 				spraycan.playCanShot();
 
 				new FlxTimer().start(1/24, function(tmr)
@@ -930,7 +944,9 @@ class PhillyStreets extends BaseStage
 		switch(note.noteType)
 		{
 			case 'weekend-1-firegun':
-				boyfriend.playAnim('shootMISS', true);
+				// Flux Engine: a un jugador sin pistola (como BF en 2hot (BF Mix)) la lata lo golpea con su animación de daño
+				var missAnim:String = boyfriend.hasAnimation('shootMISS') ? 'shootMISS' : 'hurt';
+				boyfriend.playAnim(missAnim, true);
 				boyfriend.specialAnim = true;
 				bonkSnd.play();
 				
@@ -943,7 +959,7 @@ class PhillyStreets extends BaseStage
 
 				boyfriend.animation.finishCallback = function(name:String)
 				{
-					if (name == 'shootMISS' && game.health > 0.0 && !game.practiceMode && game.gameOverTimer == null)
+					if (name == missAnim && game.health > 0.0 && !game.practiceMode && game.gameOverTimer == null)
 					{
 						//FlxFlicker was crashing so fuck it, FlxTimer all the way
 						picoFlicker = new FlxTimer().start(1 / 30, function(tmr:FlxTimer)
@@ -969,7 +985,7 @@ class PhillyStreets extends BaseStage
 				}
 				
 				game.health -= 0.4;
-				if(game.health <= 0.0 && !game.practiceMode)
+				if(game.health <= 0.0 && !game.practiceMode && missAnim == 'shootMISS') // Flux Engine: la muerte explotando es solo de Pico
 				{
 					GameOverSubstate.deathSoundName = 'fnf_loss_sfx-pico-explode';
 					GameOverSubstate.loopSoundName = 'gameOverStart-pico-explode';
