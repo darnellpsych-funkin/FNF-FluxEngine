@@ -1448,7 +1448,7 @@
 				"mustHitSection": true
 			}
 		],
-		"gfVersion": "gf-streets",
+		"gfVersion": "gf",
 		"format": "psych_v1_convert",
 		"bpm": 182,
 		"needsVoices": true,

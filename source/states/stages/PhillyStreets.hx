@@ -139,6 +139,7 @@ class PhillyStreets extends BaseStage
 			updateABotEye(true);
 			add(abot);
 		}
+		else gfGroup.y += 200; // Flux Engine: sin ABot, la chica baja 200 px (como Nene) para que su parlante quede en la calle
 
 		if(ClientPrefs.data.shaders)
 			setupRainShader();

@@ -620,7 +620,7 @@ El cover de Flux de **2hot** (Weekend 1): BF contra Darnell en Philly Streets, c
 
 - Viene como mod en `example_mods/2hot-bf-mix` (en el juego, `mods/2hot-bf-mix`), así que se puede apagar en el menú de Mods. Necesita los archivos del juego base (el Weekend 1), que vienen en los builds oficiales (`-D officialBuild`).
 - **Philly Streets con otros personajes**: si el jugador no tiene pistola (no tiene la animación `shoot`), se prepara con `pre-attack`, le pega a la lata con `attack` y, si falla la nota, la lata lo golpea con `hurt`, sin la muerte explotando de Pico. El ABot sale solo si la chica es Nene, y el cuchillo solo si la chica tiene `raiseKnife`. Un mix con la canción original en el nombre (como `2hot (BF Mix)`, carpeta `2hot-(bf-mix)`) usa la lluvia de la original.
-- La GF del cover es `gf-streets`: la GF de siempre, 200 píxeles más abajo para que su parlante quede en la calle (el lugar de la chica de ese escenario es para Nene sobre el ABot).
+- La GF del cover es la `gf` del juego (con su propia escala, así que sirve con cualquier hoja de GF). Sin ABot, Philly Streets baja a la chica 200 píxeles, como a Nene, para que su parlante quede en la calle.
 - Ojo al editar mods de `example_mods`: al compilar, Lime procesa sus `.txt` y `.json` como plantillas, y un `::palabra::` se vuelve `null`. Por eso en el `data/credits.txt` del cover los íconos empiezan con `@` y cada descripción lleva una coma.
 
 Créditos: 2hot es de **Kawai Sprite** (Friday Night Funkin', The Funkin' Crew) y el chart original de **Jenny Crowe, Spazkid y ninjamuffin99**. El cover (la versión de BF con la voz aguda) es de Flux Engine.
