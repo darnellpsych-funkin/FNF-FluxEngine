@@ -13,6 +13,8 @@ import flux.vslice.modules.VSliceProxies;
 import haxe.ds.ObjectMap;
 import objects.Character;
 import objects.Note;
+import objects.StrumNote;
+import flux.vslice.api.VSHSVShader;
 import states.PlayState;
 
 using StringTools;
@@ -71,10 +73,20 @@ class VSliceAdapter
 			default:
 		}
 
+		if (o == VSFlxKey)
+		{
+			// FlxKey.F1, FlxKey.TAB...
+			var key:Null<Int> = VSFlxKey.byName(f);
+			return key != null ? key : UNHANDLED;
+		}
 		if (Std.isOfType(o, PlayState))
 			return playStateGet(cast o, f);
+		if (Std.isOfType(o, objects.Bar))
+			return barGet(cast o, f);
 		if (Std.isOfType(o, Note))
 			return noteGet(cast o, f);
+		if (Std.isOfType(o, StrumNote))
+			return strumGet(cast o, f);
 		if (Std.isOfType(o, Character))
 			return characterGet(cast o, f);
 		if (Std.isOfType(o, VSTallies))
@@ -99,6 +111,8 @@ class VSliceAdapter
 			return playStateSet(cast o, f, value);
 		if (Std.isOfType(o, Note))
 			return noteSet(cast o, f, value);
+		if (Std.isOfType(o, StrumNote))
+			return strumSet(cast o, f, value);
 		if (Std.isOfType(o, Character))
 			return characterSet(cast o, f, value);
 		if (Std.isOfType(o, VSTallies))
@@ -322,6 +336,12 @@ class VSliceAdapter
 			case 'applyScore':
 				// Psych ya sumó el puntaje cuando se pegó la nota
 				return Reflect.makeVarArgs(function(args:Array<Dynamic>) return null);
+			case 'comboPopUps':
+				if (popUps == null)
+					popUps = new VSPopUpStuff();
+				return popUps;
+			case 'exit':
+				return function() exitToMenu(game);
 			case 'popUpScore':
 				return Reflect.makeVarArgs(function(args:Array<Dynamic>) {
 					if (args.length > 0 && Std.isOfType(args[0], Note))
@@ -331,6 +351,62 @@ class VSliceAdapter
 			default:
 		}
 		return UNHANDLED;
+	}
+
+	static var popUps:VSPopUpStuff;
+
+	/** PlayState.exit() de V-Slice: lo mismo que "Exit to menu" del menú de pausa. */
+	static function exitToMenu(game:PlayState):Void
+	{
+		#if DISCORD_ALLOWED
+		backend.Discord.DiscordClient.resetClientID();
+		#end
+		PlayState.deathCounter = 0;
+		PlayState.seenCutscene = false;
+		game.canResync = false;
+		backend.Mods.loadTopMod();
+		if (PlayState.isStoryMode)
+			backend.MusicBeatState.switchState(new states.StoryMenuState());
+		else
+			backend.MusicBeatState.switchState(new states.FreeplayState());
+		FlxG.sound.playMusic(Paths.music('freakyMenu'));
+		PlayState.changedDifficulty = false;
+		PlayState.chartingMode = false;
+		FlxG.camera.followLerp = 0;
+	}
+
+	// ----- Barra de vida -----
+
+	/** La healthBar de V-Slice es una FlxBar; la de Psych es una Bar. */
+	static function barGet(bar:objects.Bar, f:String):Dynamic
+	{
+		switch (f)
+		{
+			case 'createFilledBar' | 'createColoredEmptyBar' | 'createColoredFilledBar':
+				// createFilledBar(colorVacío, colorLleno): en V-Slice el vacío es el lado del oponente
+				return Reflect.makeVarArgs(function(args:Array<Dynamic>) {
+					var left:Null<Int> = f != 'createColoredFilledBar' && args.length > 0 ? args[0] : null;
+					var right:Null<Int> = f == 'createFilledBar' && args.length > 1 ? args[1] : (f == 'createColoredFilledBar' && args.length > 0 ? args[0] : null);
+					setBarColors(bar, left, right);
+					return bar;
+				});
+			default:
+		}
+		return UNHANDLED;
+	}
+
+	/** Los colores por defecto de V-Slice (rojo y verde) quedan como los de los personajes, como en Psych. */
+	static function setBarColors(bar:objects.Bar, left:Null<Int>, right:Null<Int>):Void
+	{
+		var game:PlayState = PlayState.instance;
+		if (game != null && bar == game.healthBar)
+		{
+			if (left != null && left == VSConstants.COLOR_HEALTH_BAR_RED && game.dad != null)
+				left = flixel.util.FlxColor.fromRGB(game.dad.healthColorArray[0], game.dad.healthColorArray[1], game.dad.healthColorArray[2]);
+			if (right != null && right == VSConstants.COLOR_HEALTH_BAR_GREEN && game.boyfriend != null)
+				right = flixel.util.FlxColor.fromRGB(game.boyfriend.healthColorArray[0], game.boyfriend.healthColorArray[1], game.boyfriend.healthColorArray[2]);
+		}
+		bar.setColors(left, right);
 	}
 
 	static function playStateSet(game:PlayState, f:String, value:Dynamic):Bool
@@ -406,6 +482,8 @@ class VSliceAdapter
 				return note.sustainLength;
 			case 'lowPriority':
 				return false;
+			case 'shader':
+				return spriteShader(note);
 			default:
 		}
 		return UNHANDLED;
@@ -415,6 +493,8 @@ class VSliceAdapter
 	{
 		switch (f)
 		{
+			case 'shader':
+				return setSpriteShader(note, value);
 			case 'hasBeenHit':
 				note.wasGoodHit = value == true;
 				return true;
@@ -434,6 +514,46 @@ class VSliceAdapter
 				return true;
 			default:
 		}
+		return false;
+	}
+
+	// ----- Receptores -----
+
+	static function strumGet(strum:StrumNote, f:String):Dynamic
+	{
+		switch (f)
+		{
+			case 'direction':
+				return flux.keys.FluxKeys.dir4(@:privateAccess strum.noteData); // en Psych `direction` es el ángulo del scroll
+			case 'shader':
+				return spriteShader(strum);
+			default:
+		}
+		return UNHANDLED;
+	}
+
+	static function strumSet(strum:StrumNote, f:String, value:Dynamic):Bool
+	{
+		if (f == 'shader')
+			return setSpriteShader(strum, value);
+		return false;
+	}
+
+	/** En V-Slice las notas no tienen el shader RGB de Psych: se ve el HSVShader que les puso un script (o null). */
+	static function spriteShader(sprite:flixel.FlxSprite):Dynamic
+	{
+		var hsv:VSHSVShader = VSHSVShader.of(sprite);
+		if (hsv != null)
+			return hsv;
+		return VSHSVShader.hasPsychShader(sprite) ? null : UNHANDLED;
+	}
+
+	/** Un HSVShader en una nota de Psych le cambia los colores; cualquier otro shader se pone normal. */
+	static function setSpriteShader(sprite:flixel.FlxSprite, value:Dynamic):Bool
+	{
+		if (Std.isOfType(value, VSHSVShader) && VSHSVShader.paint(sprite, cast value))
+			return true;
+		VSHSVShader.unpaint(sprite);
 		return false;
 	}
 

@@ -58,6 +58,7 @@ typedef VSliceClassInfo =
  * Flux llama a su handleEvent(data) cuando la canción llega a un evento con su id.
  * Las clases de Dave Engine (`extends Character` / `extends Stage`) se guardan
  * para los personajes y escenarios de Dave (flux.dave.DaveScripts).
+ * Los substates (`extends MusicBeatSubState`) los crea otro script con `new`.
  * Las clases de canciones, escenarios y personajes de V-Slice (Song, SparrowCharacter...)
  * todavía se ignoran con un aviso.
  */
@@ -209,6 +210,8 @@ class FluxVSliceModules
 				continue;
 			}
 			#end
+			if (isSubStateClass(info.superName))
+				continue; // otro script lo crea con `new` (createScripted)
 			if (info.superName != 'Module' && info.superName != 'ScriptedModule')
 			{
 				ignored.push('${info.name} (extends ${info.superName})');
@@ -246,7 +249,7 @@ class FluxVSliceModules
 			log('Módulos de Dave Engine: ' + daveModules.join(', '));
 		#end
 		if (ignored.length > 0)
-			log('Clases que Flux todavía no usa (por ahora módulos, tipos de nota, eventos y lo de Dave Engine): ' + ignored.join(', '));
+			log('Clases que Flux todavía no usa (por ahora módulos, tipos de nota, eventos, substates y lo de Dave Engine): ' + ignored.join(', '));
 
 		callEvent(new ScriptEvent(ScriptEventType.CREATE));
 	}
@@ -342,6 +345,22 @@ class FluxVSliceModules
 			classOrder.push(c.name);
 			RuleScriptedClassUtil.registerRuleScriptedClass(c.name, c.expr);
 		}
+	}
+
+	/** Si la clase de un .hxc es un substate (menús que se abren con openSubState). */
+	static function isSubStateClass(superName:String):Bool
+		return superName == 'MusicBeatSubState' || superName == 'ScriptedMusicBeatSubState' || superName == 'FlxSubState';
+
+	/**
+	 * `new MiClase(...)` de una clase de un .hxc (V-Slice deja crear así las clases
+	 * de los scripts que extienden un substate). Devuelve null si no es una de esas.
+	 */
+	public static function createScripted(name:String, args:Array<Dynamic>):Dynamic
+	{
+		var info:VSliceClassInfo = classes.get(name);
+		if (info == null || !isSubStateClass(info.superName))
+			return null;
+		return new FluxScriptedSubState(name, args != null ? args : []);
 	}
 
 	/** RuleScript llama esto al crear cada FluxScriptedModule. */
@@ -641,6 +660,14 @@ class FluxVSliceModules
 	{
 		if (!hasModules())
 			return true;
+		if (game.strumLineNotes.length == 0)
+		{
+			// en V-Slice los receptores ya existen cuando empieza la cuenta regresiva (los módulos los usan acá)
+			if (game.skipCountdown || PlayState.startOnTime > 0)
+				game.skipArrowStartTween = true;
+			@:privateAccess game.generateStaticArrows(0);
+			@:privateAccess game.generateStaticArrows(1);
+		}
 		var event:CountdownScriptEvent = new CountdownScriptEvent(ScriptEventType.COUNTDOWN_START, CountdownStep.BEFORE, true);
 		callEvent(event);
 		return !event.eventCanceled;

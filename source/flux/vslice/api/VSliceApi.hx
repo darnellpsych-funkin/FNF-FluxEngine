@@ -415,16 +415,17 @@ class VSPlayStatePlaylist
 @:keep
 class VSReflectUtil
 {
+	/** Con los nombres de V-Slice: el menú de pausa es "funkin.play.PauseSubState", no "substates.PauseSubState". */
 	public static function getClassNameOf(obj:Dynamic):String
 	{
 		if (obj == null)
 			return null;
 		var cls = Type.getClass(obj);
-		return cls != null ? Type.getClassName(cls) : null;
+		return cls != null ? flux.vslice.modules.VSliceTypes.vsliceClassName(cls) : null;
 	}
 
 	public static function getClassName(cls:Dynamic):String
-		return cls != null ? Type.getClassName(cls) : null;
+		return cls != null ? flux.vslice.modules.VSliceTypes.vsliceClassName(cls) : null;
 
 	public static function field(o:Dynamic, name:String):Dynamic
 		return Reflect.field(o, name);
@@ -1279,6 +1280,55 @@ class VSSongEventData
 
 	public function toString():String
 		return 'SongEventData($time ms, $eventKind, $value)';
+}
+
+/**
+ * FlxKey de Flixel (un abstract: el script no lo puede usar directo).
+ * FlxKey.F1, FlxKey.TAB... los resuelve VSliceAdapter con byName().
+ */
+@:keep
+class VSFlxKey
+{
+	public static var fromStringMap(get, never):Dynamic;
+
+	static function get_fromStringMap():Dynamic
+		return flixel.input.keyboard.FlxKey.fromStringMap;
+
+	public static var toStringMap(get, never):Dynamic;
+
+	static function get_toStringMap():Dynamic
+		return flixel.input.keyboard.FlxKey.toStringMap;
+
+	public static function fromString(name:String):Int
+		return flixel.input.keyboard.FlxKey.fromString(name);
+
+	/** El código de la tecla con ese nombre ("F1", "TAB"...), o null si no hay ninguna. */
+	public static function byName(name:String):Null<Int>
+	{
+		if (name == null)
+			return null;
+		var key:String = name.toUpperCase();
+		return flixel.input.keyboard.FlxKey.fromStringMap.exists(key) ? (flixel.input.keyboard.FlxKey.fromStringMap.get(key) : Int) : null;
+	}
+}
+
+/** FlxInputState de Flixel (un abstract): FlxG.keys.checkStatus(tecla, FlxInputState.JUST_PRESSED). */
+@:keep
+class VSFlxInputState
+{
+	public static var JUST_RELEASED(default, null):Int = -1;
+	public static var RELEASED(default, null):Int = 0;
+	public static var PRESSED(default, null):Int = 1;
+	public static var JUST_PRESSED(default, null):Int = 2;
+}
+
+/** PreciseInputManager de V-Slice: solo la hora (en Flux las teclas las lee Psych). */
+@:keep
+class VSPreciseInputManager
+{
+	/** En nanosegundos, como en V-Slice. */
+	public static function getCurrentTimestamp():Float
+		return haxe.Timer.stamp() * 1000000000.0;
 }
 
 /**
