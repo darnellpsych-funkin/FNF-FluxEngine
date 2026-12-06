@@ -96,11 +96,22 @@ class Bar extends FlxSpriteGroup
 		rightBar.clipRect.x = barOffset.x + leftSize;
 		rightBar.clipRect.y = barOffset.y;
 
-		barCenter = leftBar.x + leftSize + barOffset.x;
+		barCenter = leftBar.x + (leftSize + barOffset.x) * barScale; // Flux Engine: barScale (Tamaño del HUD)
 
 		// flixel is retarded
 		leftBar.clipRect = leftBar.clipRect;
 		rightBar.clipRect = rightBar.clipRect;
+	}
+
+	// Flux Engine: barra más grande (Opciones > Accesibilidad > Tamaño del HUD). Agranda el fondo y las dos barras
+	// desde su esquina de arriba a la izquierda; los recortes siguen en píxeles de la imagen y barCenter, en pantalla.
+	public var barScale(default, null):Float = 1;
+	public function setBarScale(value:Float)
+	{
+		barScale = value;
+		bg.scale.set(value, value);
+		bg.updateHitbox();
+		regenerateClips();
 	}
 
 	public function regenerateClips()

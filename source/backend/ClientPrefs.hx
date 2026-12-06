@@ -78,6 +78,12 @@ import states.TitleState;
 	public var discordRPC:Bool = true;
 	public var loadingScreen:Bool = true;
 	public var language:String = 'en-US';
+
+	// Flux Engine: Opciones > Accesibilidad (source/flux/accessibility)
+	public var colorblindMode:String = 'Ninguno';
+	public var colorblindIntensity:Int = 100;
+	public var dyslexicFont:Bool = false;
+	public var hudScale:Int = 100;
 }
 
 class ClientPrefs {
