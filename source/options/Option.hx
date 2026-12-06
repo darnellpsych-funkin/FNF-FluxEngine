@@ -51,7 +51,7 @@ class Option
 		this.type = type;
 		this.options = options;
 
-		if(this.type != KEYBIND) this.defaultValue = Reflect.getProperty(ClientPrefs.defaultData, variable);
+		if(this.type != KEYBIND && variable != null) this.defaultValue = Reflect.getProperty(ClientPrefs.defaultData, variable); // Flux Engine: variable null (ver abajo)
 		switch(type)
 		{
 			case BOOL:
@@ -78,6 +78,7 @@ class Option
 				keys = {gamepad: 'NONE', keyboard: 'NONE'};
 		}
 
+		if(variable != null) // Flux Engine: sin variable, la opción no toca ClientPrefs y usa su propio getValue/setValue (Flux Options)
 		try
 		{
 			if(getValue() == null)

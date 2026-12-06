@@ -103,7 +103,7 @@ class Bar extends FlxSpriteGroup
 		rightBar.clipRect = rightBar.clipRect;
 	}
 
-	// Flux Engine: barra más grande (Opciones > Accesibilidad > Tamaño del HUD). Agranda el fondo y las dos barras
+	// Flux Engine: barra más grande (Flux Options > Accesibilidad > Tamaño del HUD). Agranda el fondo y las dos barras
 	// desde su esquina de arriba a la izquierda; los recortes siguen en píxeles de la imagen y barCenter, en pantalla.
 	public var barScale(default, null):Float = 1;
 	public function setBarScale(value:Float)

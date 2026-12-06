@@ -2,7 +2,7 @@
 
 Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas, y hasta 1000 con botplay), **modcharts** (FunkinModchart y los de Modcharting Tools con FluxModChart) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
 
-**F11** pone o saca la pantalla completa en cualquier menú o canción, y el juego la recuerda para la próxima vez.
+**F11** pone o saca la pantalla completa en cualquier menú o canción, y el juego la recuerda para la próxima vez. También se puede con **Alt+Enter** o en **Opciones > Flux Options > Pantalla** (en algunas laptops F11 solo funciona con Fn).
 
 Los mods de Lua hechos para **Psych 0.6** que usan los nombres viejos, como `getPropertyFromClass('ClientPrefs', 'globalAntialiasing')` o `'PlayState'` sin el paquete, también funcionan: Flux busca la clase en los paquetes de Psych 1.0 (`backend.ClientPrefs`, `states.PlayState`...) y las opciones en `ClientPrefs.data`.
 
@@ -625,9 +625,23 @@ El cover de Flux de **2hot** (Weekend 1): BF contra Darnell en Philly Streets, c
 
 Créditos: 2hot es de **Kawai Sprite** (Friday Night Funkin', The Funkin' Crew) y el chart original de **Jenny Crowe, Spazkid y ninjamuffin99**. El cover (la versión de BF con la voz aguda) es de Flux Engine.
 
+## Flux Options
+
+**Opciones > Flux Options** tiene las opciones propias de Flux, ordenadas en categorías y subcategorías: cada fila con `>` abre otra página, que puede tener más subcategorías adentro.
+
+- **Optimización**, para que Flux corra más rápido en computadoras y celulares lentos. Las opciones vienen de las de [JS Engine](https://github.com/JordanSantiagoYT/FNF-JS-Engine), con los mismos nombres de variable en `ClientPrefs.data`:
+  - **Gráficos**: *Personajes y escenario* (apagado, en las canciones solo se ve el HUD), *Mostrar calificaciones*, *Mostrar números de combo* y la luz de las flechas (*del oponente*, *tuyas* y *con botplay*). Si no se va a ver la calificación, el combo ni los números, ni siquiera se crean sus sprites.
+  - **Notas**: *Máximo de notas en pantalla* (0 = sin límite; las que sobran aparecen cuando hay lugar) y *Menos lag con botplay* (con botplay no salen calificaciones, combo ni splashes; el puntaje se cuenta igual).
+  - **Scripts**: *Sin onSpawnNote en los scripts* y *Sin eventos de notas en los scripts* (sin `goodNoteHit`, `opponentNoteHit` ni sus `Pre`). Muchos mods los usan: van apagadas.
+  - **Memoria**: *Recolector de basura en canciones*. Apagado evita tirones pero usa más RAM; al salir de la canción se vuelve a prender.
+- **Accesibilidad**: lo de abajo.
+- **Pantalla**: *Pantalla completa*. F11 ahora se escucha en el stage, así funciona aunque un estado apague el teclado de Flixel, y mantenerlo apretado no la prende y apaga varias veces. Si la ventana estaba maximizada, primero se restaura, porque en Windows la pantalla completa no tapaba toda la pantalla; al salir vuelve a maximizarse.
+
+Para sumar una opción o una subcategoría: un `case` en `fill` de `source/flux/options/FluxOptionsMenu.hx` (`addCategory` para las filas con `>`) y, si guarda algo, su variable en `SaveVariables` (`backend/ClientPrefs.hx`). Una `Option` con `variable = null` no toca `ClientPrefs` y usa su propio `getValue`/`setValue`.
+
 ## Accesibilidad
 
-En **Opciones > Accesibilidad**:
+En **Opciones > Flux Options > Accesibilidad**:
 
 - **Daltonismo**: `Protanopia`, `Deuteranopia` o `Tritanopia` corrigen los colores de todo el juego (menús y canciones) para que se distingan mejor, y **Intensidad del filtro** dice cuánto (de 10% a 100%). Es un filtro de color sobre la pantalla (`ColorMatrixFilter` en `FlxG.game`), así que no tapa los filtros que los escenarios y los mods ponen en las cámaras, y se ve en el momento al cambiarlo. Las correcciones dejan los grises igual y están ajustadas para que los colores de las flechas y de las barras de vida del juego base se distingan mejor con cada tipo (medido con la simulación de Machado et al., 2009). Un filtro no puede arreglar todos los colores a la vez: los de las flechas también se eligen en **Note Colors**.
 - **Letra para dislexia**: los textos (el puntaje, las descripciones de las opciones, los créditos, los textos de los mods...) usan [OpenDyslexic](https://github.com/antijingoist/opendyslexic). Sirve para todo lo que pide su letra con `Paths.font`, también `setTextFont` en Lua. Las letras grandes de los menús (el alfabeto de FNF) son dibujos y no cambian. OpenDyslexic es más ancha y más alta que la VCR, así que algunos textos ocupan más lugar.
@@ -746,6 +760,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * [Mikolka9144](https://github.com/Psych-Slice/P-Slice) - P-Slice (Apache 2.0; Flux trae su API de Lua, los stickers, sus eventos y la Nene con ABot, en `source/flux/pslice/`).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
 * Abbie Gonzalez - OpenDyslexic (SIL Open Font License 1.1; la letra para dislexia, en `assets/fonts` con su licencia).
+* [JordanSantiago](https://github.com/JordanSantiagoYT/FNF-JS-Engine) - JS Engine (Apache 2.0; las opciones de Flux Options > Optimización vienen de las suyas, hechas de nuevo para Psych 1.0).
 
 ***
 

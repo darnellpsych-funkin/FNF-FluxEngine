@@ -12,7 +12,7 @@ class OptionsState extends MusicBeatState
 		'Graphics',
 		'Visuals',
 		'Gameplay',
-		'Accesibilidad' // Flux Engine: daltonismo, letra para dislexia y tamaño del HUD
+		'Flux Options' // Flux Engine: optimización, accesibilidad y pantalla, con subcategorías (source/flux/options)
 		#if TRANSLATIONS_ALLOWED , 'Language' #end
 	];
 	private var grpOptions:FlxTypedGroup<Alphabet>;
@@ -37,8 +37,8 @@ class OptionsState extends MusicBeatState
 				MusicBeatState.switchState(new options.NoteOffsetState());
 			case 'Language':
 				openSubState(new options.LanguageSubState());
-			case 'Accesibilidad': // Flux Engine
-				openSubState(new flux.accessibility.AccessibilitySubState());
+			case 'Flux Options': // Flux Engine
+				openSubState(new flux.options.FluxOptionsMenu());
 			#if FLUX_LUASLICE
 			default:
 				flux.luaslice.FluxLuaSliceOptions.open(this, label); // Flux Engine: páginas de opciones de los scripts de LuaSlice

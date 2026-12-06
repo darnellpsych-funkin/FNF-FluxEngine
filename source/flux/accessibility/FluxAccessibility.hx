@@ -5,7 +5,7 @@ import openfl.filters.BitmapFilter;
 import openfl.filters.ColorMatrixFilter;
 
 /**
- * Flux Engine: accesibilidad (Opciones > Accesibilidad).
+ * Flux Engine: accesibilidad (Flux Options > Accesibilidad).
  *
  * - **Daltonismo**: un filtro de color sobre todo el juego (`FlxG.game`) para protanopia, deuteranopia y tritanopia,
  *   con intensidad. No tapa los filtros de las cámaras que ponen los escenarios y los mods.

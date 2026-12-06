@@ -79,11 +79,24 @@ import states.TitleState;
 	public var loadingScreen:Bool = true;
 	public var language:String = 'en-US';
 
-	// Flux Engine: Opciones > Accesibilidad (source/flux/accessibility)
+	// Flux Engine: Flux Options > Accesibilidad (source/flux/accessibility)
 	public var colorblindMode:String = 'Ninguno';
 	public var colorblindIntensity:Int = 100;
 	public var dyslexicFont:Bool = false;
 	public var hudScale:Int = 100;
+
+	// Flux Engine: Flux Options > Optimización (source/flux/options; los mismos nombres que en JS Engine)
+	public var charsAndBG:Bool = true;
+	public var ratingPopups:Bool = true;
+	public var comboPopups:Bool = true;
+	public var opponentLightStrum:Bool = true;
+	public var playerLightStrum:Bool = true;
+	public var botLightStrum:Bool = true;
+	public var maxNotes:Int = 0;
+	public var lessBotLag:Bool = false;
+	public var noSpawnFunc:Bool = false;
+	public var noHitFuncs:Bool = false;
+	public var enableGC:Bool = true;
 }
 
 class ClientPrefs {
