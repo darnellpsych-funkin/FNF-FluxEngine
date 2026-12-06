@@ -302,6 +302,7 @@ class Paths
 
 	inline static public function font(key:String)
 	{
+		if(ClientPrefs.data.dyslexicFont) key = flux.accessibility.FluxAccessibility.DYSLEXIC_FONT; // Flux Engine: Letra para dislexia (Opciones > Accesibilidad)
 		var folderKey:String = Language.getFileTranslation('fonts/$key');
 		#if MODS_ALLOWED
 		var file:String = modFolders(folderKey);

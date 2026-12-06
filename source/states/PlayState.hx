@@ -251,6 +251,7 @@ class PlayState extends MusicBeatState
 
 	public var iconP1:HealthIcon;
 	public var iconP2:HealthIcon;
+	public var iconsScale:Float = 1; // Flux Engine: tamaño base de los íconos (Opciones > Accesibilidad > Tamaño del HUD)
 	public var camHUD:FlxCamera;
 	public var camGame:FlxCamera;
 	public var camOther:FlxCamera;
@@ -680,6 +681,8 @@ class PlayState extends MusicBeatState
 		uiGroup.add(botplayTxt);
 		if(ClientPrefs.data.downScroll)
 			botplayTxt.y = healthBar.y + 70;
+
+		flux.accessibility.FluxAccessibility.scaleHud(this); // Flux Engine: Tamaño del HUD (Opciones > Accesibilidad)
 
 		uiGroup.cameras = [camHUD];
 		noteGroup.cameras = [camHUD];
@@ -2093,19 +2096,19 @@ class PlayState extends MusicBeatState
 	// Health icon updaters
 	public dynamic function updateIconsScale(elapsed:Float)
 	{
-		var mult:Float = FlxMath.lerp(1, iconP1.scale.x, Math.exp(-elapsed * 9 * playbackRate));
+		var mult:Float = FlxMath.lerp(iconsScale, iconP1.scale.x, Math.exp(-elapsed * 9 * playbackRate)); // Flux Engine: iconsScale (era 1)
 		iconP1.scale.set(mult, mult);
 		iconP1.updateHitbox();
 
-		var mult:Float = FlxMath.lerp(1, iconP2.scale.x, Math.exp(-elapsed * 9 * playbackRate));
+		var mult:Float = FlxMath.lerp(iconsScale, iconP2.scale.x, Math.exp(-elapsed * 9 * playbackRate));
 		iconP2.scale.set(mult, mult);
 		iconP2.updateHitbox();
 	}
 
 	public dynamic function updateIconsPosition()
 	{
-		var iconOffset:Int = 26;
-		iconP1.x = healthBar.barCenter + (150 * iconP1.scale.x - 150) / 2 - iconOffset;
+		var iconOffset:Float = 26 * iconsScale; // Flux Engine: iconsScale (con 1 queda igual que en Psych)
+		iconP1.x = healthBar.barCenter + (150 * iconP1.scale.x - 150 * iconsScale) / 2 - iconOffset;
 		iconP2.x = healthBar.barCenter - (150 * iconP2.scale.x) / 2 - iconOffset * 2;
 	}
 
@@ -3504,8 +3507,8 @@ class PlayState extends MusicBeatState
 		if (generatedMusic)
 			notes.sort(FlxSort.byY, ClientPrefs.data.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
 
-		iconP1.scale.set(1.2, 1.2);
-		iconP2.scale.set(1.2, 1.2);
+		iconP1.scale.set(1.2 * iconsScale, 1.2 * iconsScale); // Flux Engine: iconsScale (era 1.2)
+		iconP2.scale.set(1.2 * iconsScale, 1.2 * iconsScale);
 
 		iconP1.updateHitbox();
 		iconP2.updateHitbox();

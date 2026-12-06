@@ -625,6 +625,16 @@ El cover de Flux de **2hot** (Weekend 1): BF contra Darnell en Philly Streets, c
 
 Créditos: 2hot es de **Kawai Sprite** (Friday Night Funkin', The Funkin' Crew) y el chart original de **Jenny Crowe, Spazkid y ninjamuffin99**. El cover (la versión de BF con la voz aguda) es de Flux Engine.
 
+## Accesibilidad
+
+En **Opciones > Accesibilidad**:
+
+- **Daltonismo**: `Protanopia`, `Deuteranopia` o `Tritanopia` corrigen los colores de todo el juego (menús y canciones) para que se distingan mejor, y **Intensidad del filtro** dice cuánto (de 10% a 100%). Es un filtro de color sobre la pantalla (`ColorMatrixFilter` en `FlxG.game`), así que no tapa los filtros que los escenarios y los mods ponen en las cámaras, y se ve en el momento al cambiarlo. Las correcciones dejan los grises igual y están ajustadas para que los colores de las flechas y de las barras de vida del juego base se distingan mejor con cada tipo (medido con la simulación de Machado et al., 2009). Un filtro no puede arreglar todos los colores a la vez: los de las flechas también se eligen en **Note Colors**.
+- **Letra para dislexia**: los textos (el puntaje, las descripciones de las opciones, los créditos, los textos de los mods...) usan [OpenDyslexic](https://github.com/antijingoist/opendyslexic). Sirve para todo lo que pide su letra con `Paths.font`, también `setTextFont` en Lua. Las letras grandes de los menús (el alfabeto de FNF) son dibujos y no cambian. OpenDyslexic es más ancha y más alta que la VCR, así que algunos textos ocupan más lugar.
+- **Tamaño del HUD** (de 100% a 150%): agranda la barra de vida, los íconos, el puntaje, la barra de tiempo y el texto de botplay. Todo crece desde el borde de la pantalla más cercano (abajo o arriba, también con downscroll) y desde el centro a lo ancho, así que nada se sale. Las flechas y las calificaciones quedan igual.
+
+Para los scripts, las opciones están en `ClientPrefs.data` (`colorblindMode`, `colorblindIntensity`, `dyslexicFont` y `hudScale`) y `game.iconsScale` es el tamaño base de los íconos. Código: `source/flux/accessibility/`.
+
 ## Compilar
 
 Necesitas [Haxe 4.3](https://haxe.org/download).
@@ -735,6 +745,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; FluxModChart trae sus modificadores).
 * [Mikolka9144](https://github.com/Psych-Slice/P-Slice) - P-Slice (Apache 2.0; Flux trae su API de Lua, los stickers, sus eventos y la Nene con ABot, en `source/flux/pslice/`).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
+* Abbie Gonzalez - OpenDyslexic (SIL Open Font License 1.1; la letra para dislexia, en `assets/fonts` con su licencia).
 
 ***
 

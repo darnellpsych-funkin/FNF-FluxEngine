@@ -162,6 +162,7 @@ class Main extends Sprite
 		#if FLUX_PSLICE flux.pslice.FluxPSlice.init(); #end // Flux Engine: mods de P-Slice (las clases mikolka.* que usan)
 		#end
 		addChild(new FlxGame(game.width, game.height, game.initialState, game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
+		flux.accessibility.FluxAccessibility.init(); // Flux Engine: filtro de daltonismo (Opciones > Accesibilidad)
 
 		#if !mobile
 		fpsVar = new FPSCounter(10, 3, 0xFFFFFF);
