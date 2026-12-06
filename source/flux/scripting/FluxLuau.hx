@@ -1033,6 +1033,9 @@ class FluxLuau extends FluxScript
 	 * Devuelve las funciones que usa Haxe para llamar al script (call) y para mover task.wait (step).
 	 * Cada función del script que llama Haxe corre en su propia corrutina, así task.wait anda en
 	 * cualquier lado (como en Roblox).
+	 *
+	 * Solo ASCII (las letras con acento van como `\u{F3}`, que Luau convierte): un texto con
+	 * acentos queda entero en el C++ y Visual Studio no compila uno tan largo (error C2026).
 	 */
 	static var PRELUDE:String = "
 local report, hxprint, hxwarn = __flux_report, __flux_print, __flux_warn
@@ -1100,14 +1103,14 @@ end
 
 local function threadOf(fn)
 	if type(fn) == 'thread' then return fn end
-	if type(fn) ~= 'function' then error('se esperaba una función', 3) end
+	if type(fn) ~= 'function' then error('se esperaba una funci\\u{F3}n', 3) end
 	return co_create(fn)
 end
 
 task = {}
 
 function task.wait(seconds)
-	if not co_yieldable() then error('task.wait no se puede usar acá', 2) end
+	if not co_yieldable() then error('task.wait no se puede usar ac\\u{E1}', 2) end
 	schedule({co = co_running(), wake = clock + (tonumber(seconds) or 0), start = clock})
 	return co_yield()
 end

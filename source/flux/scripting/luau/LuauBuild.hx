@@ -44,8 +44,46 @@ class LuauBuild
 				continue;
 			var path:String = Path.join([dir, file]);
 			Context.registerModuleDependency(Context.getLocalModule(), path);
-			entries.push(macro $v{Path.withoutExtension(file)} => $v{sys.io.File.getContent(path)});
+			entries.push(macro $v{Path.withoutExtension(file)} => ${splitText(sys.io.File.getContent(path))});
 		}
 		return macro [$a{entries}];
 	}
+
+	#if macro
+	/** Largo máximo de cada pedazo (en letras). */
+	static inline var MAX_PIECE:Int = 2000;
+
+	/**
+	 * Visual Studio no compila un texto de más de 16380 bytes escrito de una vez
+	 * en el C++ (error C2026). hxcpp corta solo los textos sin acentos: uno con
+	 * acentos queda entero como `u"..."` (2 bytes por letra, unas 8190 letras como
+	 * mucho). Por eso un archivo largo entra en pedazos cortados al final de una
+	 * línea, que se juntan al cargarlo.
+	 */
+	static function splitText(text:String):Expr
+	{
+		if (text.length <= MAX_PIECE)
+			return macro $v{text};
+
+		var pieces:Array<Expr> = [];
+		var piece:StringBuf = new StringBuf();
+		var size:Int = 0;
+		var lines:Array<String> = text.split('\n');
+		for (i in 0...lines.length)
+		{
+			var line:String = i < lines.length - 1 ? lines[i] + '\n' : lines[i];
+			if (size > 0 && size + line.length > MAX_PIECE)
+			{
+				pieces.push(macro $v{piece.toString()});
+				piece = new StringBuf();
+				size = 0;
+			}
+			piece.add(line);
+			size += line.length;
+		}
+		if (size > 0)
+			pieces.push(macro $v{piece.toString()});
+		return macro [$a{pieces}].join('');
+	}
+	#end
 }
