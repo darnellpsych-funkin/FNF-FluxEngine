@@ -1,0 +1,162 @@
+package flux.options;
+
+import flux.accessibility.FluxAccessibility;
+import options.BaseOptionsMenu;
+import options.Option;
+
+/**
+ * Flux Engine: Flux Options (Opciones > Flux Options), las opciones propias de Flux, con subcategorías.
+ *
+ * Cada página es una categoría. Una fila con ">" abre una subcategoría, que a su vez puede tener otras
+ * (no hay límite de niveles). Para sumar una opción o una subcategoría, agrega un `case` en `fill` y,
+ * si la opción guarda algo, su variable en `SaveVariables` (backend/ClientPrefs.hx). Una opción sin variable
+ * (`variable = null`) usa sus propios `getValue`/`setValue`, como Pantalla completa.
+ *
+ * Optimización: las opciones vienen de las de JS Engine de JordanSantiago
+ * (https://github.com/JordanSantiagoYT/FNF-JS-Engine, licencia Apache 2.0, source/options/OptimizationSubState.hx),
+ * con los mismos nombres de variable. Qué cambió: los textos están en español y agrupados en subcategorías,
+ * y cada opción está hecha de nuevo sobre el PlayState de Psych 1.0 (JS Engine parte de Psych 0.6 y tiene otro
+ * manejo de notas). No están las que dependen de cosas propias de JS Engine (las notas que se saltean y el popup de ms).
+ */
+class FluxOptionsMenu extends BaseOptionsMenu
+{
+	/** Las filas que abren una subcategoría y el id de esa subcategoría. */
+	var subcategories:Map<Option, String> = new Map();
+
+	public function new(category:String = '')
+	{
+		title = titleOf(category);
+		rpcTitle = 'Flux Options'; // Discord Rich Presence
+		fill(category);
+		super();
+	}
+
+	static function titleOf(category:String):String
+	{
+		return switch (category)
+		{
+			case 'optimizacion': 'Optimización';
+			case 'optimizacion/graficos': 'Optimización > Gráficos';
+			case 'optimizacion/notas': 'Optimización > Notas';
+			case 'optimizacion/scripts': 'Optimización > Scripts';
+			case 'optimizacion/memoria': 'Optimización > Memoria';
+			case 'accesibilidad': 'Accesibilidad';
+			case 'pantalla': 'Pantalla';
+			default: 'Flux Options';
+		}
+	}
+
+	function fill(category:String):Void
+	{
+		switch (category)
+		{
+			case 'optimizacion':
+				addCategory('Gráficos', 'Lo que se dibuja en las canciones: personajes, escenario, calificaciones y la luz de las flechas.', 'optimizacion/graficos');
+				addCategory('Notas', 'Cuántas notas hay a la vez en la pantalla, y el botplay.', 'optimizacion/notas');
+				addCategory('Scripts', 'Las llamadas a los scripts de los mods en cada nota.', 'optimizacion/scripts');
+				addCategory('Memoria', 'El recolector de basura durante las canciones.', 'optimizacion/memoria');
+
+			case 'optimizacion/graficos':
+				addBool('Personajes y escenario', 'Si lo apagas, en las canciones solo se ve el HUD: no se dibujan los personajes ni el escenario.', 'charsAndBG');
+				addBool('Mostrar calificaciones', 'Los Sick!!, Good, Bad y Shit al pegar una nota.', 'ratingPopups');
+				addBool('Mostrar números de combo', 'Los números del combo al pegar una nota.', 'comboPopups');
+				addBool('Luz en las flechas del oponente', 'Si lo apagas, las flechas del oponente no se iluminan cuando canta.', 'opponentLightStrum');
+				addBool('Luz en tus flechas', 'Si lo apagas, tus flechas no se iluminan al pegar una nota.', 'playerLightStrum');
+				addBool('Luz en las flechas con botplay', 'Si lo apagas, con botplay tus flechas no se iluminan.', 'botLightStrum');
+
+			case 'optimizacion/notas':
+				var option:Option = new Option('Máximo de notas en pantalla',
+					'Cuántas notas puede haber a la vez en la pantalla (0 = sin límite).\nSirve para los charts con miles de notas: las que sobran aparecen cuando hay lugar.',
+					'maxNotes', INT);
+				option.displayFormat = '%v';
+				option.minValue = 0;
+				option.maxValue = 10000;
+				option.changeValue = 50;
+				option.scrollSpeed = 1000;
+				addOption(option);
+				addBool('Menos lag con botplay', 'Con botplay no salen las calificaciones, el combo ni los splashes de las notas.\nEl puntaje se cuenta igual.', 'lessBotLag');
+
+			case 'optimizacion/scripts':
+				addBool('Sin onSpawnNote en los scripts', 'Los scripts no reciben onSpawnNote cuando aparece cada nota.\nDéjalo apagado si un mod lo usa.', 'noSpawnFunc');
+				addBool('Sin eventos de notas en los scripts', 'Los scripts no reciben goodNoteHit ni opponentNoteHit (ni los Pre).\nMuchos mods los usan para sus mecánicas.', 'noHitFuncs');
+
+			case 'optimizacion/memoria':
+				addBool('Recolector de basura en canciones', 'Si lo apagas, el juego no libera memoria durante la canción: evita tirones,\npero usa más RAM. Al salir de la canción vuelve a prenderse.', 'enableGC');
+
+			case 'accesibilidad':
+				var option:Option = new Option('Daltonismo:',
+					"Corrige los colores de todo el juego para que se distingan mejor.\nProtanopia y deuteranopia: rojo y verde. Tritanopia: azul y amarillo.",
+					'colorblindMode', STRING, FluxAccessibility.COLORBLIND_MODES);
+				addOption(option);
+				option.onChange = FluxAccessibility.applyColorblind;
+
+				var option:Option = new Option('Intensidad del filtro', 'Cuánto corrige los colores el filtro de daltonismo.', 'colorblindIntensity', INT);
+				option.displayFormat = '%v%';
+				option.minValue = 10;
+				option.maxValue = 100;
+				option.changeValue = 10;
+				option.scrollSpeed = 40;
+				addOption(option);
+				option.onChange = FluxAccessibility.applyColorblind;
+
+				var option:Option = addBool('Letra para dislexia',
+					'Los textos usan la letra OpenDyslexic, más fácil de leer con dislexia.\nLas letras grandes de los menús son dibujos y no cambian.', 'dyslexicFont');
+				option.onChange = onChangeFont;
+
+				var option:Option = new Option('Tamaño del HUD', 'Agranda la barra de vida, los íconos, el puntaje y la barra de tiempo en las canciones.', 'hudScale', INT);
+				option.displayFormat = '%v%';
+				option.minValue = 100;
+				option.maxValue = 150;
+				option.changeValue = 5;
+				option.scrollSpeed = 30;
+				addOption(option);
+
+			case 'pantalla':
+				var option:Option = new Option('Pantalla completa',
+					'Pone o saca la pantalla completa. También con F11 (en algunas laptops, Fn+F11) o Alt+Enter.', null, BOOL);
+				option.getValue = function() return FlxG.fullscreen;
+				option.setValue = function(value:Dynamic) { FluxFullscreen.set(value == true); return value; };
+				addOption(option);
+
+			default: // Flux Options
+				addCategory('Optimización', 'Opciones para que Flux corra más rápido en computadoras y celulares lentos.', 'optimizacion');
+				addCategory('Accesibilidad', 'Daltonismo, letra para dislexia y tamaño del HUD.', 'accesibilidad');
+				addCategory('Pantalla', 'La pantalla completa.', 'pantalla');
+		}
+	}
+
+	/** Una fila que abre una subcategoría (con Enter). */
+	function addCategory(name:String, description:String, id:String):Option
+	{
+		var option:Option = new Option(name, description, null, STRING, ['>']);
+		option.getValue = function() return '>';
+		option.setValue = function(value:Dynamic) return value;
+		subcategories.set(option, id);
+		return addOption(option);
+	}
+
+	function addBool(name:String, description:String, variable:String):Option
+		return addOption(new Option(name, description, variable, BOOL));
+
+	override function update(elapsed:Float)
+	{
+		if (!bindingKey && nextAccept <= 0 && curOption != null && subcategories.exists(curOption) && controls.ACCEPT)
+		{
+			FlxG.sound.play(Paths.sound('scrollMenu'));
+			openSubState(new FluxOptionsMenu(subcategories.get(curOption)));
+			return;
+		}
+		super.update(elapsed);
+	}
+
+	// la descripción cambia de letra en el momento, para ver cómo queda la letra para dislexia
+	function onChangeFont()
+	{
+		descText.font = Paths.font('vcr.ttf');
+		descText.screenCenter(Y);
+		descText.y += 270;
+		descBox.setPosition(descText.x - 10, descText.y - 10);
+		descBox.setGraphicSize(Std.int(descText.width + 20), Std.int(descText.height + 25));
+		descBox.updateHitbox();
+	}
+}

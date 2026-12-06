@@ -251,7 +251,7 @@ class PlayState extends MusicBeatState
 
 	public var iconP1:HealthIcon;
 	public var iconP2:HealthIcon;
-	public var iconsScale:Float = 1; // Flux Engine: tamaño base de los íconos (Opciones > Accesibilidad > Tamaño del HUD)
+	public var iconsScale:Float = 1; // Flux Engine: tamaño base de los íconos (Flux Options > Accesibilidad > Tamaño del HUD)
 	public var camHUD:FlxCamera;
 	public var camGame:FlxCamera;
 	public var camOther:FlxCamera;
@@ -361,6 +361,12 @@ class PlayState extends MusicBeatState
 
 		FlxG.cameras.add(camHUD, false);
 		FlxG.cameras.add(camOther, false);
+
+		// Flux Engine: Flux Options > Optimización (ideas de JS Engine)
+		if(!ClientPrefs.data.charsAndBG) camGame.visible = false; // solo se ve el HUD
+		showRating = ClientPrefs.data.ratingPopups;
+		showComboNum = ClientPrefs.data.comboPopups;
+		#if cpp if(!ClientPrefs.data.enableGC) cpp.vm.Gc.enable(false); #end // vuelve en destroy()
 
 		persistentUpdate = true;
 		persistentDraw = true;
@@ -682,7 +688,7 @@ class PlayState extends MusicBeatState
 		if(ClientPrefs.data.downScroll)
 			botplayTxt.y = healthBar.y + 70;
 
-		flux.accessibility.FluxAccessibility.scaleHud(this); // Flux Engine: Tamaño del HUD (Opciones > Accesibilidad)
+		flux.accessibility.FluxAccessibility.scaleHud(this); // Flux Engine: Tamaño del HUD (Flux Options > Accesibilidad)
 
 		uiGroup.cameras = [camHUD];
 		noteGroup.cameras = [camHUD];
@@ -2000,14 +2006,18 @@ class PlayState extends MusicBeatState
 			if(songSpeed < 1) time /= songSpeed;
 			if(unspawnNotes[0].multSpeed < 1) time /= unspawnNotes[0].multSpeed;
 
-			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
+			// Flux Engine: Flux Options > Optimización > Notas, "Máximo de notas en pantalla" (0 = sin límite)
+			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time && (ClientPrefs.data.maxNotes <= 0 || notes.length < ClientPrefs.data.maxNotes))
 			{
 				var dunceNote:Note = unspawnNotes[0];
 				notes.insert(0, dunceNote);
 				dunceNote.spawned = true;
 
-				callOnLuas('onSpawnNote', [notes.members.indexOf(dunceNote), dunceNote.noteData, dunceNote.noteType, dunceNote.isSustainNote, dunceNote.strumTime]);
-				callOnHScript('onSpawnNote', [dunceNote]);
+				if(!ClientPrefs.data.noSpawnFunc) // Flux Engine: Flux Options > Optimización > Scripts
+				{
+					callOnLuas('onSpawnNote', [notes.members.indexOf(dunceNote), dunceNote.noteData, dunceNote.noteType, dunceNote.isSustainNote, dunceNote.strumTime]);
+					callOnHScript('onSpawnNote', [dunceNote]);
+				}
 				#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onNoteIncoming(this, dunceNote); #end
 
 				var index:Int = unspawnNotes.indexOf(dunceNote);
@@ -2822,7 +2832,9 @@ class PlayState extends MusicBeatState
 		note.rating = daRating.name;
 		score = daRating.score;
 
-		if(daRating.noteSplash && !note.noteSplashData.disabled)
+		// Flux Engine: Flux Options > Optimización > Notas, "Menos lag con botplay" (sin splashes ni popups con botplay)
+		var lessLag:Bool = cpuControlled && ClientPrefs.data.lessBotLag;
+		if(daRating.noteSplash && !note.noteSplashData.disabled && !lessLag)
 			spawnNoteSplashOnNote(note);
 
 		if(!cpuControlled) {
@@ -2834,6 +2846,9 @@ class PlayState extends MusicBeatState
 				RecalculateRating(false);
 			}
 		}
+
+		// Flux Engine: si no se va a ver la calificación, el combo ni los números, no se crean sus sprites
+		if(lessLag || (!showRating && !showCombo && !showComboNum)) return;
 
 		var uiFolder:String = "";
 		var antialias:Bool = ClientPrefs.data.antialiasing;
@@ -3229,8 +3244,9 @@ class PlayState extends MusicBeatState
 
 	function opponentNoteHit(note:Note):Void
 	{
-		var result:Dynamic = callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
-		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) result = callOnHScript('opponentNoteHitPre', [note]);
+		// Flux Engine: Flux Options > Optimización > Scripts, "Sin eventos de notas en los scripts" (noHitFuncs)
+		var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
+		if(!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) result = callOnHScript('opponentNoteHitPre', [note]);
 
 		if(result == LuaUtils.Function_Stop) return;
 		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onNoteHit(this, note); #end
@@ -3266,12 +3282,12 @@ class PlayState extends MusicBeatState
 		}
 
 		if(opponentVocals.length <= 0) vocals.volume = 1;
-		strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
+		if(ClientPrefs.data.opponentLightStrum) strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate); // Flux Engine: Flux Options > Optimización > Gráficos
 		note.hitByOpponent = true;
 		
 		stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
-		var result:Dynamic = callOnLuas('opponentNoteHit', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
-		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
+		var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('opponentNoteHit', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]); // Flux Engine: noHitFuncs
+		if(!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
 
 		if (!note.isSustainNote) invalidateNote(note);
 	}
@@ -3285,8 +3301,9 @@ class PlayState extends MusicBeatState
 		var leData:Int = Math.round(Math.abs(note.noteData));
 		var leType:String = note.noteType;
 
-		var result:Dynamic = callOnLuas('goodNoteHitPre', [notes.members.indexOf(note), leData, leType, isSus]);
-		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) result = callOnHScript('goodNoteHitPre', [note]);
+		// Flux Engine: Flux Options > Optimización > Scripts, "Sin eventos de notas en los scripts" (noHitFuncs)
+		var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('goodNoteHitPre', [notes.members.indexOf(note), leData, leType, isSus]);
+		if(!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) result = callOnHScript('goodNoteHitPre', [note]);
 
 		if(result == LuaUtils.Function_Stop) return;
 		#if FLUX_VSLICE_SCRIPTS
@@ -3340,9 +3357,9 @@ class PlayState extends MusicBeatState
 			if(!cpuControlled)
 			{
 				var spr = playerStrums.members[note.noteData];
-				if(spr != null) spr.playAnim('confirm', true);
+				if(spr != null && ClientPrefs.data.playerLightStrum) spr.playAnim('confirm', true); // Flux Engine: Flux Options > Optimización > Gráficos
 			}
-			else strumPlayAnim(false, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
+			else if(ClientPrefs.data.botLightStrum) strumPlayAnim(false, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate); // Flux Engine
 			vocals.volume = 1;
 
 			if (!note.isSustainNote)
@@ -3376,8 +3393,8 @@ class PlayState extends MusicBeatState
 		}
 
 		stagesFunc(function(stage:BaseStage) stage.goodNoteHit(note));
-		var result:Dynamic = callOnLuas('goodNoteHit', [notes.members.indexOf(note), leData, leType, isSus]);
-		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('goodNoteHit', [note]);
+		var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('goodNoteHit', [notes.members.indexOf(note), leData, leType, isSus]); // Flux Engine: noHitFuncs
+		if(!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('goodNoteHit', [note]);
 		if(!note.isSustainNote) invalidateNote(note);
 	}
 
@@ -3403,6 +3420,7 @@ class PlayState extends MusicBeatState
 	}
 
 	override function destroy() {
+		#if cpp cpp.vm.Gc.enable(true); #end // Flux Engine: el recolector de basura vuelve al salir de la canción (Flux Options > Optimización > Memoria)
 		#if FLUX_LUASLICE flux.luaslice.FluxLuaSlice.endGameplay(this); #end // Flux Engine: onDestroy de los scripts de LuaSlice
 		if (psychlua.CustomSubstate.instance != null)
 		{
