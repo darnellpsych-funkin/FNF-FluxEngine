@@ -18,6 +18,7 @@ class MasterEditorMenu extends MusicBeatState
 		'Dialogue Editor',
 		'Dialogue Portrait Editor',
 		'Note Splash Editor'
+		#if VISUALSCRIPT_ALLOWED , 'Visual Script Editor' #end // Flux Engine: el editor de nodos de Visual Script
 	];
 	private var grpTexts:FlxTypedGroup<Alphabet>;
 	private var directories:Array<String> = [null];
@@ -121,6 +122,10 @@ class MasterEditorMenu extends MusicBeatState
 					LoadingState.loadAndSwitchState(new DialogueCharacterEditorState(), false);
 				case 'Note Splash Editor':
 					MusicBeatState.switchState(new NoteSplashEditorState());
+				#if VISUALSCRIPT_ALLOWED
+				case 'Visual Script Editor': // Flux Engine
+					MusicBeatState.switchState(new flux.visualscript.VisualScriptEditor());
+				#end
 			}
 			FlxG.sound.music.volume = 0;
 			FreeplayState.destroyFreeplayVocals();
