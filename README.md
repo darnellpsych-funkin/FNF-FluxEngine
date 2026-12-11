@@ -674,6 +674,19 @@ La conversión respeta la dirección de cada flecha (una izquierda sigue siendo 
 
 Para desactivarlos, comenta `VIDEOS_ALLOWED` (videos y audio de `.mp4`) o `FLUX_AUDIO` (los formatos nuevos de audio) en `Project.xml`. Código: `source/flux/audio/`.
 
+## Bajar mods de GameBanana
+
+En el menú de mods está el botón **GAMEBANANA**. Si todavía no tienes mods, aparece debajo del aviso y Enter también lo abre. Es un navegador de los mods de Friday Night Funkin' de [GameBanana](https://gamebanana.com/games/8694) dentro del juego, adaptado de [MultiSlice](https://github.com/MultiSliceCrew/MultiSlice) (de BrenoCooler98 y StefanDeluxe93).
+
+- **Pestañas** (Q y E): Explorar, Favoritos, Instalados, Actualizaciones y Descargas.
+- **Explorar**: abre en las carpetas de mods de Psych. Arriba se busca (`/` o Ctrl+F), se cambia el orden (Tab: destacados, más nuevos, actualizados, más descargados, más likes, más vistos o de la A a la Z) y la categoría (T: Psych y sus subcategorías, V-Slice, Codename, otras carpetas de mods o todo FNF). Los mods +18 están ocultos (M los muestra). `[` y `]` cambian de página, y la rueda del mouse también.
+- **La página del mod** (Enter o clic): las capturas (izquierda y derecha), la descripción (rueda o RePág/AvPág), los créditos y los archivos (Tab elige otro). Las acciones son Instalar, Agregar a favoritos (F), Abrir la página, Más de este autor y Ver el video.
+- **Instalar**: el archivo se baja en segundo plano. La descarga sigue aunque salgas del navegador y se ve en la pestaña Descargas. Al terminar, se revisa con el tamaño y el MD5 que da GameBanana.
+- **Dónde queda**: Flux busca dónde está el mod adentro del .zip (la carpeta con `pack.json`, la de un mod de V-Slice con `_polymod_meta.json`, la de un mod de Codename o los mods de una carpeta `mods/`) y lo pone en `mods/`, activado. Si el .zip trae varios mods, se instalan todos.
+- **Nombres repetidos**: si ya hay una carpeta con ese nombre, el mod nuevo va a `Nombre (2)`. Si es el mismo mod (instalar de nuevo o actualizar), reemplaza al anterior, recién cuando el nuevo ya está extraído; si algo falla a mitad de camino, `mods/` queda como estaba.
+- **Actualizaciones**: Flux recuerda qué carpeta vino de qué mod. Si el mod sube un archivo nuevo, aparece en Actualizaciones y con la etiqueta ACTUALIZAR.
+- **Por ahora**: se instalan los `.zip`; los `.rar` y `.7z` muestran "Abrir la página" para bajarlos desde el navegador. Solo se baja de gamebanana.com. En la versión web del juego no se pueden instalar mods.
+
 ## 2hot (BF Mix)
 
 El cover de Flux de **2hot** (Weekend 1): BF contra Darnell en Philly Streets, con GF arriba de su parlante. La voz de BF es la de Pico una octava más aguda, con el mismo tiempo, así que el chart es el original. Está en Freeplay con Easy, Normal y Hard.
@@ -765,7 +778,7 @@ Luau se compila junto con el juego desde `source/flux/vendor/luau` (necesita C++
 
 Ejemplos: [`docs/flux-examples/`](docs/flux-examples). Para desactivar un lenguaje, comenta `NXSCRIPT_ALLOWED`, `RULESCRIPT_ALLOWED`, `HSCRIPT_PLUS_ALLOWED`, `HSCRIPT_IMPROVED_ALLOWED`, `LUAU_ALLOWED`, `LUAU_CLASSIC` (los `.luauc`), `SSCRIPT_ALLOWED`, `TSCRIPT_ALLOWED` (los dos TScript) o `FSCRIPT_ALLOWED` en `Project.xml`. Para desactivar los `.luag`, comenta `LUA_GLOBAL_ALLOWED`.
 
-Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript, TScript clásico, FScript, EScript y MScript), `source/flux/visualscript/` (Visual Script y su editor), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts), `source/flux/vendor/fluxmodchart/` (FluxModChart, copia de su repo) y `source/flux/moonchart/` (charts de otros juegos).
+Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript, TScript clásico, FScript, EScript y MScript), `source/flux/visualscript/` (Visual Script y su editor), `source/flux/gamebanana/` (el navegador de mods de GameBanana), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts), `source/flux/vendor/fluxmodchart/` (FluxModChart, copia de su repo) y `source/flux/moonchart/` (charts de otros juegos).
 
 ---
 
@@ -818,6 +831,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * Claudius Jähn (y Benjamin Eikel) - EScript (MIT; Flux trae su parser, compilador y máquina rehechos en Haxe, siguiendo EScript 0.7.2).
 * Chris Rink - mscript (Apache 2.0; Flux trae su lexer y su parser rehechos en Haxe y completa lo que su máquina virtual no tenía; ver `source/flux/langs/mscript/LICENSE-mscript.txt`).
 * Viktor Kovacs - VisualScriptEngine (MIT; Visual Script de Flux sigue su motor de nodos, sus nodos y su editor, rehechos en Haxe; ver `source/flux/visualscript/LICENSE-VisualScriptEngine.txt`).
+* BrenoCooler98 y StefanDeluxe93 (MultiSliceCrew) - MultiSlice (Apache 2.0; el navegador de mods de GameBanana de Flux está adaptado de su navegador, su cliente de la API y su instalador; ver `source/flux/gamebanana/LICENSE-MultiSlice.txt`).
 * TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; FluxModChart trae sus modificadores).
 * [Mikolka9144](https://github.com/Psych-Slice/P-Slice) - P-Slice (Apache 2.0; Flux trae su API de Lua, los stickers, sus eventos y la Nene con ABot, en `source/flux/pslice/`).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).

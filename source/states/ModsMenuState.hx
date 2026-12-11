@@ -172,6 +172,14 @@ class ModsMenuState extends MusicBeatState
 			txt.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE);
 			add(txt);
 
+			#if FLUX_GAMEBANANA
+			// Flux Engine: bajar mods de GameBanana (Enter también lo abre)
+			buttonGameBanana = new MenuButton(myX + (FlxG.width - myX - 20) / 2 - 200, FlxG.height - 140, 400, 80, 'GAMEBANANA', openGameBanana);
+			buttonGameBanana.bg.color = 0xFFB8961E;
+			buttonGameBanana.focusChangeCallback = function(focus:Bool) if(!focus) buttonGameBanana.bg.color = 0xFFB8961E;
+			add(buttonGameBanana);
+			#end
+
 			FlxG.autoPause = false;
 			changeSelectedMod();
 			return super.create();
@@ -288,6 +296,13 @@ class ModsMenuState extends MusicBeatState
 			for (btn in buttons) btn.enabled = false;
 			button.focusChangeCallback = null;
 		}
+
+		#if FLUX_GAMEBANANA
+		// Flux Engine: bajar mods de GameBanana
+		buttonGameBanana = new MenuButton(bgButtons.x + 15, buttonsY, 290, 80, 'GAMEBANANA', openGameBanana);
+		add(buttonGameBanana);
+		buttons.insert(0, buttonGameBanana);
+		#end
 		
 		add(bgList);
 		add(modsGroup);
@@ -535,6 +550,9 @@ class ModsMenuState extends MusicBeatState
 		}
 		else
 		{
+			#if FLUX_GAMEBANANA
+			if(controls.ACCEPT) openGameBanana(); // Flux Engine
+			#end
 			noModsSine += 180 * elapsed;
 			noModsTxt.alpha = 1 - Math.sin((Math.PI * noModsSine) / 180);
 			
@@ -555,6 +573,18 @@ class ModsMenuState extends MusicBeatState
 		}
 		super.update(elapsed);
 	}
+
+	#if FLUX_GAMEBANANA
+	// Flux Engine: el navegador de mods de GameBanana
+	var buttonGameBanana:MenuButton;
+	function openGameBanana()
+	{
+		saveTxt();
+		FlxG.sound.play(Paths.sound('confirmMenu'), 0.6);
+		persistentUpdate = false;
+		MusicBeatState.switchState(new flux.gamebanana.GameBananaState());
+	}
+	#end
 
 	function changeSelectedButton(add:Int = 0)
 	{
