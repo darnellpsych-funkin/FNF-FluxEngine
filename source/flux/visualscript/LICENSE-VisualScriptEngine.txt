@@ -1,0 +1,56 @@
+Visual Script de Flux Engine (source/flux/visualscript y source/flux/scripting/FluxVisualScript.hx)
+está basado en VisualScriptEngine de Viktor Kovacs:
+https://github.com/kovacsv/VisualScriptEngine
+
+VisualScriptEngine es una biblioteca en C++ para hacer editores de programación visual con nodos.
+Flux no usa su código C++: el motor y el editor están hechos de cero en Haxe siguiendo su diseño.
+
+Qué se tomó de VisualScriptEngine:
+- NodeEngine: los nodos que calculan un valor con lo que les llega por las entradas, las entradas
+  con un valor por defecto, las conexiones Single y Multiple, guardar el valor hasta que cambia algo
+  de lo que depende (InvalidateValue), no dejar conectar algo que forme un ciclo, los nodos que se
+  calculan solos (IsForceCalculated / ProcessCalculatedValue) y las formas de combinar listas
+  (ValueCombinationMode: la más corta, la más larga y todas con todas).
+- BuiltInNodes: los nodos de entrada (booleano, entero, número, los que suben de a un paso, el rango
+  distribuido, el constructor de listas), las operaciones (suma, resta, multiplicación, división,
+  valor absoluto, piso, techo, negativo, raíz) y los visores.
+- NodeUIEngine: cómo se ven los nodos (los colores de NUIE_SkinParams, el encabezado, las entradas
+  a la izquierda y las salidas a la derecha) y cómo se usan: conectar arrastrando de una salida a
+  una entrada, arrastrar una entrada conectada para desconectarla, el menú para agregar nodos, la
+  selección con un rectángulo, mover la vista, el zoom, copiar y deshacer.
+
+Lo que cambió o agregó Flux:
+- Todo está escrito en Haxe; no hay código C++ de VisualScriptEngine.
+- El archivo .vscript guarda el gráfico en JSON (VSE usa su propio formato binario).
+- Los nodos de lógica (comparar, si, y, o, no, cada N, unir texto), de matemática extra (resto,
+  mínimo, máximo, redondear, seno, coseno), los nodos del juego (beat, step, sección, tiempo, vida,
+  combo, puntaje, notas pegadas, fallos) y las acciones (golpe de zoom, zoom de cámara, ángulo de
+  cámara, alpha del HUD, animación, mover, sumar vida, texto en pantalla, evento de Psych, imprimir).
+- Los nombres de los nodos y la interfaz están en español.
+- El editor está dentro del juego (menú de editores, tecla 7 > Visual Script Editor) y, mientras se edita,
+  el gráfico corre con una canción de prueba para ver lo que haría.
+- El encabezado de los nodos del juego es naranja y el de las acciones, violeta.
+
+La licencia de VisualScriptEngine:
+
+MIT License
+
+Copyright (c) 2017 Viktor Kovacs
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

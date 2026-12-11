@@ -26,6 +26,7 @@ using StringTools;
  *   .fss         -> FScript, el lenguaje tipo F# de Magnus Opera, hecho en Haxe (define FSCRIPT_ALLOWED)
  *   .escript     -> EScript de Claudius Jähn, hecho en Haxe (define ESCRIPT_ALLOWED)
  *   .mscript     -> mscript de Chris Rink, hecho en Haxe (define MSCRIPT_ALLOWED)
+ *   .vscript     -> Visual Script, gráficos de nodos hechos con el editor (define VISUALSCRIPT_ALLOWED)
  *
  * Versiones globales: la misma extensión con una "g" al final (.hxsg, .luaug, .ssg,
  * .fluxg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X y .luag para Lua. Corren
@@ -44,6 +45,7 @@ class FluxScriptHandler
 	public static var FSCRIPT_EXTENSIONS(default, null):Array<String> = ['.fss'];
 	public static var ESCRIPT_EXTENSIONS(default, null):Array<String> = ['.escript'];
 	public static var MSCRIPT_EXTENSIONS(default, null):Array<String> = ['.mscript'];
+	public static var VISUALSCRIPT_EXTENSIONS(default, null):Array<String> = ['.vscript'];
 	/** Lua global (FluxLuaGlobal) */
 	public static var LUA_GLOBAL_EXTENSION(default, null):String = '.luag';
 
@@ -64,6 +66,7 @@ class FluxScriptHandler
 		#if FSCRIPT_ALLOWED exts = exts.concat(FSCRIPT_EXTENSIONS); #end
 		#if ESCRIPT_ALLOWED exts = exts.concat(ESCRIPT_EXTENSIONS); #end
 		#if MSCRIPT_ALLOWED exts = exts.concat(MSCRIPT_EXTENSIONS); #end
+		#if VISUALSCRIPT_ALLOWED exts = exts.concat(VISUALSCRIPT_EXTENSIONS); #end
 		return exts;
 	}
 
@@ -273,6 +276,11 @@ class FluxScriptHandler
 		if (script == null)
 			for (ext in MSCRIPT_EXTENSIONS)
 				if (matched == ext) script = new FluxMScript(origin, code, FlxG.state);
+		#end
+		#if VISUALSCRIPT_ALLOWED
+		if (script == null)
+			for (ext in VISUALSCRIPT_EXTENSIONS)
+				if (matched == ext) script = new FluxVisualScript(origin, code);
 		#end
 
 		if (script == null) return null;
