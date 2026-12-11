@@ -5,7 +5,7 @@ import flux.langs.LangError;
 
 /**
  * Un script de uno de los lenguajes propios de Flux (TScript, TScript clásico,
- * FScript, EScript): el intérprete (LangEngine) con lo que espera Flux de un script.
+ * FScript, EScript, MScript): el intérprete (LangEngine) con lo que espera Flux de un script.
  * No depende de Flixel (se puede probar solo).
  */
 class FluxLangScript extends FluxScript
