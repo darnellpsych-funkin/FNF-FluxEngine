@@ -728,8 +728,11 @@ Necesitas [Haxe 4.3](https://haxe.org/download).
 
 En Windows:
 
-1. Abre `setup\windows.bat`. La primera vez crea la carpeta `.haxelib` con las librerías de Flux, separadas de las de otros engines, e instala todo (ver la lista de abajo).
-2. Abre `art\buildScripts\build_x64.bat`.
+1. Abre `setup\windows-msvc.bat` (solo la primera vez): instala las herramientas de C++ de Visual Studio 2022, que hacen falta para compilar (unos 5 GB). Si ya las tienes, no hace nada.
+2. Abre `setup\windows.bat`. La primera vez crea la carpeta `.haxelib` con las librerías de Flux, separadas de las de otros engines, e instala todo (ver la lista de abajo). Al final revisa que esté Visual Studio y, si falta, te ofrece instalarlo.
+3. Abre `art\buildScripts\build_x64.bat`.
+
+Si no compila, abre `setup/read_this_if_you_cant_compile.html`: explica los errores más comunes y qué hacer.
 
 En Linux y Mac:
 
@@ -768,7 +771,7 @@ Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxSc
 
 Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib list`.
 
-Si aparece "Could not load lime.ndll", se estaban usando las librerías de otro engine (por ejemplo el Lime de Git de V-Slice, que no trae `lime.ndll`): falta el paso 1. Si compilas a mano en tu carpeta de librerías de siempre, usa `haxelib set hscript 2.6.0` (RuleScript 0.2.0 no compila con hscript 2.7 o más nuevo).
+Si aparece "Could not load lime.ndll", se estaban usando las librerías de otro engine (por ejemplo el Lime de Git de V-Slice, que no trae `lime.ndll`): falta el paso 2. Si compilas a mano en tu carpeta de librerías de siempre, usa `haxelib set hscript 2.6.0` (RuleScript 0.2.0 no compila con hscript 2.7 o más nuevo).
 
 Los scripts de debug (`build_x64-debug.bat` y `test_x64-debug.bat`) también necesitan `hxcpp-debug-server` (la instala el setup). Para jugar normal alcanza con `build_x64.bat`.
 
