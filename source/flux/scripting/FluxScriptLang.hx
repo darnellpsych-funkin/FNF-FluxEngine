@@ -60,6 +60,10 @@ class FluxScriptLang extends FluxScript
 		definesReady = true;
 		// los `import` de Codename y V-Slice usan su equivalente de Psych, como en los .hxs
 		fluxscript.FluxClasses.resolver = FluxHxsPreset.resolveImport;
+		// getStick y las demás funciones de las palancas leen como Flux (con la zona muerta de Flux Options > Control)
+		#if FLX_GAMEPAD
+		fluxscript.FluxGamepad.reader = function(left:Bool, gamepadID:Null<Int>) return flux.input.FluxGamepadSticks.stick(left, gamepadID);
+		#end
 		var defines = Runtime.defines;
 		defines.set('FLUX_ENGINE', true);
 		defines.set('PSYCH', true);

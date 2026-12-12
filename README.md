@@ -166,12 +166,13 @@ Ejemplo: [`ejemplo.ss`](docs/flux-examples/ejemplo.ss).
 - **`require('modules/algo')`**: carga otro `.flux` una sola vez y devuelve sus funciones (o lo que devuelva con `return`). También `importScript`, `loadstring`, `print`, `warn`, `typeof`, `tonumber`, `pcall`, `xpcall`, `error`, `assert`, `math` (`clamp`, `round`, `lerp`, `random`...), `os` y `tick()`.
 - **La API de Lua de Psych completa**, con los mismos nombres y argumentos: `makeLuaSprite`, `setProperty`, `doTweenX`, `runTimer`, `playSound`, shaders (`setSpriteShader`, `setShaderFloat`...), datos guardados (`initSaveData`...), archivos, grupos, mando, `startVideo`, `startDialogue`, `addLuaScript`, `callOnScripts`... Donde va un tag también se puede pasar el objeto, y `onTweenCompleted`/`onTimerCompleted` llegan al script que los creó. Los tags son los mismos que usan los `.lua`.
 - **Todo el preset de los `.hxs`** (`makeText`, `tween`, `timer`, `switchState`, `importScript`...), también en los módulos de `require`.
+- **Las palancas y los gatillos del control**: `getStick()` (da `{x, y}`), `getStickStrength()`, `getStickAngle()` y `getTrigger('right')`, como en Lua y con la zona muerta de **Flux Options > Control** (ver [Palancas del control](#palancas-del-control)).
 - Arregla dos cosas del HScript de Psych: `i++` sobre una variable local no la cambiaba (un `while` con `i++` no terminaba nunca), y un error atrapado con `pcall` le rompía las variables a la función.
 - También sirve para menús (`states/<Menú>.flux`) y como script global (`.fluxg`). `#if FLUXSCRIPT` y `#if FLUX_ENGINE` funcionan.
 
 Desde Lua: `runFluxScript(código, ?función, ?argumentos)` y `runFluxFunction('fluxscript', función, argumentos)`.
 
-La lista completa está en el [README de FluxScript](https://github.com/darnellpsych-funkin/FluxScript) (Flux trae la versión 1.2). Ejemplos: [`ejemplo.flux`](docs/flux-examples/ejemplo.flux), [`estilo-lua.flux`](docs/flux-examples/estilo-lua.flux), [`estilo-luau.flux`](docs/flux-examples/estilo-luau.flux) (con el módulo [`modules/cuenta.flux`](docs/flux-examples/modules/cuenta.flux)), [`states/MainMenuState.flux`](docs/flux-examples/states/MainMenuState.flux) y [`scripts/global/contador.flux`](docs/flux-examples/scripts/global/contador.flux).
+La lista completa está en el [README de FluxScript](https://github.com/darnellpsych-funkin/FluxScript) (Flux trae la versión 1.3). Ejemplos: [`ejemplo.flux`](docs/flux-examples/ejemplo.flux), [`estilo-lua.flux`](docs/flux-examples/estilo-lua.flux), [`estilo-luau.flux`](docs/flux-examples/estilo-luau.flux) (con el módulo [`modules/cuenta.flux`](docs/flux-examples/modules/cuenta.flux)), [`palancas.flux`](docs/flux-examples/palancas.flux), [`states/MainMenuState.flux`](docs/flux-examples/states/MainMenuState.flux) y [`scripts/global/contador.flux`](docs/flux-examples/scripts/global/contador.flux).
 
 ### FluxScript X (`.fluxx` y `.fluxgx`)
 
@@ -747,7 +748,7 @@ local angulo = getStickAngle()          -- en grados: 0 es la derecha y 90 arrib
 local gatillo = getTrigger('right')     -- de 0 a 1
 ```
 
-En HScript: `flux.input.FluxGamepadSticks.stick(true)` (`{x, y}`), `strength`, `angle` (NaN en el centro) y `trigger`. Las opciones están en `ClientPrefs.data` (`stickDeadZone`, `stickDiagonals` y `stickNotes`). Código: `source/flux/input/`, adaptado de [MultiSlice](https://github.com/MultiSliceCrew/MultiSlice).
+En FluxScript (`.flux` y `.fluxx`) son las mismas funciones, pero `getStick()` da `{x, y}` (`palanca.x`). En HScript: `flux.input.FluxGamepadSticks.stick(true)` (`{x, y}`), `strength`, `angle` (NaN en el centro) y `trigger`. Las opciones están en `ClientPrefs.data` (`stickDeadZone`, `stickDiagonals` y `stickNotes`). Código: `source/flux/input/`, adaptado de [MultiSlice](https://github.com/MultiSliceCrew/MultiSlice).
 
 ## Compilar
 
