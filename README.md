@@ -661,6 +661,10 @@ La conversión respeta la dirección de cada flecha (una izquierda sigue siendo 
 - **Más de 17 teclas**: los carriles repiten ← ↓ ↑ → (con el círculo ● en el medio si son impares), los colores van en arcoíris de izquierda a derecha (se cambian en `flux.keys.FluxKeysData.rainbowColors`) y cada lado ocupa el mismo ancho, así que con cientos de teclas las flechas miden menos de un píxel. Los charts con `"keyCount"` de hasta 1000 también se juegan tal cual.
 - Los dos lados juegan con la misma cantidad de teclas. El editor de charts sigue siendo de 4K, y los charts de osu!mania y Quaver siguen siendo solo de 4 teclas.
 
+## Mayúsculas en los nombres de los archivos
+
+En Linux importan las mayúsculas de los nombres de archivo y en Windows no. Por eso un mod hecho en Windows con `data/Bopeebo/Bopeebo-Hard.json` o `songs/Bopeebo/inst.ogg` no cargaba en Linux: Psych busca `data/bopeebo/bopeebo-hard.json` y `songs/bopeebo/Inst.ogg`. Ahora, si un archivo no está tal cual, Flux lo busca sin importar las mayúsculas en el mod cargado, en los mods globales y en `mods/` (charts, audio, imágenes, personajes, scripts de las canciones, todo lo que busca Psych). Las carpetas de las canciones también se reconocen aunque tengan espacios o signos: `Cool Song!` sirve para `cool-song`. La idea es de MultiSlice; el código está en `source/flux/mods/FluxModFiles.hx`.
+
 ## Audio y videos de los mods
 
 **Audio**: `Inst`, `Voices`, la música (`music/`) y los sonidos (`sounds/`) de un mod pueden ser `.ogg` (como siempre), `.mp3`, `.wav`, `.flac` o el audio de un `.mp4` o un `.m4a`, sin pasarlos a `.ogg`. Por ejemplo, `songs/onslaught/Inst.mp4` con un video bajado de YouTube suena como instrumental.
@@ -836,7 +840,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * Claudius Jähn (y Benjamin Eikel) - EScript (MIT; Flux trae su parser, compilador y máquina rehechos en Haxe, siguiendo EScript 0.7.2).
 * Chris Rink - mscript (Apache 2.0; Flux trae su lexer y su parser rehechos en Haxe y completa lo que su máquina virtual no tenía; ver `source/flux/langs/mscript/LICENSE-mscript.txt`).
 * Viktor Kovacs - VisualScriptEngine (MIT; Visual Script de Flux sigue su motor de nodos, sus nodos y su editor, rehechos en Haxe; ver `source/flux/visualscript/LICENSE-VisualScriptEngine.txt`).
-* BrenoCooler98 y StefanDeluxe93 (MultiSliceCrew) - MultiSlice (Apache 2.0; el navegador de mods de GameBanana de Flux está adaptado de su navegador, su cliente de la API, su instalador y su lectura de `.rar` y `.7z`; ver `source/flux/gamebanana/LICENSE-MultiSlice.txt`).
+* BrenoCooler98 y StefanDeluxe93 (MultiSliceCrew) - MultiSlice (Apache 2.0; el navegador de mods de GameBanana de Flux está adaptado de su navegador, su cliente de la API, su instalador y su lectura de `.rar` y `.7z`, y la idea de buscar los archivos de los mods sin importar mayúsculas; ver `source/flux/gamebanana/LICENSE-MultiSlice.txt`).
 * Alexander Roshal - unrar (licencia de unRAR, ver `source/flux/vendor/archives/unrar/license.txt`; para instalar mods `.rar`).
 * Igor Pavlov - 7-Zip (dominio público; su decodificador de `.7z`, para instalar mods `.7z`).
 * TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; FluxModChart trae sus modificadores).

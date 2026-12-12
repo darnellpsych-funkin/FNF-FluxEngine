@@ -59,6 +59,7 @@ class Paths
 	@:access(flixel.system.frontEnds.BitmapFrontEnd._cache)
 	public static function clearStoredMemory()
 	{
+		flux.mods.FluxModFiles.clear(); // Flux Engine: lo que se leyó de las carpetas de los mods (ver modFolders)
 		// clear anything not in the tracked assets list
 		for (key in FlxG.bitmap._cache.keys())
 		{
@@ -326,6 +327,10 @@ class Paths
 			if (FileSystem.exists(mods(Mods.currentModDirectory + '/' + modKey)) || FileSystem.exists(mods(modKey)))
 				return true;
 
+			// Flux Engine: el mismo archivo con otras mayúsculas (ver modFolders)
+			if (flux.mods.FluxModFiles.findInMods(modKey) != null || flux.mods.FluxModFiles.find(mods(), modKey) != null)
+				return true;
+
 			#if FLUX_VSLICE
 			if (flux.vslice.FluxVSliceAssets.find(modKey) != null) // Flux Engine: shared/ de los mods de V-Slice
 				return true;
@@ -528,12 +533,21 @@ class Paths
 				return fileToCheck;
 		}
 
+		// Flux Engine: el mismo archivo con otras mayúsculas (en Linux importan) o una carpeta de canción
+		// escrita de otra forma ("Cool Song!" para "cool-song")
+		var anyCase:String = flux.mods.FluxModFiles.findInMods(key);
+		if(anyCase != null)
+			return anyCase;
+
 		#if FLUX_VSLICE
 		// Flux Engine: mods de V-Slice con archivos en shared/ o en la carpeta del nivel
 		var vslicePath:String = flux.vslice.FluxVSliceAssets.find(key);
 		if(vslicePath != null)
 			return vslicePath;
 		#end
+		var rootAnyCase:String = flux.mods.FluxModFiles.find(mods(), key); // Flux Engine: en mods/ mismo, sin importar mayúsculas
+		if(rootAnyCase != null)
+			return rootAnyCase;
 		return 'mods/' + key;
 	}
 	#end
