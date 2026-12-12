@@ -206,9 +206,18 @@ class FluxLuaFunctions
 	}
 
 	/** Se llama al cerrar el PlayState */
-	/** La palanca o el gatillo izquierdo salvo false o "right". */
+	/**
+	 * La palanca o el gatillo izquierdo salvo false o "right". Sin `side != false`: en C++ un texto
+	 * comparado con false da false, y getStick('left') daba la palanca derecha.
+	 */
 	static function stickSide(side:Dynamic):Bool
-		return side != false && side != 'right';
+	{
+		if (Std.isOfType(side, Bool))
+			return (side : Bool);
+		if (Std.isOfType(side, String))
+			return Std.string(side).toLowerCase() != 'right';
+		return true;
+	}
 
 	static function gamepadID(value:Dynamic):Null<Int>
 	{
