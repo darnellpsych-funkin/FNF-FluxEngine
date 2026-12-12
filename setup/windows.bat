@@ -13,6 +13,7 @@ if not exist ".haxelib\" (
 )
 rem Las mismas que setup/unix.sh, hmm.json y Project.xml. FluxScript, SScript, Luau, hscript-improved,
 rem hscript-plus, FunkinModchart, Moonchart y ZS vienen incluidos en source/flux/vendor (no se instalan).
+rem Las herramientas de C++ de Visual Studio las instala setup\windows-msvc.bat (si faltan, se ofrece al final).
 @echo on
 haxelib install hxcpp 4.3.2
 haxelib install hxcpp-debug-server
@@ -41,6 +42,14 @@ call setup\revisar_librerias.bat debug
 if errorlevel 1 (
 	pause
 	exit /b 1
+)
+rem para compilar en Windows tambien hacen falta las herramientas de C++ de Visual Studio
+call setup\revisar_msvc.bat mostrar
+if errorlevel 1 (
+	echo.
+	echo Las librerias estan, pero falta Visual Studio: sus herramientas de C++ hacen falta para compilar.
+	choice /c SN /m "Instalarlas ahora con setup\windows-msvc.bat"
+	if errorlevel 1 if not errorlevel 2 call setup\windows-msvc.bat
 )
 echo.
 echo Listo. Ahora abre art\buildScripts\build_x64.bat para compilar.

@@ -13,11 +13,18 @@ if errorlevel 1 (
 	pause
 	exit /b 1
 )
+rem sin las herramientas de C++ de Visual Studio, hxcpp no puede compilar en Windows
+set "flux_vs=1"
+call setup\revisar_msvc.bat
+if errorlevel 1 set "flux_vs="
+if not defined flux_vs echo Ojo: no encontre las herramientas de C++ de Visual Studio. Si no compila, abre setup\windows-msvc.bat
 echo BUILDING GAME
 haxelib run lime build windows -release
 if errorlevel 1 (
 	echo.
 	echo No se pudo compilar: revisa el error de arriba.
+	if not defined flux_vs echo Seguramente falta Visual Studio: abre setup\windows-msvc.bat
+	echo Si no sabes que significa el error, abre setup\read_this_if_you_cant_compile.html
 	pause
 	exit /b 1
 )
