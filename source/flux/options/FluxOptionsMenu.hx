@@ -42,6 +42,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 			case 'optimizacion/memoria': 'Optimización > Memoria';
 			case 'accesibilidad': 'Accesibilidad';
 			case 'pantalla': 'Pantalla';
+			case 'control': 'Control';
 			default: 'Flux Options';
 		}
 	}
@@ -118,10 +119,24 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				option.setValue = function(value:Dynamic) { FluxFullscreen.set(value == true); return value; };
 				addOption(option);
 
+			case 'control':
+				var option:Option = new Option('Zona muerta de las palancas',
+					'Cuánto hay que mover una palanca del control para que cuente.\nSúbela si las flechas se aprietan solas.', 'stickDeadZone', INT);
+				option.displayFormat = '%v%';
+				option.minValue = 5;
+				option.maxValue = 60;
+				option.changeValue = 5;
+				option.scrollSpeed = 30;
+				addOption(option);
+				option.onChange = flux.input.FluxGamepadSticks.applySettings;
+				addBool('Diagonales con las palancas', 'En las canciones, mover una palanca en diagonal aprieta dos flechas a la vez.\nEn los menús nunca cuentan.', 'stickDiagonals');
+				addBool('Tocar notas con las palancas', 'En las canciones de 4 teclas, las dos palancas del control también tocan las flechas.', 'stickNotes');
+
 			default: // Flux Options
 				addCategory('Optimización', 'Opciones para que Flux corra más rápido en computadoras y celulares lentos.', 'optimizacion');
 				addCategory('Accesibilidad', 'Daltonismo, letra para dislexia y tamaño del HUD.', 'accesibilidad');
 				addCategory('Pantalla', 'La pantalla completa.', 'pantalla');
+				addCategory('Control', 'Las palancas del control: zona muerta, diagonales y si tocan las notas.', 'control');
 		}
 	}
 

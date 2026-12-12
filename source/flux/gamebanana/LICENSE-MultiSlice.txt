@@ -1,6 +1,8 @@
-El navegador de mods de GameBanana de Flux Engine (source/flux/gamebanana) está adaptado de
-MultiSlice, el fork de Friday Night Funkin' (V-Slice) de MultiSliceCrew:
-https://github.com/MultiSliceCrew/MultiSlice (commit 502e63e, 11 de diciembre de 2026)
+El navegador de mods de GameBanana de Flux Engine (source/flux/gamebanana) y la lectura de las
+palancas del control (source/flux/input) están adaptados de MultiSlice, el fork de Friday Night
+Funkin' (V-Slice) de MultiSliceCrew:
+https://github.com/MultiSliceCrew/MultiSlice (commit 502e63e, 11 de diciembre de 2026; las palancas,
+del commit 616f1b1, 12 de diciembre de 2026)
 
 Desarrolladores de MultiSlice: BrenoCooler98 (programador principal) y StefanDeluxe93.
 MultiSlice usa la licencia de Friday Night Funkin': Apache License 2.0, la misma de Flux Engine
@@ -37,3 +39,11 @@ Qué se tomó de MultiSlice y qué cambió (cada archivo lo dice también en su 
 - GameBananaInstaller.hx y GameBananaState.hx: escritos de nuevo para Flux, siguiendo su
   ModInstallQueue y su GameBananaState (las pestañas, la grilla, los filtros, la página del mod y
   los atajos de teclado).
+- source/flux/input/FluxAnalogStick.hx: su AnalogStick.hx (funkin/input/AnalogStick.hx), con la
+  misma lógica (zona muerta redonda, ocho o cuatro sectores y los márgenes); sin setX ni setY.
+- source/flux/input/FluxGamepadSticks.hx: su GamepadAnalog.hx, la lectura de las palancas de su
+  PreciseInputManager.hx y sus funciones de Lua getStick, getStickStrength, getStickAngle y
+  getTrigger (MultiSliceLuaFunctions.hx). Cambia: en vez de su PreciseInputManager, Flux aprieta los
+  botones digitales de las palancas de Flixel antes de cada cuadro, así los ven los menús y los
+  Controls de Psych; las palancas tocan las notas aunque no estén en los controles configurados; en
+  los menús, la pausa y el game over no hay diagonales; las opciones están en ClientPrefs.

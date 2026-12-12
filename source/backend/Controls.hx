@@ -90,7 +90,7 @@ class Controls
 		var result:Bool = (FlxG.keys.anyJustPressed(keyboardBinds[key]) == true);
 		if(result) controllerMode = false;
 
-		return result || _myGamepadJustPressed(gamepadBinds[key]) == true;
+		return result || _myGamepadJustPressed(gamepadBinds[key]) == true || _fluxStick(key, JUST_PRESSED); // Flux Engine: las palancas en las flechas
 	}
 
 	public function pressed(key:String)
@@ -98,7 +98,7 @@ class Controls
 		var result:Bool = (FlxG.keys.anyPressed(keyboardBinds[key]) == true);
 		if(result) controllerMode = false;
 
-		return result || _myGamepadPressed(gamepadBinds[key]) == true;
+		return result || _myGamepadPressed(gamepadBinds[key]) == true || _fluxStick(key, PRESSED); // Flux Engine
 	}
 
 	public function justReleased(key:String)
@@ -106,7 +106,15 @@ class Controls
 		var result:Bool = (FlxG.keys.anyJustReleased(keyboardBinds[key]) == true);
 		if(result) controllerMode = false;
 
-		return result || _myGamepadJustReleased(gamepadBinds[key]) == true;
+		return result || _myGamepadJustReleased(gamepadBinds[key]) == true || _fluxStick(key, JUST_RELEASED); // Flux Engine
+	}
+
+	// Flux Engine: las dos palancas del control también tocan las cuatro flechas (Flux Options > Control)
+	private function _fluxStick(key:String, state:flixel.input.FlxInput.FlxInputState):Bool
+	{
+		if(!flux.input.FluxGamepadSticks.noteCheck(key, state)) return false;
+		controllerMode = true;
+		return true;
 	}
 
 	public var controllerMode:Bool = false;
