@@ -41,6 +41,7 @@
 	<define name="VISUALSCRIPT_ALLOWED" /> <!-- .vscript: Visual Script, nodos basados en VisualScriptEngine, con su editor (source/flux/visualscript) -->
 	<define name="FLUX_GAMEBANANA" if="MODS_ALLOWED" /> <!-- el navegador de mods de GameBanana en el menú de mods (source/flux/gamebanana, adaptado de MultiSlice) -->
 	<define name="FLUX_RAR_7Z" if="FLUX_GAMEBANANA" /> <!-- instalar mods .rar y .7z de GameBanana: compila unrar y el decodificador de 7-Zip dentro del juego (source/flux/vendor/archives). Si no compila, coméntalo y quedan solo los .zip -->
+	<define name="FLUX_ASTC" /> <!-- las texturas .astc de los mods de celular (V-Slice y P-Slice): si no hay .png, se decodifica su .astc en la CPU (source/flux/vendor/astc). Si no compila, coméntalo -->
 	<define name="LUAU_CLASSIC" if="LUA_ALLOWED LUAU_ALLOWED" /> <!-- .luauc: los scripts de Lua de Psych (getProperty, makeLuaSprite...) corriendo en Luau -->
 	<define name="FLUX_ZS" if="LUA_ALLOWED" /> <!-- .zs: los scripts de ZS Engine, pasados a Lua con su transpilador (source/flux/vendor/zsscript) -->
 	<define name="FLUX_SCRIPTS_ALLOWED" if="NXSCRIPT_ALLOWED || RULESCRIPT_ALLOWED || HSCRIPT_PLUS_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || LUAU_ALLOWED || SSCRIPT_ALLOWED || FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || VISUALSCRIPT_ALLOWED" />

@@ -1,8 +1,9 @@
-El navegador de mods de GameBanana de Flux Engine (source/flux/gamebanana) y la lectura de las
-palancas del control (source/flux/input) están adaptados de MultiSlice, el fork de Friday Night
-Funkin' (V-Slice) de MultiSliceCrew:
+El navegador de mods de GameBanana de Flux Engine (source/flux/gamebanana), la lectura de las
+palancas del control (source/flux/input) y la de las texturas .astc (source/flux/graphics y
+source/flux/vendor/astc) están adaptados de MultiSlice, el fork de Friday Night Funkin' (V-Slice)
+de MultiSliceCrew:
 https://github.com/MultiSliceCrew/MultiSlice (commit 502e63e, 11 de diciembre de 2026; las palancas,
-del commit 616f1b1, 12 de diciembre de 2026)
+del commit 616f1b1, y las texturas .astc, del commit 30f0decb1, 12 de diciembre de 2026)
 
 Desarrolladores de MultiSlice: BrenoCooler98 (programador principal) y StefanDeluxe93.
 MultiSlice usa la licencia de Friday Night Funkin': Apache License 2.0, la misma de Flux Engine
@@ -47,3 +48,13 @@ Qué se tomó de MultiSlice y qué cambió (cada archivo lo dice también en su 
   botones digitales de las palancas de Flixel antes de cada cuadro, así los ven los menús y los
   Controls de Psych; las palancas tocan las notas aunque no estén en los controles configurados; en
   los menús, la pausa y el game over no hay diagonales; las opciones están en ClientPrefs.
+- source/flux/vendor/astc/flux_astc.cpp y flux_astc.h: su native/astc/ms_astc.cpp. Cambia: solo los
+  tamaños de bloque de ASTC 2D y texturas de una capa; dice cuántos bloques no se pudieron leer; los
+  bloques se decodifican en varios hilos si la textura es grande.
+- source/flux/graphics/FluxAstcNative.hx: su AstcDecoder.hx. Cambia: el decodificador corre en una
+  zona libre del GC de hxcpp y dice por qué no se pudo leer un archivo.
+- source/flux/graphics/FluxAstc.hx: la idea de su Paths.hx (si no hay .png, el .astc con el mismo
+  nombre), hecha de nuevo para Paths, la pantalla de carga y la API de V-Slice de Flux. Flux lo
+  decodifica siempre en la CPU (MultiSlice usa la placa de video cuando puede, con su OpenFL).
+  El decodificador de bloques (android_astc_decomp.cpp) no es de MultiSlice: es el de basis_universal
+  (Binomial LLC, Apache 2.0), con su LICENSE y su NOTICE en source/flux/vendor/astc.

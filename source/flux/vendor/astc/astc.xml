@@ -1,0 +1,35 @@
+<xml>
+	<!--
+		Las texturas .astc (FLUX_ASTC en Project.xml):
+		- android_astc_decomp.cpp: el decodificador de ASTC de basis_universal (Binomial LLC, commit
+		  c9891ef), que es el de dEQP (Android Open Source Project) con cambios de Rich Geldreich.
+		  Sin cambios de Flux. Licencia Apache 2.0: LICENSE y NOTICE.
+		- flux_astc.cpp y flux_astc.h: lo que usa Flux (adaptado de MultiSlice; ver flux_astc.cpp).
+		Lo incluye flux.graphics.FluxAstcNative con @:buildXml (ver FluxAstcBuild.hx).
+		NDEBUG: un .astc dañado no puede cortar el juego con un assert.
+	-->
+	<files id="flux_astc" dir="${FLUX_ASTC_PATH}">
+		<compilerflag value="-I${FLUX_ASTC_PATH}" />
+		<compilerflag value="-DNDEBUG" />
+		<!-- Visual Studio (MSVC): los avisos que MultiSlice también apaga -->
+		<compilerflag value="-wd4244" if="windows" unless="mingw" />
+		<compilerflag value="-wd4146" if="windows" unless="mingw" />
+		<!-- GCC / Clang (Linux, Mac, Android, MinGW) -->
+		<compilerflag value="-w" unless="windows" />
+		<compilerflag value="-w" if="mingw" />
+
+		<file name="android_astc_decomp.cpp" />
+		<file name="flux_astc.cpp">
+			<depend name="${FLUX_ASTC_PATH}flux_astc.h" />
+		</file>
+	</files>
+
+	<!-- El código de hxcpp solo ve flux_astc.h -->
+	<files id="haxe">
+		<compilerflag value="-I${FLUX_ASTC_PATH}" />
+	</files>
+
+	<target id="haxe">
+		<files id="flux_astc" />
+	</target>
+</xml>

@@ -666,6 +666,14 @@ La conversión respeta la dirección de cada flecha (una izquierda sigue siendo 
 
 En Linux importan las mayúsculas de los nombres de archivo y en Windows no. Por eso un mod hecho en Windows con `data/Bopeebo/Bopeebo-Hard.json` o `songs/Bopeebo/inst.ogg` no cargaba en Linux: Psych busca `data/bopeebo/bopeebo-hard.json` y `songs/bopeebo/Inst.ogg`. Ahora, si un archivo no está tal cual, Flux lo busca sin importar las mayúsculas en el mod cargado, en los mods globales y en `mods/` (charts, audio, imágenes, personajes, scripts de las canciones, todo lo que busca Psych). Las carpetas de las canciones también se reconocen aunque tengan espacios o signos: `Cool Song!` sirve para `cool-song`. La idea es de MultiSlice; el código está en `source/flux/mods/FluxModFiles.hx`.
 
+## Texturas .astc
+
+Los mods hechos para celular (V-Slice y P-Slice) a veces traen sus imágenes como `.astc` (comprimidas para la placa de video del celular) en vez de `.png`. Ahora, si no está el `.png`, Flux busca el `.astc` con el mismo nombre (`BOYFRIEND.astc` para `BOYFRIEND.png`) y lo decodifica, así que funciona igual que un `.png`: personajes, escenarios, atlas de Adobe Animate, `Paths.image`, `makeLuaSprite`, la pantalla de carga y los scripts de V-Slice. Si están los dos, se usa el `.png`.
+
+- Sirven los `.astc` 2D de LDR (los normales), con cualquier tamaño de bloque, de 4x4 a 12x12. No sirven los ASTC HDR ni las texturas 3D: sale en la consola por qué no se pudo leer.
+- Se decodifican en la CPU: una textura de 2048x1394 tarda unos 30 ms (en varios hilos si es grande) y en la memoria ocupa lo mismo que un `.png`.
+- Para compilar sin esto, comenta `FLUX_ASTC` en `Project.xml`. Código: `source/flux/graphics/` y `source/flux/vendor/astc/` (el decodificador de [basis_universal](https://github.com/BinomialLLC/basis_universal), que es el de dEQP del Android Open Source Project). La idea es de MultiSlice.
+
 ## Audio y videos de los mods
 
 **Audio**: `Inst`, `Voices`, la música (`music/`) y los sonidos (`sounds/`) de un mod pueden ser `.ogg` (como siempre), `.mp3`, `.wav`, `.flac` o el audio de un `.mp4` o un `.m4a`, sin pasarlos a `.ogg`. Por ejemplo, `songs/onslaught/Inst.mp4` con un video bajado de YouTube suena como instrumental.
@@ -795,7 +803,7 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 | funkin.vis | git `22b1ce0` | El visualizador de audio del juego base |
 | grig.audio | git `cbf91e2` | Lo usa funkin.vis |
 
-Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart, el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de Flux (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
+Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart, el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana, y el decodificador de ASTC de basis_universal (Binomial LLC, Apache 2.0), para las texturas `.astc`. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de Flux (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
 
 Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib list`.
 
@@ -805,11 +813,11 @@ Los scripts de debug (`build_x64-debug.bat` y `test_x64-debug.bat`) también nec
 
 Las librerías quedan en la carpeta `.haxelib` dentro de Flux. Si bajas una versión nueva, copia esa carpeta a la carpeta nueva para no instalar todo otra vez.
 
-Luau se compila junto con el juego desde `source/flux/vendor/luau` (necesita C++17; en Windows sirve el Visual Studio que instala `setup/windows-msvc.bat`). La máquina virtual de SScript también se compila con el juego (`source/flux/vendor/sscript/ssvm`, C++11), y unrar y 7-Zip (`source/flux/vendor/archives`). Por eso la primera compilación tarda un poco más.
+Luau se compila junto con el juego desde `source/flux/vendor/luau` (necesita C++17; en Windows sirve el Visual Studio que instala `setup/windows-msvc.bat`). La máquina virtual de SScript también se compila con el juego (`source/flux/vendor/sscript/ssvm`, C++11), unrar y 7-Zip (`source/flux/vendor/archives`) y el decodificador de ASTC (`source/flux/vendor/astc`). Por eso la primera compilación tarda un poco más.
 
 Ejemplos: [`docs/flux-examples/`](docs/flux-examples). Para desactivar un lenguaje, comenta `NXSCRIPT_ALLOWED`, `RULESCRIPT_ALLOWED`, `HSCRIPT_PLUS_ALLOWED`, `HSCRIPT_IMPROVED_ALLOWED`, `LUAU_ALLOWED`, `LUAU_CLASSIC` (los `.luauc`), `SSCRIPT_ALLOWED`, `TSCRIPT_ALLOWED` (los dos TScript) o `FSCRIPT_ALLOWED` en `Project.xml`. Para desactivar los `.luag`, comenta `LUA_GLOBAL_ALLOWED`.
 
-Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript, TScript clásico, FScript, EScript y MScript), `source/flux/visualscript/` (Visual Script y su editor), `source/flux/gamebanana/` (el navegador de mods de GameBanana), `source/flux/vendor/archives/` (unrar y 7-Zip, para instalar `.rar` y `.7z`), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts), `source/flux/vendor/fluxmodchart/` (FluxModChart, copia de su repo) y `source/flux/moonchart/` (charts de otros juegos).
+Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript, TScript clásico, FScript, EScript y MScript), `source/flux/visualscript/` (Visual Script y su editor), `source/flux/gamebanana/` (el navegador de mods de GameBanana), `source/flux/vendor/archives/` (unrar y 7-Zip, para instalar `.rar` y `.7z`), `source/flux/graphics/` y `source/flux/vendor/astc/` (las texturas `.astc`), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts), `source/flux/vendor/fluxmodchart/` (FluxModChart, copia de su repo) y `source/flux/moonchart/` (charts de otros juegos).
 
 ---
 
@@ -862,9 +870,10 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * Claudius Jähn (y Benjamin Eikel) - EScript (MIT; Flux trae su parser, compilador y máquina rehechos en Haxe, siguiendo EScript 0.7.2).
 * Chris Rink - mscript (Apache 2.0; Flux trae su lexer y su parser rehechos en Haxe y completa lo que su máquina virtual no tenía; ver `source/flux/langs/mscript/LICENSE-mscript.txt`).
 * Viktor Kovacs - VisualScriptEngine (MIT; Visual Script de Flux sigue su motor de nodos, sus nodos y su editor, rehechos en Haxe; ver `source/flux/visualscript/LICENSE-VisualScriptEngine.txt`).
-* BrenoCooler98 y StefanDeluxe93 (MultiSliceCrew) - MultiSlice (Apache 2.0; el navegador de mods de GameBanana de Flux está adaptado de su navegador, su cliente de la API, su instalador y su lectura de `.rar` y `.7z`, la idea de buscar los archivos de los mods sin importar mayúsculas, y la lectura de las palancas del control y sus funciones de Lua; ver `source/flux/gamebanana/LICENSE-MultiSlice.txt`).
+* BrenoCooler98 y StefanDeluxe93 (MultiSliceCrew) - MultiSlice (Apache 2.0; el navegador de mods de GameBanana de Flux está adaptado de su navegador, su cliente de la API, su instalador y su lectura de `.rar` y `.7z`, la idea de buscar los archivos de los mods sin importar mayúsculas, la lectura de las palancas del control y sus funciones de Lua, y la lectura de las texturas `.astc` en la CPU; ver `source/flux/gamebanana/LICENSE-MultiSlice.txt`).
 * Alexander Roshal - unrar (licencia de unRAR, ver `source/flux/vendor/archives/unrar/license.txt`; para instalar mods `.rar`).
 * Igor Pavlov - 7-Zip (dominio público; su decodificador de `.7z`, para instalar mods `.7z`).
+* Binomial LLC (Rich Geldreich) y el Android Open Source Project - el decodificador de ASTC de basis_universal, que es el de dEQP (Apache 2.0; ver `source/flux/vendor/astc/LICENSE` y `NOTICE`; para las texturas `.astc`).
 * TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; FluxModChart trae sus modificadores).
 * [Mikolka9144](https://github.com/Psych-Slice/P-Slice) - P-Slice (Apache 2.0; Flux trae su API de Lua, los stickers, sus eventos y la Nene con ABot, en `source/flux/pslice/`).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
