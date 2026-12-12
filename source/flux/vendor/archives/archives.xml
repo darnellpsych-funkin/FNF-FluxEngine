@@ -1,0 +1,138 @@
+<xml>
+	<!--
+		Para instalar mods .rar y .7z desde el navegador de GameBanana (FLUX_RAR_7Z en Project.xml):
+		- unrar/: unrar 7.13 de Alexander Roshal, sin cambios (licencia de unRAR: unrar/license.txt;
+		  se puede usar para leer archivos RAR, no para hacer un compresor de RAR).
+		- 7zip/: el decodificador de .7z de 7-Zip 26.06 de Igor Pavlov, sin cambios (dominio público).
+		- flux_rar.cpp y flux_7z.c: lo que usa Flux (adaptado de MultiSlice; ver flux_archives.h).
+		Lo incluye flux.gamebanana.GameBananaNative con @:buildXml (ver GameBananaNativeBuild.hx).
+		Cada uno va en su propio grupo, con las opciones de sus makefiles (unrar/makefile y
+		unrar/UnRARDll.vcxproj; 7zip/: las de C/Util/7z/makefile.gcc de 7-Zip).
+	-->
+	<files id="flux_unrar" dir="${FLUX_ARCHIVES_PATH}">
+		<compilerflag value="-I${FLUX_ARCHIVES_PATH}unrar" />
+		<compilerflag value="-I${FLUX_ARCHIVES_PATH}" />
+		<compilerflag value="-DRARDLL" />
+		<compilerflag value="-DSILENT" />
+		<compilerflag value="-DUNRAR" if="windows" />
+		<!-- Visual Studio (MSVC) -->
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" unless="mingw" />
+		<compilerflag value="/EHsc" if="windows" unless="mingw" />
+		<!-- GCC / Clang (Linux, Mac, MinGW) -->
+		<compilerflag value="-D_FILE_OFFSET_BITS=64" unless="windows" />
+		<compilerflag value="-D_LARGEFILE_SOURCE" unless="windows" />
+		<compilerflag value="-fexceptions" unless="windows" />
+		<compilerflag value="-fexceptions" if="mingw" />
+		<compilerflag value="-w" unless="windows" />
+		<compilerflag value="-w" if="mingw" />
+
+		<file name="unrar/rar.cpp" />
+		<file name="unrar/strlist.cpp" />
+		<file name="unrar/strfn.cpp" />
+		<file name="unrar/pathfn.cpp" />
+		<file name="unrar/smallfn.cpp" />
+		<file name="unrar/global.cpp" />
+		<file name="unrar/file.cpp" />
+		<file name="unrar/filefn.cpp" />
+		<file name="unrar/filcreat.cpp" />
+		<file name="unrar/archive.cpp" />
+		<file name="unrar/arcread.cpp" />
+		<file name="unrar/unicode.cpp" />
+		<file name="unrar/system.cpp" />
+		<file name="unrar/crypt.cpp" />
+		<file name="unrar/crc.cpp" />
+		<file name="unrar/rawread.cpp" />
+		<file name="unrar/encname.cpp" />
+		<file name="unrar/resource.cpp" />
+		<file name="unrar/match.cpp" />
+		<file name="unrar/timefn.cpp" />
+		<file name="unrar/rdwrfn.cpp" />
+		<file name="unrar/consio.cpp" />
+		<file name="unrar/options.cpp" />
+		<file name="unrar/errhnd.cpp" />
+		<file name="unrar/rarvm.cpp" />
+		<file name="unrar/secpassword.cpp" />
+		<file name="unrar/rijndael.cpp" />
+		<file name="unrar/getbits.cpp" />
+		<file name="unrar/sha1.cpp" />
+		<file name="unrar/sha256.cpp" />
+		<file name="unrar/blake2s.cpp" />
+		<file name="unrar/hash.cpp" />
+		<file name="unrar/extinfo.cpp" />
+		<file name="unrar/extract.cpp" />
+		<file name="unrar/volume.cpp" />
+		<file name="unrar/list.cpp" />
+		<file name="unrar/find.cpp" />
+		<file name="unrar/unpack.cpp" />
+		<file name="unrar/headers.cpp" />
+		<file name="unrar/threadpool.cpp" />
+		<file name="unrar/rs16.cpp" />
+		<file name="unrar/cmddata.cpp" />
+		<file name="unrar/ui.cpp" />
+		<file name="unrar/largepage.cpp" />
+		<file name="unrar/filestr.cpp" />
+		<file name="unrar/scantree.cpp" />
+		<file name="unrar/dll.cpp" />
+		<file name="unrar/qopen.cpp" />
+		<file name="unrar/isnt.cpp" if="windows" />
+		<file name="unrar/motw.cpp" if="windows" />
+		<file name="flux_rar.cpp">
+			<depend name="${FLUX_ARCHIVES_PATH}flux_archives.h" />
+		</file>
+	</files>
+
+	<files id="flux_7zip" dir="${FLUX_ARCHIVES_PATH}">
+		<compilerflag value="-I${FLUX_ARCHIVES_PATH}7zip" />
+		<compilerflag value="-I${FLUX_ARCHIVES_PATH}" />
+		<compilerflag value="-DZ7_PPMD_SUPPORT" />
+		<compilerflag value="-DZ7_EXTRACT_ONLY" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" unless="mingw" />
+		<compilerflag value="-w" unless="windows" />
+		<compilerflag value="-w" if="mingw" />
+
+		<file name="7zip/7zAlloc.c" />
+		<file name="7zip/7zArcIn.c" />
+		<file name="7zip/7zBuf.c" />
+		<file name="7zip/7zBuf2.c" />
+		<file name="7zip/7zCrc.c" />
+		<file name="7zip/7zCrcOpt.c" />
+		<file name="7zip/7zDec.c" />
+		<file name="7zip/7zFile.c" />
+		<file name="7zip/7zStream.c" />
+		<file name="7zip/Bcj2.c" />
+		<file name="7zip/Bra.c" />
+		<file name="7zip/Bra86.c" />
+		<file name="7zip/BraIA64.c" />
+		<file name="7zip/CpuArch.c" />
+		<file name="7zip/Delta.c" />
+		<file name="7zip/Lzma2Dec.c" />
+		<file name="7zip/LzmaDec.c" />
+		<file name="7zip/Ppmd7.c" />
+		<file name="7zip/Ppmd7Dec.c" />
+		<file name="flux_7z.c">
+			<depend name="${FLUX_ARCHIVES_PATH}flux_archives.h" />
+		</file>
+	</files>
+
+	<!-- El código de hxcpp solo ve flux_archives.h -->
+	<files id="haxe">
+		<compilerflag value="-I${FLUX_ARCHIVES_PATH}" />
+	</files>
+
+	<target id="haxe">
+		<files id="flux_unrar" />
+		<files id="flux_7zip" />
+		<!-- unrar pide el resto con #pragma comment en Visual Studio; MinGW no los lee -->
+		<lib name="shell32.lib" if="windows" unless="mingw" />
+		<lib name="ole32.lib" if="windows" unless="mingw" />
+		<lib name="advapi32.lib" if="windows" unless="mingw" />
+		<lib name="-lshell32" if="mingw" />
+		<lib name="-lole32" if="mingw" />
+		<lib name="-loleaut32" if="mingw" />
+		<lib name="-ladvapi32" if="mingw" />
+		<lib name="-lshlwapi" if="mingw" />
+		<lib name="-lpowrprof" if="mingw" />
+		<lib name="-lwbemuuid" if="mingw" />
+		<lib name="-luuid" if="mingw" />
+	</target>
+</xml>

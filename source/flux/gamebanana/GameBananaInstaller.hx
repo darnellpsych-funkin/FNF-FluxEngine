@@ -362,7 +362,7 @@ class GameBananaInstaller
 	/** En un hilo aparte: baja el archivo, encuentra los mods adentro y los pone en mods/. */
 	static function work(task:GameBananaTask, storage:String):Void
 	{
-		final archive:String = haxe.io.Path.join([storage, '${task.file.id}.zip']);
+		final archive:String = haxe.io.Path.join([storage, '${task.file.id}' + archiveExtension(task.file.name)]);
 		final staging:String = haxe.io.Path.join([haxe.io.Path.directory(haxe.io.Path.removeTrailingSlashes(task.modsFolder)), '.gamebanana-staging', '${task.id}']);
 		final cancelled = () -> task.cancelRequested;
 		try
@@ -371,12 +371,11 @@ class GameBananaInstaller
 				(loaded, total) -> task.set(null, loaded, total), cancelled);
 
 			task.set(Installing, null, null, 0);
-			final entries = GameBananaArchive.readEntries(archive);
-			final roots = GameBananaArchive.findRoots([for (entry in entries) entry.name]);
+			final roots = GameBananaArchive.findRoots(GameBananaArchive.listNames(archive));
 			if (roots.length == 0)
-				throw 'El .zip está vacío.';
+				throw 'No hay nada adentro del archivo.';
 
-			// a qué carpeta de mods/ va cada mod del .zip
+			// a qué carpeta de mods/ va cada mod del archivo
 			final chosen:Array<String> = [];
 			final targets:Array<{root:String, destination:String, name:String, replaces:Bool}> = [];
 			for (root in roots)
@@ -444,6 +443,13 @@ class GameBananaInstaller
 			else
 				task.set(Failed, null, null, null, message);
 		}
+	}
+
+	/** La extensión con la que se guarda la descarga (el formato de verdad se ve por los primeros bytes). */
+	static function archiveExtension(name:String):String
+	{
+		final ext:String = haxe.io.Path.extension(name).toLowerCase();
+		return ['zip', 'rar', '7z'].contains(ext) ? '.$ext' : '.zip';
 	}
 
 	static function cleanup(archive:String, staging:String):Void
