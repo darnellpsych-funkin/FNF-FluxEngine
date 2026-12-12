@@ -189,6 +189,7 @@ class Main extends Sprite
 		FlxG.keys.preventDefaultKeys = [TAB];
 
 		flux.options.FluxFullscreen.init(); // Flux Engine: F11 pone o saca la pantalla completa en cualquier menú o canción
+		flux.input.FluxGamepadSticks.init(); // Flux Engine: las palancas del control con zona muerta redonda y diagonales (Flux Options > Control)
 		
 		#if CRASH_HANDLER
 		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);

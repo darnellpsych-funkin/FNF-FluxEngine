@@ -715,6 +715,7 @@ Créditos: 2hot es de **Kawai Sprite** (Friday Night Funkin', The Funkin' Crew) 
   - **Memoria**: *Recolector de basura en canciones*. Apagado evita tirones pero usa más RAM; al salir de la canción se vuelve a prender.
 - **Accesibilidad**: lo de abajo.
 - **Pantalla**: *Pantalla completa*. F11 ahora se escucha en el stage, así funciona aunque un estado apague el teclado de Flixel, y mantenerlo apretado no la prende y apaga varias veces. Si la ventana estaba maximizada, primero se restaura, porque en Windows la pantalla completa no tapaba toda la pantalla; al salir vuelve a maximizarse.
+- **Control**: las palancas del control (ver [Palancas del control](#palancas-del-control)).
 
 Para sumar una opción o una subcategoría: un `case` en `fill` de `source/flux/options/FluxOptionsMenu.hx` (`addCategory` para las filas con `>`) y, si guarda algo, su variable en `SaveVariables` (`backend/ClientPrefs.hx`). Una `Option` con `variable = null` no toca `ClientPrefs` y usa su propio `getValue`/`setValue`.
 
@@ -727,6 +728,26 @@ En **Opciones > Flux Options > Accesibilidad**:
 - **Tamaño del HUD** (de 100% a 150%): agranda la barra de vida, los íconos, el puntaje, la barra de tiempo y el texto de botplay. Todo crece desde el borde de la pantalla más cercano (abajo o arriba, también con downscroll) y desde el centro a lo ancho, así que nada se sale. Las flechas y las calificaciones quedan igual.
 
 Para los scripts, las opciones están en `ClientPrefs.data` (`colorblindMode`, `colorblindIntensity`, `dyslexicFont` y `hudScale`) y `game.iconsScale` es el tamaño base de los íconos. Código: `source/flux/accessibility/`.
+
+## Palancas del control
+
+Flixel convertía cada eje de una palanca en una flecha por separado y con un umbral fijo: una palanca un poco torcida apretaba dos flechas, y una quieta cerca del borde se prendía y apagaba sola. Ahora Flux lee las dos palancas con una zona muerta redonda, ocho sectores y un margen (para soltar hay que volver más cerca del centro, y para cambiar de dirección hay que pasar 8° el borde), y aprieta los botones de las palancas que ven los menús y los controles. En **Opciones > Flux Options > Control**:
+
+- **Zona muerta de las palancas** (de 5% a 60%, 25% de entrada): cuánto hay que mover una palanca para que cuente. Súbela si el control está gastado y las flechas se aprietan solas.
+- **Diagonales con las palancas**: en las canciones, una diagonal aprieta dos flechas a la vez. En los menús, la pausa y el game over nunca cuentan, para no moverse en dos direcciones a la vez.
+- **Tocar notas con las palancas**: en las canciones de 4 teclas, las dos palancas también tocan las flechas, aunque no estén en los controles configurados.
+
+Para los scripts de Lua (los mismos nombres que en MultiSlice; la palanca o el gatillo es el izquierdo salvo que se pase `false` o `'right'`, y el último parámetro opcional es el número del control):
+
+```lua
+local palanca = getStick()              -- {x, y}, de -1 a 1 sin la zona muerta (abajo y derecha positivos)
+local derecha = getStick('right')
+local fuerza = getStickStrength()       -- de 0 a 1
+local angulo = getStickAngle()          -- en grados: 0 es la derecha y 90 arriba; -1 con la palanca en el centro
+local gatillo = getTrigger('right')     -- de 0 a 1
+```
+
+En HScript: `flux.input.FluxGamepadSticks.stick(true)` (`{x, y}`), `strength`, `angle` (NaN en el centro) y `trigger`. Las opciones están en `ClientPrefs.data` (`stickDeadZone`, `stickDiagonals` y `stickNotes`). Código: `source/flux/input/`, adaptado de [MultiSlice](https://github.com/MultiSliceCrew/MultiSlice).
 
 ## Compilar
 
@@ -840,7 +861,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * Claudius Jähn (y Benjamin Eikel) - EScript (MIT; Flux trae su parser, compilador y máquina rehechos en Haxe, siguiendo EScript 0.7.2).
 * Chris Rink - mscript (Apache 2.0; Flux trae su lexer y su parser rehechos en Haxe y completa lo que su máquina virtual no tenía; ver `source/flux/langs/mscript/LICENSE-mscript.txt`).
 * Viktor Kovacs - VisualScriptEngine (MIT; Visual Script de Flux sigue su motor de nodos, sus nodos y su editor, rehechos en Haxe; ver `source/flux/visualscript/LICENSE-VisualScriptEngine.txt`).
-* BrenoCooler98 y StefanDeluxe93 (MultiSliceCrew) - MultiSlice (Apache 2.0; el navegador de mods de GameBanana de Flux está adaptado de su navegador, su cliente de la API, su instalador y su lectura de `.rar` y `.7z`, y la idea de buscar los archivos de los mods sin importar mayúsculas; ver `source/flux/gamebanana/LICENSE-MultiSlice.txt`).
+* BrenoCooler98 y StefanDeluxe93 (MultiSliceCrew) - MultiSlice (Apache 2.0; el navegador de mods de GameBanana de Flux está adaptado de su navegador, su cliente de la API, su instalador y su lectura de `.rar` y `.7z`, la idea de buscar los archivos de los mods sin importar mayúsculas, y la lectura de las palancas del control y sus funciones de Lua; ver `source/flux/gamebanana/LICENSE-MultiSlice.txt`).
 * Alexander Roshal - unrar (licencia de unRAR, ver `source/flux/vendor/archives/unrar/license.txt`; para instalar mods `.rar`).
 * Igor Pavlov - 7-Zip (dominio público; su decodificador de `.7z`, para instalar mods `.7z`).
 * TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; FluxModChart trae sus modificadores).

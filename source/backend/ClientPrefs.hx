@@ -97,6 +97,11 @@ import states.TitleState;
 	public var noSpawnFunc:Bool = false;
 	public var noHitFuncs:Bool = false;
 	public var enableGC:Bool = true;
+
+	// Flux Engine: Flux Options > Control (source/flux/input/FluxGamepadSticks)
+	public var stickDeadZone:Int = 25;
+	public var stickDiagonals:Bool = true;
+	public var stickNotes:Bool = true;
 }
 
 class ClientPrefs {

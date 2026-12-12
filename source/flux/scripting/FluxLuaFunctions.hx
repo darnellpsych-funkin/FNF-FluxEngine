@@ -47,6 +47,23 @@ class FluxLuaFunctions
 
 	public static function implement(funk:FunkinLua)
 	{
+		// ---------------- Las palancas y los gatillos del control (flux/input/FluxGamepadSticks) ----------------
+		// los mismos nombres que en MultiSlice: getStick devuelve {x, y} (de -1 a 1, abajo y derecha positivos)
+		funk.addLocalCallback("getStick", function(?side:Dynamic = true, ?gamepad:Dynamic = null) {
+			var value = flux.input.FluxGamepadSticks.stick(stickSide(side), gamepadID(gamepad));
+			return [value.x, value.y];
+		});
+		funk.addLocalCallback("getStickStrength", function(?side:Dynamic = true, ?gamepad:Dynamic = null) {
+			return flux.input.FluxGamepadSticks.strength(stickSide(side), gamepadID(gamepad));
+		});
+		funk.addLocalCallback("getStickAngle", function(?side:Dynamic = true, ?gamepad:Dynamic = null) {
+			var value:Float = flux.input.FluxGamepadSticks.angle(stickSide(side), gamepadID(gamepad));
+			return Math.isNaN(value) ? -1 : value; // -1 con la palanca en el centro
+		});
+		funk.addLocalCallback("getTrigger", function(?side:Dynamic = true, ?gamepad:Dynamic = null) {
+			return flux.input.FluxGamepadSticks.trigger(stickSide(side), gamepadID(gamepad));
+		});
+
 		// ---------------- Ejecutar código de otros lenguajes ----------------
 		#if RULESCRIPT_ALLOWED
 		funk.addLocalCallback("runRuleScript", function(code:String, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null) {
@@ -189,6 +206,17 @@ class FluxLuaFunctions
 	}
 
 	/** Se llama al cerrar el PlayState */
+	/** La palanca o el gatillo izquierdo salvo false o "right". */
+	static function stickSide(side:Dynamic):Bool
+		return side != false && side != 'right';
+
+	static function gamepadID(value:Dynamic):Null<Int>
+	{
+		if (value == null) return null;
+		var number:Float = Std.parseFloat(Std.string(value));
+		return Math.isNaN(number) ? null : Std.int(number);
+	}
+
 	public static function destroyAll()
 	{
 		for (script in codeScripts)
