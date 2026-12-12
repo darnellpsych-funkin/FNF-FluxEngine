@@ -150,6 +150,8 @@ class Mods
 				trace(e);
 			}
 		}
+		// Flux Engine: los mods de V-Slice no traen pack.json: el nombre y la descripción salen de _polymod_meta.json
+		else return flux.vslice.FluxPolymodPack.getPack(folder);
 		#end
 		return null;
 	}

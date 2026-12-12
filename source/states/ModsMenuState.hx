@@ -891,9 +891,15 @@ class ModItem extends FlxSpriteGroup
 		
 		var bmp:BitmapData = null;
 		if (FileSystem.exists(file)) bmp = BitmapData.fromFile(file);
-		else isPixel = false;
+		else
+		{
+			isPixel = false;
+			// Flux Engine: sin pack.png, usa el ícono de los mods de V-Slice (_polymod_icon.png), ya ajustado a 150x150
+			bmp = flux.vslice.FluxPolymodPack.getIcon(folder);
+			if (bmp != null) file = Paths.mods('$folder/_polymod_icon.png');
+		}
 
-		if(FileSystem.exists(file))
+		if(bmp != null) // Flux Engine: si el ícono no se puede leer, sale el de mod desconocido (antes salía el logo de HaxeFlixel)
 		{
 			icon.loadGraphic(Paths.cacheBitmap(file, bmp), true, 150, 150);
 			if(isPixel) icon.antialiasing = false;
