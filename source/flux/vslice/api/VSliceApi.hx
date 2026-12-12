@@ -912,7 +912,10 @@ class VSAssets
 	{
 		if (findFile(path) != null)
 			return true;
-		return path != null && openfl.utils.Assets.exists(path, type);
+		if (path != null && openfl.utils.Assets.exists(path, type))
+			return true;
+		// una imagen .png también está si está su .astc (texturas de los mods de celular)
+		return flux.graphics.FluxAstcNative.SUPPORTED && type != TEXT && findFile(flux.graphics.FluxAstc.keyFor(path)) != null;
 	}
 
 	public static function getText(path:String):String
@@ -939,7 +942,14 @@ class VSAssets
 			var graphic:flixel.graphics.FlxGraphic = useCache ? FlxG.bitmap.get(file) : null;
 			return graphic != null ? graphic.bitmap : openfl.display.BitmapData.fromFile(file);
 		}
-		return (path != null && openfl.utils.Assets.exists(path, IMAGE)) ? openfl.utils.Assets.getBitmapData(path, useCache) : null;
+		if (path != null && openfl.utils.Assets.exists(path, IMAGE))
+			return openfl.utils.Assets.getBitmapData(path, useCache);
+		// si no está el .png, su .astc (las texturas de los mods de celular)
+		var astc:String = flux.graphics.FluxAstcNative.SUPPORTED ? findFile(flux.graphics.FluxAstc.keyFor(path)) : null;
+		if (astc == null)
+			return null;
+		var graphic:flixel.graphics.FlxGraphic = useCache ? FlxG.bitmap.get(astc) : null;
+		return graphic != null ? graphic.bitmap : flux.graphics.FluxAstc.toBitmap(flux.graphics.FluxAstc.read(astc), astc);
 	}
 
 	public static function getSound(path:String):openfl.media.Sound

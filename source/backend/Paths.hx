@@ -260,6 +260,9 @@ class Paths
 			else #end if (OpenFlAssets.exists(file, IMAGE))
 				bitmap = OpenFlAssets.getBitmapData(file);
 
+			if (bitmap == null) // Flux Engine: si no está el .png, su .astc (las texturas de los mods de celular)
+				bitmap = flux.graphics.FluxAstc.bitmapFor(key, parentFolder);
+
 			if (bitmap == null)
 			{
 				trace('Bitmap not found: $file | key: $key');
@@ -339,10 +342,11 @@ class Paths
 		#end
 		#if FLUX_AUDIO
 		if (OpenFlAssets.exists(getPath(key, type, parentFolder, false))) return true;
-		return flux.audio.FluxAudio.otherExists(key, type, ignoreMods, parentFolder); // Flux Engine: el .ogg puede estar como .mp3, .wav, .flac o .mp4
+		if (flux.audio.FluxAudio.otherExists(key, type, ignoreMods, parentFolder)) return true; // Flux Engine: el .ogg puede estar como .mp3, .wav, .flac o .mp4
 		#else
-		return (OpenFlAssets.exists(getPath(key, type, parentFolder, false)));
+		if (OpenFlAssets.exists(getPath(key, type, parentFolder, false))) return true;
 		#end
+		return flux.graphics.FluxAstc.otherExists(key, type, ignoreMods, parentFolder); // Flux Engine: el .png puede estar como .astc
 	}
 
 	static public function getAtlas(key:String, ?parentFolder:String = null, ?allowGPU:Bool = true):FlxAtlasFrames

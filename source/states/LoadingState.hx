@@ -822,7 +822,21 @@ class LoadingState extends MusicBeatState
 					mutex.release();
 					return bitmap;
 				}
-				else trace('no such image $key exists');
+				else
+				{
+					// Flux Engine: si no está el .png, su .astc (las texturas de los mods de celular)
+					var bitmap:BitmapData = flux.graphics.FluxAstc.bitmapFor(requestKey);
+					if (bitmap == null)
+					{
+						trace('no such image $key exists');
+						return null;
+					}
+					mutex.acquire();
+					requestedBitmaps.set(file, bitmap);
+					originalBitmapKeys.set(file, requestKey);
+					mutex.release();
+					return bitmap;
+				}
 			}
 
 			return Paths.currentTrackedAssets.get(requestKey).bitmap;
