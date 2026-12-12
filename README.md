@@ -413,6 +413,7 @@ Experimental: para que las clases de un `.hxs` puedan heredar de clases de Flixe
 
 Pon la carpeta del mod de V-Slice dentro de `mods/` (la que tiene `_polymod_meta.json`). Flux lee:
 
+- **Ícono, nombre y descripción** en el menú de mods: si el mod no trae `pack.png` ni `pack.json` de Psych, usa `_polymod_icon.png` (de cualquier tamaño: se ajusta solo a 150x150, sin deformarse) y el `title` y la `description` de `_polymod_meta.json`. Si tiene `pack.png`, gana ese.
 - **Semanas** (`data/levels/*.json`): salen en Story Mode y Freeplay, con el título y el color del level.
 - **Canciones** (`data/songs/<canción>/<canción>-metadata.json` y `-chart.json`): todas las dificultades, cambios de BPM, cámara (`FocusCamera`) y tipos de nota comunes.
 - **Variaciones**: Erect y Nightmare se suman como dificultades de la canción normal; los mixes que repiten dificultades (Pico Mix, BF Mix...) salen aparte en Freeplay con su nombre.
@@ -430,7 +431,7 @@ Si un personaje o un escenario no existe en Psych, Flux usa el de V-Slice:
 - **Game over**: si el jugador tiene `firstDeath`, `deathLoop` y `deathConfirm` (como en V-Slice), el game over usa al mismo personaje, en el mismo lugar y con el mismo tamaño.
 - Los archivos que el mod guarda en `shared/` (por ejemplo `shared/images/characters/...`) se encuentran solos.
 
-Todavía no (próximas fases): los scripts de canción, escenario y personajes (`extends Song`, `Stage`, `SparrowCharacter`...), las skins de notas (`noteStyle`) y los props o personajes `animateatlas`. Los módulos, tipos de nota y eventos con script sí (ver abajo). Para desactivar todo lo de V-Slice, comenta `FLUX_VSLICE` en `Project.xml`.
+Todavía no (próximas fases): los scripts de canción, escenario y personajes (`extends Song`, `Stage`, `SparrowCharacter`...), las skins de notas (`noteStyle`) y los props o personajes `animateatlas`. Los módulos, tipos de nota y eventos con script sí (ver abajo). Para desactivar todo lo de V-Slice, comenta `FLUX_VSLICE` en `Project.xml` (el ícono y el nombre en el menú de mods se siguen viendo).
 
 ## Módulos de V-Slice (`.hxc`, fase 5)
 
