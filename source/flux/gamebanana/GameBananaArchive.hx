@@ -1,8 +1,8 @@
 package flux.gamebanana;
 
 /*
- * Flux Engine: leer un .zip descargado de GameBanana, encontrar dónde está cada mod adentro y
- * extraerlo a mods/.
+ * Flux Engine: leer un .zip, .rar o .7z descargado de GameBanana, encontrar dónde está cada mod
+ * adentro y extraerlo a mods/ (los .rar y .7z, con GameBananaNative).
  * Adaptado de MultiSlice (https://github.com/MultiSliceCrew/MultiSlice, commit 502e63e), de
  * BrenoCooler98 y StefanDeluxe93, licencia Apache 2.0 (ver LICENSE-MultiSlice.txt en esta carpeta):
  * readArchiveEntries, findModRoots, findPsychRoots, fallbackRoots, extract y resolveEntry de su
@@ -40,8 +40,11 @@ typedef GameBananaModRoot =
 
 class GameBananaArchive
 {
-	/** Lo más que puede decir tener un .zip adentro (para no llenar el disco con un .zip bomba). */
+	/** Lo más que puede decir tener un archivo comprimido adentro (para no llenar el disco con una bomba). */
 	public static var MAX_TOTAL_SIZE:Float = 8.0 * 1024 * 1024 * 1024;
+
+	/** Lo más que puede pesar cada archivo de adentro. */
+	public static var MAX_ENTRY_SIZE:Float = 2147483647;
 
 	/** Carpetas que delatan un mod de Psych (o de Codename, que usa data/ y songs/) */
 	static final PSYCH_FOLDERS:Array<String> = [
@@ -55,6 +58,57 @@ class GameBananaArchive
 		'characters', 'custom_events', 'custom_notetypes', 'data', 'songs', 'music', 'sounds', 'shaders', 'videos', 'images', 'stages',
 		'weeks', 'fonts', 'scripts', 'achievements', 'states'
 	];
+
+	/**
+	 * Qué es un archivo descargado ('zip', 'rar' o '7z') por sus primeros bytes, o por la extensión
+	 * si no se reconocen (null si tampoco).
+	 */
+	public static function formatOf(path:String):Null<String>
+	{
+		var head:Null<Bytes> = null;
+		try
+		{
+			final input:sys.io.FileInput = File.read(path, true);
+			head = input.read(Std.int(Math.min(8, FileSystem.stat(path).size)));
+			input.close();
+		}
+		catch (e:Dynamic) {}
+		if (head != null && head.length >= 4 && head.get(0) == 0x50 && head.get(1) == 0x4B && (head.get(2) == 3 || head.get(2) == 5 || head.get(2) == 7))
+			return 'zip';
+		if (head != null && head.length >= 6 && head.getString(0, 4) == 'Rar!' && head.get(4) == 0x1A && head.get(5) == 0x07)
+			return 'rar';
+		if (head != null && head.length >= 6 && head.get(0) == 0x37 && head.get(1) == 0x7A && head.get(2) == 0xBC && head.get(3) == 0xAF
+			&& head.get(4) == 0x27 && head.get(5) == 0x1C)
+			return '7z';
+		final ext:String = Path.extension(path).toLowerCase();
+		return ['zip', 'rar', '7z'].contains(ext) ? ext : null;
+	}
+
+	/** Si esta versión de Flux puede abrir ese formato. */
+	public static function canOpen(format:Null<String>):Bool
+	{
+		#if (cpp && FLUX_RAR_7Z)
+		return format == 'zip' || format == 'rar' || format == '7z';
+		#else
+		return format == 'zip';
+		#end
+	}
+
+	static function notSupported(format:Null<String>):String
+		return format == null ? 'No se reconoce el tipo de archivo (sirven .zip, .rar y .7z).' : 'Esta versión de Flux no instala .$format.';
+
+	/** Los nombres de los archivos que hay adentro de un .zip, .rar o .7z. */
+	public static function listNames(path:String):Array<String>
+	{
+		final format:Null<String> = formatOf(path);
+		if (format == 'zip')
+			return [for (entry in readEntries(path)) entry.name];
+		#if (cpp && FLUX_RAR_7Z)
+		if (format == 'rar' || format == '7z')
+			return [for (file in GameBananaNative.list(path, format == 'rar')) file.name];
+		#end
+		throw notSupported(format);
+	}
 
 	/** Los archivos que hay adentro, leídos del directorio central del .zip. */
 	public static function readEntries(path:String):Array<GameBananaZipEntry>
@@ -318,11 +372,48 @@ class GameBananaArchive
 	}
 
 	/**
-	 * Extrae al disco los archivos que están adentro de `root` (en el .zip) a `destination`.
+	 * Dónde va un archivo de adentro (con el nombre ya normalizado), según a qué mod pertenece, o
+	 * null si no es de ningún mod o trata de salirse de la carpeta.
+	 */
+	static function destinationFor(name:String, targets:Array<{root:String, destination:String}>):Null<String>
+	{
+		if (name.endsWith('/') || isJunk(name))
+			return null;
+		for (candidate in targets)
+		{
+			var relative:Null<String> = null;
+			if (candidate.root == '')
+				relative = name;
+			else if (name.startsWith(candidate.root + '/'))
+				relative = name.substr(candidate.root.length + 1);
+			if (relative == null)
+				continue;
+			final path:Null<String> = resolveEntry(candidate.destination, relative);
+			if (path == null)
+				trace('GameBanana: se salta "$name", apunta afuera de la carpeta del mod');
+			return path;
+		}
+		return null;
+	}
+
+	/**
+	 * Extrae al disco los archivos que están adentro de `root` (en el .zip, .rar o .7z) a `destination`.
 	 * `progress` recibe de 0 a 1; si `cancelled` devuelve true, se para (y tira un error).
 	 */
 	public static function extract(archivePath:String, targets:Array<{root:String, destination:String}>, ?progress:Float->Void,
 			?cancelled:Void->Bool):Int
+	{
+		final format:Null<String> = formatOf(archivePath);
+		if (format == 'zip')
+			return extractZip(archivePath, targets, progress, cancelled);
+		#if (cpp && FLUX_RAR_7Z)
+		if (format == 'rar' || format == '7z')
+			return extractNative(archivePath, format == 'rar', targets, progress, cancelled);
+		#end
+		throw notSupported(format);
+	}
+
+	static function extractZip(archivePath:String, targets:Array<{root:String, destination:String}>, ?progress:Float->Void, ?cancelled:Void->Bool):Int
 	{
 		final handle:sys.io.FileInput = File.read(archivePath, true);
 		var written:Int = 0;
@@ -346,36 +437,9 @@ class GameBananaArchive
 			{
 				if (cancelled != null && cancelled())
 					throw 'cancelado';
-				final name:String = normalizeName(entry.name);
-				if (name.endsWith('/') || isJunk(name))
-					continue;
-
-				var target:Null<{root:String, destination:String}> = null;
-				var relative:String = '';
-				for (candidate in targets)
-				{
-					if (candidate.root == '')
-					{
-						target = candidate;
-						relative = name;
-						break;
-					}
-					if (name.startsWith(candidate.root + '/'))
-					{
-						target = candidate;
-						relative = name.substr(candidate.root.length + 1);
-						break;
-					}
-				}
-				if (target == null)
-					continue;
-
-				final path:Null<String> = resolveEntry(target.destination, relative);
+				final path:Null<String> = destinationFor(normalizeName(entry.name), targets);
 				if (path == null)
-				{
-					trace('GameBanana: se salta "$name", apunta afuera de la carpeta del mod');
 					continue;
-				}
 
 				handle.seek(entry.offset, SeekBegin);
 				final header:Null<haxe.zip.Entry> = reader.readEntryHeader();
@@ -406,6 +470,154 @@ class GameBananaArchive
 			progress(1);
 		return written;
 	}
+
+	#if (cpp && FLUX_RAR_7Z)
+	/**
+	 * Lo mismo que extractZip, para un .rar o un .7z: cada archivo se escribe a medida que sale. Los
+	 * enlaces duros y las referencias de un .rar se copian del original al final.
+	 */
+	static function extractNative(archivePath:String, rar:Bool, targets:Array<{root:String, destination:String}>, ?progress:Float->Void,
+			?cancelled:Void->Bool):Int
+	{
+		final kind:String = rar ? '.rar' : '.7z';
+		final files:Array<GameBananaNative.GameBananaArchiveFile> = GameBananaNative.list(archivePath, rar);
+		var total:Float = 0;
+		var wantedTotal:Float = 0;
+		for (file in files)
+		{
+			if (file.size > MAX_ENTRY_SIZE)
+				throw 'Hay un archivo de más de 2 GB adentro del $kind.';
+			total += file.size;
+			if (destinationFor(normalizeName(file.name), targets) != null)
+				wantedTotal += file.size;
+		}
+		if (total > MAX_TOTAL_SIZE)
+			throw 'El $kind dice tener ${Math.round(total / (1024 * 1024 * 1024))} GB adentro: es demasiado.';
+
+		final archiveSize:Float = FileSystem.stat(archivePath).size;
+		var written:Int = 0;
+		var writtenBytes:Float = 0;
+		var output:Null<sys.io.FileOutput> = null;
+		var outputPath:String = '';
+		var outputBytes:Float = 0;
+		var problem:Null<String> = null;
+		final copies:Array<{name:String, original:String}> = [];
+		var shown:Float = 0;
+		final show = (ratio:Float) ->
+		{
+			ratio = Math.min(ratio, 1);
+			if (progress != null && ratio > shown + 0.001)
+			{
+				shown = ratio;
+				progress(ratio);
+			}
+		};
+
+		try
+		{
+			GameBananaNative.extract(archivePath, rar, (name, size) ->
+			{
+				if (cancelled != null && cancelled())
+					throw 'cancelado';
+				final path:Null<String> = destinationFor(normalizeName(name), targets);
+				if (path == null)
+					return false;
+				final directory:String = Path.directory(path);
+				if (directory.length > 0 && !FileSystem.exists(directory))
+					FileSystem.createDirectory(directory);
+				output = File.write(path, true);
+				outputPath = path;
+				outputBytes = 0;
+				return true;
+			}, (data, size) ->
+			{
+				// lo llama unrar o 7-Zip: acá no se puede tirar errores, se devuelve false para cortar
+				if (cancelled != null && cancelled())
+				{
+					problem = 'cancelado';
+					return false;
+				}
+				if (data == null)
+				{
+					// un .7z descomprimiendo un bloque: cuánto se leyó del .7z
+					show(size / Math.max(archiveSize, 1));
+					return true;
+				}
+				outputBytes += size;
+				writtenBytes += size;
+				if (outputBytes > MAX_ENTRY_SIZE || writtenBytes > MAX_TOTAL_SIZE)
+				{
+					problem = 'Hay más adentro del $kind de lo que dice: se cancela.';
+					return false;
+				}
+				try
+				{
+					output.writeBytes(haxe.io.Bytes.ofData(data), 0, Std.int(size));
+				}
+				catch (e:Dynamic)
+				{
+					problem = 'No se pudo escribir ${Path.withoutDirectory(outputPath)}: $e';
+					return false;
+				}
+				show(writtenBytes / Math.max(wantedTotal, 1));
+				return true;
+			}, () ->
+			{
+				output.close();
+				output = null;
+				written++;
+			}, (name, original) -> copies.push({name: name, original: original}));
+		}
+		catch (e:Dynamic)
+		{
+			if (output != null)
+			{
+				try
+				{
+					output.close();
+				}
+				catch (_:Dynamic) {}
+				output = null;
+			}
+			throw problem != null ? problem : e;
+		}
+
+		// las copias, con el original ya extraído (una copia de otra copia puede necesitar otra vuelta)
+		var pending:Array<{name:String, original:String}> = copies;
+		while (pending.length > 0)
+		{
+			final left:Array<{name:String, original:String}> = [];
+			for (item in pending)
+			{
+				final path:Null<String> = destinationFor(normalizeName(item.name), targets);
+				final source:Null<String> = destinationFor(normalizeName(item.original), targets);
+				if (path == null)
+					continue;
+				if (source == null || !FileSystem.exists(source) || FileSystem.isDirectory(source))
+				{
+					left.push(item);
+					continue;
+				}
+				final directory:String = Path.directory(path);
+				if (directory.length > 0 && !FileSystem.exists(directory))
+					FileSystem.createDirectory(directory);
+				File.copy(source, path);
+				written++;
+			}
+			if (left.length == pending.length)
+			{
+				for (item in left)
+					trace('GameBanana: se salta "${item.name}", es una copia de "${item.original}" y ese no se extrajo');
+				break;
+			}
+			pending = left;
+		}
+
+		if (progress != null)
+			progress(1);
+		return written;
+	}
+	#end
 
 	/** Borra una carpeta con todo lo que tiene adentro. */
 	public static function removeTree(path:String):Void

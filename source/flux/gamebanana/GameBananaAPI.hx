@@ -125,8 +125,8 @@ class GameBananaAPI
 		43773 => 'Otras carpetas de mods'
 	];
 
-	/** Lo que se puede instalar: .zip por ahora (.rar y .7z se abren en el navegador) */
-	public static var INSTALLABLE:Array<String> = ['.zip'];
+	/** Lo que se puede instalar (.rar y .7z solo con unrar y 7-Zip compilados: FLUX_RAR_7Z) */
+	public static var INSTALLABLE:Array<String> = #if (cpp && FLUX_RAR_7Z) ['.zip', '.rar', '.7z'] #else ['.zip'] #end;
 
 	/** Lo que se reconoce como archivo de un mod aunque todavía no se pueda instalar acá */
 	public static final ARCHIVES:Array<String> = ['.zip', '.rar', '.7z'];

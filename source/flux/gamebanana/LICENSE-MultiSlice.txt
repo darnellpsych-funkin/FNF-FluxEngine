@@ -10,16 +10,30 @@ Friday Night Funkin' Copyright 2020-2024 The Funkin' Crew Inc.
 Qué se tomó de MultiSlice y qué cambió (cada archivo lo dice también en su encabezado):
 - GameBananaAPI.hx: su cliente de la API de GameBanana (ui/gamebanana/GameBananaAPI.hx). Cambia:
   mensajes en español, las categorías de las carpetas de mods que carga Flux (Psych primero, después
-  V-Slice, Codename y otras, cada una con sus subcategorías) y que solo los .zip se instalan por ahora.
+  V-Slice, Codename y otras, cada una con sus subcategorías) y que los .rar y .7z solo se instalan
+  si Flux se compila con unrar y 7-Zip (FLUX_RAR_7Z).
 - GameBananaLibrary.hx: su lista de instalados y favoritos (ui/gamebanana/GameBananaLibrary.hx).
   Cambia: se guarda con la ruta de guardado de Flux y olvida los mods cuyas carpetas se borraron.
 - GameBananaArchive.hx: la lectura del .zip, la búsqueda de dónde está cada mod y la extracción
   segura de su ModInstaller (modding/install/ModInstaller.hx). Cambia: busca a la vez mods de
-  V-Slice/Polymod y de Psych/Codename, cuida los nombres de carpeta que Flux no acepta y rechaza
-  .zip con más de 8 GB adentro.
+  V-Slice/Polymod y de Psych/Codename, cuida los nombres de carpeta que Flux no acepta, rechaza
+  archivos con más de 8 GB adentro y también lee .rar y .7z (con GameBananaNative); el formato se
+  ve por los primeros bytes.
 - GameBananaDownloader.hx: la descarga y su verificación (tamaño y MD5) de su ModInstaller. Cambia:
   una sola conexión (sin las partes en paralelo) y se puede cancelar en medio.
 - GameBananaHttp.hx y Md5Stream.hx: su DownloadHttp y su Md5Stream, sin cambios de lógica.
+- GameBananaNative.hx: su RarNative.hx y su SevenZipNative.hx (modding/archive/). Cambia: la lista y
+  la extracción se recorren desde Haxe y cada archivo sale en pedazos que se escriben al disco a
+  medida que salen; unrar y 7-Zip corren en una zona libre del GC de hxcpp; los enlaces simbólicos
+  no se extraen y los enlaces duros y las referencias de WinRAR se copian del original; mensajes
+  en español.
+- source/flux/vendor/archives/flux_rar.cpp, flux_7z.c y flux_archives.h: sus native/unrar/ms_rar.cpp
+  y native/sevenzip/ms_7z.c. Cambia: los datos salen en pedazos por un "sink" (con el avance y la
+  posibilidad de cancelar en medio) en vez de juntar cada archivo en memoria; un .rar se puede abrir
+  solo para leer la lista; en Linux la ruta del .rar llega byte por byte aunque tenga tildes; se
+  sabe qué archivos son enlaces; sin el límite de bloque de 7z para celulares. unrar (7.13, de
+  RARLAB) y el decodificador de 7-Zip (26.06, de ip7z/7zip) se tomaron de sus fuentes originales,
+  no de MultiSlice.
 - GameBananaInstaller.hx y GameBananaState.hx: escritos de nuevo para Flux, siguiendo su
   ModInstallQueue y su GameBananaState (las pestañas, la grilla, los filtros, la página del mod y
   los atajos de teclado).
