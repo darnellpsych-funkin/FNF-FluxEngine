@@ -24,8 +24,17 @@ class FluxPolymodPack
 	public static function getIcon(folder:String):BitmapData
 	{
 		#if MODS_ALLOWED
-		var path:String = Paths.mods('$folder/_polymod_icon.png');
-		if (!FileSystem.exists(path)) return null;
+		return loadIcon(Paths.mods('$folder/_polymod_icon.png'));
+		#else
+		return null;
+		#end
+	}
+
+	/** Una imagen de cualquier tamaño como ícono del menú de mods (150x150), o null si no se puede leer. */
+	public static function loadIcon(path:String):BitmapData
+	{
+		#if MODS_ALLOWED
+		if (path == null || !FileSystem.exists(path)) return null;
 
 		var source:BitmapData = null;
 		try

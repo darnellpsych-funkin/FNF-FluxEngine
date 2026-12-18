@@ -19,6 +19,7 @@ class NoteTypesConfig
 
 		var str:String = Paths.getTextFromFile('custom_notetypes/$name.txt');
 		if(str == null || !str.contains(':') || !str.contains('=')) noteTypesData.set(name, null);
+		if(str == null) return null; // Flux Engine: sin .txt no hay nada que leer (en HTML5 listFromString(null) se rompe)
 
 		var parsed:Array<NoteTypeProperty> = [];
 		var lines:Array<String> = CoolUtil.listFromString(str);

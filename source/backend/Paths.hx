@@ -60,6 +60,7 @@ class Paths
 	public static function clearStoredMemory()
 	{
 		flux.mods.FluxModFiles.clear(); // Flux Engine: lo que se leyó de las carpetas de los mods (ver modFolders)
+		#if FLUX_NIGHTMAREVISION flux.nightmarevision.FluxNightmareVision.reset(); #end // Flux Engine: qué mods son de NightmareVision
 		// clear anything not in the tracked assets list
 		for (key in FlxG.bitmap._cache.keys())
 		{
@@ -334,6 +335,11 @@ class Paths
 			if (flux.mods.FluxModFiles.findInMods(modKey) != null || flux.mods.FluxModFiles.find(mods(), modKey) != null)
 				return true;
 
+			#if FLUX_NIGHTMAREVISION
+			if (flux.nightmarevision.FluxNightmareVision.find(modKey) != null) // Flux Engine: en las carpetas de NightmareVision
+				return true;
+			#end
+
 			#if FLUX_VSLICE
 			if (flux.vslice.FluxVSliceAssets.find(modKey) != null) // Flux Engine: shared/ de los mods de V-Slice
 				return true;
@@ -528,6 +534,11 @@ class Paths
 			var fileToCheck:String = mods(Mods.currentModDirectory + '/' + key);
 			if(FileSystem.exists(fileToCheck))
 				return fileToCheck;
+			#if FLUX_NIGHTMAREVISION
+			var nmvFile:String = flux.nightmarevision.FluxNightmareVision.findIn(Mods.currentModDirectory, key); // Flux Engine: en las carpetas de NightmareVision
+			if(nmvFile != null)
+				return nmvFile;
+			#end
 		}
 
 		for(mod in Mods.getGlobalMods())
@@ -535,6 +546,11 @@ class Paths
 			var fileToCheck:String = mods(mod + '/' + key);
 			if(FileSystem.exists(fileToCheck))
 				return fileToCheck;
+			#if FLUX_NIGHTMAREVISION
+			var nmvFile:String = flux.nightmarevision.FluxNightmareVision.findIn(mod, key); // Flux Engine: en las carpetas de NightmareVision
+			if(nmvFile != null)
+				return nmvFile;
+			#end
 		}
 
 		// Flux Engine: el mismo archivo con otras mayúsculas (en Linux importan) o una carpeta de canción

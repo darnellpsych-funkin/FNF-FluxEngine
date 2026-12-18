@@ -897,6 +897,11 @@ class ModItem extends FlxSpriteGroup
 			// Flux Engine: sin pack.png, usa el ícono de los mods de V-Slice (_polymod_icon.png), ya ajustado a 150x150
 			bmp = flux.vslice.FluxPolymodPack.getIcon(folder);
 			if (bmp != null) file = Paths.mods('$folder/_polymod_icon.png');
+			#if FLUX_NIGHTMAREVISION
+			// Flux Engine: o el de los mods de NightmareVision ("iconFile" de meta.json)
+			var nmvIcon:String = bmp == null ? flux.nightmarevision.FluxNightmareVision.iconPath(folder) : null;
+			if (nmvIcon != null && (bmp = flux.vslice.FluxPolymodPack.loadIcon(nmvIcon)) != null) file = nmvIcon;
+			#end
 		}
 
 		if(bmp != null) // Flux Engine: si el ícono no se puede leer, sale el de mod desconocido (antes salía el logo de HaxeFlixel)

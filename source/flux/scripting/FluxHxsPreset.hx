@@ -109,7 +109,11 @@ class FluxHxsPreset
 				return backend.Controls;
 			default:
 		}
+		#if FLUX_NIGHTMAREVISION
+		return flux.nightmarevision.NMVApi.resolveImport(path); // NightmareVision -> Psych (funkin.states.PlayState, funkin.backend.Conductor...)
+		#else
 		return null;
+		#end
 	}
 
 	public static function apply(script:FluxScript):Void
