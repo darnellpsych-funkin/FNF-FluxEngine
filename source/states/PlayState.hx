@@ -2547,6 +2547,7 @@ class PlayState extends MusicBeatState
 		#if FLUX_VSLICE flux.vslice.FluxVSliceEvents.trigger(this, eventName, value1, value2); #end
 		#if FLUX_PSLICE flux.pslice.PSliceEvents.trigger(this, eventName, value1, value2, flValue1, flValue2); #end // Flux Engine: eventos de P-Slice (Zoom Camera, Target Camera...)
 		#if FLUX_CODENAME flux.codename.CodenameEvents.trigger(this, eventName, value1, value2); #end // eventos de Codename (Camera Zoom, Camera Flash...) // eventos de V-Slice (ZoomCamera, SetCameraBop, SetHealthIcon, SetTargetBopSpeed)
+		#if FLUX_NIGHTMAREVISION flux.nightmarevision.NMVEvents.trigger(this, eventName, value1, value2); #end // Flux Engine: eventos de NightmareVision (HUD Fade, Set Cam Zoom...) y el onTrigger de sus scripts
 		stagesFunc(function(stage:BaseStage) stage.eventCalled(eventName, value1, value2, flValue1, flValue2, strumTime));
 		callOnScripts('onEvent', [eventName, value1, value2, strumTime]);
 	}
@@ -3649,6 +3650,7 @@ class PlayState extends MusicBeatState
 		try
 		{
 			newScript = new HScript(null, file);
+			#if FLUX_NIGHTMAREVISION flux.nightmarevision.NMVScripts.scriptLoaded(newScript, file); #end // Flux Engine: onLoad y lo demás de los scripts de NightmareVision
 			if (newScript.exists('onCreate')) newScript.call('onCreate');
 			trace('initialized hscript interp successfully: $file');
 			hscriptArray.push(newScript);

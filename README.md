@@ -627,6 +627,39 @@ Falta el Freeplay de V-Slice con el DJ y lo que usa (`metadata.json`, `registry/
 
 Portado de P-Slice (Mikolka9144, licencia Apache 2.0); cada archivo de `source/flux/pslice/` dice de dónde viene y qué cambió. Los stickers y el ABot son imágenes del juego base. Para desactivarlo, comenta `FLUX_PSLICE` en `Project.xml`.
 
+## Mods de NightmareVision
+
+Los mods de [NightmareVision](https://github.com/NMVTeam/NightmareVision) (un fork de Psych del NMV Team) se ponen en `mods/` como cualquier mod. Sus charts, personajes, escenarios y semanas tienen el formato de Psych, pero en otras carpetas, que cambiaron con las versiones. Flux las busca ahí cuando no encuentra el archivo donde lo pone Psych:
+
+| Psych | NightmareVision |
+|---|---|
+| `data/<canción>/<canción>-hard.json` | `songs/<canción>/<canción>-hard.json` (2025), `songs/<canción>/data/hard.json` o `songs/<canción>/charts/hard.json` (2026) |
+| `data/<canción>/events.json` | `songs/<canción>/events.json`, `.../charts/events.json` o `.../data/events.json` |
+| scripts de la canción en `data/<canción>/` | `songs/<canción>/` y `songs/<canción>/scripts/` |
+| `songs/<canción>/Inst.ogg` y `Voices-Opponent.ogg` | también en `songs/<canción>/audio/`; las voces del oponente se llaman `Voices-opp` |
+| `characters/<x>.json` y `.hx` | `data/characters/` |
+| `stages/<x>.json` y `.hx` | `data/stages/<x>/data.json` y `script.hx` (o `data/stages/<x>.json`) |
+| `weeks/<x>.json` | `data/weeks/` (las dificultades pueden venir en una lista) |
+| `custom_events/` y `custom_notetypes/` | `data/events/` y `data/notetypes/` |
+| `pack.json` | `meta.json` (`name`, `description`, `global` e `iconFile`, una imagen de `images/`) |
+
+Esto solo pasa en los mods que son de NightmareVision (tienen `data/stages/<x>/data.json`, `meta.json` con personajes o semanas en `data/`, o charts de Psych dentro de `songs/<canción>/`), así no se mezclan con los mods de V-Slice o Codename, que usan algunas de esas carpetas con otro formato.
+
+**Scripts** (`.hx`): tienen lo que NightmareVision pone en los suyos sin `import` (`Conductor` con `stepCrotchet` y `crotchet`, `ClientPrefs.downScroll`, `BlendMode`, `FlxBackdrop`, `songName`...), y los `import` de sus clases (`funkin.states.PlayState`, `funkin.backend.Conductor`, `funkin.objects.Character`, los de la versión de 2025 como `funkin.data.Conductor` y los de antes como `meta.data.Conductor`) van a las de Flux. Además:
+
+- Se llama `onLoad()` apenas carga el script, como en NightmareVision.
+- Escenarios: lo que se agrega con `add()` o `stage.add()` mientras se arma la canción queda atrás de los personajes (allá el escenario se arma antes que ellos).
+- Personajes: `parent` es el personaje del script.
+- Eventos (`data/events/<evento>.hx`): `onTrigger(valor1, valor2)` cuando pasa el evento, y `onFirstPush`, `onPush` y `offsetStrumTime` (los milisegundos de adelanto) con cada evento de la canción.
+- Tipos de nota (`data/notetypes/<tipo>.hx`): `hit(nota, campo)`, `spawnNote(nota)` y `postSpawnNote(nota)`, solo con las notas de su tipo.
+- `goodNoteHit`, `opponentNoteHit` y `noteMiss` reciben `(nota, campo)` (0 es el jugador y 1 el oponente) y `onCountdownTick` recibe el número.
+
+**Eventos de chart** (solo en las canciones de mods de NightmareVision): `Camera Zoom` (multiplica el zoom del escenario; valor 2: `segundos, ease`), `Set Cam Zoom`, `Set Cam Pos` (valor 1: `x, y`; valor 2: `bf`, `gf` o `dad`), `HUD Fade` y `Camera Fade`. Y los de los ports de V-Slice, como el de Weekend 1: `Set Camera Target` (valor 1: `personaje, x, y`, con 0 = bf, 1 = dad y 2 = gf; vacío vuelve a seguir a quien canta) y `Set Camera Zoom` (valor 1: el zoom; valor 2: `steps, ease`). Los demás de NightmareVision ya son de Psych.
+
+No están las cosas que solo tiene NightmareVision: los modificadores de su modchart, el PlayField, las skins de notas (`Change Noteskin`), las velocidades de scroll por nota (`Mult SV` y `Constant SV`), los scripts de los menús (`scripts/states/`) y las clases de flixel-animate o `zIndex`. Los tipos de nota sin script (como los de Weekend 1) se juegan como notas normales. Probado con el port de Weekend 1 a NightmareVision.
+
+Código: `source/flux/nightmarevision/`. Para desactivarlo, comenta `FLUX_NIGHTMAREVISION` en `Project.xml`.
+
 ## Multi-Keys (de 4 a 17 teclas, y hasta 1000)
 
 Cualquier canción se puede jugar con más (o menos) teclas, como en Psych Online. En Freeplay abre **Gameplay Changers** (Ctrl) y en **Multi-Keys** elige con izquierda/derecha:
@@ -876,6 +909,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * Binomial LLC (Rich Geldreich) y el Android Open Source Project - el decodificador de ASTC de basis_universal, que es el de dEQP (Apache 2.0; ver `source/flux/vendor/astc/LICENSE` y `NOTICE`; para las texturas `.astc`).
 * TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; FluxModChart trae sus modificadores).
 * [Mikolka9144](https://github.com/Psych-Slice/P-Slice) - P-Slice (Apache 2.0; Flux trae su API de Lua, los stickers, sus eventos y la Nene con ABot, en `source/flux/pslice/`).
+* [NMV Team](https://github.com/NMVTeam/NightmareVision) - NightmareVision (Apache 2.0; Flux lee los mods de NightmareVision siguiendo sus carpetas, sus clases, sus callbacks de scripts y sus eventos, en `source/flux/nightmarevision/`; la idea de mostrarlos en las rutas de Psych es de MultiSlice).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
 * Abbie Gonzalez - OpenDyslexic (SIL Open Font License 1.1; la letra para dislexia, en `assets/fonts` con su licencia).
 * [JordanSantiago](https://github.com/JordanSantiagoYT/FNF-JS-Engine) - JS Engine (Apache 2.0; las opciones de Flux Options > Optimización vienen de las suyas, hechas de nuevo para Psych 1.0).
