@@ -83,8 +83,12 @@ class FluxStateScripts
 		callGlobals('onStateSwitch', [FlxG.state]);
 	}
 
+	/** Si el estado es un menú: ahí también valen los scripts del primer mod de la lista (el que cargan los menús). */
+	static var inMenu:Bool = true;
+
 	static function onPreStateCreate(state:FlxState):Void
 	{
+		inMenu = !Std.isOfType(state, states.PlayState) && !Std.isOfType(state, states.LoadingState);
 		reloadGlobals();
 		for (script in globalScripts)
 			if (script != null && script.active)
@@ -224,6 +228,17 @@ class FluxStateScripts
 			if (!list.contains(path))
 				list.push(path);
 		}
+		#if MODS_ALLOWED
+		// Los menús hacen Mods.loadTopMod() recién en su create(): si se viene de Freeplay con otra canción elegida,
+		// todavía está puesto el mod de esa canción.
+		var top:String = inMenu ? Mods.parseList().enabled[0] : null;
+		if (top != null && top.length > 0)
+		{
+			var path:String = Paths.mods('$top/$sub');
+			if (!list.contains(path) && FileSystem.exists(path))
+				list.push(path);
+		}
+		#end
 		return list;
 	}
 
