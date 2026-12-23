@@ -1,6 +1,6 @@
 # Flux Engine
 
-Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas, y hasta 1000 con botplay), **modcharts** (FunkinModchart y los de Modcharting Tools con FluxModChart) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
+Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas, y hasta 1000 con botplay), **modcharts** (FunkinModchart y los de Modcharting Tools con FluxModChart), **3D** (FoxLite) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
 
 **F11** pone o saca la pantalla completa en cualquier menú o canción, y el juego la recuerda para la próxima vez. También se puede con **Alt+Enter** o en **Opciones > Flux Options > Pantalla** (en algunas laptops F11 solo funciona con Fn).
 
@@ -537,6 +537,40 @@ end
 
 Ejemplo completo: [`docs/flux-examples/modcharting-tools/`](docs/flux-examples/modcharting-tools) (un `modchart.json`, un modificador propio y lo mismo en Lua). Todos los detalles en el [README de FluxModChart](https://github.com/darnellpsych-funkin/FluxModChart). Para desactivarlo, comenta `FLUXMODCHART_ALLOWED` en `Project.xml`.
 
+## 3D (FoxLite)
+
+Flux trae [FoxLite 0.3.0](https://github.com/dwdvIl/foxlite) (el motor 3D para HaxeFlixel de dwdvIl, licencia MIT, incluido en `source/flux/vendor/foxlite`): modelos `.glb`, `.gltf` y `.obj`, animaciones, luces, sombras, cielo y niebla.
+
+En Lua (y con los mismos nombres en los demás lenguajes, donde además devuelven el objeto):
+
+```lua
+function onCreate()
+    make3DScene('escena')                                     -- la escena, con su cámara
+    set3DSky('escena', 'cielo')                               -- images/cielo.png (panorámica), o un color: '87CEEB'
+    make3DPlane('piso', 'escena', 30, 30, 'pasto', 8)         -- images/pasto.png, repetida 8 veces
+    make3DModel('casa', 'escena', 'casa', 0, 0, -4, 1.5)      -- models/casa.glb en x, y, z, con su tamaño
+    make3DModel('zorro', 'escena', 'zorro', -2, 0, 0)
+    play3DAnimation('zorro', 'Run', true)
+    make3DSprite('bf3d', 'escena', 'boyfriend', 2, 1.5, 0, 1) -- BF adentro de la escena, de 2 de alto
+    add3DLight('sol', 'escena', 'sun', 'FFFFFF', 0.8, -50, 30, 0, true) -- con sombras
+    set3DCamera('escena', 0, 2, 7, -8)                        -- x, y, z y los ángulos
+    addLuaSprite('escena', false)                             -- atrás de los personajes
+    setProperty('boyfriend.visible', false)                   -- el 2D: queda el de la escena
+end
+
+function onBeatHit()
+    startTween('giro', 'casa', {angleY = curBeat * 90}, 0.3, {ease = 'quadOut'})
+end
+```
+
+- **Medidas:** las del 3D, no píxeles: `y` es para arriba, y la cámara mira para el lado de las `z` negativas. Los ángulos van en grados.
+- **Funciones:** `make3DScene(nombre, ancho, alto)`, `make3DModel(nombre, escena, archivo, x, y, z, tamaño)`, `make3DCube(nombre, escena, ancho, alto, largo, color o imagen, repetir)`, `make3DPlane(nombre, escena, ancho, largo, color o imagen, repetir, 'y')` (`'y'` es un piso; `'z'` y `'x'`, paredes), `make3DSprite(nombre, escena, sprite, alto, x, y, z, con luz)`, `make3DGroup(nombre, escena, x, y, z)`, `add3DLight(nombre, escena, tipo, color, fuerza, x, y, z, sombra)` (`sun`, `point`, `spot` o `area`; en `sun`, los tres números son sus ángulos), `set3DCamera(escena, x, y, z, ánguloX, ánguloY, ánguloZ, fov)`, `set3DCameraTarget(escena, x, y, z)`, `set3DPosition`, `set3DAngle`, `set3DScale`, `set3DColor`, `set3DTexture(objeto, imagen, repetir)`, `set3DAmbient(escena, color)`, `set3DFog(escena, color, desde, hasta)`, `set3DSky(escena, color o imagen)`, `play3DAnimation(objeto, animación, repetir, velocidad, al revés)`, `stop3DAnimation`, `get3DAnimations` y `remove3DObject`.
+- Cada objeto queda como variable con su nombre: sirven `setProperty('casa.x', 3)`, `doTweenX`, `startTween`, `setProperty('casa.visible', false)`... La cámara de la escena es `escena.view` (`setProperty('escena.view.fov', 80)`), y la escena es un sprite (`alpha`, `cameras`, shaders).
+- Si anda lento, `make3DScene('escena', 640, 360)` dibuja con menos píxeles.
+- **Con las clases de FoxLite** (para todo lo demás): `import foxlite.FoxScene;`, `import foxlite.loaders.FoxGLTFLoader;`... en `.hx`, `.hxs`, `.rhx`, `.flux`, `.luau` y los `.hxc` de V-Slice. En `.ss` y `.nx`, las listas de opciones como `FoxBlendMode` van con `importClass('foxlite.material.FoxBlendMode')`.
+- Los personajes con atlas de Adobe Animate todavía no se pueden poner adentro de la escena.
+- Los cambios que Flux le hace a FoxLite están en `source/flux/vendor/foxlite/README.md`: si algo del 3D falla en Flux, el aviso es para Flux y no para FoxLite. Para desactivarlo, comenta `FEATURE_FOXLITE` en `Project.xml`.
+
 ## Charts de otros juegos (Moonchart)
 
 Con [Moonchart 0.5.1](https://github.com/MaybeMaru/moonchart) (de MaybeMaru, licencia MIT, incluido en `source/flux/vendor/moonchart`), Flux juega charts de otros juegos sin convertirlos antes. Si una canción no tiene chart de Psych (ni de V-Slice), Flux busca en `data/<canción>/` y en `songs/<canción>/`:
@@ -836,7 +870,7 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 | funkin.vis | git `22b1ce0` | El visualizador de audio del juego base |
 | grig.audio | git `cbf91e2` | Lo usa funkin.vis |
 
-Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart, el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana, y el decodificador de ASTC de basis_universal (Binomial LLC, Apache 2.0), para las texturas `.astc`. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de Flux (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
+Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart, FoxLite (dwdvIl, MIT), el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana, y el decodificador de ASTC de basis_universal (Binomial LLC, Apache 2.0), para las texturas `.astc`. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de Flux (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
 
 Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib list`.
 
@@ -910,6 +944,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; FluxModChart trae sus modificadores).
 * [Mikolka9144](https://github.com/Psych-Slice/P-Slice) - P-Slice (Apache 2.0; Flux trae su API de Lua, los stickers, sus eventos y la Nene con ABot, en `source/flux/pslice/`).
 * [NMV Team](https://github.com/NMVTeam/NightmareVision) - NightmareVision (Apache 2.0; Flux lee los mods de NightmareVision siguiendo sus carpetas, sus clases, sus callbacks de scripts y sus eventos, en `source/flux/nightmarevision/`; la idea de mostrarlos en las rutas de Psych es de MultiSlice).
+* dwdvIl (con ayuda de Kuru-Bot) - FoxLite (MIT; el motor 3D, en `source/flux/vendor/foxlite` con su licencia).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
 * Abbie Gonzalez - OpenDyslexic (SIL Open Font License 1.1; la letra para dislexia, en `assets/fonts` con su licencia).
 * [JordanSantiago](https://github.com/JordanSantiagoYT/FNF-JS-Engine) - JS Engine (Apache 2.0; las opciones de Flux Options > Optimización vienen de las suyas, hechas de nuevo para Psych 1.0).

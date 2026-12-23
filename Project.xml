@@ -56,6 +56,7 @@
 	<define name="FLUX_NIGHTMAREVISION" if="MODS_ALLOWED" /> <!-- mods de NightmareVision: sus carpetas (songs/<canción>/charts, data/stages...), meta.json, eventos y scripts (source/flux/nightmarevision) -->
 	<define name="MODCHARTS_ALLOWED" if="desktop" /> <!-- FunkinModchart 1.2.5: modcharts (drunk, tipsy...) desde Lua y los otros lenguajes (source/flux/vendor/funkinmodchart) -->
 	<define name="FLUXMODCHART_ALLOWED" if="MODCHARTS_ALLOWED" /> <!-- FluxModChart: los modcharts de Modcharting Tools (modchart.json, startMod, ease...) encima de FunkinModchart (source/flux/vendor/fluxmodchart) -->
+	<define name="FEATURE_FOXLITE" if="desktop || mobile" /> <!-- 3D con FoxLite 0.3.0: make3DScene, make3DModel (.glb, .gltf, .obj), luces... desde Lua y los otros lenguajes (source/flux/vendor/foxlite) -->
 	<define name="MOONCHART_ALLOWED" if="desktop" /> <!-- Moonchart 0.5.1: jugar charts de osu!mania, StepMania, Quaver y Codename (source/flux/vendor/moonchart) -->
 	<define name="ACHIEVEMENTS_ALLOWED" />
 	<define name="DISCORD_ALLOWED" />
@@ -114,6 +115,15 @@
 		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxDrawTrianglesItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')" />
 		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.addModchartStorage())', 'flixel.FlxBasic')" />
 		<assets path="source/flux/vendor/funkinmodchart/assets/modchart" rename="modchart" embed="true" />
+	</section>
+
+	<!-- FoxLite (paquete foxlite): lo mismo que hace su haxelib (include.xml) -->
+	<section if="FEATURE_FOXLITE">
+		<classpath name="source/flux/vendor/foxlite/src" />
+		<haxedef name="foxlite" value="0.3.0" />
+		<haxedef name="flux_foxlite" />
+		<haxeflag name="--macro" value="foxlite.macro.HScriptCompatMacro.run()" />
+		<haxeflag name="--macro" value="include('foxlite', true, ['foxlite.macro'])" />
 	</section>
 
 	<!-- __________________________ Game Assets & Etc. __________________________ -->

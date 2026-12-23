@@ -166,6 +166,9 @@ class HScript extends Iris
 		#if FLUXMODCHART_ALLOWED
 		modcharting.ModchartFuncs.loadHScriptFunctions(this); // Flux Engine: startMod, setModValue, easeModValue... de Modcharting Tools (FluxModChart)
 		#end
+		#if FEATURE_FOXLITE
+		flux.foxlite.Flux3DHooks.apply(function(name:String, value:Dynamic) set(name, value)); // Flux Engine: 3D (make3DScene, make3DModel...)
+		#end
 		set('Paths', Paths);
 		set('Conductor', Conductor);
 		set('ClientPrefs', ClientPrefs);
@@ -568,6 +571,11 @@ class CustomInterp extends crowplexus.hscript.Interp
 
 		return Reflect.callMethod(o, f, args);
 	}
+
+	#if FEATURE_FOXLITE
+	override public function getOrImportClass(name:String):Dynamic
+		return flux.foxlite.FluxFoxLite.resolve(name) ?? super.getOrImportClass(name); // Flux Engine: también los abstract de FoxLite (FoxBlendMode...)
+	#end
 
 	override function resolve(id: String): Dynamic {
 		if (locals.exists(id)) {

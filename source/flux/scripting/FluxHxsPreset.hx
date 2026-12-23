@@ -109,6 +109,11 @@ class FluxHxsPreset
 				return backend.Controls;
 			default:
 		}
+		#if FEATURE_FOXLITE
+		var fox:Dynamic = flux.foxlite.FluxFoxLite.resolve(path);
+		if (fox != null)
+			return fox;
+		#end
 		#if FLUX_NIGHTMAREVISION
 		return flux.nightmarevision.NMVApi.resolveImport(path); // NightmareVision -> Psych (funkin.states.PlayState, funkin.backend.Conductor...)
 		#else

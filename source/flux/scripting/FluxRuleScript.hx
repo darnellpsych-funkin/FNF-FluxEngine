@@ -176,6 +176,11 @@ class FluxRuleScriptInterp extends rulescript.RuleScriptInterp
 		return superFieldMap.exists(id);
 	}
 
+	#if FEATURE_FOXLITE
+	override function resolveType(path:String):Dynamic
+		return flux.foxlite.FluxFoxLite.resolve(path) ?? super.resolveType(path); // también los abstract de FoxLite (FoxBlendMode...)
+	#end
+
 	override function resolve(id:String):Dynamic
 	{
 		if (!locals.exists(id) && !variables.exists(id) && isSuperField(id))
