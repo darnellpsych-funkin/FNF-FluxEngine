@@ -3713,6 +3713,15 @@ class PlayState extends MusicBeatState
 		if(excludeValues == null) excludeValues = [];
 		if(!excludeValues.contains(LuaUtils.Function_Continue)) excludeValues.push(LuaUtils.Function_Continue);
 
+		// los lenguajes propios de Flux reciben también el número: onBeatHit(beat) (en Psych estas no llevan nada)
+		var count:Array<Dynamic> = args.length > 0 ? null : switch(funcToCall)
+		{
+			case 'onStepHit': [curStep];
+			case 'onBeatHit': [curBeat];
+			case 'onSectionHit': [curSection];
+			default: null;
+		};
+
 		var closed:Array<FluxScript> = [];
 		for (script in fluxScriptArray)
 		{
@@ -3724,7 +3733,7 @@ class PlayState extends MusicBeatState
 			if(exclusions.contains(script.origin) || !script.exists(funcToCall))
 				continue;
 
-			var myValue:Dynamic = script.call(funcToCall, args);
+			var myValue:Dynamic = script.call(funcToCall, (count != null && script is flux.scripting.FluxLangScript) ? count : args);
 			if((myValue == LuaUtils.Function_StopHScript || myValue == LuaUtils.Function_StopAll) && !excludeValues.contains(myValue) && !ignoreStops)
 			{
 				returnVal = myValue;

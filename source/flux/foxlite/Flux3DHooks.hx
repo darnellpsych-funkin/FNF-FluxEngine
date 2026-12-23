@@ -8,7 +8,7 @@ import llua.Lua.Lua_helper;
 #end
 
 /**
- * Flux Engine: lo del 3D que es distinto en cada engine (este archivo es el de Psych).
+ * Flux: lo del 3D que es distinto en cada engine (este archivo es el de Psych, y sirve también para P-Slice).
  */
 class Flux3DHooks
 {
@@ -18,6 +18,9 @@ class Flux3DHooks
 		Flux3D.findObject = findObject;
 		Flux3D.onError = function(message:String) report(message, FlxColor.RED);
 		FluxFoxLite.onWarning = function(message:String) report('[FoxLite] $message', FlxColor.YELLOW);
+		#if FLUX_VSLICE_SCRIPTS
+		FluxFoxLite.findMore = flux.vslice.api.VSliceApi.VSAssets.findFile; // los módulos .hxc usan los archivos de su mod
+		#end
 		Flux3D.spriteProblem = function(sprite:FlxSprite):String {
 			if (Std.isOfType(sprite, objects.Character) && (cast sprite : objects.Character).isAnimateAtlas)
 				return 'usa un atlas de Adobe Animate, y esos todavía no se pueden poner en una escena 3D.';

@@ -40,8 +40,10 @@ class FluxSScript extends FluxScript
 		script.doString(code, origin);
 		// un error en una función llamada desde Haxe (onUpdate, un tween, un timer...) se avisa, no cierra el juego
 		@:privateAccess {
+			#if cpp // la máquina virtual de SScript es de C++
 			if (script.vmBackend != null)
 				script.vmBackend.onCallbackError = function(message:String) error(message);
+			#end
 			if (script.interp != null)
 				script.interp.onCallbackError = function(message:String) error(message);
 		}

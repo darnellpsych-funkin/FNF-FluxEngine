@@ -620,7 +620,7 @@ class MsInterp implements LangEngine
 			parentFieldsOf = parent;
 			parentFields = new Map();
 			var cls:Class<Dynamic> = Type.getClass(parent);
-			var names:Array<String> = cls != null ? Type.getInstanceFields(cls) : Reflect.fields(parent);
+			var names:Array<String> = cls != null ? flux.scripting.FluxFields.fieldsOf(parent) : Reflect.fields(parent);
 			for (f in names)
 				parentFields.set(f, true);
 		}

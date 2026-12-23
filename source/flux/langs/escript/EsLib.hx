@@ -271,7 +271,7 @@ class EsLib
 			if (a.isConst())
 				throw vm.error("Cannot assign to const attribute '" + name + "'.");
 			if (EsVM.isHost(self))
-				Reflect.setProperty(self, name, vm.toHost(args[1]));
+				flux.scripting.FluxFields.set(self, name, vm.toHost(args[1]));
 			else
 				a.value = args[1];
 			return true;

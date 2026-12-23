@@ -31,7 +31,7 @@ class FluxEScript extends FluxLangScript
 		interp.loadHandler = function(name:String, from:String) {
 			// como el path, al lado del archivo que lo pide o en los mods
 			var file:String = null;
-			if (sys.FileSystem.exists(name) && !sys.FileSystem.isDirectory(name))
+			if (flux.FluxFiles.exists(name) && !flux.FluxFiles.isDirectory(name))
 				file = name;
 			if (file == null && from != null)
 				file = LangText.findIgnoreCase(haxe.io.Path.directory(from), name);

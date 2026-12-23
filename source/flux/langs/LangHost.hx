@@ -2,7 +2,8 @@ package flux.langs;
 
 /**
  * Cómo los lenguajes propios de Flux usan los objetos de Haxe (el juego): campos,
- * métodos, clases y funciones, con Reflect.
+ * métodos, clases y funciones, con Reflect. En el juego base, FluxFields les da también
+ * los nombres de Psych (boyfriend.curCharacter, note.noteData...).
  */
 class LangHost
 {
@@ -11,7 +12,7 @@ class LangHost
 	{
 		if (obj == null)
 			throw 'No se puede leer "$name" de null';
-		var value:Dynamic = Reflect.getProperty(obj, name);
+		var value:Dynamic = flux.scripting.FluxFields.get(obj, name);
 		if (value == null && Std.isOfType(obj, String) && name == 'length')
 			return (cast obj : String).length;
 		return value;
@@ -22,7 +23,7 @@ class LangHost
 	{
 		if (obj == null)
 			throw 'No se puede cambiar "$name" de null';
-		Reflect.setProperty(obj, name, value);
+		flux.scripting.FluxFields.set(obj, name, value);
 	}
 
 	/** Si se puede llamar como función de Haxe (una función o una clase). */
@@ -35,7 +36,7 @@ class LangHost
 		if (fn == null)
 			throw 'No se puede llamar a null';
 		if (Std.isOfType(fn, Class))
-			return Type.createInstance(cast fn, args);
+			return flux.scripting.FluxFields.create(fn, args);
 		if (!Reflect.isFunction(fn))
 			throw 'No es una función: ' + typeName(fn);
 		return Reflect.callMethod(thisObj, fn, args);

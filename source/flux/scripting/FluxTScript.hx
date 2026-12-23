@@ -41,7 +41,7 @@ class FluxTScript extends FluxLangScript
 			var file:String = FluxHxsPreset.findFile(path);
 			if (file == null && !StringTools.endsWith(path, '.tscript'))
 				file = FluxHxsPreset.findFile(path + '.tscript');
-			return file != null ? File.getContent(file) : null;
+			return file != null ? flux.FluxFiles.getContent(file) : null;
 		};
 		setupStorage();
 	}

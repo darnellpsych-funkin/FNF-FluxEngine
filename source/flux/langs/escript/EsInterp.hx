@@ -54,6 +54,16 @@ class EsInterp implements LangEngine
 				warningHandler(msg);
 		};
 		vm.loadHandler = function(name:String, from:String) return loadHandler != null ? loadHandler(name, from) : null;
+		vm.onCallbackError = function(e:Dynamic) {
+			flush();
+			if (Std.isOfType(e, EsExit))
+				return;
+			var err:LangError = toLangError(e);
+			if (errorHandler != null)
+				errorHandler(err.toString());
+			else
+				throw err;
+		};
 		for (k in vm.globals.attrs.keys())
 			builtins.set(k, true);
 		haxeNs = new EsNamespace(vm.T_NAMESPACE);

@@ -85,7 +85,7 @@ private class VMFunc
 
 	public function invoke(args:Array<Dynamic>):Dynamic
 	{
-		// Flux Engine: una función del script que llama Haxe (tween, timer, señal...) no cierra el juego si falla
+		// Flux: una función del script que llama Haxe (tween, timer, señal...) no cierra el juego si falla
 		var report = backend.onCallbackError;
 		if (report == null)
 			return backend.callRefValue(ref, args);
@@ -113,7 +113,7 @@ private class VMFunc
 class SSVMBackend
 {
 	/**
-	 * Flux Engine: si no es null, cuando Haxe llama una función del script y falla,
+	 * Flux: si no es null, cuando Haxe llama una función del script y falla,
 	 * el error se avisa acá y la llamada devuelve null (en vez de tirar la excepción).
 	 */
 	public var onCallbackError:String->Void = null;
@@ -272,7 +272,7 @@ class SSVMBackend
 			else if (v != null)
 				bindValue(n, v);
 			else if (exists != null && exists(n))
-				bindValue(n, null); // Flux Engine: existe pero vale null (antes mandaba el script al intérprete)
+				bindValue(n, null); // Flux: existe pero vale null (antes mandaba el script al intérprete)
 			else if (SSVMNative.hasGlobal(vm, n) == 0)
 				return why("unresolved name " + n);
 		}
@@ -424,7 +424,7 @@ class SSVMBackend
 		{
 			var me = this;
 			f = Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic {
-				// Flux Engine: igual que VMFunc.invoke
+				// Flux: igual que VMFunc.invoke
 				var report = me.onCallbackError;
 				if (report == null)
 					return me.callGlobal(name, args);
@@ -626,7 +626,7 @@ class SSVMBackend
 	static function cbGet(id:Int, name:ConstCharStar):Int
 	{
 		try
-			return toRef(Reflect.getProperty(objs[id], name.toString()))
+			return toRef(flux.scripting.FluxFields.get(objs[id], name.toString())) // Flux
 		catch (e:Dynamic)
 			return fail(e);
 	}
@@ -636,7 +636,7 @@ class SSVMBackend
 		try
 		{
 			var v = fromRef(valRef);
-			Reflect.setProperty(objs[id], name.toString(), v);
+			flux.scripting.FluxFields.set(objs[id], name.toString(), v); // Flux
 			return 0;
 		}
 		catch (e:Dynamic)
@@ -680,9 +680,9 @@ class SSVMBackend
 			var nm = name.toString();
 			if (nm == "iterator" || nm == "keyValueIterator")
 				return toRef(iterOf(o, nm == "keyValueIterator"));
-			var f:Dynamic = Reflect.field(o, nm);
+			var f:Dynamic = flux.scripting.FluxFields.get(o, nm); // Flux
 			if (f == null)
-				f = Reflect.getProperty(o, nm);
+				f = Reflect.field(o, nm);
 			if (f == null)
 			{
 				var d:Dynamic = o;
@@ -703,7 +703,7 @@ class SSVMBackend
 		try
 		{
 			var a = args(n, p);
-			return toRef(Type.createInstance(objs[id], a));
+			return toRef(flux.scripting.FluxFields.create(objs[id], a)); // Flux
 		}
 		catch (e:Dynamic)
 			return fail(e);
@@ -719,7 +719,7 @@ class SSVMBackend
 				return toRef((o : Array<Dynamic>)[idx]);
 			if (Std.isOfType(o, haxe.Constraints.IMap))
 				return toRef((o : haxe.Constraints.IMap<Dynamic, Dynamic>).get(idx));
-			return toRef(Reflect.getProperty(o, Std.string(idx)));
+			return toRef(flux.scripting.FluxFields.get(o, Std.string(idx))); // Flux
 		}
 		catch (e:Dynamic)
 			return fail(e);
@@ -737,7 +737,7 @@ class SSVMBackend
 			else if (Std.isOfType(o, haxe.Constraints.IMap))
 				(o : haxe.Constraints.IMap<Dynamic, Dynamic>).set(idx, v);
 			else
-				Reflect.setProperty(o, Std.string(idx), v);
+				flux.scripting.FluxFields.set(o, Std.string(idx), v); // Flux
 			return 0;
 		}
 		catch (e:Dynamic)

@@ -90,7 +90,7 @@ class MsLib
 			}
 			if (v != null)
 			{
-				var n:Dynamic = Reflect.getProperty(v, 'length');
+				var n:Dynamic = flux.scripting.FluxFields.get(v, 'length');
 				if (MsValues.isNum(n))
 					return n;
 			}
@@ -347,7 +347,7 @@ class MsLib
 				cls = Type.resolveClass(cls);
 			if (cls == null || !Std.isOfType(cls, Class))
 				throw '$$new necesita una clase';
-			return MsValues.fromHost(Type.createInstance(cls, [for (i in 1...a.length) interp.toHost(a[i])]));
+			return MsValues.fromHost(flux.scripting.FluxFields.create(cls, [for (i in 1...a.length) interp.toHost(a[i])]));
 		});
 		fn('field', a -> MsValues.fromHost(LangHost.getField(arg(a, 0), text(a, 'field', 1))));
 		fn('setField', function(a):Dynamic {

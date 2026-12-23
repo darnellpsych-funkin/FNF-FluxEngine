@@ -383,6 +383,8 @@ class FluxVSliceModules
 		};
 		interp.skipNextRestore = true;
 		script.execute(RuleScriptedClassUtil.types.get(typeName));
+		// un error en una función que llama el juego sola (un tween, un timer...) se avisa, no cierra el juego
+		interp.onCallbackError = function(e:Dynamic):Void reportError(where, errorText(e));
 
 		if (interp.missingTypes.length > 0)
 		{
