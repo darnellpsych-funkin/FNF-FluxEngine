@@ -32,12 +32,17 @@ class FluxRuleScript extends FluxScript
 {
 	public var script:RuleScript;
 
+	var interp:FluxRuleScriptInterp;
+
 	public function new(origin:String, code:String, ?parentInstance:Dynamic)
 	{
 		super(origin, code);
 		language = 'RuleScript';
 
-		script = new RuleScript(new FluxRuleScriptInterp());
+		interp = new FluxRuleScriptInterp();
+		interp.onCallbackError = function(e:Dynamic) error('Error en un callback: ' + (Std.isOfType(e, haxe.Exception) ? (cast e : haxe.Exception).message : Std.string(e)));
+		interp.onWarn = function(message:String) if (FluxScript.onWarning != null) FluxScript.onWarning(this, message);
+		script = new RuleScript(interp);
 		script.scriptName = origin;
 		script.getParser(HxParser).allowAll();
 		if (parentInstance != null)
@@ -51,7 +56,7 @@ class FluxRuleScript extends FluxScript
 		{
 			var expr:Expr = script.parser.parse(code);
 			makeTopLevelGlobal(expr);
-			returnValue = script.execute(expr);
+			returnValue = interp.guard(function() return script.execute(expr));
 			return true;
 		}
 		catch (e:haxe.Exception)
@@ -81,7 +86,7 @@ class FluxRuleScript extends FluxScript
 
 		try
 		{
-			return Reflect.callMethod(null, fn, args ?? []);
+			return interp.guard(function() return Reflect.callMethod(null, fn, args ?? []));
 		}
 		catch (e:haxe.Exception)
 		{
@@ -149,14 +154,18 @@ class FluxRuleScript extends FluxScript
 		if (script != null)
 			script.superInstance = null;
 		script = null;
+		interp = null;
 	}
 }
+
 /**
  * Intérprete de RuleScript con dos arreglos para que se comporte como el HScript de Psych:
  *  - Un campo de PlayState que vale null (ej. `gf` sin GF) devuelve null en vez de
  *    lanzar "Unknown variable".
  *  - Si el script declaró su propia variable (ej. `var health`), asignarla no pisa
  *    el campo de PlayState con el mismo nombre.
+ *  - Un `import` que no existe avisa en vez de cortar el script.
+ *  - Si falla una función que llamó el juego sola (un tween, un timer...), el error se avisa y el juego sigue.
  */
 class FluxRuleScriptInterp extends rulescript.RuleScriptInterp
 {
@@ -176,10 +185,71 @@ class FluxRuleScriptInterp extends rulescript.RuleScriptInterp
 		return superFieldMap.exists(id);
 	}
 
-	#if FEATURE_FOXLITE
+	/** Avisa un error de una función del script que llamó el juego sola. (Sin esto, el error sigue su camino.) */
+	public var onCallbackError:Dynamic->Void = null;
+
+	/** Avisa un `import` que no existe. (Sin esto, es un error.) */
+	public var onWarn:String->Void = null;
+
+	/** Cuántas llamadas del engine al script están en curso (con 0, a la función la llamó el juego sola). */
+	var running:Int = 0;
+
+	/** Una llamada del engine: sus errores los avisa el que la hace. */
+	public function guard(fn:Void->Dynamic):Dynamic
+	{
+		running++;
+		try
+		{
+			var result:Dynamic = fn();
+			running--;
+			return result;
+		}
+		catch (e:Dynamic)
+		{
+			running--;
+			throw e;
+		}
+	}
+
+	override function exprReturn(e:Expr):Dynamic
+	{
+		if (running > 0 || onCallbackError == null)
+			return super.exprReturn(e);
+		running++;
+		try
+		{
+			var result:Dynamic = super.exprReturn(e);
+			running--;
+			return result;
+		}
+		catch (err:Dynamic)
+		{
+			running--;
+			inTry = false;
+			onCallbackError(err);
+			return null;
+		}
+	}
+
 	override function resolveType(path:String):Dynamic
-		return flux.foxlite.FluxFoxLite.resolve(path) ?? super.resolveType(path); // también los abstract de FoxLite (FoxBlendMode...)
-	#end
+	{
+		#if FEATURE_FOXLITE
+		var fox:Dynamic = flux.foxlite.FluxFoxLite.resolve(path); // también los abstract de FoxLite (FoxBlendMode...)
+		if (fox != null)
+			return fox;
+		#end
+		if (onWarn == null)
+			return super.resolveType(path);
+		try
+		{
+			return super.resolveType(path);
+		}
+		catch (e:Dynamic)
+		{
+			onWarn('import: no existe "$path" (queda en null)');
+			return null;
+		}
+	}
 
 	override function resolve(id:String):Dynamic
 	{

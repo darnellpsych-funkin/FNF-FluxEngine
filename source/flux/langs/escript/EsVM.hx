@@ -460,7 +460,7 @@ class EsVM
 						if (Std.isOfType(t, EsType))
 							r = startInstanceCreation(f.caller, cast t, callArgs);
 						else if (t != null && Std.isOfType(t, Class))
-							r = Type.createInstance(cast t, toHostArgs(callArgs));
+							r = flux.scripting.FluxFields.create(t, toHostArgs(callArgs));
 						else
 							throw error("Can't instantiate object not of type 'Type'");
 					}
@@ -701,7 +701,7 @@ class EsVM
 			if (Reflect.isFunction(fn))
 				return fromHost(Reflect.callMethod(caller, fn, toHostArgs(args)));
 			if (Std.isOfType(fn, Class))
-				return Type.createInstance(cast fn, toHostArgs(args));
+				return flux.scripting.FluxFields.create(fn, toHostArgs(args));
 		}
 		else
 		{
@@ -1136,7 +1136,7 @@ class EsVM
 	{
 		try
 		{
-			return Reflect.getProperty(obj, name);
+			return flux.scripting.FluxFields.get(obj, name);
 		}
 		catch (e:Dynamic)
 		{
@@ -1152,11 +1152,30 @@ class EsVM
 	}
 
 	function hostSet(obj:Dynamic, name:String, value:Dynamic):Void
-		Reflect.setProperty(obj, name, toHost(value));
+		flux.scripting.FluxFields.set(obj, name, toHost(value));
 
 	/** Un valor de Haxe para EScript (casi siempre el mismo). */
 	public inline function fromHost(v:Dynamic):Dynamic
 		return v;
+
+	/** Avisa un error de una función del script que llamó el juego (la pone EsInterp). */
+	public var onCallbackError:Dynamic->Void = null;
+
+	/** Una función del script que llama el juego (un tween, un timer...): los errores se avisan y no cierran el juego. */
+	function callFromHost(fn:Dynamic, args:Array<Dynamic>):Dynamic
+	{
+		try
+		{
+			return toHost(call(fn, null, args));
+		}
+		catch (e:Dynamic)
+		{
+			if (onCallbackError == null)
+				throw e;
+			onCallbackError(e);
+			return null;
+		}
+	}
 
 	/** Un valor de EScript para Haxe: los Map pasan a objetos y las funciones a funciones de Haxe. */
 	public function toHost(v:Dynamic):Dynamic
@@ -1174,7 +1193,7 @@ class EsVM
 		if (Std.isOfType(v, EsUserFn) || Std.isOfType(v, EsNative) || Std.isOfType(v, EsBinder))
 		{
 			var fn:Dynamic = v;
-			return Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic return call(fn, null, args));
+			return Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic return callFromHost(fn, args));
 		}
 		if (Std.isOfType(v, EsUndef))
 			return null;

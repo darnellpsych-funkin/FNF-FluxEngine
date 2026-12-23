@@ -26,6 +26,12 @@ class FluxFoxLite
    */
   public static var onWarning:Null<String->Void> = null;
 
+  /**
+   * Otro lugar donde buscar un archivo que no está en el mod actual (en los engines de Psych, el mod de V-Slice al que
+   * pertenece el módulo). Lo conecta cada engine.
+   */
+  public static var findMore:Null<String->Null<String>> = null;
+
   static var ready:Bool = false;
 
   static var pathsReady:Bool = false;
@@ -100,6 +106,7 @@ class FluxFoxLite
   static function findFile(name:String):String
   {
     var found:Null<String> = FluxHxsPreset.findFile(name);
+    if (found == null && findMore != null) found = findMore(name);
     if (found != null) return found;
     for (root in ['assets/', 'assets/shared/'])
     {

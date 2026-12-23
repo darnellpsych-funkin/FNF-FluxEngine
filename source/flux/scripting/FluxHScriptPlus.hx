@@ -38,7 +38,9 @@ class FluxHScriptPlus extends FluxScript
 		parser = new ParserPlus();
 		parser.allowTypes = true;
 		parser.allowJSON = true;
-		interp = new InterpPlus();
+		interp = new FluxHScriptPlusInterp(); // con FluxFields
+		interp.setResolveImportFunction(FluxHxsPreset.resolveImport);
+		(cast interp : FluxHScriptPlusInterp).onCallbackError = function(message:String) error(message);
 	}
 
 	override public function execute():Bool
@@ -48,7 +50,7 @@ class FluxHScriptPlus extends FluxScript
 		{
 			var expr:Expr = parser.parseString(code, origin);
 			makeTopLevelGlobal(expr);
-			returnValue = interp.execute(expr);
+			returnValue = guard(function() return interp.execute(expr));
 			return true;
 		}
 		catch (e:Dynamic)
@@ -73,7 +75,7 @@ class FluxHScriptPlus extends FluxScript
 
 		try
 		{
-			return Reflect.callMethod(null, fn, args != null ? args : []);
+			return guard(function() return Reflect.callMethod(null, fn, args != null ? args : []));
 		}
 		catch (e:Dynamic)
 		{
@@ -98,7 +100,10 @@ class FluxHScriptPlus extends FluxScript
 		parser = null;
 	}
 
-	function errorText(e:Dynamic):String
+	inline function guard(fn:Void->Dynamic):Dynamic
+		return (cast interp : FluxHScriptPlusInterp).guard(fn);
+
+	public static function errorText(e:Dynamic):String
 	{
 		#if hscriptPos
 		if (Std.isOfType(e, flux.vendor.hsplus.Expr.Error))
@@ -147,6 +152,82 @@ class FluxHScriptPlus extends FluxScript
 			default:
 		}
 		#end
+	}
+}
+
+/**
+ * El intérprete de hscript-plus con los campos de los objetos y los `new` por FluxFields, y
+ * sin cerrar el juego si falla una función que llamó Haxe sola (un tween, un timer...).
+ */
+private class FluxHScriptPlusInterp extends InterpPlus
+{
+	public var onCallbackError:String->Void = null;
+
+	var running:Int = 0;
+
+	public function guard(fn:Void->Dynamic):Dynamic
+	{
+		running++;
+		try
+		{
+			var result:Dynamic = fn();
+			running--;
+			return result;
+		}
+		catch (e:Dynamic)
+		{
+			running--;
+			throw e;
+		}
+	}
+
+	override function exprReturn(e:Expr):Dynamic
+	{
+		if (running > 0)
+			return super.exprReturn(e);
+		running++;
+		try
+		{
+			var result:Dynamic = super.exprReturn(e);
+			running--;
+			return result;
+		}
+		catch (err:Dynamic)
+		{
+			running--;
+			inTry = false;
+			if (onCallbackError != null)
+				onCallbackError('Error en un callback: ' + FluxHScriptPlus.errorText(err));
+			return null;
+		}
+	}
+
+	override public function superGet(o:Dynamic, f:String):Dynamic
+	{
+		if (o != null && FluxFields.getter != null)
+		{
+			var value:Dynamic = FluxFields.getter(o, f);
+			if (value != FluxFields.UNHANDLED)
+				return value;
+		}
+		return super.superGet(o, f);
+	}
+
+	override function set(o:Dynamic, f:String, v:Dynamic):Dynamic
+	{
+		if (o != null && FluxFields.setter != null && FluxFields.setter(o, f, v))
+			return v;
+		return super.set(o, f, v);
+	}
+
+	override function cnew(className:String, args:Array<Dynamic>):Dynamic
+	{
+		var type:Dynamic = Type.resolveClass(className);
+		if (type == null)
+			type = variables.get(className);
+		if (type != null && Std.isOfType(type, Class))
+			return FluxFields.create(type, args);
+		return super.cnew(className, args);
 	}
 }
 #end

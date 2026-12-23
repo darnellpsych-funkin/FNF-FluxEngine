@@ -304,10 +304,8 @@ class TssInterp implements LangEngine
 		{
 			parentFieldsOf = parent;
 			parentFields = new Map<String, Bool>();
-			var cls:Class<Dynamic> = Type.getClass(parent);
-			if (cls != null)
-				for (field in Type.getInstanceFields(cls))
-					parentFields.set(field, true);
+			for (field in flux.scripting.FluxFields.fieldsOf(parent))
+				parentFields.set(field, true);
 		}
 		return parentFields.exists(name);
 	}
@@ -333,7 +331,7 @@ class TssInterp implements LangEngine
 			default:
 		}
 		if (parentHas(name))
-			return Reflect.getProperty(parent, name);
+			return flux.scripting.FluxFields.get(parent, name);
 		var fn:TssFunc = functions.get(name);
 		if (fn != null && fn.body != null)
 			return functionValue(name);
@@ -575,7 +573,7 @@ class TssInterp implements LangEngine
 		if (v != null)
 			target = v.value;
 		else if (parentHas(name))
-			target = Reflect.getProperty(parent, name);
+			target = flux.scripting.FluxFields.get(parent, name);
 		if (target != null && LangHost.isCallable(target))
 			return callHost(function() return LangHost.call(target, [for (a in args) toHost(eval(a, scope))]), line);
 		return fail('La función "$name" no existe', line);
@@ -831,8 +829,8 @@ class TssInterp implements LangEngine
 				{
 					if (parentHas(name))
 					{
-						var value:Dynamic = binop('+', Reflect.getProperty(parent, name), delta, line);
-						Reflect.setProperty(parent, name, value);
+						var value:Dynamic = binop('+', flux.scripting.FluxFields.get(parent, name), delta, line);
+						flux.scripting.FluxFields.set(parent, name, value);
 						return value;
 					}
 					fail('"$name" no está declarado', line);
@@ -864,8 +862,8 @@ class TssInterp implements LangEngine
 					if (parentHas(name))
 					{
 						if (op != '=')
-							value = compound(op, Reflect.getProperty(parent, name), value, line);
-						Reflect.setProperty(parent, name, value);
+							value = compound(op, flux.scripting.FluxFields.get(parent, name), value, line);
+						flux.scripting.FluxFields.set(parent, name, value);
 						return value;
 					}
 					fail('"$name" no está declarado', line);

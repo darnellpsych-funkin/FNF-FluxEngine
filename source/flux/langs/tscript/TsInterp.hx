@@ -75,10 +75,8 @@ class TsInterp implements LangEngine
 		{
 			parentFieldsOf = parent;
 			parentFields = new Map<String, Bool>();
-			var cls:Class<Dynamic> = Type.getClass(parent);
-			if (cls != null)
-				for (field in Type.getInstanceFields(cls))
-					parentFields.set(field, true);
+			for (field in flux.scripting.FluxFields.fieldsOf(parent))
+				parentFields.set(field, true);
 		}
 		return parentFields.exists(name);
 	}
@@ -526,7 +524,7 @@ class TsInterp implements LangEngine
 			s = s.parent;
 		}
 		if (parentHas(name))
-			return Reflect.getProperty(parent, name);
+			return flux.scripting.FluxFields.get(parent, name);
 		return fail('"$name" no está definido', line);
 	}
 
@@ -576,7 +574,7 @@ class TsInterp implements LangEngine
 		}
 		if (parentHas(name))
 		{
-			Reflect.setProperty(parent, name, toHost(value));
+			flux.scripting.FluxFields.set(parent, name, toHost(value));
 			return;
 		}
 		fail('"$name" no está declarado (para crear una variable usa var $name = ...;)', line);

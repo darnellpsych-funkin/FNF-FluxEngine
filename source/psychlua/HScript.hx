@@ -115,6 +115,7 @@ class HScript extends Iris
 		var customInterp:CustomInterp = new CustomInterp();
 		customInterp.parentInstance = FlxG.state;
 		customInterp.showPosOnLog = false;
+		customInterp.onCallbackError = onCallbackError;
 		this.interp = customInterp;
 		#if LUA_ALLOWED
 		parentLua = parent;
@@ -438,7 +439,7 @@ class HScript extends Iris
 
 		try {
 			var func:Dynamic = interp.variables.get(funcToRun); // function signature
-			final ret = Reflect.callMethod(null, func, args ?? []);
+			final ret = (cast interp : CustomInterp).run(func, args ?? []);
 			return {funName: funcToRun, signature: func, returnValue: ret};
 		}
 		catch(e:IrisError) {
@@ -466,6 +467,17 @@ class HScript extends Iris
 			Iris.error('$e', pos);
 		}
 		return null;
+	}
+
+	/** Flux Engine: un error en una función del script que llamó el juego sola (el onComplete de un FlxTween, un FlxTimer...). */
+	function onCallbackError(e:Dynamic):Void
+	{
+		if (interp == null) return;
+		var pos:HScriptInfos = cast this.interp.posInfos();
+		#if LUA_ALLOWED
+		if (parentLua != null) pos.isLua = true;
+		#end
+		Iris.error(Std.isOfType(e, IrisError) ? Printer.errorToString(cast e, false) : Std.string(e), pos);
 	}
 
 	override public function destroy()
@@ -553,6 +565,62 @@ class CustomInterp extends crowplexus.hscript.Interp
 	public function new()
 	{
 		super();
+	}
+
+	// Flux Engine: si falla una función que llamó el juego sola (el onComplete de un FlxTween, un FlxTimer, una señal...), el
+	// error se avisa y el juego sigue. `running` cuenta las llamadas que hizo el engine: esas avisan sus errores en HScript.call()
+	public var onCallbackError:Dynamic->Void = null;
+	var running:Int = 0;
+
+	public function run(func:Dynamic, args:Array<Dynamic>):Dynamic
+	{
+		running++;
+		try
+		{
+			var result:Dynamic = Reflect.callMethod(null, func, args);
+			running--;
+			return result;
+		}
+		catch (e:Dynamic)
+		{
+			running--;
+			throw e;
+		}
+	}
+
+	override public function execute(expr:crowplexus.hscript.Expr):Dynamic
+	{
+		running++;
+		try
+		{
+			var result:Dynamic = super.execute(expr);
+			running--;
+			return result;
+		}
+		catch (e:Dynamic)
+		{
+			running--;
+			throw e;
+		}
+	}
+
+	override function exprReturn(e:crowplexus.hscript.Expr):Dynamic
+	{
+		if (running > 0 || onCallbackError == null) return super.exprReturn(e);
+		running++;
+		try
+		{
+			var result:Dynamic = super.exprReturn(e);
+			running--;
+			return result;
+		}
+		catch (err:Dynamic)
+		{
+			running--;
+			inTry = false;
+			onCallbackError(err);
+			return null;
+		}
 	}
 
 	override function fcall(o:Dynamic, funcToRun:String, args:Array<Dynamic>):Dynamic {

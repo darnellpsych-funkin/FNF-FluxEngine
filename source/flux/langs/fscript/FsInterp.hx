@@ -291,7 +291,7 @@ class FsInterp implements LangEngine
 			return v;
 		// los campos del estado del juego, directo (health, boyfriend, add...)
 		if (parentHas(name))
-			return fromHost(callHost(function() return Reflect.getProperty(parent, name), line));
+			return fromHost(callHost(function() return flux.scripting.FluxFields.get(parent, name), line));
 		throw fail('"$name" no existe', line);
 	}
 
@@ -311,7 +311,7 @@ class FsInterp implements LangEngine
 			parentFieldsOf = parent;
 			parentFields = new Map();
 			var cls:Class<Dynamic> = Type.getClass(parent);
-			var names:Array<String> = cls != null ? Type.getInstanceFields(cls) : Reflect.fields(parent);
+			var names:Array<String> = cls != null ? flux.scripting.FluxFields.fieldsOf(parent) : Reflect.fields(parent);
 			for (f in names)
 				parentFields.set(f, true);
 		}
@@ -561,7 +561,7 @@ class FsInterp implements LangEngine
 				self.depth = saved;
 				if (self.errorHandler != null)
 				{
-					self.errorHandler(LangError.text(e));
+					self.errorHandler(Std.isOfType(e, LangError) ? (cast e : LangError).withFile(self.main.file).toString() : LangError.text(e));
 					return null;
 				}
 				throw e;
@@ -1344,7 +1344,7 @@ class FsInterp implements LangEngine
 				{
 					var hostValue:Dynamic = toHost(value);
 					callHost(function() {
-						Reflect.setProperty(parent, name, hostValue);
+						flux.scripting.FluxFields.set(parent, name, hostValue);
 						return null;
 					}, line);
 					return;
