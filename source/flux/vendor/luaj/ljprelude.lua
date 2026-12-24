@@ -926,6 +926,10 @@ do
 		{"^modifier '(.-)' not found %(did you mean '(.-)'%?%)$", "no existe el modificador '%s' (¿quisiste decir '%s'?)"},
 		{"^modifier '(.-)' not found$", "no existe el modificador '%s'"},
 		{"^modifier name expected, got (.+)$", "falta el nombre de un modificador"},
+		-- las escenas 3D (haxe/escena3d.luajx)
+		{"^3D option '(.-)' not found %(did you mean '(.-)'%?%)$", "no existe la opción '%s' (¿quisiste decir '%s'?)"},
+		{"^3D option '(.-)' not found$", "no existe la opción '%s'"},
+		{"^3D is not available in this engine %((.-)%)$", "este engine no tiene 3D (falta la función %s)"},
 		{"^(.-) expected in value (%d+), got (.+)$", function(what, n, t)
 			what = what == "beat" and "el beat" or what == "beats" and "la cantidad de beats" or "un número"
 			return format("el valor número %s tenía que ser %s y es %s", n, what, typename(t))

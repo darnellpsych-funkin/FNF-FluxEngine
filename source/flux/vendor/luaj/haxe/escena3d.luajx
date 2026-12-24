@@ -1,0 +1,508 @@
+-- escena3d.luajx
+-- 3D con pocas líneas, encima de las funciones 3D del engine (en los engines
+-- de Flux, las de FoxLite). Se carga la primera vez que un script la usa.
+--
+--   local mundo = escena3D {fondo = "101830", camara = {y = 2, z = 8}}
+--   mundo:piso {ancho = 30, largo = 30, imagen = "pasto", repetir = 8}
+--   local casa = mundo:modelo {"casa", z = -5, escala = 2}
+--   casa.angleY += 90 * elapsed
+--   casa:mover({x = 3}, 1, "quadOut")
+--
+-- Todo tiene también su nombre en inglés: scene3D, world:floor, width, image...
+
+local get3d,     -- (nombre) función 3D del engine: make3DCube, set3DColor...
+	getclass,      -- (nombre) clase del juego
+	getease,       -- (nombre) función de ese movimiento
+	getfunction    -- (nombre) otra función del engine
+	= ...
+
+-- un error que dice la línea del script, y no la de acá
+local function fail(msg)
+	local level = 2
+	while true do
+		local info = debug.getinfo(level, "S")
+		if not info then error(msg, 0) end
+		if info.source ~= "=escena3d" and info.what ~= "C" then error(msg, level) end
+		level++
+	end
+end
+
+local fn = setmetatable({}, {__index = function(t, name)
+	local f = get3d(name)
+	if f == nil then fail("3D is not available in this engine (" .. name .. ")") end
+	t[name] = f
+	return f
+end})
+
+
+--------------------------------------------------------------------------------
+-- Opciones
+--------------------------------------------------------------------------------
+
+-- los otros nombres de cada una
+local aliases = {
+	name = {"nombre"}, width = {"ancho"}, height = {"alto"}, depth = {"largo"}, size = {"tamaño", "lado"},
+	color = {}, image = {"imagen", "textura", "texture"}, tile = {"repetir"}, sides = {"lados"},
+	x = {}, y = {}, z = {}, angle = {"angulo", "ángulo"}, scale = {"escala"}, visible = {},
+	facing = {"hacia"}, light = {"luz"}, power = {"fuerza", "energy"}, shadow = {"sombra"},
+	animation = {"animacion", "animación"}, look = {"mira", "lookAt"}, fov = {},
+	time = {"tiempo"}, ease = {}, sky = {"fondo", "background"}, fog = {"niebla"}, ambient = {"ambiente"},
+	camera = {"camara", "cámara", "view"}, front = {"delante"}, add = {"agregar"},
+	mass = {"masa"}, bounce = {"rebote"}, gravity = {"gravedad"}, floor = {"piso"},
+	friction = {"roce"}, weight = {"peso"}, solid = {"solido", "sólido"}, onHit = {"alChocar"},
+	loop = {}, speed = {"velocidad"}, reversed = {"alReves", "alRevés"}, font = {"fuente"},
+	shade = {}, distance = {"distancia"},
+}
+local canonical = {}
+for name, others in pairs(aliases) do
+	canonical[name] = name
+	for _, other in ipairs(others) do canonical[other] = name end
+end
+
+local function native(value)
+	return type(value) == "table" and rawget(value, "__obj") or value
+end
+
+local axes = {"x", "y", "z"}
+
+-- {"casa", 0, 1, -3, escala = 2}: el texto (o el objeto) es "value", y los
+-- números sueltos son x, y, z
+local done = setmetatable({}, {__mode = "k"})  -- las que ya pasaron por acá
+local function read(options)
+	local o = {}
+	done[o] = true
+	if options == nil then return o end
+	if done[options] then return options end
+	if type(options) ~= "table" or rawget(options, "__obj") ~= nil then options = {options} end
+	local axis = 0
+	for key, value in pairs(options) do
+		if type(key) == "string" then
+			local name = canonical[key]
+			if not name then
+				local best
+				for other in pairs(canonical) do
+					if other:lower() == key:lower() or (#key > 3 and other:sub(1, #key - 1) == key:sub(1, -2)) then best = other end
+				end
+				fail("3D option '" .. key .. "' not found" .. (best and " (did you mean '" .. best .. "'?)" or ""))
+			end
+			o[name] = value
+		end
+	end
+	for _, value in ipairs(options) do
+		if type(value) == "number" then
+			axis++
+			if axes[axis] then o[axes[axis]] = value end
+		elseif o.value == nil then
+			o.value = value
+		end
+	end
+	return o
+end
+
+local function triple(value)
+	if type(value) == "number" then return value, value, value end
+	local t = read(value)
+	return t.x, t.y, t.z
+end
+
+-- dónde está algo: {x, y, z}, un objeto 3D o tres números
+local function point(x, y, z)
+	if type(x) == "number" then return x, y or 0, z or 0 end
+	local obj = native(x)
+	if type(obj) == "userdata" then return obj.x, obj.y, obj.z end
+	local t = read(x)
+	return t.x or 0, t.y or 0, t.z or 0
+end
+
+local function tween(obj, values, time, ease)
+	return getclass("FlxTween").tween(obj, values, time or 1, {ease = getease(ease or "linear")})
+end
+
+
+--------------------------------------------------------------------------------
+-- Los objetos: una tabla con los métodos de acá, y lo demás es del de Haxe
+--------------------------------------------------------------------------------
+
+local wrapped = setmetatable({}, {__mode = "k"})  -- el de Haxe -> su tabla
+local bodies = setmetatable({}, {__mode = "k"})   -- el de Haxe -> su física
+
+local function class(name, methods, setters, getters)
+	return {
+		__name = name,
+		__class = {__name = name},  -- así, al pasarlo al engine, va el de Haxe que tiene adentro
+		__index = function(self, key)
+			local method = methods[key]
+			if method ~= nil then return method end
+			local get = getters and getters[key]
+			if get then return get(self) end
+			local value = rawget(self, "__obj")[key]
+			if type(value) == "function" then
+				local f = value
+				return function(first, ...)
+					if first == self then return f(...) end
+					return f(first, ...)
+				end
+			end
+			return value
+		end,
+		__newindex = function(self, key, value)
+			local set = setters and setters[key]
+			if set then set(self, value) else rawget(self, "__obj")[key] = value end
+		end,
+		__eq = function(a, b) return native(a) == native(b) end,
+		__tostring = function(self) return name .. " (" .. tostring(rawget(self, "__obj")) .. ")" end,
+	}
+end
+
+local function wrap(obj, mt)
+	if obj == nil then return nil end
+	local self = wrapped[obj]
+	if not self then
+		self = setmetatable({}, mt)
+		rawset(self, "__obj", obj)
+		wrapped[obj] = self
+	end
+	return self
+end
+
+-- pone el mismo método con sus dos nombres
+local function both(methods, ...)
+	local list = {...}
+	local f = list[#list]
+	for i = 1, #list - 1 do methods[list[i]] = f end
+end
+
+
+--------------------------------------------------------------------------------
+-- Cualquier cosa de la escena
+--------------------------------------------------------------------------------
+
+local Object = {}
+
+both(Object, "color", "colorear", function(self, value)
+	fn.set3DColor(self, value)
+	return self
+end)
+both(Object, "imagen", "image", function(self, name, tile)
+	fn.set3DTexture(self, name, tile)
+	return self
+end)
+both(Object, "posicion", "posición", "place", function(self, x, y, z)
+	fn.set3DPosition(self, x, y, z)
+	return self
+end)
+both(Object, "angulo", "ángulo", "angle", function(self, x, y, z)
+	fn.set3DAngle(self, x, y, z)
+	return self
+end)
+both(Object, "escala", "resize", function(self, x, y, z)
+	fn.set3DScale(self, x, y, z)
+	return self
+end)
+-- un movimiento: casa:mover({x = 3, angleY = 90}, 2, "quadInOut")
+both(Object, "mover", "move", "tween", function(self, values, time, ease)
+	return tween(native(self), values, time, ease)
+end)
+-- gira para mirar a un punto o a otro objeto
+both(Object, "mirar", "lookAt", function(self, x, y, z)
+	local obj = native(self)
+	x, y, z = point(x, y, z)
+	fn.set3DAngle(obj, nil, math.deg(math.atan(x - obj.x, z - obj.z)), nil)
+	return self
+end)
+-- una animación del modelo; se repite, si no se dice otra cosa
+both(Object, "animar", "animate", function(self, name, options)
+	local o = read(options)
+	fn.play3DAnimation(self, name, o.loop ~= false, o.speed or 1, o.reversed == true)
+	return self
+end)
+both(Object, "parar", "stop", function(self)
+	fn.stop3DAnimation(self)
+	return self
+end)
+both(Object, "animaciones", "animations", function(self) return fn.get3DAnimations(self) end)
+both(Object, "quitar", "remove", function(self)
+	bodies[native(self)] = nil
+	fn.remove3DObject(self)
+end)
+
+-- física: caja:fisica {masa = 2, rebote = 0.5}
+local function addbody(self, o, shape)
+	local body = fn.add3DBody(self, o.mass or 1, o.bounce, shape)
+	if body == nil then return self end
+	bodies[native(self)] = body
+	if o.friction then body.friction = o.friction end
+	if o.weight then body.weight = o.weight end
+	if o.solid ~= nil then body.solid = o.solid end
+	if o.onHit then Object.alChocar(self, o.onHit) end
+	return self
+end
+both(Object, "fisica", "física", "physics", function(self, options)
+	local o = read(options)
+	return addbody(self, o, o.value)
+end)
+local function bodyof(self)
+	if bodies[native(self)] == nil then addbody(self, {}) end
+	return bodies[native(self)]
+end
+both(Object, "empujar", "push", function(self, x, y, z)
+	bodyof(self).push(x or 0, y or 0, z or 0)
+	return self
+end)
+both(Object, "velocidad", "velocity", function(self, x, y, z)
+	local body = bodyof(self)
+	if x == nil and y == nil and z == nil then return body.vx, body.vy, body.vz end
+	body.setVelocity(x or body.vx, y or body.vy, z or body.vz)
+	return self
+end)
+both(Object, "enElPiso", "grounded", function(self) return bodyof(self).grounded end)
+-- caja:alChocar(otro -> ...), con el otro objeto, o nil si es el piso
+both(Object, "alChocar", "onHit", function(self, f)
+	bodyof(self).onHit = function(other) f(other and wrapped[other.object]) end
+	return self
+end)
+
+local setters = {
+	color = Object.color, imagen = Object.imagen, image = Object.imagen,
+	scale = function(self, value)
+		if type(value) == "userdata" then native(self).scale = value else fn.set3DScale(self, triple(value)) end
+	end,
+	parent = function(self, value) native(self).parent = native(value) end,
+}
+setters.escala = setters.scale
+
+-- lo que dice un texto: letrero.texto = "hola" (el FlxText es letrero.sprite)
+local words = setmetatable({}, {__index = setters})
+words.texto = function(self, value) native(self).sprite.text = tostring(value) end
+words.text = words.texto
+local function gettext(self) return native(self).sprite.text end
+
+local ObjectMeta = class("Objeto3D", Object, setters)
+local TextMeta = class("Texto3D", Object, words, {texto = gettext, text = gettext})
+
+-- lo que se puede poner en cualquiera
+local function finish(obj, o, mt)
+	if obj == nil then return nil end
+	if o.x or o.y or o.z then fn.set3DPosition(obj, o.x, o.y, o.z) end
+	if type(o.angle) == "number" then
+		fn.set3DAngle(obj, nil, o.angle, nil)
+	elseif o.angle then
+		fn.set3DAngle(obj, triple(o.angle))
+	end
+	if o.scale then fn.set3DScale(obj, triple(o.scale)) end
+	if o.visible ~= nil then obj.visible = o.visible end
+	local self = wrap(obj, mt or ObjectMeta)
+	if o.animation then Object.animar(self, o.animation, {loop = o.loop, speed = o.speed}) end
+	if o.mass or o.bounce or o.onHit then addbody(self, o) end
+	return self
+end
+
+
+--------------------------------------------------------------------------------
+-- Lo que se crea en una escena o en un grupo
+--------------------------------------------------------------------------------
+
+local Place = {}
+
+both(Place, "cubo", "cube", "caja", "box", function(self, options)
+	local o = read(options)
+	local size = o.size or 1
+	return finish(fn.make3DCube(o.name, self, o.width or size, o.height or size, o.depth or size,
+		o.image or o.color or o.value, o.tile or 1), o)
+end)
+
+local function plane(self, options, facing)
+	local o = read(options)
+	local size = o.size or 10
+	facing = o.facing or facing
+	return finish(fn.make3DPlane(o.name, self, o.width or size, (facing == "y" and o.depth) or o.height or o.depth or size,
+		o.image or o.color or o.value, o.tile or 1, facing), o)
+end
+both(Place, "piso", "floor", function(self, options) return plane(self, options, "y") end)
+both(Place, "pared", "wall", function(self, options) return plane(self, options, "z") end)
+
+both(Place, "forma", "shape", function(self, options)
+	local o = read(options)
+	return finish(fn.make3DShape(o.name, self, o.value or "sphere", o.width or o.size or 1, o.height,
+		o.image or o.color, o.tile or 1, o.sides or 24), o)
+end)
+for shape, list in pairs {
+	sphere = {"esfera", "sphere", "pelota", "ball"}, cylinder = {"cilindro", "cylinder"}, cone = {"cono", "cone"},
+	torus = {"dona", "torus", "donut"}, capsule = {"capsula", "cápsula", "capsule"},
+} do
+	for _, name in ipairs(list) do
+		Place[name] = function(self, options)
+			local o = {}
+			if type(options) == "table" then
+				for key, value in pairs(options) do o[key] = value end
+			else
+				o.color = options
+			end
+			table.insert(o, 1, shape)
+			return Place.forma(self, o)
+		end
+	end
+end
+
+both(Place, "modelo", "model", function(self, options)
+	local o = read(options)
+	local model = finish(fn.make3DModel(o.name, self, o.value), o)
+	if model and o.color then Object.color(model, o.color) end
+	if model and o.image then Object.imagen(model, o.image, o.tile) end
+	return model
+end)
+
+-- un personaje o un sprite del juego, adentro de la escena
+both(Place, "sprite", function(self, options)
+	local o = read(options)
+	return finish(fn.make3DSprite(o.name, self, o.value, o.height or o.size, 0, 0, 0, o.light ~= false), o)
+end)
+both(Place, "texto", "text", function(self, options)
+	local o = read(options)
+	local text = getfunction("makeText")(0, 0, 0, tostring(o.value), 64)
+	if o.font then text.font = o.font end
+	local obj = finish(fn.make3DSprite(o.name, self, text, o.height or o.size or 1, 0, 0, 0, o.light == true), o, TextMeta)
+	if obj and o.color then Object.color(obj, o.color) end
+	return obj
+end)
+
+local lights = {sol = "sun", foco = "point", reflector = "spot"}
+both(Place, "luz", "light", function(self, options)
+	local o = read(options)
+	local kind = lights[o.value] or o.value or "sun"
+	local x, y, z = o.x, o.y, o.z
+	if kind == "sun" and o.angle then x, y, z = triple(o.angle) end
+	local light = fn.add3DLight(o.name, self, kind, o.color, o.power or 1, x, y, z, o.shadow == true)
+	if light == nil then return nil end
+	if kind ~= "sun" and o.angle then fn.set3DAngle(light, triple(o.angle)) end
+	return wrap(light, ObjectMeta)
+end)
+
+local GroupMeta
+both(Place, "grupo", "group", function(self, options)
+	local o = read(options)
+	return finish(fn.make3DGroup(o.name, self), o, GroupMeta)
+end)
+
+local Group = setmetatable({}, {__index = Place})
+for name, method in pairs(Object) do Group[name] = method end
+GroupMeta = class("Grupo3D", Group, setters)
+
+
+--------------------------------------------------------------------------------
+-- La cámara: mundo.camara.x = 3, o mundo:camara {z = 4, mira = {0, 1, 0}, tiempo = 2, ease = "quadOut"}
+--------------------------------------------------------------------------------
+
+local Camera = {}
+both(Camera, "mirar", "lookAt", function(self, x, y, z)
+	local eye = native(self)
+	x, y, z = point(x, y, z)
+	local dx, dy, dz = x - eye.x, y - eye.y, z - eye.z
+	eye.angleX = math.deg(math.atan(dy, math.sqrt(dx * dx + dz * dz)))
+	eye.angleY = math.deg(math.atan(-dx, -dz))
+	eye.angleZ = 0
+	return self
+end)
+both(Camera, "mover", "move", "tween", Object.mover)
+
+local CameraMeta = class("Camara3D", Camera)
+CameraMeta.__call = function(self, options, more)
+	if more ~= nil then options = more end  -- mundo:camara {...}
+	local eye = native(self)
+	local o = read(options)
+	local values = {x = o.x, y = o.y, z = o.z, fov = o.fov}
+	if type(o.angle) == "number" then
+		values.angleY = o.angle
+	elseif o.angle then
+		values.angleX, values.angleY, values.angleZ = triple(o.angle)
+	end
+	if o.look then
+		local x, y, z = point(o.look)
+		local dx, dy, dz = x - (o.x or eye.x), y - (o.y or eye.y), z - (o.z or eye.z)
+		values.angleX = math.deg(math.atan(dy, math.sqrt(dx * dx + dz * dz)))
+		values.angleY = math.deg(math.atan(-dx, -dz))
+		-- por el lado más corto
+		values.angleY += math.floor((eye.angleY - values.angleY) / 360 + 0.5) * 360
+	end
+	if o.time then return tween(eye, values, o.time, o.ease) end
+	for name, value in pairs(values) do eye[name] = value end
+	return self
+end
+
+
+--------------------------------------------------------------------------------
+-- La escena
+--------------------------------------------------------------------------------
+
+local Scene = setmetatable({}, {__index = Place})
+
+both(Scene, "fondo", "sky", function(self, value) fn.set3DSky(self, value) return self end)
+both(Scene, "ambiente", "ambient", function(self, color) fn.set3DAmbient(self, color) return self end)
+-- mundo:niebla("9FB8D8", 4, 18); sin nada, la saca
+both(Scene, "niebla", "fog", function(self, color, from, to)
+	if type(color) == "table" then color, from, to = color[1] or color.color, color[2], color[3] end
+	fn.set3DFog(self, color, from or 1, to or 20)
+	return self
+end)
+-- mundo:gravedad(9.8, 0): cuánto cae todo, y a qué altura está el piso (false: no hay)
+both(Scene, "gravedad", "gravity", function(self, amount, floor)
+	fn.add3DPhysics(self, amount, floor)
+	return self
+end)
+both(Scene, "quitar", "remove", function(self)
+	local scene = native(self)
+	getclass("FlxG").state.remove(scene)
+	scene.destroy()
+end)
+
+local function camera(self) return wrap(native(self).view, CameraMeta) end
+local SceneMeta = class("Escena3D", Scene, {
+	fondo = Scene.fondo, sky = Scene.fondo, ambiente = Scene.ambiente, ambient = Scene.ambiente,
+	niebla = Scene.niebla, fog = Scene.niebla,
+}, {camara = camera, ["cámara"] = camera, camera = camera})
+
+-- escena3D(), escena3D("mundo") o escena3D {fondo = "cielo", ancho = 640, alto = 360, delante = true}
+function escena3D(options)
+	local o = read(options)
+	local scene = fn.make3DScene(o.name or o.value, o.width or 1280, o.height or 720)
+	if scene == nil then return nil end
+	local self = wrap(scene, SceneMeta)
+	if o.sky then fn.set3DSky(scene, o.sky) end
+	if o.ambient or o.light then fn.set3DAmbient(scene, o.ambient or o.light) end
+	if o.fog then Scene.niebla(self, o.fog) end
+	if o.fov then scene.view.fov = o.fov end
+	if o.camera then self.camara(o.camera) end
+	if o.gravity or o.floor ~= nil then fn.add3DPhysics(scene, o.gravity, o.floor) end
+	if o.add ~= false then fn.add3DScene(scene, o.front == true) end
+	return self
+end
+scene3D = escena3D
+
+
+--------------------------------------------------------------------------------
+-- Un sprite común girado en 3D, sin escena: girar3D(bf, {angulo = {0, 40}, sombra = 0.5})
+--------------------------------------------------------------------------------
+
+local Turned = {}
+both(Turned, "mover", "move", "tween", Object.mover)
+both(Turned, "quitar", "remove", function(self) native(self).remove() end)
+local TurnedMeta = class("Giro3D", Turned)
+
+function girar3D(sprite, x, y, z)
+	local o = type(x) == "table" and read(x) or {angle = {x or 0, y or 0}, z = z}
+	local tilt = fn.tilt3D(nil, native(sprite))
+	if tilt == nil then return nil end
+	if type(o.angle) == "number" then
+		tilt.angleY = o.angle
+	elseif o.angle then
+		local ax, ay = triple(o.angle)
+		tilt.angleX, tilt.angleY = ax or 0, ay or 0
+	end
+	if o.x then tilt.angleX = o.x end
+	if o.y then tilt.angleY = o.y end
+	if o.z then tilt.z = o.z end
+	if o.distance then tilt.distance = o.distance end
+	if o.shade or o.shadow then tilt.shade = o.shade or (o.shadow == true and 0.5) or o.shadow end
+	return wrap(tilt, TurnedMeta)
+end
+turn3D = girar3D

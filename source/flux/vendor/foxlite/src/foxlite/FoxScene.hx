@@ -168,6 +168,8 @@ class FoxScene extends FoxExtendableSprite {
 		foxGroup.update(elapsed);
 	}
 
+	var __drawGroupsVersion:Int = -1; // Flux
+
 	public override function draw() {
 		FoxRenderer.begin();
 		onPreDraw.dispatch();
@@ -182,7 +184,8 @@ class FoxScene extends FoxExtendableSprite {
 			foxGroup.draw(cam);
 
 			// Prepare draw groups, now moved here if any model dynamically changed its visibility
-			if(FoxRenderer.mustRebuildDrawGroups) buildDrawGroups();
+			// Flux: o si cambió algo desde la última vez que se dibujó esta escena (con varias, solo se veía la primera)
+			if(FoxRenderer.mustRebuildDrawGroups || __drawGroupsVersion != FoxRenderer.drawGroupsVersion) buildDrawGroups();
 
 			cam.lightData?.prepareLights(cam);
 			cam.render(drawGroups);
@@ -190,6 +193,7 @@ class FoxScene extends FoxExtendableSprite {
 
 		onPostDraw.dispatch();
 		FoxRenderer.backToFlixel();
+		__drawGroupsVersion = FoxRenderer.drawGroupsVersion; // Flux
 		super.draw();
 	}
 

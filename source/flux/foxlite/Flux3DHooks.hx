@@ -17,6 +17,9 @@ class Flux3DHooks
 		Flux3D.variables = function() return MusicBeatState.getVariables();
 		Flux3D.findObject = findObject;
 		Flux3D.onError = function(message:String) report(message, FlxColor.RED);
+		Flux3D.addScene = addScene;
+		Flux3D.imageOf = function(name:String):Dynamic return Paths.fileExists('images/$name.png', IMAGE) ? Paths.image(name) : null;
+		Flux3D.callScripts = function(name:String, args:Array<Dynamic>) if (PlayState.instance != null) PlayState.instance.callOnScripts(name, args);
 		FluxFoxLite.onWarning = function(message:String) report('[FoxLite] $message', FlxColor.YELLOW);
 		#if FLUX_VSLICE_SCRIPTS
 		FluxFoxLite.findMore = flux.vslice.api.VSliceApi.VSAssets.findFile; // los módulos .hxc usan los archivos de su mod
@@ -26,6 +29,18 @@ class Flux3DHooks
 				return 'usa un atlas de Adobe Animate, y esos todavía no se pueden poner en una escena 3D.';
 			return null;
 		};
+	}
+
+	/** Como `addLuaSprite`: adelante de todo, o atrás de los personajes. */
+	static function addScene(scene:Flux3DScene, front:Bool):Void
+	{
+		var game:PlayState = PlayState.instance;
+		if (game == null || FlxG.state != game)
+			FlxG.state.add(scene);
+		else if (front || game.isDead)
+			LuaUtils.getTargetInstance().add(scene);
+		else
+			game.insert(game.members.indexOf(LuaUtils.getLowestCharacterGroup()), scene);
 	}
 
 	/** Un personaje, un sprite de Lua o cualquier campo del PlayState ("boyfriend", "miSprite", "healthBar.bg"). */

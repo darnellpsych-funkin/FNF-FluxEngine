@@ -189,6 +189,13 @@ class Paths
 	inline static public function json(key:String, ?folder:String)
 		return getPath('data/$key.json', TEXT, folder, true);
 
+	// Flux Engine: los modelos de Codename Engine, en la carpeta models del mod (ver flux.foxlite.FluxAway3D)
+	public static function obj(key:String):String return 'models/$key.obj';
+	public static function dae(key:String):String return 'models/$key.dae';
+	public static function awd(key:String):String return 'models/$key.awd';
+	public static function md2(key:String):String return 'models/$key.md2';
+	public static function md5(key:String):String return 'models/$key.md5';
+
 	inline static public function shaderFragment(key:String, ?folder:String)
 		return getPath('shaders/$key.frag', TEXT, folder, true);
 

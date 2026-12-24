@@ -14,4 +14,11 @@ package foxlite.math;
 		This is the rotation order for cameras, respects XY view rotation
 	**/
 	public inline static final ZXY = 1;
+
+	/**
+		Flux: Pitch -> Yaw -> Roll
+
+		El orden de Away3D (los objetos de Flx3D)
+	**/
+	public inline static final XYZ = 2;
 }

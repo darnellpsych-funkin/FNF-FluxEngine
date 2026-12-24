@@ -1,0 +1,48 @@
+-- Un mundo en 3D atrás de los personajes (Flux Engine y sus variantes, con FoxLite).
+-- Se guarda como mods/MiMod/data/<canción>/mundo3d.luaj y no necesita ninguna imagen.
+
+local mundo, torre, pelota, anillo
+
+function onCreate()
+	mundo = escena3D {
+		fondo = '182848', niebla = {'182848', 12, 40},
+		camara = {0, 3, 9, mira = {0, 1, 0}},
+		ancho = 960, alto = 540,  -- con menos píxeles anda mejor en un celular
+	}
+	mundo:luz {'sol', angulo = {-50, 30}, sombra = true}
+	mundo:piso {ancho = 60, largo = 60, color = '3A5A40'}
+
+	-- una torre de cubos, cada uno un poco girado
+	torre = mundo:grupo {4, 0, -4}
+	for i in 0...6 do
+		torre:cubo {0, i + 0.5, 0, color = i % 2 == 0 and 'FF6B6B' or 'FFD93D', angulo = i * 15}
+	end
+
+	anillo = mundo:dona {-4, 2, -4, ancho = 3, color = '4D96FF'}
+
+	-- una pelota con física: rebota y choca con la caja
+	local caja = mundo:cubo {1.5, 0.5, -1, color = 'A66CFF', masa = 0}
+	pelota = mundo:pelota {1.5, 6, -1, color = '6BCB77', masa = 1, rebote = 0.8}
+	pelota:alChocar(otro -> do
+		if otro == caja then caja.color = 'FFFFFF' end
+	end)
+
+	mundo:texto {'¡Hola, 3D!', 0, 4.5, -6, alto = 1, color = 'FFFFFF'}
+
+	-- sin escena: Boyfriend un poco girado, con perspectiva
+	girar3D(bf, {angulo = {0, 20}, sombra = 0.3})
+end
+
+function onUpdate(elapsed)
+	torre.angleY += 40 * elapsed
+	anillo.angleX += 90 * elapsed
+end
+
+function onBeatHit()
+	if curBeat % 8 == 0 then
+		pelota:empujar(0, 7, 0)
+		-- la cámara va y viene
+		local lado = curBeat % 16 == 0 and 3 or -3
+		mundo:camara {x = lado, mira = {0, 1, 0}, tiempo = 1.5, ease = 'quadInOut'}
+	end
+end

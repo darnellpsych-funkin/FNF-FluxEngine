@@ -105,6 +105,7 @@ class FluxFoxLite
    */
   static function findFile(name:String):String
   {
+    if (name.indexOf('/') > 0 && FoxAssets.exists(name)) return name; // ya es una ruta (`Paths.obj(...)`)
     var found:Null<String> = FluxHxsPreset.findFile(name);
     if (found == null && findMore != null) found = findMore(name);
     if (found != null) return found;
@@ -122,8 +123,9 @@ class FluxFoxLite
   public static function resolve(path:Null<String>):Dynamic
   {
     if (path == null) return null;
+    if (path == 'ParallaxSprite' || path == 'parallaxlt.ParallaxSprite') return flux.vendor.parallaxlt.ParallaxSprite;
     var full:Null<String> = path.startsWith('foxlite.') ? path : NAMES.get(path);
-    if (full == null) return null;
+    if (full == null) return FluxAway3D.resolve(path);
     var found:Dynamic = full == 'foxlite.FoxLayer' ? LAYER : (FoxConstants.ALL.get(full) ?? Type.resolveClass(full));
     if (found != null) init();
     return found;

@@ -152,6 +152,11 @@ class FoxMathUtil {
 				if(rotEuler.x != 0) alloclessAppendRotation(matTRS, rotEuler.x, RIGHT);
 				if(rotEuler.y != 0) alloclessAppendRotation(matTRS, rotEuler.y, UP);
 			}
+			case EulerOrder.XYZ: { // Flux: el orden de Away3D
+				if(rotEuler.x != 0) alloclessAppendRotation(matTRS, rotEuler.x, RIGHT);
+				if(rotEuler.y != 0) alloclessAppendRotation(matTRS, rotEuler.y, UP);
+				if(rotEuler.z != 0) alloclessAppendRotation(matTRS, rotEuler.z, BACK);
+			}
 		}
 		matTRS.appendTranslation(pos.x, pos.y, pos.z);
 
@@ -171,6 +176,11 @@ class FoxMathUtil {
 				if(rotEuler.z != 0) alloclessAppendRotation(matR, rotEuler.z, BACK);
 				if(rotEuler.x != 0) alloclessAppendRotation(matR, rotEuler.x, RIGHT);
 				if(rotEuler.y != 0) alloclessAppendRotation(matR, rotEuler.y, UP);
+			}
+			case EulerOrder.XYZ: { // Flux: el orden de Away3D
+				if(rotEuler.x != 0) alloclessAppendRotation(matR, rotEuler.x, RIGHT);
+				if(rotEuler.y != 0) alloclessAppendRotation(matR, rotEuler.y, UP);
+				if(rotEuler.z != 0) alloclessAppendRotation(matR, rotEuler.z, BACK);
 			}
 		}
 
