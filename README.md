@@ -28,13 +28,14 @@ Los mods de Lua hechos para **Psych 0.6** que usan los nombres viejos, como `get
 | FScript | `.fss` | [FScript](https://github.com/FScriptLang/FScript) de Magnus Opera, el lenguaje tipo F#/ML, hecho de cero en Haxe para Flux (`source/flux/langs/fscript`) |
 | EScript | `.escript` | [EScript](https://github.com/EScript/EScript) de Claudius Jähn, hecho de cero en Haxe para Flux (`source/flux/langs/escript`) |
 | MScript | `.mscript` | [mscript](https://github.com/chrisrink10/mscript) de Chris Rink, completado y hecho de cero en Haxe para Flux (`source/flux/langs/mscript`) |
+| GDScript | `.gd` | El lenguaje de [Godot Engine](https://godotengine.org), hecho de cero en Haxe para Flux (`source/flux/langs/gdscript`), con sus señales, `await` y nodos hechos con los de Flixel |
 | Visual Script | `.vscript` | Nodos que se conectan en un editor dentro del juego, basado en [VisualScriptEngine](https://github.com/kovacsv/VisualScriptEngine) de Viktor Kovacs y hecho de cero en Haxe (`source/flux/visualscript`) |
 | ZS Script | `.zs` | El transpilador de ZS a Lua de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (incluido en `source/flux/vendor/zsscript`): se corre como un `.lua` |
-| Globales | `.hxsg`, `.luaug`, `.luajg`, `.luajgx`, `.ssg`, `.fluxg`, `.fluxgx`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.vscriptg`... y `.luag` | Los mismos lenguajes, pero corren en todo el juego (ver abajo) |
+| Globales | `.hxsg`, `.luaug`, `.luajg`, `.luajgx`, `.ssg`, `.fluxg`, `.fluxgx`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.gdg`, `.vscriptg`... y `.luag` | Los mismos lenguajes, pero corren en todo el juego (ver abajo) |
 
 Los scripts nuevos se cargan en los mismos lugares que los `.hx`: `scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`. Reciben los mismos callbacks (`onCreate`, `onCreatePost`, `onUpdate`, `onBeatHit`, `goodNoteHit`, ...) y las mismas variables (`game`, `FlxG`, `FlxSprite`, `FlxTween`, `PlayState`, `setVar`, `debugPrint`, `Function_Stop`, ...). Corren después de HScript y respetan `Function_StopHScript` / `Function_StopAll`. Para cambiar valores del juego usa `game.` (`game.health`, `game.combo`...).
 
-Si falla una función que el juego llama solo (el `onComplete` de un `FlxTween`, un `FlxTimer`, una señal...), el error se avisa en pantalla con el archivo y la línea, y el juego sigue: también en los `.hx` y en los `.hxc` de V-Slice (en Psych, ahí se cierra). Los lenguajes propios de Flux (TScript, TScript clásico, FScript, EScript y MScript) reciben además el número en `onStepHit(step)`, `onBeatHit(beat)` y `onSectionHit(sección)`.
+Si falla una función que el juego llama solo (el `onComplete` de un `FlxTween`, un `FlxTimer`, una señal...), el error se avisa en pantalla con el archivo y la línea, y el juego sigue: también en los `.hx` y en los `.hxc` de V-Slice (en Psych, ahí se cierra). Los lenguajes propios de Flux (TScript, TScript clásico, FScript, EScript, MScript y GDScript) reciben además el número en `onStepHit(step)`, `onBeatHit(beat)` y `onSectionHit(sección)`.
 
 - **NXScript**: sus diccionarios `{...}` y funciones se convierten a `null` al pasarlos a Haxe; usa `toHaxe(valor)` para pasarlos (ej. `FlxTween.tween(spr, toHaxe({"alpha": 0}), 1)`). Las funciones del preset (`setVar`, `debugPrint`...) ya lo hacen solas.
 - **RuleScript**: los campos del PlayState (`boyfriend`, `camGame`, `add(...)`...) se pueden leer directo. Soporta `import ... as`, `using`, propiedades, interpolación `'${x}'`, `??=` y clases en script.
@@ -51,6 +52,7 @@ Si falla una función que el juego llama solo (el `onComplete` de un `FlxTween`,
 - **FScript (`.fss`)**: el lenguaje tipo F# de Magnus Opera (`let`, `match`, listas, records, uniones, `|>`). Ver la sección de abajo.
 - **EScript (`.escript`)**: el lenguaje de Claudius Jähn, donde todo es un objeto (tipos con `new Type`, `fn(){}`, `yield`, atributos `@(private)`...). Ver la sección de abajo.
 - **MScript (`.mscript`)**: el lenguaje de Chris Rink parecido a Go, JavaScript y Python, con variables `@` que se guardan entre partidas. Ver la sección de abajo.
+- **GDScript (`.gd`)**: el lenguaje de Godot, con `_ready()`, `_process(delta)`, señales, `await`, tweens y nodos (`Sprite2D`, `Label`, `Timer`...). Ver la sección de abajo.
 - **Visual Script (`.vscript`)**: sin escribir código, conectando nodos en el editor (menú de editores > Visual Script Editor). Ver la sección de abajo.
 - **ZS Script (`.zs`)**: el lenguaje "natural" de ZS Engine, que se pasa a Lua. Ver la sección de abajo.
 
@@ -355,6 +357,71 @@ Lo que Flux cambia del original:
 
 Desde Lua: `runMScript(código, ?función, ?argumentos)`. Ejemplo: [`ejemplo.mscript`](docs/flux-examples/ejemplo.mscript).
 
+### GDScript (`.gd`)
+
+[GDScript](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/index.html) es el lenguaje de [Godot Engine](https://godotengine.org), parecido a Python. Flux lo trae hecho de cero en Haxe (`source/flux/langs/gdscript`) siguiendo Godot 4, y también entiende lo más usado de Godot 3 (`onready var`, `export var`, `setget`, `yield`). **No es Godot adentro del juego**: corre scripts para FNF, no juegos ni escenas del editor (`.tscn`).
+
+```gdscript
+extends Node
+
+@onready var cartel := Label.new()
+
+func _ready():
+	cartel.text = "¡Hola!"
+	cartel.position = Vector2(400, 200)
+	add_child(cartel)
+	await until_beat(16)
+	create_tween().tween_property(cartel, "position:y", 500, 1.0)
+
+func _on_beat_hit(beat):
+	boyfriend.scale = Vector2(1.1, 1.1) if beat % 2 == 0 else Vector2.ONE
+```
+
+**El lenguaje**: `var x := 5`, `var x: int`, `const`, `enum`, `func f(a, b := 2) -> int`, `...resto`, `static`, `if`/`elif`/`else`, `for x in lista`, `while`, `match` (con listas, diccionarios, `var x` y `when`), `a if c else b`, `and`/`or`/`not`, `in`, `is`, `as`, `"%s: %d" % [a, b]`, lambdas `func(x): return x * 2`, propiedades con `set` y `get`, clases adentro del archivo (`class Bicho extends Sprite2D:`), `super`, `class_name`, `preload` y `load`, `assert` y las anotaciones (`@onready` funciona; `@export`, `@tool` y las del editor se leen y no hacen nada).
+
+**Lo que corre solo**:
+
+| Godot | Es lo mismo que |
+|---|---|
+| `_ready()` y los `@onready` | `onCreatePost`: ya está todo lo de la canción |
+| `_enter_tree()` | `onCreate` |
+| `_process(delta)` y `_physics_process(delta)` | `onUpdate(elapsed)` |
+| `_input(event)` y `_unhandled_input(event)` | Una tecla o el mouse: `event.is_action_pressed("ui_accept")`, `event is InputEventKey`, `event.keycode == KEY_SPACE` |
+| `_exit_tree()` | `onDestroy` |
+
+Los demás eventos del juego van con su nombre (`func onBeatHit(beat)`) o al estilo de Godot (`func _on_beat_hit(beat)`, `func on_beat_hit(beat)`, `func good_note_hit(nota)`), y pueden devolver `Function_Stop`. **También son señales**: `beat_hit.connect(...)`, `await song_start`.
+
+**El juego**: todo lo del estado se usa directo (`boyfriend`, `camGame`, `health = 1`, `curBeat`, `score`...), con las funciones de Psych (`makeLuaSprite("fondo", ...)`, `doTweenX`, `triggerEvent`, `setVar`...) y las clases de Flixel (`FlxTween.tween(boyfriend, {"alpha": 0}, 1)`, `FlxSprite.new(10, 20)`). También con guion bajo: `boyfriend.play_anim("hey", true)`. `$boyfriend` o `$fondo` busca un objeto por su nombre.
+
+**Esperar con `await`** (no traba el juego): `await wait(1.5)`, `await get_tree().create_timer(1.5).timeout`, `await until_beat(32)`, `await wait_beats(4)` (y `until_step`, `wait_steps`), `await beat_hit`, `await tween.finished`, un `FlxTween`, un `FlxTimer` o cualquier función que también espere. `wait`, `wait_beats`, `until_beat` y las de steps son de Flux.
+
+**Nodos**, hechos con los objetos de Flixel:
+
+| Nodo | Es |
+|---|---|
+| `Sprite2D`, `AnimatedSprite2D`, `TextureRect` | Un `FlxSprite`. `texture = load("res://images/fondo.png")` (o solo `"fondo"`); `position` es el centro, como en Godot, mientras `centered` sea `true`. Animados: `sprite_frames = load("res://images/x.xml")`, `add_animation("quieto", "prefijo del xml", 24, true)`, `play("quieto")`, `animation_finished`; o `hframes`, `vframes` y `frame` |
+| `Label` | Un `FlxText`: `text`, `add_theme_font_size_override("font_size", 32)`, `label_settings`, `horizontal_alignment`, `visible_ratio`... |
+| `ColorRect` | Un rectángulo: `color` y `size` |
+| `Node2D`, `Control` | Un grupo: lo de adentro se mueve con él |
+| `CanvasLayer` | Un grupo en el HUD (`layer = 1`) o arriba de todo (`layer = 2`) |
+| `Timer` | `wait_time`, `one_shot`, `autostart`, `start()`, `stop()`, `timeout` |
+| `AudioStreamPlayer` | Un `FlxSound`: `stream = load("res://sounds/x.ogg")`, `play()`, `volume_db`, `pitch_scale`, `finished` |
+
+`add_child(nodo)` los pone en el juego, `queue_free()` los saca, y con `z_index` menor que 0 van atrás de los personajes. Lo de Godot también anda en los objetos del juego: `boyfriend.position`, `boyfriend.modulate`, `boyfriend.flip_h`, `boyfriend.add_child(cartel)`, `camGame.rotation_degrees`... Y están `create_tween()` (`tween_property`, `tween_callback`, `tween_interval`, `tween_method`, `parallel()`, `set_loops()`, `set_trans`, `set_ease`), los grupos, `Input`, `JSON`, `Time`, `RandomNumberGenerator`, `FileAccess` (solo para leer) y las funciones de `Vector2`, `Color`, `Rect2`, los textos, las listas y los diccionarios.
+
+En un script global (`.gdg`) los nodos se borran al cambiar de menú, así que van en `func on_state_create_post(menu)`; los `Timer` siguen.
+
+**Archivos**: `res://` es la carpeta del mod. `extends "res://scripts/base.gd"` y `preload("res://x.gd")` usan otro script, y un archivo con `class_name Enemigo` se puede usar por su nombre desde cualquier `.gd` del mod (se busca en `scripts/`, `clases/`, `classes/` y `nodes/`); esos archivos no corren solos.
+
+Lo que cambia respecto de Godot:
+- **La división**: `7 / 2` es `3` cuando se sabe que los dos son enteros (números escritos, `var x := 7`, `var x: int`, variables que solo guardan enteros, `lista.size()`, `curBeat`). Si no se sabe da decimales, porque los valores del juego como `zoom` llegan como enteros.
+- **Los enteros** son de 32 bits, y una cuenta que no entra pasa a decimal. `print(5.0)` muestra `5`.
+- **Los diccionarios** se pasan al juego como objetos (una copia) y los `Color` como números de color.
+- Se puede sumar un texto con un número, y llamar una lambda sin `.call()`.
+- No hay física, `Camera2D` (está `camGame`), `AnimationPlayer`, partículas, 3D de Godot ni `_draw()`. Si se usa uno de esos, el error dice qué hay en su lugar.
+
+Desde Lua: `runGDScript(código, ?función, ?argumentos)`. Ejemplos: [`ejemplo.gd`](docs/flux-examples/ejemplo.gd), [`scripts/clases/estrella.gd`](docs/flux-examples/scripts/clases/estrella.gd) (una clase para otros scripts) y [`scripts/reloj.gdg`](docs/flux-examples/scripts/reloj.gdg) (global).
+
 ### Visual Script (`.vscript`)
 
 Scripts sin escribir código: se arman conectando nodos en un editor dentro del juego. Está basado en [VisualScriptEngine](https://github.com/kovacsv/VisualScriptEngine) de Viktor Kovacs (MIT): Flux no usa su código C++, sino que trae su motor de nodos, sus nodos y su editor hechos de cero en Haxe (`source/flux/visualscript`).
@@ -410,7 +477,7 @@ Funcionan con todos los lenguajes de Flux:
 - **Menús**: `mods/TuMod/states/<Menú>.hxs` (o `.luau`, `.luaj`, `.ss`...), por ejemplo `states/MainMenuState.hxs`, `states/FreeplayState.hxs`, `states/TitleState.hxs` o `states/OptionsState.hxs`. Corre mientras ese menú está abierto, y `game` es el menú. Funciones: `onCreate`, `onCreatePost`, `onUpdate(elapsed)`, `onUpdatePost(elapsed)`, `onBeatHit(beat)`, `onStepHit(step)`, `onDestroy`, `onFocusLost` y `onFocus`.
 - **Menús nuevos**: `switchState('MiMenu')` abre `states/MiMenu.hxs` como un menú propio, aunque no exista en el código del engine.
 - **Globales**: corren siempre, en todos los menús y canciones, y no se reinician al cambiar de menú (las variables se mantienen). Hay dos formas de hacerlos:
-  - Con la extensión del lenguaje más una `g`, en `mods/TuMod/scripts/`: `.hxsg`, `.luaug`, `.luajg`, `.ssg`, `.fluxg`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.vscriptg`, `.rhxg`, `.nxg`, `.nxsg` y `.hspg`. FluxScript X usa `.fluxgx`, LuaJ X usa `.luajgx` y Lua usa `.luag` (ver abajo).
+  - Con la extensión del lenguaje más una `g`, en `mods/TuMod/scripts/`: `.hxsg`, `.luaug`, `.luajg`, `.ssg`, `.fluxg`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.gdg`, `.vscriptg`, `.rhxg`, `.nxg`, `.nxsg` y `.hspg`. FluxScript X usa `.fluxgx`, LuaJ X usa `.luajgx` y Lua usa `.luag` (ver abajo).
   - Con cualquier script de Flux en `mods/TuMod/scripts/global/`.
 
   Funciones: `onCreate`, `onStateCreate(menú)`, `onStateCreatePost(menú)`, `onStateSwitch(menú)`, `onUpdate(elapsed)`, `onBeatHit`, `onStepHit`, `onFocusLost` y `onFocus`. En las canciones también reciben todos los callbacks de la canción (`goodNoteHit`, `noteMiss`, `onSongStart`, `onEvent`, `onPause`, `onUpdatePost`...), con los mismos argumentos que un script normal, y pueden devolver `Function_Stop`.
@@ -460,8 +527,9 @@ Experimental: para que las clases de un `.hxs` puedan heredar de clases de Flixe
 | `runFScript(código, ?función, ?argumentos)` | Igual, con FScript (`.fss`) |
 | `runEScript(código, ?función, ?argumentos)` | Igual, con EScript (`.escript`) |
 | `runMScript(código, ?función, ?argumentos)` | Igual, con MScript (`.mscript`) |
-| `runFluxFunction(lenguaje, función, ?argumentos)` | Llama una función creada antes con `run...` (`"rulescript"`, `"nxscript"`, `"hscriptplus"`, `"hxs"`, `"luau"`, `"luaj"`, `"luajx"`, `"sscript"`, `"fluxscript"`, `"fluxscriptx"`, `"tscript"`, `"tscriptclassic"`, `"fscript"`, `"escript"` o `"mscript"`) |
-| `addFluxScript(archivo)` / `removeFluxScript(archivo)` | Carga o quita un script `.rhx`, `.nx`, `.nxs`, `.hsp`, `.hxs`, `.luau`, `.ss`, `.flux`, `.fluxx`, `.tscript`, `.tss`, `.fss`, `.escript`, `.mscript` o `.vscript` (la extensión es opcional) |
+| `runGDScript(código, ?función, ?argumentos)` | Igual, con GDScript (`.gd`). El código pueden ser instrucciones sueltas |
+| `runFluxFunction(lenguaje, función, ?argumentos)` | Llama una función creada antes con `run...` (`"rulescript"`, `"nxscript"`, `"hscriptplus"`, `"hxs"`, `"luau"`, `"luaj"`, `"luajx"`, `"sscript"`, `"fluxscript"`, `"fluxscriptx"`, `"tscript"`, `"tscriptclassic"`, `"fscript"`, `"escript"`, `"mscript"` o `"gdscript"`) |
+| `addFluxScript(archivo)` / `removeFluxScript(archivo)` | Carga o quita un script `.rhx`, `.nx`, `.nxs`, `.hsp`, `.hxs`, `.luau`, `.ss`, `.flux`, `.fluxx`, `.tscript`, `.tss`, `.fss`, `.escript`, `.mscript`, `.gd` o `.vscript` (la extensión es opcional) |
 | `isFluxScriptRunning(archivo)` / `getRunningFluxScripts()` | Saber qué scripts están corriendo |
 | `callFluxScript(archivo, función, ?argumentos)` | Llama una función de un script de archivo |
 | `getFluxScriptVar(archivo, variable)` / `setFluxScriptVar(archivo, variable, valor)` | Lee o cambia una variable de un script |
@@ -941,9 +1009,9 @@ Las librerías quedan en la carpeta `.haxelib` dentro de Flux. Si bajas una vers
 
 Luau se compila junto con el juego desde `source/flux/vendor/luau` (necesita C++17; en Windows sirve el Visual Studio que instala `setup/windows-msvc.bat`). La máquina virtual de SScript también se compila con el juego (`source/flux/vendor/sscript/ssvm`, C++11), la de LuaJ (`source/flux/vendor/luaj`, C), unrar y 7-Zip (`source/flux/vendor/archives`) y el decodificador de ASTC (`source/flux/vendor/astc`). Por eso la primera compilación tarda un poco más.
 
-Ejemplos: [`docs/flux-examples/`](docs/flux-examples). Para desactivar un lenguaje, comenta `NXSCRIPT_ALLOWED`, `RULESCRIPT_ALLOWED`, `HSCRIPT_PLUS_ALLOWED`, `HSCRIPT_IMPROVED_ALLOWED`, `LUAU_ALLOWED`, `LUAU_CLASSIC` (los `.luauc`), `LUAJ_ALLOWED`, `SSCRIPT_ALLOWED`, `TSCRIPT_ALLOWED` (los dos TScript) o `FSCRIPT_ALLOWED` en `Project.xml`. Para desactivar los `.luag`, comenta `LUA_GLOBAL_ALLOWED`.
+Ejemplos: [`docs/flux-examples/`](docs/flux-examples). Para desactivar un lenguaje, comenta `NXSCRIPT_ALLOWED`, `RULESCRIPT_ALLOWED`, `HSCRIPT_PLUS_ALLOWED`, `HSCRIPT_IMPROVED_ALLOWED`, `LUAU_ALLOWED`, `LUAU_CLASSIC` (los `.luauc`), `LUAJ_ALLOWED`, `SSCRIPT_ALLOWED`, `TSCRIPT_ALLOWED` (los dos TScript), `FSCRIPT_ALLOWED` o `GDSCRIPT_ALLOWED` en `Project.xml`. Para desactivar los `.luag`, comenta `LUA_GLOBAL_ALLOWED`.
 
-Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript, TScript clásico, FScript, EScript y MScript), `source/flux/visualscript/` (Visual Script y su editor), `source/flux/gamebanana/` (el navegador de mods de GameBanana), `source/flux/vendor/archives/` (unrar y 7-Zip, para instalar `.rar` y `.7z`), `source/flux/graphics/` y `source/flux/vendor/astc/` (las texturas `.astc`), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vendor/luaj/` (LuaJ, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts), `source/flux/vendor/fluxmodchart/` (FluxModChart, copia de su repo) y `source/flux/moonchart/` (charts de otros juegos).
+Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript, TScript clásico, FScript, EScript, MScript y GDScript), `source/flux/visualscript/` (Visual Script y su editor), `source/flux/gamebanana/` (el navegador de mods de GameBanana), `source/flux/vendor/archives/` (unrar y 7-Zip, para instalar `.rar` y `.7z`), `source/flux/graphics/` y `source/flux/vendor/astc/` (las texturas `.astc`), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vendor/luaj/` (LuaJ, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts), `source/flux/vendor/fluxmodchart/` (FluxModChart, copia de su repo) y `source/flux/moonchart/` (charts de otros juegos).
 
 ---
 
@@ -996,6 +1064,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * Magnus Opera (FScriptLang) - FScript (Flux trae un intérprete hecho en Haxe que sigue su parser, su evaluador y su documentación).
 * Claudius Jähn (y Benjamin Eikel) - EScript (MIT; Flux trae su parser, compilador y máquina rehechos en Haxe, siguiendo EScript 0.7.2).
 * Chris Rink - mscript (Apache 2.0; Flux trae su lexer y su parser rehechos en Haxe y completa lo que su máquina virtual no tenía; ver `source/flux/langs/mscript/LICENSE-mscript.txt`).
+* Juan Linietsky, Ariel Manzur y los colaboradores de [Godot Engine](https://godotengine.org) - GDScript (MIT; Flux trae un intérprete propio, hecho en Haxe siguiendo su documentación, sin código de Godot. Flux no es parte de Godot).
 * Viktor Kovacs - VisualScriptEngine (MIT; Visual Script de Flux sigue su motor de nodos, sus nodos y su editor, rehechos en Haxe; ver `source/flux/visualscript/LICENSE-VisualScriptEngine.txt`).
 * BrenoCooler98 y StefanDeluxe93 (MultiSliceCrew) - MultiSlice (Apache 2.0; el navegador de mods de GameBanana de Flux está adaptado de su navegador, su cliente de la API, su instalador y su lectura de `.rar` y `.7z`, la idea de buscar los archivos de los mods sin importar mayúsculas, la lectura de las palancas del control y sus funciones de Lua, y la lectura de las texturas `.astc` en la CPU; ver `source/flux/gamebanana/LICENSE-MultiSlice.txt`).
 * Alexander Roshal - unrar (licencia de unRAR, ver `source/flux/vendor/archives/unrar/license.txt`; para instalar mods `.rar`).
