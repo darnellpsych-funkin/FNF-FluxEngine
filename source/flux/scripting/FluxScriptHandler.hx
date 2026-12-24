@@ -26,12 +26,13 @@ using StringTools;
  *   .fss         -> FScript, el lenguaje tipo F# de Magnus Opera, hecho en Haxe (define FSCRIPT_ALLOWED)
  *   .escript     -> EScript de Claudius Jähn, hecho en Haxe (define ESCRIPT_ALLOWED)
  *   .mscript     -> mscript de Chris Rink, hecho en Haxe (define MSCRIPT_ALLOWED)
+ *   .gd          -> GDScript, el lenguaje de Godot Engine, hecho en Haxe (define GDSCRIPT_ALLOWED)
  *   .vscript     -> Visual Script, gráficos de nodos hechos con el editor (define VISUALSCRIPT_ALLOWED)
  *   .luaj / .luajx / .luajxx -> LuaJ, el addon de Lua de Flux, en los menús (define LUAJ_ALLOWED).
  *                   En las canciones son scripts de Lua de Psych (ver FluxLuaBackends)
  *
  * Versiones globales: la misma extensión con una "g" al final (.hxsg, .luaug, .ssg,
- * .fluxg, .luajg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X, .luajgx para LuaJ X y
+ * .fluxg, .luajg, .gdg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X, .luajgx para LuaJ X y
  * .luag para Lua. Corren siempre, en todos los menús y canciones (ver FluxStateScripts y FluxLuaGlobal).
  */
 class FluxScriptHandler
@@ -47,6 +48,7 @@ class FluxScriptHandler
 	public static var FSCRIPT_EXTENSIONS(default, null):Array<String> = ['.fss'];
 	public static var ESCRIPT_EXTENSIONS(default, null):Array<String> = ['.escript'];
 	public static var MSCRIPT_EXTENSIONS(default, null):Array<String> = ['.mscript'];
+	public static var GDSCRIPT_EXTENSIONS(default, null):Array<String> = ['.gd'];
 	public static var VISUALSCRIPT_EXTENSIONS(default, null):Array<String> = ['.vscript'];
 	public static var LUAJ_EXTENSIONS(default, null):Array<String> = ['.luaj', '.luajx', '.luajxx'];
 	/** Lua global (FluxLuaGlobal) */
@@ -69,6 +71,7 @@ class FluxScriptHandler
 		#if FSCRIPT_ALLOWED exts = exts.concat(FSCRIPT_EXTENSIONS); #end
 		#if ESCRIPT_ALLOWED exts = exts.concat(ESCRIPT_EXTENSIONS); #end
 		#if MSCRIPT_ALLOWED exts = exts.concat(MSCRIPT_EXTENSIONS); #end
+		#if GDSCRIPT_ALLOWED exts = exts.concat(GDSCRIPT_EXTENSIONS); #end
 		#if VISUALSCRIPT_ALLOWED exts = exts.concat(VISUALSCRIPT_EXTENSIONS); #end
 		return exts;
 	}
@@ -229,7 +232,11 @@ class FluxScriptHandler
 	{
 		if (path == null || !FileSystem.exists(path)) return null;
 
-		return createFromCode(path, path, File.getContent(path), modFolderOf(path));
+		var code:String = File.getContent(path);
+		#if GDSCRIPT_ALLOWED
+		if (extensionOf(path) == '.gd' && FluxGDScript.isClassFile(code)) return null; // tiene class_name: es para otros scripts
+		#end
+		return createFromCode(path, path, code, modFolderOf(path));
 	}
 
 	/**
@@ -296,6 +303,11 @@ class FluxScriptHandler
 		if (script == null)
 			for (ext in MSCRIPT_EXTENSIONS)
 				if (matched == ext) script = new FluxMScript(origin, code, FlxG.state);
+		#end
+		#if GDSCRIPT_ALLOWED
+		if (script == null)
+			for (ext in GDSCRIPT_EXTENSIONS)
+				if (matched == ext) script = new FluxGDScript(origin, code, FlxG.state);
 		#end
 		#if VISUALSCRIPT_ALLOWED
 		if (script == null)

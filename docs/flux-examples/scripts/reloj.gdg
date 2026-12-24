@@ -1,0 +1,34 @@
+extends Node
+# Un script global de GDScript: corre en todos los menús y canciones.
+# Al cambiar de menú se borra lo que se ve, por eso el cartel se crea en cada uno. El Timer y las variables siguen.
+
+var segundos := 0
+var cartel: Label
+
+
+func _ready() -> void:
+	var reloj := Timer.new()
+	reloj.wait_time = 1.0
+	reloj.autostart = true
+	reloj.timeout.connect(_un_segundo)
+	add_child(reloj)
+
+
+func on_state_create_post(_menu) -> void:
+	var capa := CanvasLayer.new()
+	capa.layer = 2 # arriba de todo
+	add_child(capa)
+	cartel = Label.new()
+	cartel.position = Vector2(1080, 694)
+	capa.add_child(cartel)
+	_mostrar()
+
+
+func _un_segundo() -> void:
+	segundos += 1
+	_mostrar()
+
+
+func _mostrar() -> void:
+	if is_instance_valid(cartel):
+		cartel.text = "Jugando: %02d:%02d" % [segundos / 60, segundos % 60]

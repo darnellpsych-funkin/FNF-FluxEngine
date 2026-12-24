@@ -386,6 +386,7 @@ class FluxHxsPreset
 				case 'FScript': '.fss';
 				case 'EScript': '.escript';
 				case 'MScript': '.mscript';
+				case 'GDScript': '.gd';
 				default: '.hxs';
 			};
 			var file:String = findFile(path);

@@ -87,9 +87,20 @@ class FluxScript
 		code = null;
 	}
 
+	/** Cuántas veces se muestra el mismo error: uno en onUpdate taparía la pantalla en un segundo. */
+	static inline var MAX_REPEATS:Int = 5;
+
+	var errorCounts:Map<String, Int> = new Map<String, Int>();
+
 	function error(message:String):Void
 	{
-		if (onError != null)
+		if (onError == null)
+			return;
+		var count:Int = errorCounts.exists(message) ? errorCounts.get(message) + 1 : 1;
+		errorCounts.set(message, count);
+		if (count < MAX_REPEATS)
 			onError(this, message);
+		else if (count == MAX_REPEATS)
+			onError(this, '$message (se repite: ya no se muestra)');
 	}
 }

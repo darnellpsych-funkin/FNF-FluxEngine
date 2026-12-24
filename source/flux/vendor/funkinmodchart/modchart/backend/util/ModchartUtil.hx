@@ -31,13 +31,26 @@ using StringTools;
 		return cast spr.frame.angle; // We can just do this, prevents an unused case warning too!
 	}
 
+	/**
+	 * Flux: las cámaras que alguien le puso al objeto (o al contenedor donde está), o `null`. En Flixel 5.7+,
+	 * `getCameras()` nunca da `null`: si no tiene ninguna, da la cámara del juego.
+	 */
+	public static function ownCameras(basic:flixel.FlxBasic):Null<Array<FlxCamera>> {
+		@:privateAccess
+		if (basic._cameras != null)
+			return basic._cameras;
+		#if (flixel >= "5.7.0")
+		if (basic.container != null)
+			return ownCameras(basic.container);
+		#end
+		return null;
+	}
+
 	@:pure
 	inline public static function resolveCameras(playfield:modchart.engine.PlayField, item:FlxSprite):Array<FlxCamera> {
-		@:privateAccess
-		var playfieldCameras = #if (flixel >= "5.7.0") playfield.getCameras() #else playfield._cameras #end;
-
-		@:privateAccess
-		var cameras = #if (flixel >= "5.7.0") item.getCameras() #else item._cameras #end;
+		// Flux: con getCameras() las flechas salían en la cámara del juego en vez del HUD (ver ownCameras)
+		var playfieldCameras = ownCameras(playfield);
+		var cameras = ownCameras(item);
 
 		// fallback to def arrow cameras
 		if (cameras == null || cameras.length == 0) {

@@ -7,7 +7,7 @@ import objects.SustainSplash;
 import states.PlayState;
 
 class Pslice extends Psych {
-	public function onModchartingDispose() {}
+	override public function onModchartingDispose() {} // Flux: faltaba el override
 
 	override public function onModchartingInitialization() {
 		super.onModchartingInitialization();
