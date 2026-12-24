@@ -1169,6 +1169,7 @@ static void body (LexState *ls, expdesc *e, int ismethod, int line) {
   open_func(ls, &new_fs, &bl);
   checknext(ls, '(');
   if (ismethod) {
+    if (jexpanded(ls)) new_fs.f->flag |= PF_JSELF;  /* LuaJ */
     new_localvarliteral(ls, "self");  /* create 'self' parameter */
     adjustlocalvars(ls, 1);
   }

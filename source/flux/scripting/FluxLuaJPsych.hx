@@ -1,6 +1,7 @@
 package flux.scripting;
 
 #if (LUAJ_ALLOWED && LUA_ALLOWED)
+import flux.FluxFiles;
 import llua.Lua.Lua_helper;
 import psychlua.FunkinLua;
 import psychlua.LuaUtils;
@@ -29,13 +30,10 @@ class FluxLuaJPsych extends FluxLuaJ implements FluxLuaBackend
 		modFolder = funk.modFolder;
 		if (source == null)
 		{
-			try
+			source = FluxFiles.getContent(origin);
+			if (source == null)
 			{
-				source = File.getContent(origin);
-			}
-			catch (e:Dynamic)
-			{
-				showError('$origin: $e');
+				showError('$origin: no se pudo leer el archivo');
 				return false;
 			}
 		}

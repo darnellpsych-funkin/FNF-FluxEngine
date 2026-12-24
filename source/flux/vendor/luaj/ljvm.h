@@ -35,6 +35,9 @@ LUAI_FUNC void luaJ_init (lua_State *L);
 /* 'objeto:metodo' de un userdata que tiene '__methods' en su metatabla */
 LUAI_FUNC int luaJ_method (lua_State *L, Table *mt, TString *key, StkId res);
 
+/* 'objeto.metodo' con un objeto de una clase: une el metodo al objeto */
+LUAI_FUNC void luaJ_bind (lua_State *L, const TValue *obj, StkId ra);
+
 /* da un error si la llamada ya tardo mas de lo permitido */
 LUAI_FUNC void luaJ_checktime (lua_State *L);
 

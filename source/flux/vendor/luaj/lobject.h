@@ -588,6 +588,7 @@ typedef struct AbsLineInfo {
 #define PF_VATAB	2  /* function has vararg table */
 #define PF_FIXED	4  /* prototype has parts in fixed memory */
 #define PF_LUAJ		8  /* LuaJ: function written with the LuaJ syntax */
+#define PF_JSELF	16  /* LuaJ: method (with 'self') of a .luajx */
 
 /* a vararg function either has hidden args. or a vararg table */
 #define isvararg(p)	((p)->flag & (PF_VAHID | PF_VATAB))

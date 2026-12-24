@@ -43,6 +43,10 @@ class FluxLuaJScript extends FluxScript
 	override public function get(name:String):Dynamic
 		return script.get(name);
 
+	/** El menú (o el substate) del script. null: el que esté abierto. */
+	override public function setParentInstance(parent:Dynamic):Void
+		(cast script : FluxLuaJStandalone).owner = parent;
+
 	override public function destroy():Void
 	{
 		super.destroy();
@@ -52,11 +56,22 @@ class FluxLuaJScript extends FluxScript
 
 private class FluxLuaJStandalone extends FluxLuaJ
 {
+	public var owner:Dynamic = null;
+
 	public function new(origin:String, ?dialect:Int)
 	{
 		super(origin, dialect);
 		standalone = true;
-		contexts.push(() -> FlxG.state); // los campos del menú se usan directo
+		contexts.push(gameObject); // los campos del menú se usan directo
+	}
+
+	override function gameObject():Dynamic
+		return owner != null ? owner : super.gameObject();
+
+	override function findFunction(name:String):Dynamic
+	{
+		var found:Dynamic = FluxLuaJHooks.findFunction(name);
+		return found != null ? tableFunction(found) : null; // como en Psych: devuelve tablas
 	}
 }
 #end

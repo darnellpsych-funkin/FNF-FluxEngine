@@ -1,6 +1,7 @@
 package flux.scripting;
 
 #if LUAJ_ALLOWED
+import flux.FluxFiles;
 import openfl.system.Capabilities;
 
 /** Lo que LuaJ necesita de este engine (FluxLuaJ es igual en los tres; esto no). */
@@ -26,17 +27,17 @@ class FluxLuaJHooks
 	}
 
 	public static function fileExists(path:String):Bool
-		return FileSystem.exists(path) && !FileSystem.isDirectory(path);
+		return FluxFiles.exists(path) && !FluxFiles.isDirectory(path);
 
 	/** Un archivo de los mods o de assets. */
 	public static function findFile(path:String):String
 	{
 		var found:String = FluxHxsPreset.findFile(path);
-		return found != null && !FileSystem.isDirectory(found) ? found : null;
+		return found != null && !FluxFiles.isDirectory(found) ? found : null;
 	}
 
 	public static function readFile(path:String):String
-		return File.getContent(path);
+		return FluxFiles.getContent(path);
 
 	/** Clases con otro nombre y abstracts (`flixel.util.FlxColor`...). */
 	public static function resolveImport(path:String):Dynamic
@@ -49,6 +50,14 @@ class FluxLuaJHooks
 	/** `'red'`, `'FF0000'`, `'#FF0000'`... o un número. */
 	public static function colorOf(value:Dynamic):Int
 		return Std.isOfType(value, String) ? CoolUtil.colorFromString(value) : value;
+
+	/** `game` en los scripts. */
+	public static function gameObject():Dynamic
+		return FlxG.state;
+
+	/** Una función de Lua de Psych para los scripts que no son de una canción (acá las pone fillHelper). */
+	public static function findFunction(name:String):Dynamic
+		return null;
 
 	/** Un objeto de los que se guardan por su nombre (`makeLuaSprite('fondo')`, `setVar`). */
 	public static function findObject(name:String):Dynamic

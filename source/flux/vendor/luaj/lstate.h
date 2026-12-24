@@ -349,6 +349,7 @@ typedef struct global_State {
   double jstart;  /* when it was seen for the first time */
   double jtimeout;  /* maximum time (in seconds) for a call (0: no limit) */
   TString *jmethods;  /* "__methods" */
+  TString *jclass;  /* "__class" */
   GCObject *allgc;  /* list of all collectable objects */
   GCObject **sweepgc;  /* current position of sweep in list */
   GCObject *finobj;  /* list of collectable objects with finalizers */

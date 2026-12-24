@@ -1145,6 +1145,18 @@ void luaV_finishOp (lua_State *L) {
 	    halfProtect(luaJ_checktime(L)); }
 
 
+/*
+** LuaJ: finishes 'obj.method'. If register A got a method of a class, it
+** becomes a function that already has its object ('obj' is a copy, because
+** the object may have been in the same register).
+*/
+#define jbind(obj)  \
+	{ StkId jra = ci->func.p + 1 + GETARG_A(i); \
+	  if (ttisLclosure(s2v(jra)) && \
+	      (clLvalue(s2v(jra))->p->flag & PF_JSELF)) \
+	    Protect(luaJ_bind(L, obj, jra)); }
+
+
 /* for test instructions, execute the jump instruction that follows it */
 #define donextjump(ci)	{ Instruction ni = *pc; dojump(ci, ni, 1); }
 
@@ -1323,8 +1335,12 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
         TString *key = tsvalue(rc);  /* key must be a short string */
         lu_byte tag;
         luaV_fastget(upval, key, s2v(ra), luaH_getshortstr, tag);
-        if (tagisempty(tag))
+        if (tagisempty(tag)) {
+          TValue obj;  /* LuaJ */
+          setobj(L, &obj, upval);
           Protect(luaV_finishget(L, upval, rc, ra, tag));
+          jbind(&obj);
+        }
         vmbreak;
       }
       vmcase(OP_GETTABLE) {
@@ -1332,13 +1348,24 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
         TValue *rb = vRB(i);
         TValue *rc = vRC(i);
         lu_byte tag;
+        if (GETARG_k(i) && ttisfulluserdata(rb) && ttisshrstring(rc) &&
+            uvalue(rb)->metatable != NULL) {
+          int found;  /* LuaJ: 'obj:method()', like in OP_SELF */
+          Table *mt = uvalue(rb)->metatable;
+          halfProtect(found = luaJ_method(L, mt, tsvalue(rc), ra));
+          if (found) { vmbreak; }
+        }
         if (ttisinteger(rc)) {  /* fast track for integers? */
           luaV_fastgeti(rb, ivalue(rc), s2v(ra), tag);
         }
         else
           luaV_fastget(rb, rc, s2v(ra), luaH_get, tag);
-        if (tagisempty(tag))
+        if (tagisempty(tag)) {
+          TValue obj;  /* LuaJ */
+          setobj(L, &obj, rb);
           Protect(luaV_finishget(L, rb, rc, ra, tag));
+          if (!GETARG_k(i)) jbind(&obj);  /* is not 'obj:method()' */
+        }
         vmbreak;
       }
       vmcase(OP_GETI) {
@@ -1361,8 +1388,12 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
         TString *key = tsvalue(rc);  /* key must be a short string */
         lu_byte tag;
         luaV_fastget(rb, key, s2v(ra), luaH_getshortstr, tag);
-        if (tagisempty(tag))
+        if (tagisempty(tag)) {
+          TValue obj;  /* LuaJ */
+          setobj(L, &obj, rb);
           Protect(luaV_finishget(L, rb, rc, ra, tag));
+          jbind(&obj);
+        }
         vmbreak;
       }
       vmcase(OP_SETTABUP) {

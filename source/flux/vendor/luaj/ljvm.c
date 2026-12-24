@@ -221,6 +221,9 @@ void luaJ_init (lua_State *L) {
   TString *ts = luaS_newliteral(L, "__methods");
   luaC_fix(L, obj2gco(ts));  /* no se borra nunca */
   G(L)->jmethods = ts;
+  ts = luaS_newliteral(L, "__class");
+  luaC_fix(L, obj2gco(ts));
+  G(L)->jclass = ts;
 }
 
 
@@ -252,6 +255,39 @@ int luaJ_method (lua_State *L, Table *mt, TString *key, StkId res) {
   luaH_set(L, methods, &name, s2v(res));
   luaC_barrierback(L, obj2gco(methods), s2v(res));
   return 1;
+}
+
+
+/*
+** 'ra' tiene un metodo (una funcion con 'self' de un .luajx) que se leyo con
+** 'objeto.metodo'. Si el objeto es de una clase, queda en 'ra' el metodo
+** unido a ese objeto, como en Haxe: 'objeto.metodo(x)' es lo mismo que
+** 'objeto:metodo(x)', y 'this.metodo' se puede pasar como cualquier otra
+** funcion. Los que ya se unieron estan en la tabla LUAJ_BBOUND
+** (objeto -> metodo -> funcion).
+*/
+void luaJ_bind (lua_State *L, const TValue *obj, StkId ra) {
+  TValue v;
+  Table *mt = ttistable(obj) ? hvalue(obj)->metatable : NULL;
+  if (mt == NULL || tagisempty(luaH_getshortstr(mt, G(L)->jclass, &v)))
+    return;  /* no es un objeto de una clase */
+  if (luaJ_libget(L, LUAJ_BBOUND, &v) && ttistable(&v) &&
+      !tagisempty(luaH_get(hvalue(&v), obj, &v)) && ttistable(&v) &&
+      !tagisempty(luaH_get(hvalue(&v), s2v(ra), &v))) {
+    setobj2s(L, ra, &v);
+  }
+  else if (luaJ_libget(L, LUAJ_BBIND, &v)) {
+    ptrdiff_t r = savestack(L, ra);
+    StkId func = L->top.p;
+    setobj2s(L, func, &v);
+    setobj2s(L, func + 1, obj);
+    setobjs2s(L, func + 2, ra);
+    L->top.p = func + 3;
+    luaD_callnoyield(L, func, 1);
+    ra = restorestack(L, r);
+    L->top.p--;
+    setobjs2s(L, ra, L->top.p);
+  }
 }
 
 

@@ -114,7 +114,7 @@ class FluxLuaJ extends LuaJ
 
 	/** El objeto `game`: la canción, o el menú. */
 	function gameObject():Dynamic
-		return FlxG.state;
+		return FluxLuaJHooks.gameObject();
 
 	override function findGlobal(name:String):Dynamic
 	{
