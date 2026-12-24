@@ -4,6 +4,7 @@ package flux.scripting;
 import flux.langs.LangError;
 import flux.langs.gdscript.GdInterp;
 import flux.langs.gdscript.GdNodes;
+import flux.langs.gdscript.GdParser;
 
 /**
  * Scripts `.gd` (y `.gdg`, los globales): GDScript, el lenguaje de Godot Engine
@@ -31,6 +32,9 @@ class FluxGDScript extends FluxLangScript
 {
 	public var interp(default, null):GdInterp;
 
+	/** Un `.gdg`: corre en todos los menús y las canciones */
+	public var isGlobal(default, null):Bool = false;
+
 	#if FLUXSCRIPT_ALLOWED
 	/** De acá salen las funciones que comparte con los otros lenguajes */
 	public var helper(default, null):FluxGDHelper;
@@ -51,6 +55,7 @@ class FluxGDScript extends FluxLangScript
 			return false;
 		if (interp.main == null)
 		{
+			isGlobal = FluxGDHooks.creatingGlobal();
 			#if FLUXSCRIPT_ALLOWED
 			helper = new FluxGDHelper(this);
 			#end
@@ -61,7 +66,7 @@ class FluxGDScript extends FluxLangScript
 		}
 		if (!super.execute())
 			return false;
-		if (FluxScriptHandler.creatingGlobal && interp.main.native != null)
+		if (isGlobal && interp.main.native != null)
 		{
 			error('Un script global no puede extender ${interp.main.cls.rootName()}, porque lo que se ve se borra al cambiar de menú. Va "extends Node", y los nodos se crean en func on_state_create_post(menu)');
 			return false;
@@ -96,15 +101,14 @@ class FluxGDScript extends FluxLangScript
 		if (name == 'onStateSwitch') // un script global: lo que se veía era del menú (o la canción) de antes
 			GdNodes.clearScene(interp);
 		if (interp.closeRequested && active)
-		{
-			interp.close();
 			destroy();
-		}
 		return result;
 	}
 
+	/** Sus nodos se van con él. */
 	override public function destroy():Void
 	{
+		interp.close();
 		super.destroy();
 		#if FLUXSCRIPT_ALLOWED
 		if (helper != null)
@@ -115,7 +119,7 @@ class FluxGDScript extends FluxLangScript
 
 	/** Un archivo con `class_name` es una clase para otros scripts: el juego no lo corre solo. */
 	public static function isClassFile(code:String):Bool
-		return FluxGDNodes.classNameOf(code) != null;
+		return GdParser.classNameOf(code) != null;
 }
 
 #if FLUXSCRIPT_ALLOWED

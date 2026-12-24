@@ -529,7 +529,7 @@ class GdInstance extends GdValue
 			return true;
 		if (name == 'name')
 		{
-			node.name = GdOps.str(value);
+			node.rename(GdOps.str(value));
 			return true;
 		}
 		return false;

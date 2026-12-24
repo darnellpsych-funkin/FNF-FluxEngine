@@ -77,7 +77,9 @@ class GdOps
 			case TFloat: 'float';
 			case TBool: 'bool';
 			case TFunction: 'Callable';
-			default: LangHost.typeName(v);
+			default:
+				var name:String = GdHost.platform.typeName(v);
+				name != null ? name : LangHost.typeName(v);
 		}
 	}
 

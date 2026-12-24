@@ -337,6 +337,10 @@ class GdPlatform
 	public function signalOf(obj:Dynamic, name:String):GdSignal
 		return null;
 
+	/** La clase de Godot de un nodo que hizo el script (Label, Sprite2D...), o null. */
+	public function typeName(obj:Dynamic):String
+		return null;
+
 	/** Si a un objeto del juego ya se le hizo destroy(). */
 	public function isDestroyed(obj:Dynamic):Bool
 		return false;

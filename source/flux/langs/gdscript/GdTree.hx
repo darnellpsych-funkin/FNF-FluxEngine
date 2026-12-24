@@ -8,6 +8,10 @@ import haxe.ds.ObjectMap;
 class GdNode
 {
 	public var name:String;
+
+	/** El nombre lo puso el script (si no, es el de su clase) */
+	public var named:Bool = false;
+
 	public var parent:Dynamic = null;
 	public var children:Array<Dynamic> = [];
 	public var groups:Array<String> = [];
@@ -30,6 +34,12 @@ class GdNode
 
 	public function new(name:String)
 		this.name = name;
+
+	public function rename(name:String):Void
+	{
+		this.name = name;
+		named = true;
+	}
 
 	public function signal(name:String, owner:Dynamic):GdSignal
 	{
@@ -64,7 +74,7 @@ class GdObject extends GdValue
 	{
 		if (name != 'name')
 			return false;
-		node.name = GdOps.str(value);
+		node.rename(GdOps.str(value));
 		return true;
 	}
 

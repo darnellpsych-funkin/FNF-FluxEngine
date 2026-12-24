@@ -249,6 +249,8 @@ class GdInterp implements LangEngine
 		var signal:String = signalName(name);
 		event = new GdEvent(eventSignal(signal, true));
 		var names:Array<String> = [name, GdHost.snake(name), 'on_$signal', '_on_$signal'];
+		if (!StringTools.startsWith(name, 'on'))
+			names.push('_$signal'); // _good_note_hit
 		switch (name)
 		{
 			case 'onUpdate':
@@ -949,8 +951,10 @@ class GdInterp implements LangEngine
 			if (found != null && found.defined)
 				return GdHost.fromHaxe(found.value);
 			value = parentField(other);
+			if (value == GdValue.NONE)
+				value = GdHost.platform.findObject(this, other);
 			if (value != GdValue.NONE)
-				return value;
+				return GdHost.fromHaxe(value);
 		}
 		if (self != main && main != null) // una clase de adentro que usa algo del script
 		{
@@ -1040,7 +1044,7 @@ class GdInterp implements LangEngine
 		}
 		if (self != null && name == 'name')
 		{
-			self.node.name = GdOps.str(value);
+			self.node.rename(GdOps.str(value));
 			return;
 		}
 		throw 'No existe la variable "$name": se crea con "var $name = ..."';
@@ -1136,7 +1140,7 @@ class GdInterp implements LangEngine
 		}
 		if (name == 'name' && !Std.isOfType(obj, GdValue) && GdOps.isString(value) && isNode(obj))
 		{
-			tree.nodeOf(obj).name = value;
+			tree.nodeOf(obj).rename(value);
 			GdHost.writeField(obj, name, value); // si además tiene uno suyo
 			return;
 		}

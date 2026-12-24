@@ -5,6 +5,7 @@ import flixel.FlxBasic;
 import flixel.FlxCamera;
 import flixel.FlxSprite;
 import flixel.FlxState;
+import flixel.FlxSubState;
 import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxFramesCollection;
 import flixel.group.FlxGroup.FlxTypedGroup;
@@ -22,15 +23,30 @@ using StringTools;
 /** Lo que GDScript necesita de este engine (FluxGDNodes es igual en los tres; esto no). */
 class FluxGDHooks
 {
+	public static function init():Void {}
+
 	// ---------- el juego ----------
 
 	/** Donde se agregan los nodos: el estado (o el substate del script, o la pantalla de Game Over). */
 	public static function root(parent:Dynamic):FlxTypedGroup<FlxBasic>
 	{
+		if (Std.isOfType(parent, FlxSubState))
+			return cast parent;
 		if (PlayState.instance != null && FlxG.state == PlayState.instance)
 			return cast LuaUtils.getTargetInstance();
 		return Std.isOfType(parent, FlxState) ? cast parent : FlxG.state;
 	}
+
+	/** La lista donde va un nodo suelto: la del estado. (En el juego base lo de atrás de los personajes está adentro del escenario.) */
+	public static function listFor(root:FlxTypedGroup<FlxBasic>, behind:Bool):FlxTypedGroup<Dynamic>
+		return cast root;
+
+	/** En qué lugar van los demás: adelante de todo. */
+	public static function frontIndex(group:FlxTypedGroup<Dynamic>):Int
+		return group.members.length;
+
+	/** Ya está en su lugar. (El juego base ordena por zIndex: ahí hay que ponérselo.) */
+	public static function placed(obj:FlxBasic, group:FlxTypedGroup<Dynamic>, at:Int, behind:Bool):Void {}
 
 	/** En qué lugar van los nodos con z_index menor que 0: atrás de los personajes. -1 si no hay. */
 	public static function behindIndex(group:Dynamic):Int
@@ -50,6 +66,10 @@ class FluxGDHooks
 			return layer == 1 ? game.camHUD : game.camOther;
 		return FlxG.cameras.list[FlxG.cameras.list.length - 1];
 	}
+
+	/** El script que se está creando es global (.gdg): corre en todos los menús y las canciones. */
+	public static function creatingGlobal():Bool
+		return FluxScriptHandler.creatingGlobal;
 
 	/** Un objeto de los que se guardan por su nombre (`makeLuaSprite('fondo')`, `setVar`). */
 	public static function findObject(name:String):Dynamic
@@ -314,7 +334,7 @@ class FluxGDHooks
 	public static function fill(script:FluxGDScript):Void
 	{
 		#if FLUXSCRIPT_ALLOWED
-		script.helper.persistent = FluxScriptHandler.creatingGlobal;
+		script.helper.persistent = creatingGlobal();
 		fluxscript.psych.FluxPsych.apply(script.helper);
 		script.takeHelper();
 		#end
