@@ -123,21 +123,16 @@ class FluxGDHooks
 		MusicBeatState.switchState(state);
 	}
 
-	/** get_tree().quit(): vuelve al menú, como exitSong(). */
+	/** get_tree().quit(): en una canción es exitSong(); en un menú vuelve al menú principal. */
 	public static function quit():Void
 	{
-		if (PlayState.instance == null || FlxG.state != PlayState.instance)
-		{
-			MusicBeatState.switchState(new states.MainMenuState());
-			return;
-		}
-		MusicBeatState.switchState(PlayState.isStoryMode ? new states.StoryMenuState() : new states.FreeplayState());
-		FlxG.sound.playMusic(Paths.music('freakyMenu'));
-		PlayState.changedDifficulty = false;
-		PlayState.chartingMode = false;
-		PlayState.instance.transitioning = true;
-		FlxG.camera.followLerp = 0;
-		Mods.loadTopMod();
+		var exit:Dynamic = PlayState.instance != null
+			&& FlxG.state == PlayState.instance
+			&& GdInterp.current != null ? GdInterp.current.getGlobal('exitSong') : null;
+		if (Reflect.isFunction(exit))
+			Reflect.callMethod(null, exit, []);
+		else
+			changeState('MainMenuState');
 	}
 
 	// ---------- teclas ----------
@@ -232,7 +227,7 @@ class FluxGDHooks
 	{
 		var list:Array<String> = [];
 		function add(path:String):Void
-			if (path != null && path.length > 0 && !list.contains(path) && FluxFiles.isDirectory(path))
+			if (path != null && path.length > 0 && !list.contains(path) && FluxFiles.exists(path) && FluxFiles.isDirectory(path))
 				list.push(path);
 		add(Path.directory(script.origin));
 		for (folder in ['scripts', 'clases', 'classes', 'nodes'])
@@ -280,10 +275,11 @@ class FluxGDHooks
 		var file:String = findFile(path, null);
 		if (file == null)
 			return null;
-		if (Paths.currentTrackedAssets.exists(file))
-			return Paths.currentTrackedAssets.get(file);
+		var cached:FlxGraphic = FlxG.bitmap.get(file);
+		if (cached != null)
+			return cached;
 		var bytes:haxe.io.Bytes = FluxFiles.getBytes(file);
-		return bytes != null ? Paths.cacheBitmap(file, null, BitmapData.fromBytes(bytes)) : null;
+		return bytes != null ? FlxG.bitmap.add(BitmapData.fromBytes(bytes), false, file) : null;
 	}
 
 	/** 'images/personaje.xml': la imagen con sus cuadros. */
