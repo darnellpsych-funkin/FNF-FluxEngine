@@ -18,7 +18,8 @@ using StringTools;
  *   runLuau(codigo, ?funcion, ?argumentos)
  *   runSScript(codigo, ?funcion, ?argumentos)
  *   runFluxScript(codigo, ?funcion, ?argumentos)
- *   runFluxFunction(lenguaje, funcion, ?argumentos)   -- lenguaje: "rulescript", "nxscript", "hscriptplus", "hxs", "luau", "sscript" o "fluxscript"
+ *   runLuaJ(codigo, ?funcion, ?argumentos)
+ *   runFluxFunction(lenguaje, funcion, ?argumentos)   -- lenguaje: "rulescript", "nxscript", "hscriptplus", "hxs", "luau", "luaj", "sscript" o "fluxscript"
  *
  * Scripts de archivo (.rhx, .nx, .nxs, .hsp, .hxs, .luau, .ss, .flux):
  *   addFluxScript(archivo, ?ignorarSiYaCorre)
@@ -101,6 +102,14 @@ class FluxLuaFunctions
 		});
 		funk.addLocalCallback("runFluxScriptX", function(code:String, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null) {
 			return runCode(funk, '.fluxx', code, funcToRun, funcArgs);
+		});
+		#end
+		#if LUAJ_ALLOWED
+		funk.addLocalCallback("runLuaJ", function(code:String, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null) {
+			return runCode(funk, '.luaj', code, funcToRun, funcArgs);
+		});
+		funk.addLocalCallback("runLuaJX", function(code:String, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null) {
+			return runCode(funk, '.luajx', code, funcToRun, funcArgs);
 		});
 		#end
 		#if TSCRIPT_ALLOWED
@@ -268,6 +277,8 @@ class FluxLuaFunctions
 			case 'hscriptplus' | 'hsplus' | 'hsp': '.hsp';
 			case 'hscriptimproved' | 'hsimproved' | 'improved' | 'hxs': '.hxs';
 			case 'luau' | 'roblox': '.luau';
+			case 'luaj': '.luaj';
+			case 'luajx': '.luajx';
 			case 'sscript' | 'ss' | 'superlativescript': '.ss';
 			case 'fluxscript' | 'flux': '.flux';
 			case 'fluxscriptx' | 'fluxx' | 'fluxscriptexpandido': '.fluxx';
@@ -289,6 +300,8 @@ class FluxLuaFunctions
 			case '.hsp': 'HScriptPlus';
 			case '.hxs': 'HScriptImproved';
 			case '.luau': 'Luau';
+			case '.luaj': 'LuaJ';
+			case '.luajx': 'LuaJX';
 			case '.ss': 'SScript';
 			case '.flux': 'FluxScript';
 			case '.fluxx': 'FluxScriptX';

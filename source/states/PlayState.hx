@@ -549,8 +549,8 @@ class PlayState extends MusicBeatState
 				if(flux.scripting.FluxZS.isZS(file)) // Flux Engine: .zs de ZS Engine (se pasa a Lua)
 					flux.scripting.FluxZS.start(folder + file);
 				#end
-				#if LUAU_CLASSIC
-				if(flux.scripting.FluxLuauClassic.isClassic(file)) // Flux Engine: .luauc = el Lua de Psych en Luau
+				#if LUA_ALLOWED
+				if(flux.scripting.FluxLuaBackends.owns(file)) // Flux Engine: .luauc y .luaj = el Lua de Psych en Luau y en LuaJ
 					new FunkinLua(folder + file);
 				#end
 
@@ -585,7 +585,7 @@ class PlayState extends MusicBeatState
 		#if LUA_ALLOWED startLuasNamed('stages/' + curStage + '.lua'); #end
 		#if FLUX_LUASLICE flux.luaslice.FluxLuaSliceMods.startPsychNamed(this, 'stages/' + curStage); #end // Flux Engine: .luap de LuaSlice
 		#if FLUX_ZS flux.scripting.FluxZS.startNamed('stages/' + curStage + '.zs'); #end
-		#if LUAU_CLASSIC startLuasNamed('stages/' + curStage + '.luauc'); #end // Flux Engine: .luauc = el Lua de Psych en Luau
+		#if LUA_ALLOWED for (ext in flux.scripting.FluxLuaBackends.EXTENSIONS) startLuasNamed('stages/' + curStage + ext); #end // Flux Engine: .luauc y .luaj
 		#if HSCRIPT_ALLOWED startHScriptsNamed('stages/' + curStage + '.hx'); startHScriptsNamed('stages/' + curStage + '.hscript'); #end
 		#if FLUX_SCRIPTS_ALLOWED startFluxScriptsNamed('stages/' + curStage); #end
 
@@ -714,11 +714,14 @@ class PlayState extends MusicBeatState
 		for (event in eventsPushed)
 			flux.scripting.FluxZS.startNamed('custom_events/' + event + '.zs');
 		#end
-		#if LUAU_CLASSIC // Flux Engine: .luauc = el Lua de Psych en Luau
-		for (notetype in noteTypes)
-			startLuasNamed('custom_notetypes/' + notetype + '.luauc');
-		for (event in eventsPushed)
-			startLuasNamed('custom_events/' + event + '.luauc');
+		#if LUA_ALLOWED // Flux Engine: .luauc y .luaj = el Lua de Psych en Luau y en LuaJ
+		for (ext in flux.scripting.FluxLuaBackends.EXTENSIONS)
+		{
+			for (notetype in noteTypes)
+				startLuasNamed('custom_notetypes/' + notetype + ext);
+			for (event in eventsPushed)
+				startLuasNamed('custom_events/' + event + ext);
+		}
 		#end
 
 		#if HSCRIPT_ALLOWED
@@ -752,8 +755,8 @@ class PlayState extends MusicBeatState
 				if(flux.scripting.FluxZS.isZS(file)) // Flux Engine: .zs de ZS Engine (se pasa a Lua)
 					flux.scripting.FluxZS.start(folder + file);
 				#end
-				#if LUAU_CLASSIC
-				if(flux.scripting.FluxLuauClassic.isClassic(file)) // Flux Engine: .luauc = el Lua de Psych en Luau
+				#if LUA_ALLOWED
+				if(flux.scripting.FluxLuaBackends.owns(file)) // Flux Engine: .luauc y .luaj = el Lua de Psych en Luau y en LuaJ
 					new FunkinLua(folder + file);
 				#end
 
@@ -927,8 +930,8 @@ class PlayState extends MusicBeatState
 		#if FLUX_ZS
 		flux.scripting.FluxZS.startNamed('characters/$name.zs'); // Flux Engine: .zs de ZS Engine
 		#end
-		#if LUAU_CLASSIC
-		startLuasNamed('characters/$name.luauc'); // Flux Engine: .luauc = el Lua de Psych en Luau
+		#if LUA_ALLOWED
+		for (ext in flux.scripting.FluxLuaBackends.EXTENSIONS) startLuasNamed('characters/$name$ext'); // Flux Engine: .luauc y .luaj
 		#end
 		// Lua
 		#if LUA_ALLOWED
@@ -3769,14 +3772,9 @@ class PlayState extends MusicBeatState
 		return returnVal;
 	}
 
+	/** Flux Engine: los globales de Lua (.luag, .luajg y .luajgx) reciben las llamadas con los argumentos de Lua. */
 	static inline function isLuaGlobal(script:FluxScript):Bool
-	{
-		#if LUA_GLOBAL_ALLOWED
-		return script is flux.scripting.FluxLuaGlobal;
-		#else
-		return false;
-		#end
-	}
+		return flux.scripting.FluxStateScripts.isLua(script);
 
 	public function setOnFluxScripts(variable:String, arg:Dynamic, exclusions:Array<String> = null) {
 		if(exclusions == null) exclusions = [];
@@ -3842,13 +3840,13 @@ class PlayState extends MusicBeatState
 			for (script in arr)
 				luaArray.remove(script);
 
-		// Flux Engine: los .luag (scripts globales de Lua) también reciben los callbacks de la canción
-		#if LUA_GLOBAL_ALLOWED
+		// Flux Engine: los .luag y .luajg (scripts globales de Lua) también reciben los callbacks de la canción
+		#if FLUX_SCRIPTS_ALLOWED
 		if(flux.scripting.FluxStateScripts.forwardsToGlobals(funcToCall) && (ignoreStops || (returnVal != LuaUtils.Function_StopLua && returnVal != LuaUtils.Function_StopAll)))
 		{
 			for (script in flux.scripting.FluxStateScripts.globalScripts.copy())
 			{
-				if(script == null || !script.active || !(script is flux.scripting.FluxLuaGlobal) || exclusions.contains(script.origin))
+				if(script == null || !script.active || !flux.scripting.FluxStateScripts.isLua(script) || exclusions.contains(script.origin))
 					continue;
 
 				var myValue:Dynamic = script.call(funcToCall, args);
@@ -3926,9 +3924,9 @@ class PlayState extends MusicBeatState
 			script.set(variable, arg);
 		}
 
-		#if LUA_GLOBAL_ALLOWED
+		#if FLUX_SCRIPTS_ALLOWED
 		for (script in flux.scripting.FluxStateScripts.globalScripts)
-			if(script != null && script.active && (script is flux.scripting.FluxLuaGlobal) && !exclusions.contains(script.origin))
+			if(script != null && script.active && flux.scripting.FluxStateScripts.isLua(script) && !exclusions.contains(script.origin))
 				script.set(variable, arg);
 		#end
 		#end

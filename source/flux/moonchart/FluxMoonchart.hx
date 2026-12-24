@@ -140,6 +140,28 @@ class FluxMoonchart
 		return song;
 	}
 
+	/** Lee un chart suelto, sin que sea el de la canción (lo usan los scripts). Sin `difficulty` es la primera que trae. */
+	public static function readFile(path:String, ?difficulty:String):SwagSong
+	{
+		var file:MoonchartFile = switch (Path.extension(path).toLowerCase())
+		{
+			case 'osu': readOsu(path);
+			case 'qua': readQuaver(path);
+			case 'sm': readStepMania(path, false);
+			case 'ssc': readStepMania(path, true);
+			default: throw 'Moonchart no lee archivos .${Path.extension(path)}.';
+		}
+		if (file.error != null)
+			throw 'Moonchart: ${Path.withoutDirectory(path)} ${file.error}.';
+		var chosen:String = file.diffs[0];
+		if (difficulty != null)
+			for (name in file.diffs)
+				if (matchesDifficulty(name, Paths.formatToSongPath(difficulty))) chosen = name;
+		var json:Dynamic = Json.parse(convert(file, chosen));
+		cleanNotes(json.song != null ? json.song : json);
+		return Song.parseJSON(Json.stringify(json), path);
+	}
+
 	/** Convierte el chart a un JSON de Psych (formato viejo, Song.parseJSON lo pasa a psych_v1) */
 	static function convert(file:MoonchartFile, diff:String):String
 	{

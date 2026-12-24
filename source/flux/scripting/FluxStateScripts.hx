@@ -10,13 +10,13 @@ using StringTools;
  * cualquier lenguaje de Flux):
  *
  *  - Globales: los scripts con una "g" al final de la extensión en `scripts/`
- *    (`.hxsg`, `.luaug`, `.ssg`, `.rhxg`, `.nxg`, `.hspg` y `.luag` para Lua), y
+ *    (`.hxsg`, `.luaug`, `.luajg`, `.ssg`, `.rhxg`, `.nxg`, `.hspg` y `.luag` para Lua), y
  *    cualquier script de Flux en `scripts/global/` (por ejemplo `mods/MiMod/scripts/global/fps.hxs`).
  *    Corren siempre, en todos los menús y en las canciones, sin reiniciarse.
  *    Funciones: onCreate, onStateCreate(estado), onStateCreatePost(estado),
  *    onStateSwitch(estado), onUpdate(elapsed), onBeatHit(beat), onStepHit(step),
  *    onFocusLost, onFocus. En las canciones también reciben los callbacks de la
- *    canción (goodNoteHit, onSongStart, onEvent...; los .luag con los argumentos de Lua).
+ *    canción (goodNoteHit, onSongStart, onEvent...; los .luag y .luajg con los argumentos de Lua).
  *
  *  - De estado: `states/<NombreDelEstado>` del mod, por ejemplo
  *    `mods/MiMod/states/MainMenuState.hxs`. Corren mientras ese menú está abierto
@@ -153,6 +153,18 @@ class FluxStateScripts
 		'onStateCreate', 'onStateCreatePost', 'onStateSwitch'
 	];
 
+	/** ¿Es un script global de Lua (.luag, .luajg o .luajgx)? Recibe las llamadas con los argumentos de Lua. */
+	public static function isLua(script:FluxScript):Bool
+	{
+		#if LUA_GLOBAL_ALLOWED
+		if (script is FluxLuaGlobal) return true;
+		#end
+		#if LUAJ_ALLOWED
+		if (script is FluxLuaJScript) return true;
+		#end
+		return false;
+	}
+
 	/** ¿PlayState le tiene que mandar este callback a los scripts globales? */
 	public static function forwardsToGlobals(name:String):Bool
 		return !OWN_CALLBACKS.contains(name);
@@ -210,7 +222,7 @@ class FluxStateScripts
 		if (name == null || name.length == 0)
 			return result;
 		for (folder in directories('states/'))
-			for (ext in FluxScriptHandler.getExtensions())
+			for (ext in FluxScriptHandler.getMenuExtensions())
 			{
 				var path:String = folder + name + ext;
 				if (FileSystem.exists(path) && !result.contains(path))
@@ -250,7 +262,7 @@ class FluxStateScripts
 		var entries:Array<String> = FileSystem.readDirectory(folder);
 		entries.sort(function(a:String, b:String):Int return a < b ? -1 : (a > b ? 1 : 0));
 		for (entry in entries)
-			if (FluxScriptHandler.isSupported(entry) || (includeGlobal && FluxScriptHandler.isGlobalScript(entry)))
+			if (FluxScriptHandler.isSupported(entry, true) || (includeGlobal && FluxScriptHandler.isGlobalScript(entry)))
 				#if FLUX_LUASLICE if (!flux.luaslice.FluxLuaSliceMods.owns(folder + entry)) #end // los .lua/.luag de LuaSlice no
 				result.push(folder + entry);
 		return result;
