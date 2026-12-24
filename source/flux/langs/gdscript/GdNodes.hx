@@ -335,7 +335,7 @@ class GdNodes
 			case 'get_name':
 				return interp.tree.nodeOf(obj).name;
 			case 'set_name':
-				interp.tree.nodeOf(obj).name = GdOps.str(args[0]);
+				interp.tree.nodeOf(obj).rename(GdOps.str(args[0]));
 				return null;
 			case 'get_viewport' | 'get_window':
 				return GdViewport.instance;

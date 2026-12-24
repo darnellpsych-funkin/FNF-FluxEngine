@@ -10,6 +10,23 @@ import flux.langs.gdscript.GdLexer.GdToken;
  */
 class GdParser
 {
+	/** El `class_name` de un archivo, o null. */
+	public static function classNameOf(code:String):String
+	{
+		if (code == null || code.indexOf('class_name') < 0)
+			return null;
+		for (line in code.split('\n'))
+		{
+			var text:String = StringTools.trim(line);
+			if (StringTools.startsWith(text, 'class_name ') || StringTools.startsWith(text, 'class_name\t'))
+			{
+				var word:EReg = ~/^class_name\s+([^\s#,]+)/;
+				return word.match(text) ? word.matched(1) : null;
+			}
+		}
+		return null;
+	}
+
 	var toks:Array<GdToken>;
 	var p:Int = 0;
 

@@ -26,6 +26,7 @@ import flux.langs.gdscript.GdKeys;
 import flux.langs.gdscript.GdLib;
 import flux.langs.gdscript.GdNodes;
 import flux.langs.gdscript.GdOps;
+import flux.langs.gdscript.GdParser;
 import flux.langs.gdscript.GdTree;
 import flux.langs.gdscript.GdValues;
 import haxe.ds.ObjectMap;
@@ -44,10 +45,14 @@ class FluxGDSprite extends FlxSprite
 	/** El que se cortó con hframes y vframes */
 	public var sheet:FlxGraphic = null;
 
-	public function new(centered:Bool)
+	/** Sprite2D, AnimatedSprite2D o TextureRect */
+	public var kind(default, null):String;
+
+	public function new(kind:String)
 	{
 		super();
-		this.centered = centered;
+		this.kind = kind;
+		centered = kind != 'TextureRect';
 		antialiasing = FluxGDHooks.antialiasing();
 	}
 
@@ -152,6 +157,9 @@ private class FluxGDPlace
 
 	public var spriteGroup:FlxSpriteGroup = null;
 
+	/** Si está suelto en el juego: el estado (o el substate) */
+	public var base:FlxTypedGroup<FlxBasic> = null;
+
 	/** Lo puso el script (si no, ya estaba en el juego y no se destruye) */
 	public var owned:Bool = true;
 
@@ -190,6 +198,7 @@ class FluxGDNodes extends GdPlatform
 	{
 		if (instance != null)
 			return;
+		FluxGDHooks.init();
 		instance = new FluxGDNodes();
 		GdHost.platform = instance;
 	}
@@ -222,10 +231,10 @@ class FluxGDNodes extends GdPlatform
 
 		add('CanvasItem', ['Node', 'Object'], null, function(v) return Std.isOfType(v, FlxObject));
 		add('Node2D', item, function(_, _) return new FluxGDGroup(), function(v) return isSprite(v) && !Std.isOfType(v, FlxText) && !Std.isOfType(v, FluxGDRect));
-		add('Sprite2D', node2D, function(_, args) return spriteOf(new FluxGDSprite(true), args),
+		add('Sprite2D', node2D, function(_, args) return spriteOf(new FluxGDSprite('Sprite2D'), args),
 			function(v) return isSprite(v) && !Std.isOfType(v, FlxText) && !Std.isOfType(v, FlxSpriteGroup) && !Std.isOfType(v, FluxGDRect));
 		classes.set('Sprite', classes.get('Sprite2D')); // (Godot 3)
-		add('AnimatedSprite2D', node2D, function(_, args) return spriteOf(new FluxGDSprite(true), args), function(v) return isSprite(v)
+		add('AnimatedSprite2D', node2D, function(_, args) return spriteOf(new FluxGDSprite('AnimatedSprite2D'), args), function(v) return isSprite(v)
 			&& (v : FlxSprite).animation != null
 			&& (v : FlxSprite).animation.getNameList().length > 0);
 		classes.set('AnimatedSprite', classes.get('AnimatedSprite2D'));
@@ -236,7 +245,7 @@ class FluxGDNodes extends GdPlatform
 		add('Label', control, function(_, _) return new FluxGDLabel(), function(v) return Std.isOfType(v, FlxText));
 		add('RichTextLabel', control, function(_, _) return new FluxGDLabel(), function(v) return Std.isOfType(v, FluxGDLabel));
 		add('ColorRect', control, function(_, _) return new FluxGDRect(), function(v) return Std.isOfType(v, FluxGDRect));
-		add('TextureRect', control, function(_, args) return spriteOf(new FluxGDSprite(false), args), function(v) return Std.isOfType(v, FluxGDSprite));
+		add('TextureRect', control, function(_, args) return spriteOf(new FluxGDSprite('TextureRect'), args), function(v) return Std.isOfType(v, FluxGDSprite));
 		add('CanvasLayer', ['Node', 'Object'], function(_, _) {
 			var layer:FluxGDGroup = new FluxGDGroup();
 			layer.isLayer = true;
@@ -907,6 +916,19 @@ class FluxGDNodes extends GdPlatform
 		#end
 	}
 
+	override public function typeName(obj:Dynamic):String
+	{
+		if (Std.isOfType(obj, FluxGDSprite))
+			return (cast obj : FluxGDSprite).kind;
+		if (Std.isOfType(obj, FluxGDLabel))
+			return 'Label';
+		if (Std.isOfType(obj, FluxGDRect))
+			return 'ColorRect';
+		if (Std.isOfType(obj, FluxGDGroup))
+			return (cast obj : FluxGDGroup).isLayer ? 'CanvasLayer' : 'Node2D';
+		return null;
+	}
+
 	override public function isDestroyed(obj:Dynamic):Bool
 	{
 		if (Std.isOfType(obj, FlxObject))
@@ -1000,13 +1022,20 @@ class FluxGDNodes extends GdPlatform
 	override public function readFile(path:String, from:String):{file:String, code:String}
 		return FluxGDHooks.readFile(path, from);
 
-	/** Los archivos con class_name de las carpetas de scripts. */
+	/** Los archivos con class_name de las carpetas de scripts. Se vuelven a buscar en cada menú o canción. */
 	var named:Map<String, Map<String, String>> = new Map();
+
+	var namedState:FlxBasic = null;
 
 	override public function findScript(interp:GdInterp, name:String):{file:String, code:String}
 	{
 		if (!Std.isOfType(interp.owner, FluxScript))
 			return null;
+		if (namedState != FlxG.state)
+		{
+			namedState = FlxG.state;
+			named = new Map();
+		}
 		var folders:Array<String> = FluxGDHooks.scriptFolders(cast interp.owner);
 		var key:String = folders.join('|');
 		var files:Map<String, String> = named.get(key);
@@ -1032,33 +1061,11 @@ class FluxGDNodes extends GdPlatform
 				listNamed(path, out, depth + 1);
 			else if (entry.toLowerCase().endsWith('.gd'))
 			{
-				var name:String = classNameOf(flux.FluxFiles.getContent(path));
+				var name:String = GdParser.classNameOf(flux.FluxFiles.getContent(path));
 				if (name != null && !out.exists(name))
 					out.set(name, path);
 			}
 		}
-	}
-
-	/** Se vuelven a buscar (los archivos pueden cambiar entre una canción y otra). */
-	public static function refreshScripts():Void
-		if (instance != null)
-			instance.named = new Map();
-
-	/** El `class_name` de un archivo, o null. */
-	public static function classNameOf(code:String):String
-	{
-		if (code == null || code.indexOf('class_name') < 0)
-			return null;
-		for (line in code.split('\n'))
-		{
-			var text:String = line.trim();
-			if (text.startsWith('class_name ') || text.startsWith('class_name\t'))
-			{
-				var word:EReg = ~/^class_name\s+([^\s#,]+)/;
-				return word.match(text) ? word.matched(1) : null;
-			}
-		}
-		return null;
 	}
 
 	// ---------- nodos en el juego ----------
@@ -1121,31 +1128,48 @@ class FluxGDNodes extends GdPlatform
 			place.group = cast parent;
 		else
 		{
-			place.group = root();
-			if (Std.isOfType(parent, FlxCamera))
-				basic.cameras = [cast parent];
-			else if (Std.isOfType(parent, FlxObject) && Std.isOfType(obj, FlxObject))
-				follow(place, cast parent);
+			place.base = root();
+			place.group = FluxGDHooks.listFor(place.base, depthOf(place) < 0);
 		}
-		if (Std.isOfType(obj, FlxObject) && contains(place.group != null ? place.group : cast place.spriteGroup.group, obj, 3))
-			place.owned = false; // ya estaba puesto: add_child(boyfriend)
-		else if (place.spriteGroup != null)
-			place.spriteGroup.add(cast obj);
+		if (isPlaced(place))
+		{
+			place.owned = false;
+			place.base = null;
+		}
 		else
-			place.group.add(basic);
+		{
+			if (place.base != null && Std.isOfType(parent, FlxCamera))
+				basic.cameras = [cast parent];
+			else if (place.base != null && Std.isOfType(parent, FlxObject) && Std.isOfType(obj, FlxObject))
+				follow(place, cast parent);
+			if (place.spriteGroup != null)
+				place.spriteGroup.add(cast obj);
+			else
+				place.group.add(basic);
+		}
 		places.set(basic, place);
 		if (place.owned)
 			sort(place);
 		// los otros scripts lo ven con su nombre
-		if (node.name != '' && !node.name.startsWith('@') && node.name != defaultName(obj, child))
+		if (node.named && node.name != '')
 		{
 			place.tag = node.name;
 			FluxGDHooks.register(node.name, obj);
 		}
 	}
 
-	static function defaultName(obj:Dynamic, child:Dynamic):String
-		return Std.isOfType(child, GdInstance) ? (cast child : GdInstance).cls.name : GdOps.typeName(obj).split('.').pop();
+	/** Si ya estaba puesto: add(sprite) y después add_child(sprite). */
+	static function isPlaced(place:FluxGDPlace):Bool
+	{
+		if (place.spriteGroup != null)
+			return hasMember(cast place.spriteGroup.group, place.obj);
+		if (place.base == null)
+			return hasMember(place.group, place.obj);
+		return hasMember(cast place.base, place.obj) || hasMember(FluxGDHooks.listFor(place.base, true), place.obj);
+	}
+
+	static function hasMember(group:FlxTypedGroup<Dynamic>, obj:FlxBasic):Bool
+		return group != null && group.members != null && group.members.indexOf(obj) >= 0;
 
 	/** Un hijo de un sprite que no es un grupo: se mueve con él. */
 	static function follow(place:FluxGDPlace, parent:FlxObject):Void
@@ -1214,15 +1238,26 @@ class FluxGDNodes extends GdPlatform
 	/** Lo pone en su lugar entre los demás del script. Con z_index menor que 0 va atrás de los personajes. */
 	function sort(place:FluxGDPlace):Void
 	{
+		var behind:Bool = place.spriteGroup == null && depthOf(place) < 0;
+		if (place.base != null)
+		{
+			var group:FlxTypedGroup<Dynamic> = FluxGDHooks.listFor(place.base, behind);
+			if (group != place.group)
+			{
+				takeOut(place);
+				place.group = group;
+				group.add(place.obj);
+			}
+		}
 		var members:Array<Dynamic> = cast(place.spriteGroup != null ? cast place.spriteGroup.group.members : cast place.group.members);
 		if (!members.remove(place.obj))
 			return;
-		var at:Int = members.length;
-		if (place.spriteGroup == null && depthOf(place) < 0)
+		var at:Int = place.base != null ? FluxGDHooks.frontIndex(place.group) : members.length;
+		if (behind)
 		{
-			var behind:Int = FluxGDHooks.behindIndex(place.group);
-			if (behind >= 0)
-				at = behind;
+			var first:Int = FluxGDHooks.behindIndex(place.group);
+			if (first >= 0)
+				at = first;
 		}
 		while (at > 0)
 		{
@@ -1232,6 +1267,25 @@ class FluxGDNodes extends GdPlatform
 			at--;
 		}
 		members.insert(at, place.obj);
+		if (place.base != null)
+			FluxGDHooks.placed(place.obj, place.group, at, behind);
+	}
+
+	/** Lo saca del grupo en el que está (otro script lo pudo cambiar de lugar con setObjectOrder). */
+	static function takeOut(place:FluxGDPlace):Void
+	{
+		var groups:Array<FlxTypedGroup<Dynamic>> = [place.group];
+		if (place.base != null)
+		{
+			groups.push(cast place.base);
+			groups.push(FluxGDHooks.listFor(place.base, true));
+		}
+		for (group in groups)
+			if (hasMember(group, place.obj))
+			{
+				group.remove(place.obj, true);
+				return;
+			}
 	}
 
 	override public function sortNode(interp:GdInterp, obj:Dynamic, node:GdNode):Void
@@ -1268,8 +1322,8 @@ class FluxGDNodes extends GdPlatform
 			if (place.spriteGroup.group != null) // (si el grupo ya no está, sus hijos tampoco)
 				place.spriteGroup.remove(cast obj, true);
 		}
-		else if (place.group.members != null)
-			place.group.remove(basic, true);
+		else
+			takeOut(place);
 		if (place.follows != null && !destroy)
 		{
 			var child:FlxObject = cast obj;
@@ -1424,7 +1478,7 @@ class FluxGDNodes extends GdPlatform
 		#end
 	}
 
-	var eventsAt:Int = -1;
+	var eventsAt:Float = -1;
 	var events:Array<Dynamic> = [];
 	var lastMouse:GdVector2 = null;
 

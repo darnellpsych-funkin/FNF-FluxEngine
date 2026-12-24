@@ -389,7 +389,7 @@ func _on_beat_hit(beat):
 | `_input(event)` y `_unhandled_input(event)` | Una tecla o el mouse: `event.is_action_pressed("ui_accept")`, `event is InputEventKey`, `event.keycode == KEY_SPACE` |
 | `_exit_tree()` | `onDestroy` |
 
-Los demás eventos del juego van con su nombre (`func onBeatHit(beat)`) o al estilo de Godot (`func _on_beat_hit(beat)`, `func on_beat_hit(beat)`, `func good_note_hit(nota)`), y pueden devolver `Function_Stop`. **También son señales**: `beat_hit.connect(...)`, `await song_start`.
+Los demás eventos del juego van con su nombre (`func onBeatHit(beat)`) o al estilo de Godot (`func _on_beat_hit(beat)`, `func on_beat_hit(beat)`, `func _good_note_hit(nota)`), y pueden devolver `Function_Stop`. **También son señales**: `beat_hit.connect(...)`, `await song_start`.
 
 **El juego**: todo lo del estado se usa directo (`boyfriend`, `camGame`, `health = 1`, `curBeat`, `score`...), con las funciones de Psych (`makeLuaSprite("fondo", ...)`, `doTweenX`, `triggerEvent`, `setVar`...) y las clases de Flixel (`FlxTween.tween(boyfriend, {"alpha": 0}, 1)`, `FlxSprite.new(10, 20)`). También con guion bajo: `boyfriend.play_anim("hey", true)`. `$boyfriend` o `$fondo` busca un objeto por su nombre.
 
