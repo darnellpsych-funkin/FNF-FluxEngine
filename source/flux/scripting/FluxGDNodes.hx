@@ -1023,7 +1023,7 @@ class FluxGDNodes extends GdPlatform
 
 	static function listNamed(folder:String, out:Map<String, String>, depth:Int):Void
 	{
-		if (depth > 4 || !flux.FluxFiles.isDirectory(folder))
+		if (depth > 4 || !flux.FluxFiles.exists(folder) || !flux.FluxFiles.isDirectory(folder))
 			return;
 		for (entry in flux.FluxFiles.readDirectory(folder))
 		{
