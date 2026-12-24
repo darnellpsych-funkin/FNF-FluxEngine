@@ -27,10 +27,12 @@ using StringTools;
  *   .escript     -> EScript de Claudius Jähn, hecho en Haxe (define ESCRIPT_ALLOWED)
  *   .mscript     -> mscript de Chris Rink, hecho en Haxe (define MSCRIPT_ALLOWED)
  *   .vscript     -> Visual Script, gráficos de nodos hechos con el editor (define VISUALSCRIPT_ALLOWED)
+ *   .luaj / .luajx / .luajxx -> LuaJ, el addon de Lua de Flux, en los menús (define LUAJ_ALLOWED).
+ *                   En las canciones son scripts de Lua de Psych (ver FluxLuaBackends)
  *
  * Versiones globales: la misma extensión con una "g" al final (.hxsg, .luaug, .ssg,
- * .fluxg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X y .luag para Lua. Corren
- * siempre, en todos los menús y canciones (ver FluxStateScripts y FluxLuaGlobal).
+ * .fluxg, .luajg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X, .luajgx para LuaJ X y
+ * .luag para Lua. Corren siempre, en todos los menús y canciones (ver FluxStateScripts y FluxLuaGlobal).
  */
 class FluxScriptHandler
 {
@@ -46,12 +48,13 @@ class FluxScriptHandler
 	public static var ESCRIPT_EXTENSIONS(default, null):Array<String> = ['.escript'];
 	public static var MSCRIPT_EXTENSIONS(default, null):Array<String> = ['.mscript'];
 	public static var VISUALSCRIPT_EXTENSIONS(default, null):Array<String> = ['.vscript'];
+	public static var LUAJ_EXTENSIONS(default, null):Array<String> = ['.luaj', '.luajx', '.luajxx'];
 	/** Lua global (FluxLuaGlobal) */
 	public static var LUA_GLOBAL_EXTENSION(default, null):String = '.luag';
 
 	static var initialized:Bool = false;
 
-	/** Extensiones activas en esta build */
+	/** Extensiones activas en esta build. Sin las de LuaJ: en las canciones son scripts de Lua de Psych. */
 	public static function getExtensions():Array<String>
 	{
 		var exts:Array<String> = [];
@@ -70,6 +73,14 @@ class FluxScriptHandler
 		return exts;
 	}
 
+	/** Las de getExtensions() y las de LuaJ: las que valen en los menús (states/) y en scripts/global/. */
+	public static function getMenuExtensions():Array<String>
+	{
+		var exts:Array<String> = getExtensions();
+		#if LUAJ_ALLOWED exts = exts.concat(LUAJ_EXTENSIONS); #end
+		return exts;
+	}
+
 	/**
 	 * La extensión de un archivo de script, o null. Gana la más larga: "x.tss" y "x.fss"
 	 * también terminan en ".ss" (SScript), pero son TScript clásico y FScript.
@@ -79,19 +90,27 @@ class FluxScriptHandler
 		if (file == null) return null;
 		var lower = file.toLowerCase();
 		var best:String = null;
-		for (ext in getExtensions())
+		for (ext in getMenuExtensions())
 			if (lower.endsWith(ext) && (best == null || ext.length > best.length)) best = ext;
 		return best;
 	}
 
-	/** La versión global de una extensión: con una "g" al final (.hxsg, .luaug...), o .fluxgx para .fluxx */
+	/** La versión global de una extensión: con una "g" al final (.hxsg, .luaug...), .fluxgx para .fluxx y .luajgx para .luajx */
 	public static function globalExtensionOf(ext:String):String
-		return ext == '.fluxx' ? '.fluxgx' : ext + 'g';
+	{
+		return switch (ext)
+		{
+			case '.fluxx': '.fluxgx';
+			case '.luajx': '.luajgx';
+			case '.luajxx': '.luajgxx';
+			default: ext + 'g';
+		}
+	}
 
-	/** Extensiones de los scripts globales: las de arriba con una "g" (.hxsg, .luaug...), .fluxgx y .luag */
+	/** Extensiones de los scripts globales: las de arriba con una "g" (.hxsg, .luaug...), .fluxgx, .luajgx y .luag */
 	public static function getGlobalExtensions():Array<String>
 	{
-		var exts:Array<String> = [for (ext in getExtensions()) globalExtensionOf(ext)];
+		var exts:Array<String> = [for (ext in getMenuExtensions()) globalExtensionOf(ext)];
 		#if LUA_GLOBAL_ALLOWED exts.push(LUA_GLOBAL_EXTENSION); #end
 		return exts;
 	}
@@ -130,7 +149,7 @@ class FluxScriptHandler
 
 		// la más larga: ".tssg" y ".fssg" también terminan en ".ssg"
 		var best:String = null;
-		for (ext in getExtensions())
+		for (ext in getMenuExtensions())
 			if (lower.endsWith(globalExtensionOf(ext)) && (best == null || globalExtensionOf(ext).length > globalExtensionOf(best).length))
 				best = ext;
 		if (best != null)
@@ -150,11 +169,12 @@ class FluxScriptHandler
 		return null;
 	}
 
-	public static function isSupported(file:String):Bool
+	/** ¿Es un script de Flux? `inMenu`: también los de LuaJ (en las canciones son de FunkinLua). */
+	public static function isSupported(file:String, inMenu:Bool = false):Bool
 	{
 		if (file == null) return false;
 		var lower = file.toLowerCase();
-		for (ext in getExtensions())
+		for (ext in (inMenu ? getMenuExtensions() : getExtensions()))
 			if (lower.endsWith(ext)) return true;
 		return false;
 	}
@@ -282,10 +302,18 @@ class FluxScriptHandler
 			for (ext in VISUALSCRIPT_EXTENSIONS)
 				if (matched == ext) script = new FluxVisualScript(origin, code);
 		#end
+		#if LUAJ_ALLOWED
+		if (script == null)
+			for (ext in LUAJ_EXTENSIONS)
+				if (matched == ext) script = new FluxLuaJScript(origin, code, ext);
+		#end
 
 		if (script == null) return null;
 
 		script.modFolder = modFolder;
+		#if LUAJ_ALLOWED
+		if (!(script is FluxLuaJScript)) // LuaJ busca todo esto cuando el script lo usa (FluxLuaJ)
+		#end
 		#if FLUXSCRIPT_ALLOWED
 		if (script is FluxScriptLang)
 			setupFluxScript(cast script, modFolder);

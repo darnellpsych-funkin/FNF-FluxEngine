@@ -1,0 +1,15 @@
+-- MainMenuState.luaj: va en mods/TuMod/states/. Corre mientras ese menú está abierto
+
+function onCreatePost()
+	saludo = FlxText(0, 8, FlxG.width, 'Mi mod hecho con LuaJ', 24)
+	saludo.alignment = 'center'
+	saludo.scrollFactor.set(0, 0)
+	add(saludo)
+
+	while true do                         -- con una espera adentro no se cuelga
+		FlxTween.tween(saludo, {alpha: 0.4}, 1)
+		esperar(1)
+		FlxTween.tween(saludo, {alpha: 1}, 1)
+		esperar(1)
+	end
+end

@@ -34,6 +34,7 @@
 	<define name="LUAU_ALLOWED" if="desktop" /> <!-- .luau: Luau, el Lua de Roblox, compilado dentro del juego (source/flux/vendor/luau) -->
 	<define name="SSCRIPT_ALLOWED" if="desktop" /> <!-- .ss: SScript 24 (incluido en source/flux/vendor/sscript) -->
 	<define name="FLUXSCRIPT_ALLOWED" if="HSCRIPT_ALLOWED" /> <!-- .flux: FluxScript, el addon de HScript de Flux (source/flux/vendor/fluxscript) -->
+	<define name="LUAJ_ALLOWED" if="FLUXSCRIPT_ALLOWED desktop" /> <!-- .luaj, .luajx, .luajxx, .luajg y .luajgx: LuaJ, el addon de Lua de Flux, compilado dentro del juego (source/flux/vendor/luaj) -->
 	<define name="TSCRIPT_ALLOWED" /> <!-- .tscript: TScript de Tobias Glasmachers, hecho en Haxe (source/flux/langs/tscript) -->
 	<define name="FSCRIPT_ALLOWED" /> <!-- .fss: FScript, el lenguaje tipo F# de Magnus Opera, hecho en Haxe (source/flux/langs/fscript) -->
 	<define name="ESCRIPT_ALLOWED" /> <!-- .escript: EScript de Claudius Jähn, hecho en Haxe (source/flux/langs/escript) -->
@@ -101,6 +102,7 @@
 	<classpath name="source" />
 	<classpath name="source/flux/vendor/sscript/src" if="SSCRIPT_ALLOWED" /> <!-- SScript (paquetes hscript.SScript, hscriptBase y tea) -->
 	<classpath name="source/flux/vendor/fluxscript/src" if="FLUXSCRIPT_ALLOWED" /> <!-- FluxScript (paquete fluxscript), de github.com/darnellpsych-funkin/FluxScript -->
+	<classpath name="source/flux/vendor/luaj/src" if="LUAJ_ALLOWED" /> <!-- LuaJ (paquete luaj), de github.com/darnellpsych-funkin/luaj -->
 	<classpath name="source/flux/vendor/moonchart/src" if="MOONCHART_ALLOWED" /> <!-- Moonchart (paquete moonchart) -->
 	<classpath name="source/flux/vendor/zsscript/src" if="FLUX_ZS" /> <!-- transpilador de ZS a Lua de ZS Engine (paquete zsscript) -->
 

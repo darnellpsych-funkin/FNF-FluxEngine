@@ -1,0 +1,33 @@
+<xml>
+	<!--
+		La VM de LuaJ (Lua 5.5 con sintaxis extra, licencia MIT) compilada dentro del juego.
+		La incluye luaj.LuaJNative con @:buildXml (ver src/luaj/LuaJBuild.hx).
+
+		Todo está en un solo archivo de C (haxe/luaj_haxe.c), con las funciones de Lua como
+		'static': no choca con LuaJIT (linc_luajit) ni con Luau.
+	-->
+	<files id="luaj" dir="${LUAJ_PATH}haxe">
+		<compilerflag value="-I${LUAJ_PATH}haxe" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" unless="mingw" />
+		<compilerflag value="${ABI}" if="windows ABI" unless="mingw" />
+		<file name="luaj_haxe.c">
+			<depend name="${LUAJ_PATH}haxe/luaj_haxe.h" />
+			<depend name="${LUAJ_PATH}haxe/preludio.h" />
+			<depend name="${LUAJ_PATH}ljprelude.h" />
+			<depend name="${LUAJ_PATH}ljparser.h" />
+			<depend name="${LUAJ_PATH}lparser.c" />
+			<depend name="${LUAJ_PATH}llex.c" />
+			<depend name="${LUAJ_PATH}lvm.c" />
+			<depend name="${LUAJ_PATH}ljvm.c" />
+			<depend name="${LUAJ_PATH}ljlib.c" />
+		</file>
+	</files>
+
+	<files id="haxe">
+		<compilerflag value="-I${LUAJ_PATH}haxe" />
+	</files>
+
+	<target id="haxe">
+		<files id="luaj" />
+	</target>
+</xml>

@@ -1,0 +1,281 @@
+-- modchart.luajx
+-- Lo que tienen de más los .luajxx: hacer modcharts con pocas líneas (se
+-- escriben como los de Mirin Template, de NotITG) y leer charts.
+--
+--   ease {8, 4, "quadOut", 1, "drunk"}         en el beat 8, "drunk" llega a 1 en 4 beats
+--   ease {16, 2, "expoOut", 1, "reverse", player = 1}      solo las flechas del jugador
+--   set  {32, 0, "drunk", 0.5, "tipsy"}        de golpe, y varios juntos
+--   add  {32, 1, "linear", 360, "confusionOffset"}         lo suma al valor que tiene
+--   func {40, () -> cameraFlash("game", "FFFFFF", 1)}
+--   func {40, 8, beat -> camHUD.angle = math.sin(beat) * 5}      durante 8 beats
+--   reset {64, 2, "quadOut"}                   todos vuelven a como estaban
+--
+-- Los efectos los hace FunkinModchart: valen todos sus modificadores y los
+-- valores son los suyos (1 es el 100%).
+
+local getmodchart,  -- () el Manager de FunkinModchart (nil si todavía no se puede)
+	getease,        -- (nombre) función de ese movimiento
+	getchart        -- (archivo, dificultad) notas de un chart
+	= ...
+
+-- En FunkinModchart cada valor es de un modificador que hay que agregar antes.
+-- Casi todos empiezan con el nombre del suyo ("drunkX" es de "drunk")
+local modifiers = {
+	"arrowShape", "beat", "boost", "bounce", "bumpy", "centerRotate", "confusion",
+	"counterClockWise", "drugged", "drunk", "eyeShape", "fieldRotate", "infinite",
+	"invert", "localRotate", "opponentSwap", "radionic", "receptorScroll", "reverse",
+	"rotate", "sawTooth", "scale", "schmovinArrowShape", "schmovinDrunk",
+	"schmovinTipsy", "schmovinTornado", "skew", "spiral", "square", "stealth",
+	"tipsy", "tornado", "transform", "vibrate", "wiggle", "zigZag", "zoom",
+}
+-- y estos no
+local owners = {
+	transform = {"x", "y", "z", "xoffset", "yoffset", "zoffset"},
+	stealth = {"alpha", "hidden", "sudden"},
+	boost = {"brake", "wave"},
+	invert = {"flip"},
+	reverse = {"alternate", "cross", "split", "centered", "curvedScroll", "scrollAngle",
+		"unboundedReverse", "xmod"},
+	scale = {"tiny"},
+	zoom = {"mini", "localMini", "localZoom"},
+}
+-- los que tiene siempre
+local fields = {"arrowPathAlpha", "arrowPathThickness", "arrowPathRed", "arrowPathGreen",
+	"arrowPathBlue", "arrowPathDivisions", "arrowPathLength", "arrowPathBackwardsLength",
+	"rotateHoldX", "rotateHoldY", "rotateHoldZ", "orient", "longHolds", "straightHolds"}
+
+local prefixes = {}  -- {principio del nombre, modificador}
+for _, name in ipairs(modifiers) do prefixes[#prefixes + 1] = {name:lower(), name} end
+for owner, names in pairs(owners) do
+	for _, name in ipairs(names) do prefixes[#prefixes + 1] = {name:lower(), owner} end
+end
+table.sort(prefixes, (a, b) -> #a[1] > #b[1])  -- el más largo primero
+
+-- lo que puede tener atrás: "bumpyXOffset", "drunkSpeed", "skewX2"...
+local endings = {"offset", "period", "speed", "angle", "mult", "start", "glow", "dist", "end", "x", "y", "z"}
+
+local function isending(text)
+	text = text:gsub("%d+$", "")  -- una sola flecha
+	while text ~= "" do
+		local rest
+		for _, word in ipairs(endings) do
+			if text:sub(1, #word) == word then
+				rest = text:sub(#word + 1)
+				break
+			end
+		end
+		if not rest then return false end
+		text = rest
+	end
+	return true
+end
+
+local function ownerof(name)
+	for _, p in ipairs(prefixes) do
+		local start = p[1]
+		if name:sub(1, #start) == start and isending(name:sub(#start + 1)) then return p[2] end
+	end
+	return nil
+end
+
+local known = {}      -- nombre -> true
+local initial = {}    -- los que se usaron -> valor que tenían
+local waiting = {}    -- lo que se escribió antes de que estén las flechas
+
+for _, name in ipairs(fields) do known[name:lower()] = true end
+
+local function similar(name)
+	local best
+	for _, p in ipairs(prefixes) do
+		-- las mismas letras, con una de más, de menos o cambiada
+		local other = p[1]
+		if math.abs(#other - #name) <= 1 and #name > 2 then
+			local i, j = 1, 0
+			while i <= #name and name:byte(i) == other:byte(i) do i++ end
+			while j < #name and j < #other and name:byte(#name - j) == other:byte(#other - j) do j++ end
+			if i - 1 + j >= math.max(#name, #other) - 1 then best = p[1] end
+		end
+	end
+	return best
+end
+
+local function prepare(chart, name)
+	if type(name) ~= "string" then
+		error("modifier name expected, got " .. type(name), 0)
+	end
+	local key = name:lower()
+	if not known[key] then
+		local owner = ownerof(key)
+		if not owner then
+			local other = similar(key)
+			error("modifier '" .. name .. "' not found" .. (other and " (did you mean '" .. other .. "'?)" or ""), 0)
+		end
+		chart:addModifier(owner)
+		known[key] = true
+	end
+	if initial[key] == nil then initial[key] = chart:getPercent(name, 0, 0) end
+end
+
+-- los nombres se pueden escribir como en NotITG ("outQuad") o como en Flixel
+local function easename(name)
+	if type(name) ~= "string" then return name end
+	local way, curve = name:match("^(%l+)(%u%a+)$")
+	if way == "in" or way == "out" or way == "inOut" or way == "outIn" then
+		return curve:sub(1, 1):lower() .. curve:sub(2) .. way:sub(1, 1):upper() .. way:sub(2)
+	end
+	way, curve = name:match("^(inOut)(%u%a+)$")
+	if way then return curve:sub(1, 1):lower() .. curve:sub(2) .. "InOut" end
+	return name
+end
+
+local eases = {}
+local function easeof(name)
+	if type(name) ~= "string" then return name end
+	local f = eases[name]
+	if not f then
+		f = getease(easename(name))
+		eases[name] = f
+	end
+	return f
+end
+
+local function number(t, i, what)
+	local n = tonumber(t[i])
+	if n == nil then error(what .. " expected in value " .. i .. ", got " .. type(t[i]), 0) end
+	return n
+end
+
+-- valores y nombres que hay en la tabla desde la posición 'i'
+local function each(chart, t, i, f)
+	if t[i] == nil then error("modifier name expected, got nil", 0) end
+	while t[i] ~= nil do
+		local value = number(t, i, "number")
+		local name = t[i + 1]
+		prepare(chart, name)
+		f(name, value, t.player ?? -1, t.field ?? -1)
+		i += 2
+	end
+end
+
+local actions = {
+	ease = function(chart, t)
+		local beat, len = number(t, 1, "beat"), number(t, 2, "beats")
+		local move = easeof(t[3])
+		each(chart, t, 4, (name, value, player, field) -> chart:ease(name, beat, len, value, move, player, field))
+	end,
+
+	add = function(chart, t)
+		local beat, len = number(t, 1, "beat"), number(t, 2, "beats")
+		local move = easeof(t[3])
+		each(chart, t, 4, (name, value, player, field) -> chart:add(name, beat, len, value, move, player, field))
+	end,
+
+	set = function(chart, t)
+		local beat = number(t, 1, "beat")
+		each(chart, t, 2, (name, value, player, field) -> chart:set(name, beat, value, player, field))
+	end,
+
+	func = function(chart, t)
+		local beat = number(t, 1, "beat")
+		local f = t[3] ?? t[2]
+		if type(f) ~= "function" then error("function expected, got " .. type(f), 0) end
+		if t[3] ~= nil then
+			chart:repeater(beat, number(t, 2, "beats"), () -> f(game.curDecBeat), t.field ?? -1)
+		else
+			chart:callback(beat, () -> f(beat), t.field ?? -1)
+		end
+	end,
+
+	reset = function(chart, t)
+		local beat, len = number(t, 1, "beat"), tonumber(t[2])
+		local move = len and easeof(t[3] ?? "linear")
+		for name, value in pairs(initial) do
+			if len then
+				chart:ease(name, beat, len, value, move, t.player ?? -1, t.field ?? -1)
+			else
+				chart:set(name, beat, value, t.player ?? -1, t.field ?? -1)
+			end
+		end
+	end,
+
+	alias = function(chart, t)
+		prepare(chart, t[1])
+		chart:alias(t[1], t[2], -1)
+		known[tostring(t[2]):lower()] = true
+	end,
+}
+
+-- Lo que se escribe suelto en el script pasa antes de que haya flechas: se
+-- guarda y se hace cuando están
+local function flush()
+	if #waiting == 0 then return end
+	local chart = getmodchart()
+	if chart == nil then return end
+	local list = waiting
+	waiting = {}
+	for _, item in ipairs(list) do
+		local ok, e = pcall(actions[item[1]], chart, item[2])
+		if not ok then LuaJ.onerror(LuaJ.translate(item[3] .. tostring(e))) end
+	end
+end
+
+on("createPost", flush)
+on("countdownStarted", flush)
+on("songStart", flush)
+
+local function command(name, original)
+	return function(t, ...)
+		-- 'add' y otros también son funciones del juego: add(sprite)
+		if type(t) ~= "table" or getmetatable(t) ~= nil then
+			if original() then return original()(t, ...) end
+			error("bad argument #1 to '" .. name .. "' (table expected, got " .. type(t) .. ")", 2)
+		end
+		local chart = #waiting == 0 and getmodchart()
+		if chart then
+			local ok, e = pcall(actions[name], chart, t)
+			if not ok then error(e, 2) end
+		else
+			local info = debug.getinfo(2, "Sl")
+			local place = info and info.currentline > 0 and info.short_src .. ":" .. info.currentline .. ": " or ""
+			waiting[#waiting + 1] = {name, t, place}
+		end
+	end
+end
+
+-- Si el engine tiene una función con ese nombre se puede seguir usando
+local find = getmetatable(_G).__index
+for name in pairs(actions) do
+	local found, searched
+	_G[name] = command(name, function()
+		if not searched then found, searched = find(_G, name), true end
+		return found
+	end)
+end
+
+-- mod("drunk") es el valor que tiene; mod("drunk", 0.5) lo cambia ahora
+function mod(name, value, player)
+	local chart = getmodchart()
+	if chart == nil then
+		if value ~= nil then waiting[#waiting + 1] = {"set", {-100, value, name, player = player}, ""} end
+		return value or 0
+	end
+	local ok, e = pcall(prepare, chart, name)
+	if not ok then error(e, 2) end
+	if value ~= nil then chart:setPercent(name, value, player ?? -1, -1) end
+	return chart:getPercent(name, player ?? 0, 0)
+end
+
+-- otro grupo de flechas (se usa con field = 1, 2...). El primero es el 0
+function playfield()
+	local chart = getmodchart()
+	if chart == nil then error("no strums yet: use playfield() in onCreatePost", 2) end
+	chart:addPlayfield()
+	return #chart.playfields - 1
+end
+
+-- chart("songs/x/x.osu", "Hard") lee un chart; chart() es el de esta canción.
+-- Devuelve {bpm = , speed = , notes = {{time = , beat = , lane = , length = ,
+-- player = , type = }, ...}}
+function chart(path, difficulty)
+	return getchart(path, difficulty)
+end

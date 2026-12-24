@@ -24,12 +24,9 @@ using StringTools;
  * devuelven las funciones de Psych llegan como tablas, igual que en LuaJIT; `bit` y `unpack`
  * funcionan como en LuaJIT.
  */
-class FluxLuauClassic extends FluxLuau
+class FluxLuauClassic extends FluxLuau implements FluxLuaBackend
 {
 	public static inline var EXTENSION:String = '.luauc';
-
-	public static inline function isClassic(file:String):Bool
-		return file != null && file.toLowerCase().endsWith(EXTENSION);
 
 	var funk:FunkinLua;
 	var wrappers:Map<String, Dynamic> = new Map();
