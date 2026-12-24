@@ -102,6 +102,9 @@ class LuaJ
 	/** Lo que devuelve `chart(archivo, dificultad)` en los `.luajxx`; sin archivo es el chart de la canción. */
 	public static var chartReader:(script:LuaJ, path:String, difficulty:String) -> Dynamic = null;
 
+	/** Las funciones 3D del engine por su nombre (`make3DScene`, `make3DCube`...), para `escena3D` (haxe/escena3d.luajx). */
+	public static var function3D:(name:String) -> Dynamic = null;
+
 	/** Idioma de los mensajes de error: `'es'` o `'en'`. */
 	public static var language:String = 'es';
 
@@ -265,6 +268,31 @@ class LuaJ
 		if (LuaJNative.pcall(L, 3, 0) != 0)
 			throw 'LuaJ: ' + popError(L, 0);
 		LuaJNative.setTop(L, 0);
+	}
+
+	/** Lo que se carga la primera vez que un script lo usa (haxe/escena3d.luajx). */
+	static final NAMES_3D:Array<String> = ['escena3D', 'scene3D', 'girar3D', 'turn3D'];
+
+	var opened3D:Bool = false;
+
+	function open3D():Void
+	{
+		opened3D = true;
+		var L:LuaJState = current;
+		var top:Int = LuaJNative.getTop(L);
+		LuaJNative.checkStack(L, 8);
+		if (LuaJNative.load(L, '=escena3d', LuaJBuild.text('haxe/escena3d.luajx'), 'tx') != 0)
+			throw 'LuaJ: ' + popError(L, top);
+		push(L, function(name:String):Dynamic {
+			var found:Dynamic = function3D == null ? null : function3D(name);
+			return found != null ? tableFunction(found) : null;
+		});
+		push(L, (name:String) -> importType(name));
+		push(L, (name:String) -> easeOf == null ? null : easeOf(name));
+		push(L, (name:String) -> findGlobal(name));
+		if (LuaJNative.pcall(L, 4, 0) != 0)
+			throw 'LuaJ: ' + popError(L, top);
+		LuaJNative.setTop(L, top);
 	}
 
 	function setLanguage(value:String):Void
@@ -497,6 +525,11 @@ class LuaJ
 	function globalValue(name:String):Dynamic
 	{
 		isFixed = false;
+		if (!opened3D && NAMES_3D.contains(name))
+		{
+			open3D();
+			return new LuaJValues([get(name), false]);
+		}
 		var value:Dynamic = findGlobal(name);
 		return new LuaJValues([value, isFixed]);
 	}

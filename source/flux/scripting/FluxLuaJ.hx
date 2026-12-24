@@ -63,6 +63,9 @@ class FluxLuaJ extends LuaJ
 		LuaJ.modchart = _ -> FluxLuaJHooks.modchart();
 		LuaJ.easeOf = FluxLuaJHooks.easeOf;
 		LuaJ.chartReader = (_, path, difficulty) -> FluxLuaJHooks.readChart(path, difficulty);
+		#if FEATURE_FOXLITE
+		LuaJ.function3D = function3D;
+		#end
 		LuaJ.language = FluxLuaJHooks.language();
 	}
 
@@ -108,6 +111,27 @@ class FluxLuaJ extends LuaJ
 	function findFunction(name:String):Dynamic
 		return null;
 
+	static var functions3D:Map<String, Dynamic> = null;
+
+	#if FEATURE_FOXLITE
+	/** Una función 3D (`make3DCube`...): como LuaJ usa los objetos directo, devuelve el objeto (en Lua, `true`). */
+	static function function3D(name:String):Dynamic
+	{
+		if (functions3D == null)
+		{
+			flux.foxlite.FluxFoxLite.setPaths();
+			functions3D = flux.foxlite.Flux3D.functions();
+		}
+		return functions3D.get(name);
+	}
+	#end
+
+	function find3D(name:String):Dynamic
+	{
+		var found:Dynamic = #if FEATURE_FOXLITE function3D(name) #else null #end;
+		return found != null ? tableFunction(found) : null;
+	}
+
 	/** Un objeto por su nombre (`makeLuaSprite`, `setVar`...). */
 	function findObject(name:String):Dynamic
 		return FluxLuaJHooks.findObject(name);
@@ -118,7 +142,9 @@ class FluxLuaJ extends LuaJ
 
 	override function findGlobal(name:String):Dynamic
 	{
-		var value:Dynamic = name == 'FlxColor' ? null : findFunction(name); // FlxColor.RED y FlxColor('red')
+		var value:Dynamic = find3D(name);
+		if (value == null && name != 'FlxColor') // FlxColor.RED y FlxColor('red')
+			value = findFunction(name);
 		if (value != null)
 			return fixed(value);
 		switch (name)

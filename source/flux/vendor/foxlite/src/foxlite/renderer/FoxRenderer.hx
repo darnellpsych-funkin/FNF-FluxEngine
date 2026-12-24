@@ -128,6 +128,11 @@ class FoxRenderer {
 	public static var mustRebuildDrawGroups:Bool = true;
 
 	/**
+		Flux: cuántas veces cambió lo que se dibuja. Con varias escenas, cada una lo compara con la última vez que se armó.
+	**/
+	public static var drawGroupsVersion:Int = 0;
+
+	/**
 		If enabled, motion vectors will be calculated for 3D objects.
 
 		Motion vectors are used for all sort of neat effects such as Motion Blur and Temporal Reprojection,
@@ -497,6 +502,7 @@ class FoxRenderer {
 		// Restore buffers
 		gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, FoxRenderer.__indexBuffer);
 
+		if(FoxRenderer.mustRebuildDrawGroups) FoxRenderer.drawGroupsVersion++; // Flux: las otras escenas también se arman
 		FoxRenderer.mustRebuildDrawGroups = false;
 	}
 

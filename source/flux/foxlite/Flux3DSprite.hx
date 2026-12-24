@@ -3,6 +3,7 @@ package flux.foxlite;
 #if FEATURE_FOXLITE
 import flixel.FlxSprite;
 import flixel.math.FlxPoint;
+import flixel.text.FlxText;
 import foxlite.FoxCamera;
 import foxlite.FoxModel;
 import foxlite.material.FoxBlendMode;
@@ -12,6 +13,7 @@ import foxlite.mesh.FoxQuadFace;
 import foxlite.mesh.FoxQuadMesh;
 import foxlite.mesh.buffer.FoxVertexBufferType;
 import foxlite.polyfill.TypedArray;
+import foxlite.renderer.FoxRenderer;
 import foxlite.texture.FoxTexture;
 import lime.graphics.opengl.GL;
 import lime.utils.Float32Array;
@@ -75,6 +77,7 @@ class Flux3DSprite extends FoxModel
   public function new(target:FlxSprite, pixelSize:Float = 0.01, ?shaderFlags:Array<String>)
   {
     super();
+    bitmapOf(target);
     name = 'Flux3DSprite';
     sprite = target;
     this.pixelSize = pixelSize;
@@ -98,6 +101,9 @@ class Flux3DSprite extends FoxModel
 
   static function bitmapOf(sprite:FlxSprite):BitmapData
   {
+    // (Un texto se dibuja recién cuando hace falta.)
+    var text:Null<FlxText> = Std.downcast(sprite, FlxText);
+    if (text != null) @:privateAccess text.regenGraphic();
     return sprite.frame?.parent?.bitmap ?? sprite.pixels;
   }
 
@@ -173,6 +179,13 @@ class Flux3DSprite extends FoxModel
   {
     var bitmap:Null<BitmapData> = bitmapOf(sprite);
     if (bitmap == null) return;
+    if (Std.isOfType(sprite, FlxText))
+    {
+      // Si el texto cambió, la imagen se sube otra vez y sigue centrado.
+      bitmap.getTexture(FoxRenderer.getContext());
+      baseWidth = sprite.frameWidth;
+      baseHeight = sprite.frameHeight;
+    }
     if (lastBitmap != bitmap)
     {
       texture.take(bitmap);

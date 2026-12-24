@@ -34,5 +34,7 @@ Flux y no para FoxLite.
 - `FoxMaterial`: `uScattering`, `uEmissive` y `uSpecular` siempre se mandan (quedaban los del material anterior), y `copy` copia también
   las listas (cambiar el color de la copia cambiaba el del original).
 - Funciona también con las versiones de Lime y OpenFL de Psych 1.0.4 (`flux.foxlite.FoxCompat`).
+- Varias escenas a la vez: cada una sabe si tiene que armarse de nuevo (solo se veía la primera).
+- `EulerOrder.XYZ`, el orden de giro de Away3D (para `flux.foxlite.away`).
 - `FoxMesh.copy` se dibuja (no copiaba `lods`), las sombras con `castShadows = false` no mezclan las mallas, y los giros justos de 90
   grados no dan `NaN`.

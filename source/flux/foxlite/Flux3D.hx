@@ -23,12 +23,14 @@ import foxlite.mesh.FoxCubeMesh;
 import foxlite.mesh.FoxMesh;
 import foxlite.mesh.FoxQuadFace;
 import foxlite.mesh.FoxQuadMesh;
+import flux.vendor.parallaxlt.ParallaxSprite;
 import foxlite.renderer.FoxRenderer;
 import foxlite.sky.FoxPanoramaSky;
 import foxlite.texture.FoxMipFilter;
 import foxlite.texture.FoxTexture;
 import foxlite.texture.FoxTextureFilter;
 import foxlite.texture.FoxWrapMode;
+import flux.foxlite.Flux3DPhysics.Flux3DBody;
 
 /**
  * Flux: las funciones 3D de los scripts, para usar FoxLite sin conocer sus clases (sobre todo desde Lua):
@@ -75,6 +77,23 @@ class Flux3D
     return null;
 
   /**
+   * Agrega la escena al juego: adelante de todo, o atrás de los personajes. Lo conecta cada engine.
+   */
+  public static dynamic function addScene(scene:Flux3DScene, front:Bool):Void
+    FlxG.state.add(scene);
+
+  /**
+   * Una imagen de los mods o del juego (`images/<nombre>.png`), o `null`. Lo conecta cada engine.
+   */
+  public static dynamic function imageOf(name:String):Dynamic
+    return null;
+
+  /**
+   * Llama a una función de todos los scripts de la canción. Lo conecta cada engine.
+   */
+  public static dynamic function callScripts(name:String, args:Array<Dynamic>):Void {}
+
+  /**
    * Los materiales pueden tener niebla (ver `Flux3DScene`).
    */
   static final FLAGS:Array<String> = ['FOG'];
@@ -86,9 +105,11 @@ class Flux3D
   {
     return [
       'make3DScene' => makeScene,
+      'add3DScene' => addSceneTo,
       'make3DModel' => makeModel,
       'make3DCube' => makeCube,
       'make3DPlane' => makePlane,
+      'make3DShape' => makeShape,
       'make3DSprite' => makeSprite,
       'make3DGroup' => makeGroup,
       'add3DLight' => addLight,
@@ -105,7 +126,15 @@ class Flux3D
       'play3DAnimation' => playAnimation,
       'stop3DAnimation' => stopAnimation,
       'get3DAnimations' => getAnimations,
-      'remove3DObject' => removeObject
+      'remove3DObject' => removeObject,
+      'add3DPhysics' => addPhysics,
+      'add3DBody' => addBody,
+      'set3DVelocity' => setVelocity,
+      'push3D' => push,
+      'is3DGrounded' => isGrounded,
+      'tilt3D' => tilt,
+      'makeParallaxSprite' => makeParallax,
+      'setParallax' => setParallax
     ];
   }
 
@@ -124,11 +153,22 @@ class Flux3D
       onError('make3DScene: este dispositivo no puede dibujar en 3D.');
       return null;
     }
-    var old:Dynamic = variables().get(tag);
+    var old:Dynamic = tag == null ? null : variables().get(tag);
     if (Std.isOfType(old, Flux3DScene)) (old : Flux3DScene).destroy();
     var scene:Flux3DScene = new Flux3DScene(Std.int(Math.max(1, width ?? 1280)), Std.int(Math.max(1, height ?? 720)));
-    variables().set(tag, scene);
+    if (tag != null) variables().set(tag, scene);
     return scene;
+  }
+
+  /**
+   * Agrega la escena al juego (es lo mismo que `addLuaSprite`, pero también sirve en los menús).
+   */
+  public static function addSceneTo(scene:Dynamic, ?front:Bool = false):Bool
+  {
+    var target:Null<Flux3DScene> = sceneOf('add3DScene', scene);
+    if (target == null) return false;
+    addScene(target, front == true);
+    return true;
   }
 
   /**
@@ -223,10 +263,28 @@ class Flux3D
   {
     var target:Null<Flux3DScene> = sceneOf('make3DModel', scene);
     if (target == null) return null;
+    var object:Null<FoxObject> = readModel('make3DModel', file);
+    if (object == null) return null;
+    object.setScale(scale ?? 1, scale ?? 1, scale ?? 1);
+    return addTo(target, tag, object, x, y, z);
+  }
+
+  /**
+   * Lee un modelo sin agregarlo a ninguna escena. Si no se puede, avisa y devuelve `null`.
+   */
+  @:allow(flux.foxlite)
+  static function readModel(from:String, file:String):Null<FoxObject>
+  {
+    var other:EReg = ~/\.(dae|awd|fbx|3ds|md2|md5|md5mesh|blend|stl)$/i;
+    if (file != null && other.match(file))
+    {
+      onError('$from: los modelos .${other.matched(1)} no se pueden leer. Con Blender se pasa a .glb: "$file".');
+      return null;
+    }
     var path:Null<String> = findModel(file);
     if (path == null)
     {
-      onError('make3DModel: no está el modelo "$file" (.glb, .gltf u .obj, en la carpeta models del mod).');
+      onError('$from: no está el modelo "$file" (.glb, .gltf u .obj, en la carpeta models del mod).');
       return null;
     }
 
@@ -237,16 +295,11 @@ class Flux3D
     }
     catch (e:Dynamic)
     {
-      onError('make3DModel: no se pudo leer "$path": $e');
+      onError('$from: no se pudo leer "$path": $e');
       return null;
     }
-    if (object == null)
-    {
-      onError('make3DModel: no se pudo leer "$path".');
-      return null;
-    }
-    object.setScale(scale ?? 1, scale ?? 1, scale ?? 1);
-    return addTo(target, tag, object, x, y, z);
+    if (object == null) onError('$from: no se pudo leer "$path".');
+    return object;
   }
 
   static function findModel(file:Null<String>):Null<String>
@@ -366,6 +419,34 @@ class Flux3D
   }
 
   /**
+   * Una forma: `'sphere'`, `'cylinder'`, `'cone'`, `'torus'` (una dona) o `'capsule'`. De un color o con una imagen.
+   * @param height Cuánto mide de alto (sin nada, lo mismo que de ancho; la dona, un tercio).
+   * @param sides Cuántos lados tiene: con pocos se ve cuadrada, como en los juegos viejos.
+   */
+  public static function makeShape(tag:String, scene:Dynamic, shape:String, ?width:Float = 1, ?height:Float, ?paint:Dynamic, ?repeat:Float = 1,
+      ?sides:Int = 24):Null<FoxObject>
+  {
+    var target:Null<Flux3DScene> = sceneOf('make3DShape', scene);
+    if (target == null) return null;
+    var kind:Null<String> = Flux3DShape.NAMES.get((shape ?? 'sphere').toLowerCase());
+    if (kind == null)
+    {
+      onError('make3DShape: no existe la forma "$shape" (sphere, cylinder, cone, torus o capsule).');
+      return null;
+    }
+    var wide:Float = width ?? 1;
+    var tall:Float = height ?? switch (kind)
+    {
+      case 'torus': wide / 3;
+      case 'capsule': wide * 2;
+      default: wide;
+    };
+    var model:FoxModel = new FoxModel();
+    model.addMesh(new Flux3DShape(kind, wide, tall, sides ?? 24, materialOf('make3DShape', paint, repeat)));
+    return addTo(target, tag, model);
+  }
+
+  /**
    * Un sprite 2D adentro de la escena: un personaje (`'boyfriend'`) o un sprite de un script. Sigue siendo el mismo: hace las
    * mismas animaciones (tiene que estar en el juego, aunque sea con `visible` en `false`).
    * @param size Cuánto mide de alto en la escena (sin nada: 1 cada 100 píxeles).
@@ -389,6 +470,7 @@ class Flux3D
       onError('make3DSprite: "$sprite" $problem');
       return null;
     }
+    if (Std.isOfType(source, flixel.text.FlxText)) @:privateAccess (cast source : flixel.text.FlxText).regenGraphic();
     var tall:Float = source.frameHeight * Math.abs(source.scale.y);
     var pixelSize:Float = (size == null || size <= 0 || tall <= 0) ? 0.01 : size / tall;
     return addTo(target, tag, new Flux3DSprite(source, pixelSize, light == false ? FLAGS.concat(['UNSHADED']) : FLAGS), x, y, z);
@@ -447,6 +529,15 @@ class Flux3D
 
   public static function setPosition(object:Dynamic, ?x:Float, ?y:Float, ?z:Float):Bool
   {
+    var sprite:Null<FlxSprite> = spriteOf(object);
+    if (sprite != null) // un sprite que no está en una escena: solo la profundidad es de 3D
+    {
+      if (x != null) sprite.x = x;
+      if (y != null) sprite.y = y;
+      var effect:Null<Flux3DTilt> = tiltOf('set3DPosition', object, sprite);
+      if (effect != null && z != null) effect.z = z;
+      return effect != null;
+    }
     var target:Null<FoxObject> = objectOf('set3DPosition', object);
     if (target == null) return false;
     place(target, x, y, z);
@@ -454,10 +545,20 @@ class Flux3D
   }
 
   /**
-   * Los ángulos, en grados.
+   * Los ángulos, en grados. También gira en 3D un sprite común (`'boyfriend'`), sin escena.
    */
   public static function setAngle(object:Dynamic, ?x:Float, ?y:Float, ?z:Float):Bool
   {
+    var sprite:Null<FlxSprite> = spriteOf(object);
+    if (sprite != null)
+    {
+      var effect:Null<Flux3DTilt> = tiltOf('set3DAngle', object, sprite);
+      if (effect == null) return false;
+      if (x != null) effect.angleX = x;
+      if (y != null) effect.angleY = y;
+      if (z != null) sprite.angle = z;
+      return true;
+    }
     var target:Null<FoxObject> = objectOf('set3DAngle', object);
     if (target == null) return false;
     turn(target, x, y, z);
@@ -510,18 +611,207 @@ class Flux3D
     return true;
   }
 
-  public static function removeObject(tag:String):Bool
+  public static function removeObject(object:Dynamic):Bool
   {
-    var object:Dynamic = variables().get(tag);
-    if (!Std.isOfType(object, FoxObject)) return false;
-    var target:FoxObject = object;
+    var found:Dynamic = Std.isOfType(object, String) ? variables().get(object) : object;
+    if (!Std.isOfType(found, FoxObject)) return false;
+    var target:FoxObject = found;
     if (Std.isOfType(target.parent, FoxObjectGroup)) (cast target.parent : FoxObjectGroup).remove(target, true);
     else
       target.scene?.remove(target);
     target.destroy();
-    variables().remove(tag);
+    for (name => value in variables().copy())
+    {
+      if (value == target) variables().remove(name);
+    }
     return true;
   }
+
+  //
+  // Sprites en 3D sin escena
+  //
+
+  /**
+   * Gira un sprite del juego en 3D con perspectiva (un personaje, un texto, un fondo). Queda como variable con su nombre, así
+   * que se puede animar: `startTween('t', 'giro', {angleY = 360}, 2, {})`. También tiene `z`, `distance`, `shade`, `pivotX` y `pivotY`.
+   */
+  public static function tilt(tag:String, sprite:Dynamic, ?angleX:Float, ?angleY:Float, ?z:Float):Null<Flux3DTilt>
+  {
+    var target:Null<FlxSprite> = spriteOf(sprite);
+    if (target == null)
+    {
+      onError('tilt3D: no hay un sprite "$sprite".');
+      return null;
+    }
+    var effect:Null<Flux3DTilt> = tiltOf('tilt3D', sprite, target);
+    if (effect == null) return null;
+    if (angleX != null) effect.angleX = angleX;
+    if (angleY != null) effect.angleY = angleY;
+    if (z != null) effect.z = z;
+    if (tag != null && tag.length > 0) variables().set(tag, effect);
+    return effect;
+  }
+
+  static function tiltOf(from:String, name:Dynamic, sprite:FlxSprite):Null<Flux3DTilt>
+    return Flux3DTilt.of(sprite, (problem) -> onError('$from: "$name" $problem'));
+
+  /**
+   * Un sprite del juego (que no es una escena), o `null`.
+   */
+  static function spriteOf(object:Dynamic):Null<FlxSprite>
+  {
+    if (Std.isOfType(object, String))
+    {
+      var saved:Dynamic = variables().get(object);
+      object = saved != null ? saved : findObject(object);
+    }
+    return Std.isOfType(object, FlxSprite) && !Std.isOfType(object, Flux3DScene) ? object : null;
+  }
+
+  /**
+   * Un sprite de parallaxLT (It'z Miles): un piso, un techo o una pared que se deforma con la cámara y parece 3D.
+   * Se agrega como los demás (`addLuaSprite`) y se ajusta con `setParallax`.
+   */
+  public static function makeParallax(tag:String, image:String, ?x:Float = 0, ?y:Float = 0):Null<ParallaxSprite>
+  {
+    var graphic:Dynamic = imageOf(image);
+    if (graphic == null)
+    {
+      onError('makeParallaxSprite: no está la imagen "$image".');
+      return null;
+    }
+    var old:Dynamic = tag == null ? null : variables().get(tag);
+    if (Std.isOfType(old, ParallaxSprite)) (old : ParallaxSprite).destroy();
+    var sprite:ParallaxSprite = new ParallaxSprite(x ?? 0, y ?? 0, graphic);
+    sprite.antialiasing = true;
+    sprite.fixate();
+    if (tag != null) variables().set(tag, sprite);
+    return sprite;
+  }
+
+  /**
+   * Cómo se deforma: el punto de la cámara donde se ve derecho y el `scrollFactor` de sus dos bordes (el de atrás y el de adelante).
+   * @param direction `'horizontal'` (pisos y techos) o `'vertical'` (paredes).
+   */
+  public static function setParallax(sprite:Dynamic, ?anchorX:Float = 0, ?anchorY:Float = 0, ?backX:Float = 1, ?backY:Float = 1, ?frontX:Float = 1.1,
+      ?frontY:Float = 1.1, ?direction:String = 'horizontal'):Bool
+  {
+    var target:Null<FlxSprite> = spriteOf(sprite);
+    if (!Std.isOfType(target, ParallaxSprite))
+    {
+      onError('setParallax: no hay un sprite de makeParallaxSprite "$sprite".');
+      return false;
+    }
+    (cast target : ParallaxSprite).fixate(Std.int(anchorX ?? 0), Std.int(anchorY ?? 0), backX ?? 1, backY ?? 1, frontX ?? 1.1, frontY ?? 1.1,
+      direction ?? 'horizontal');
+    return true;
+  }
+
+  //
+  // Física
+  //
+
+  /**
+   * Le pone física a una escena: gravedad y un piso (con `false`, sin piso). Después, `add3DBody` a cada cosa que se mueve o choca.
+   */
+  public static function addPhysics(scene:Dynamic, ?gravity:Float, ?floor:Dynamic):Null<Flux3DPhysics>
+  {
+    var target:Null<Flux3DScene> = sceneOf('add3DPhysics', scene);
+    return target == null ? null : physicsOf(target, gravity, floor);
+  }
+
+  static function physicsOf(scene:Flux3DScene, ?gravity:Float, ?floor:Dynamic):Flux3DPhysics
+  {
+    var world:Flux3DPhysics = Std.isOfType(scene.physicsWorld, Flux3DPhysics) ? cast scene.physicsWorld : new Flux3DPhysics();
+    if (scene.physicsWorld != world)
+    {
+      scene.physicsWorld = world;
+      world.onHit = (a, b, speed) -> callScripts('on3DHit', [a.tag, b == null ? 'floor' : b.tag, speed]);
+    }
+    if (gravity != null) world.gravity = gravity;
+    if (Std.isOfType(floor, Bool)) world.floor = floor == true ? 0 : null; // (0 y false no son lo mismo)
+    else if (floor != null) world.floor = floor;
+    return world;
+  }
+
+  /**
+   * Un objeto con física. Su tamaño sale de sus mallas.
+   * @param mass Cuánto pesa; con 0 no lo mueve nada (una pared).
+   * @param shape `'box'` o `'sphere'`. Sin nada, una pelota si se hizo con `make3DShape(..., 'sphere')`.
+   */
+  public static function addBody(object:Dynamic, ?mass:Float = 1, ?bounce:Float, ?shape:String):Null<Flux3DBody>
+  {
+    var target:Null<FoxObject> = objectOf('add3DBody', object);
+    if (target == null) return null;
+    var scene:Null<Flux3DScene> = homeOf(target);
+    if (scene == null)
+    {
+      onError('add3DBody: "$object" tiene que estar suelto en la escena, no adentro de un grupo.');
+      return null;
+    }
+    var world:Flux3DPhysics = physicsOf(scene);
+    var body:Null<Flux3DBody> = world.bodyOf(target);
+    if (body == null)
+    {
+      body = new Flux3DBody(target);
+      world.bodies.push(body);
+      for (name => value in variables())
+      {
+        if (value == target) body.tag = name;
+      }
+      if (shape == null && isBall(target)) shape = 'sphere';
+    }
+    if (mass != null) body.mass = mass;
+    if (bounce != null) body.bounce = bounce;
+    if (shape != null && Flux3DShape.NAMES.get(shape.toLowerCase()) == 'sphere') body.makeRound();
+    return body;
+  }
+
+  static function isBall(object:FoxObject):Bool
+  {
+    if (!Std.isOfType(object, FoxModel)) return false;
+    var meshes:Array<FoxMesh> = (cast object : FoxModel).meshes;
+    return meshes.length == 1 && Std.isOfType(meshes[0], Flux3DShape) && (cast meshes[0] : Flux3DShape).kind == 'sphere';
+  }
+
+  static function homeOf(object:FoxObject):Null<Flux3DScene>
+    return object.parent == null && Std.isOfType(object.scene, Flux3DScene) ? cast object.scene : null;
+
+  static function bodyOf(from:String, object:Dynamic):Null<Flux3DBody>
+  {
+    if (Std.isOfType(object, Flux3DBody)) return object;
+    var target:Null<FoxObject> = objectOf(from, object);
+    var world:Null<Flux3DPhysics> = target == null ? null : Std.downcast(homeOf(target)?.physicsWorld, Flux3DPhysics);
+    var body:Null<Flux3DBody> = world?.bodyOf(target);
+    if (target != null && body == null) onError('$from: "$object" no tiene física (se le pone con add3DBody).');
+    return body;
+  }
+
+  /**
+   * La velocidad, en unidades por segundo. Lo que no se pasa queda como estaba.
+   */
+  public static function setVelocity(object:Dynamic, ?x:Float, ?y:Float, ?z:Float):Bool
+  {
+    var body:Null<Flux3DBody> = bodyOf('set3DVelocity', object);
+    if (body == null) return false;
+    if (x != null) body.vx = x;
+    if (y != null) body.vy = y;
+    if (z != null) body.vz = z;
+    return true;
+  }
+
+  /**
+   * Un empujón (`push3D('pelota', 0, 6)` la hace saltar).
+   */
+  public static function push(object:Dynamic, ?x:Float = 0, ?y:Float = 0, ?z:Float = 0):Bool
+  {
+    var body:Null<Flux3DBody> = bodyOf('push3D', object);
+    body?.push(x ?? 0, y ?? 0, z ?? 0);
+    return body != null;
+  }
+
+  public static function isGrounded(object:Dynamic):Bool
+    return bodyOf('is3DGrounded', object)?.grounded == true;
 
   //
   // Animaciones de los modelos
@@ -604,15 +894,18 @@ class Flux3D
     return null;
   }
 
-  static function addTo(scene:Flux3DScene, tag:String, object:FoxObject, ?x:Float, ?y:Float, ?z:Float):FoxObject
+  /**
+   * @param tag Con qué nombre queda guardado. Los lenguajes que usan los objetos directo pueden no ponerle ninguno.
+   */
+  static function addTo(scene:Flux3DScene, tag:Null<String>, object:FoxObject, ?x:Float, ?y:Float, ?z:Float):FoxObject
   {
     var group:Null<Flux3DGroup> = parentGroup;
-    removeObject(tag);
+    if (tag != null) removeObject(tag);
     place(object, x, y, z);
     if (group != null) group.add(object);
     else
       scene.add(object);
-    variables().set(tag, object);
+    if (tag != null) variables().set(tag, object);
     return object;
   }
 
@@ -632,18 +925,26 @@ class Flux3D
 
   static function eachMaterial(object:FoxObject, func:FoxMaterial->Void):Void
   {
+    eachMesh(object, function(mesh) {
+      if (mesh.material != null) func(mesh.material);
+    });
+  }
+
+  @:allow(flux.foxlite)
+  static function eachMesh(object:FoxObject, func:FoxMesh->Void):Void
+  {
     if (Std.isOfType(object, FoxModel))
     {
       for (mesh in (cast object : FoxModel).meshes)
       {
-        if (mesh?.material != null) func(mesh.material);
+        if (mesh != null) func(mesh);
       }
     }
     if (Std.isOfType(object, FoxObjectGroup))
     {
       for (member in (cast object : FoxObjectGroup).members)
       {
-        if (member != null) eachMaterial(member, func);
+        if (member != null) eachMesh(member, func);
       }
     }
   }
