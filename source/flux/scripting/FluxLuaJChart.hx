@@ -2,6 +2,7 @@ package flux.scripting;
 
 #if LUAJ_ALLOWED
 import backend.Song;
+import flux.FluxFiles;
 
 /** Una nota de `chart()` */
 typedef FluxLuaJNote =
@@ -26,17 +27,24 @@ class FluxLuaJChart
 		var song:SwagSong = path == null ? PlayState.SONG : load(path, difficulty);
 		if (song == null)
 			throw path == null ? 'no hay ninguna canción' : 'no se pudo leer el chart "$path"';
+		return flatten(song);
+	}
 
+	/** Pasa un chart de Psych (con secciones) a una sola lista. */
+	public static function flatten(song:Dynamic):Dynamic
+	{
 		var notes:Array<FluxLuaJNote> = [];
+		var sections:Array<Dynamic> = song.notes != null ? song.notes : [];
 		var bpm:Float = song.bpm;
 		var start:Float = 0; // dónde empieza la sección
 		var startBeat:Float = 0;
-		for (section in (song.notes != null ? song.notes : []))
+		for (section in sections)
 		{
 			if (section.changeBPM && section.bpm > 0)
 				bpm = section.bpm;
 			var crochet:Float = 60000 / bpm;
-			for (data in (section.sectionNotes != null ? section.sectionNotes : []))
+			var list:Array<Dynamic> = section.sectionNotes != null ? section.sectionNotes : [];
+			for (data in list)
 			{
 				var note:Array<Dynamic> = data;
 				var lane:Int = Std.int(note[1]);
@@ -66,7 +74,7 @@ class FluxLuaJChart
 		if (file == null)
 			throw 'no existe el chart "$path"';
 		if (path.toLowerCase().endsWith('.json'))
-			return Song.parseJSON(File.getContent(file), path);
+			return Song.parseJSON(FluxFiles.getContent(file), path);
 		#if MOONCHART_ALLOWED
 		return flux.moonchart.FluxMoonchart.readFile(file, difficulty);
 		#else

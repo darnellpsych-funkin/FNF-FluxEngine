@@ -196,6 +196,23 @@ lib[7] = function(cls, what, name, f)
 	list[name] = f
 end
 
+-- objeto.metodo: el método unido a su objeto (la VM llama a esta función la
+-- primera vez y después lo busca en la tabla, así siempre es el mismo)
+local bound = setmetatable({}, {__mode = "k"})
+
+lib[9] = function(obj, method)
+	local list = bound[obj]
+	if not list then
+		list = {}
+		bound[obj] = list
+	end
+	local f = function(...) return method(obj, ...) end
+	list[method] = f
+	return f
+end
+
+lib[10] = bound
+
 -- is(objeto, Clase): el objeto es de esa clase o de una que la extiende?
 function is(obj, cls)
 	local mt = getmetatable(obj)
@@ -827,7 +844,11 @@ do
 			end
 		end
 		text = format(text, format("%s '%s'", kinds[kind] or kind, name))
-		return (gsub(text, " de el ", " del ")) .. ", porque es " .. typename(t)
+		text = gsub(text, " de el ", " del ") .. ", porque es " .. typename(t)
+		if t == "nil" and kind == "local" and name == "self" then
+			text = text .. " (la función se llama con ':', como objeto:funcion())"
+		end
+		return text
 	end
 
 	-- lo que va entre paréntesis en "bad argument"
@@ -996,7 +1017,11 @@ do
 		if LuaJ.language ~= "es" then
 			local name = match(msg, "attempt to call a nil value %(global '(.-)'%)$")
 			local other = name and similar(name)
-			return other and format("%s (did you mean '%s'?)", msg, other) or msg
+			if other then return format("%s (did you mean '%s'?)", msg, other) end
+			if match(msg, "attempt to index a nil value %(local 'self'%)$") then
+				return msg .. " (call the function with ':', like object:func())"
+			end
+			return msg
 		end
 		local place, text = match(msg, "^(.-:%d+: )(.*)$")
 		if not place then place, text = "", msg end

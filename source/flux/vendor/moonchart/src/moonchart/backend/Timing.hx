@@ -113,7 +113,8 @@ class Timing
 		var crochet:Float = measureCrochet(lastChange.bpm, lastChange.beatsPerMeasure);
 		var bpmIndex:Int = 0;
 
-		while (curTime < endTime)
+		// Flux: sigue mientras queden notas (la última se perdía si caía justo al empezar un compás).
+		while (curTime < endTime || (crochet > 0 && (noteIndex < notes.length || eventIndex < events.length)))
 		{
 			var measureNotes:Array<BasicNote> = [];
 			var measureEvents:Array<BasicEvent> = [];

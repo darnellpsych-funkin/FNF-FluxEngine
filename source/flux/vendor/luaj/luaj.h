@@ -14,7 +14,7 @@
 #include "lua.h"
 
 
-#define LUAJ_VERSION	"0.1.0"
+#define LUAJ_VERSION	"0.1.1"
 #define LUAJ_RELEASE	"LuaJ " LUAJ_VERSION
 
 
@@ -74,7 +74,9 @@ LUA_API void (lua_jnewcall) (lua_State *L);
 #define LUAJ_BFIELD	6	/* campos de una clase */
 #define LUAJ_BPROP	7	/* 'get' y 'set' de una clase */
 #define LUAJ_BIMPORT	8	/* import a.b.C */
-#define LUAJ_NLIB	8
+#define LUAJ_BBIND	9	/* objeto.metodo: el metodo unido al objeto */
+#define LUAJ_BBOUND	10	/* tabla con los que ya se unieron */
+#define LUAJ_NLIB	10
 
 
 /*
