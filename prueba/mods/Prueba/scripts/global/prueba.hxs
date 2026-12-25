@@ -1,15 +1,18 @@
-// Abre las canciones de lista.json una por una (con botplay) y va escribiendo dónde está en estado.txt
-import Sys;
+// Abre las canciones de lista.txt una por una (con botplay) y va escribiendo dónde está en estado.txt
 import Main;
 
-var lista = Json.parse(File.getContent('lista.json'));
+// cancion|dificultad|mod|hasta que milisegundo|si escribe las variables ; otra...
+var lista = [for (linea in File.getContent('lista.txt').split(';')) {
+	var p = StringTools.trim(linea).split('|');
+	{song: p[0], diff: p[1], mod: p[2], hasta: Std.parseInt(p[3]), variables: p[4] == 'si', story: p[4] == 'historia'};
+}];
 var cual = -1;
 var reloj = 0.0;
 var desde = 0.0;
 var ultimo = 0.0;
 var listo = false;
 
-function decir(texto) Sys.println('[prueba] ' + texto);
+function decir(texto) trace('[prueba] ' + texto);
 
 function onCreate() {
 	FlxG.autoPause = false;
@@ -25,7 +28,7 @@ function empezar(i) {
 	var datos = lista[i];
 	decir('abro ' + datos.song + ' (' + datos.diff + ')');
 	ClientPrefs.data.gameplaySettings.set('botplay', true);
-	if (datos.mod != null) Mods.currentModDirectory = datos.mod;
+	if (datos.mod != '') Mods.currentModDirectory = datos.mod;
 	Difficulty.resetList();
 	var indice = 0;
 	for (k in 0...Difficulty.list.length) if (Difficulty.list[k].toLowerCase() == datos.diff) indice = k;
@@ -62,7 +65,7 @@ function onUpdate(elapsed) {
 		if (cual + 1 < lista.length) empezar(cual + 1);
 		else {
 			decir('fin');
-			Sys.exit(0);
+			File.saveContent('termino', 'si');
 		}
 	}
 }

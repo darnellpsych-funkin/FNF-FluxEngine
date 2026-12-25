@@ -14,15 +14,15 @@ jobs:
         include:
           - nombre: 3D
             corrida: 51807711290
-            lista: '[{"song":"darnell","diff":"hard","hasta":26000},{"song":"blazin","diff":"hard","hasta":26000}]'
+            lista: 'darnell|hard||26000|;blazin|hard||26000|'
           - nombre: 3D con OpenGL 3.1
             corrida: 51807711290
             gl: '3.1COMPAT'
             glsl: '140'
-            lista: '[{"song":"2hot","diff":"hard","hasta":14000},{"song":"blazin","diff":"hard","hasta":14000}]'
+            lista: '2hot|hard||14000|;blazin|hard||14000|'
           - nombre: Lenguajes
             corrida: 51813584623
-            lista: '[{"song":"lang-song","diff":"normal","mod":"NuevosTest","hasta":9000,"variables":true}]'
+            lista: 'lang-song|normal|NuevosTest|9000|si'
     name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
