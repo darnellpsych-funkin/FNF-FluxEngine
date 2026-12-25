@@ -302,6 +302,7 @@ class FoxRenderPass {
 	}
 
 	public function render(data:FoxDrawTreeNode, _shader:FoxShader, layers:FoxLayer, samplerOffset:Int=0) {
+		if(_shader.program == null) return; // Flux: su shader no compiló (sin esto se dibujaba un cuadrado que tapaba la escena)
 		var meshIterator = data.meshes.iterator();
 		var prevModel:FoxModel = null;
 		for(model in data.models) {
