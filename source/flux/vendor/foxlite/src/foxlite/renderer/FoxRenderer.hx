@@ -1232,13 +1232,17 @@ class FoxRenderer {
 		GL.linkProgram(program);
 
 		if(GL.getProgramParameter(program, context.gl.LINK_STATUS) == 0) {
-			FoxLog.warning("FoxRenderer", 'Could not link shader program:\n${GL.getProgramInfoLog(program)}');
+			lastShaderError = 'Could not link shader program:\n${GL.getProgramInfoLog(program)}';
+			FoxLog.log("FoxRenderer", lastShaderError);
 			GL.deleteProgram(program);
 			return null;
 		}
 
 		return programData;
 	}
+
+	/** Flux: qué dijo la placa de video del último shader que no pudo compilar. **/
+	public static var lastShaderError:String = null;
 
 	public static function compileGLShaderDebug(shader:lime.graphics.opengl.GLShader, source:String, ?shaderAssetsKey:String):Bool {
 		shaderAssetsKey ??= "<anonymous>";
@@ -1267,7 +1271,7 @@ class FoxRenderer {
 			}
 
 			var e = new EReg('(ERROR|WARNING):\\s+(\\d+):(\\d+):', 'i');
-			var pragmaInclude = new EReg('#pragma\\s+(endinclude|include)\\((.*)\\)', 'i');
+			var pragmaInclude = new EReg('//@(endinclude|include)\\((.*)\\)', 'i'); // Flux: (ver FoxShader.processIncludes)
 
 			while(e.match(log)) {
 				var ln = Std.parseInt(e.matched(3)) ?? 0; // erroring line
@@ -1288,13 +1292,13 @@ class FoxRenderer {
 					return (++l) == ln;
 				});
 				current = includeStack.first();
-				// replace this with smth better eventually
-				var fileName = StringTools.replace(StringTools.replace(current.fileName, '__', '.'), '#', '/');
+				var fileName = current.fileName;
 				var line:String = ln == 0 ? "?" : Std.string(current.line);
 				var ext = haxe.io.Path.extension(fileName) == "" ? shaderTypeExtStr : "";
 				log = e.replace(log, '$1: $fileName$ext:$line:');
 			}
 			var msg = 'Error compiling $shaderTypeStr shader: \n$log';
+			lastShaderError = msg;
 			FoxLog.log('FoxRenderer', msg);
 			return false;
 		}
