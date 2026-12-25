@@ -1,0 +1,45 @@
+[
+	{
+		"save": "calidad",
+		"name": "Calidad del 3D",
+		"description": "Si se traba, prueba con Media o Baja.\nAutomática: Alta en una compu y Media en un celular.",
+		"type": "string",
+		"value": "Automática",
+		"options": ["Automática", "Ultra", "Alta", "Media", "Baja"]
+	},
+	{
+		"save": "reflejos",
+		"name": "Piso mojado",
+		"description": "La calle y los personajes se reflejan en los charcos.\n(Con la calidad en Baja no hay.)",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"save": "lluvia",
+		"name": "Lluvia 3D",
+		"description": "Gotas de lluvia en la escena, además de la lluvia del juego.",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"save": "autos",
+		"name": "Autos",
+		"description": "Autos que pasan por la avenida (y respetan el semáforo) y por la autopista.",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"save": "camara",
+		"name": "Movimiento de cámara",
+		"description": "La cámara 3D gira un poco sola. Sin esto, solo sigue a la del juego.",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"save": "desenfoque",
+		"name": "Fondo fuera de foco en Blazin'",
+		"description": "Como en el original. Necesita los shaders del juego prendidos.",
+		"type": "bool",
+		"value": true
+	}
+]

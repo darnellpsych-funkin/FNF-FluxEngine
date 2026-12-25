@@ -1,0 +1,7 @@
+{
+	"name": "Weekend 1 en 3D",
+	"description": "Los escenarios del Weekend 1 (Darnell, Lit Up, 2hot y Blazin') en 3D de verdad, hechos con FoxLite para Flux Engine.",
+	"restart": false,
+	"runsGlobally": true,
+	"color": [255, 150, 60]
+}

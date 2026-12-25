@@ -1,0 +1,52 @@
+-- lo nuevo desde Lua, por nombre
+function onCreate()
+	make3DScene('escena')
+	set3DSky('escena', '182848')
+	set3DCamera('escena', 0, 3, 9, -12, 0, 0, 55)
+	make3DPlane('piso', 'escena', 30, 30, 'pasto', 8)
+	add3DLight('sol', 'escena', 'sun', 'FFFFFF', 0.9, -50, 30, 0, true)
+	local x = -6
+	for i, forma in ipairs({'sphere', 'cylinder', 'cone', 'torus', 'capsule'}) do
+		make3DShape(forma, 'escena', forma, 1.6, nil, i % 2 == 0 and 'FF8040' or '40A0FF')
+		set3DPosition(forma, x, 1.2, -2)
+		x = x + 3
+	end
+	add3DPhysics('escena', 9.8, 0)
+	make3DShape('pelota', 'escena', 'sphere', 1, nil, 'FF3030')
+	set3DPosition('pelota', -4, 5, 2)
+	add3DBody('pelota', 1, 0.7)
+	set3DVelocity('pelota', 2)
+	make3DCube('caja', 'escena', 1, 1, 1, 'FFCC30')
+	set3DPosition('caja', 1, 4, 2)
+	add3DBody('caja', 2, 0.1)
+	make3DCube('pared', 'escena', 0.5, 3, 3, '80FFFFFF')
+	set3DPosition('pared', 5, 1.5, 2)
+	add3DBody('pared', 0)
+	add3DScene('escena')
+	tilt3D('giro', 'boyfriend', 0, 50)
+	setProperty('giro.shade', 0.6)
+	startTween('vuelta', 'giro', {angleY = 360}, 6, {ease = 'linear', type = 'looping'})
+	set3DAngle('dad', 40)
+	makeLuaText('texto', 'Texto en 3D', 500, 400, 300)
+	setTextSize('texto', 60)
+	addLuaText('texto')
+	set3DAngle('texto', 0, 45)
+	makeParallaxSprite('suelo', 'tablas', -200, 640)
+	setParallax('suelo', 0, 0, 0.95, 0.95, 1.3, 1.1, 'horizontal')
+	addLuaSprite('suelo', false)
+	setVar('g_golpes', '')
+end
+function onUpdate()
+	setVar('g_pelota', {getProperty('pelota.x'), getProperty('pelota.y'), is3DGrounded('pelota')})
+	setVar('g_caja', {getProperty('caja.x'), getProperty('caja.y'), is3DGrounded('caja')})
+end
+function on3DHit(a, b, fuerza)
+	setVar('g_golpes', getVar('g_golpes') .. a .. '-' .. b .. ' ')
+end
+function onCreatePost()
+	make3DCube('viejo', 'escena', 1.6, 1.6, 1.6, 'FFFFFF')
+	set3DPosition('viejo', 0, 4.4, -2)
+	set3DAngle('viejo', 20, 30, 0)
+	make3DCube('malo', 'escena', 1.6, 1.6, 1.6, 'FFFFFF')
+	set3DPosition('malo', 4, 4.4, -2)
+end
