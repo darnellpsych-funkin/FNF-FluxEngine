@@ -4,12 +4,24 @@
  * El escenario original no se cambia: sigue andando con sus golpes, sus rayos y su lluvia. Solo se sacan sus imágenes
  * de fondo, y atrás de los personajes va esta escena 3D, que gira despacio alrededor de la pelea.
  */
-import foxlite.FoxModel;
-import foxlite.FoxShader;
-import foxlite.texture.FoxTexture;
+import flux.foxlite.FluxFoxLite;
 import flux.foxlite.FoxConstants;
+import haxe.io.Bytes;
 
 // ===================== lo que usan los dos escenarios =====================
+
+// En una compu con OpenGL viejo, FoxLite avisa que sus lienzos están "NOT COMPLETE" mientras los está armando. Quedan bien,
+// así que ese aviso no se muestra (los demás sí).
+var avisar = FluxFoxLite.onWarning;
+FluxFoxLite.onWarning = function(texto) {
+	if (texto.indexOf('FRAMEBUFFER NOT COMPLETE') < 0 && avisar != null) avisar(texto);
+};
+
+import foxlite.FoxLog;
+import foxlite.FoxModel;
+import foxlite.FoxShader;
+import foxlite.renderer.FoxRenderer;
+import foxlite.texture.FoxTexture;
 
 // Las constantes de FoxLite (la forma de mezclar, qué lado se ve y cómo se repite una imagen)
 var FoxBlendMode = FoxConstants.ALL.get('foxlite.material.FoxBlendMode');
@@ -38,11 +50,23 @@ function leerOpciones() {
 	calidad = opcion('calidad', 'Automática');
 	if (calidad == 'Automática') {
 		if (ClientPrefs.data.lowQuality) calidad = 'Baja';
-		else calidad = (buildTarget == 'android' || buildTarget == 'ios') ? 'Media' : 'Alta';
+		else calidad = (buildTarget == 'android' || buildTarget == 'ios' || placaVieja()) ? 'Media' : 'Alta';
 	}
 	reflejos = opcion('reflejos', true) == true && calidad != 'Baja';
 	hayLluvia = opcion('lluvia', true) == true;
 	mueve = opcion('camara', true) == true;
+}
+
+// Una placa de video de antes de 2012, más o menos (la integrada de un i3 de segunda generación, por ejemplo)
+function placaVieja() {
+	var version = null;
+	try { version = Std.parseInt(FoxRenderer.getGLSLVersion()); } catch (e:Dynamic) {}
+	return version != null && version > 100 && version < 150;
+}
+
+// El shader de la escena (shaders/calle3D). Es propio y cortito: el de FoxLite usa cosas que las placas viejas no tienen.
+function pintura(partesDelShader) {
+	return FoxShader.fromAsset('calle3D', partesDelShader);
 }
 
 // Recorre todas las partes de un modelo
@@ -64,10 +88,10 @@ function preparar(objeto, espejo) {
 		var sinNiebla = brilla || que == 'nube' || que == 'gota' || que == 'vapor' || que == 'sombra';
 		for (malla in parte.meshes) {
 			var material = malla.material;
-			var partesDelShader = ['UNSHADED', 'VERTEX_COLORS', 'NO_ALPHA_SCISSOR'];
+			var partesDelShader = ['VERTEX_COLORS'];
 			if (material.textures.get('bitmap') == null) partesDelShader.push('SOLID');
 			if (!sinNiebla) partesDelShader.push('FOG');
-			material.shader = FoxShader.fromAsset('foxlite/basic', partesDelShader);
+			material.shader = pintura(partesDelShader);
 			if (brilla) material.blendMode = FoxBlendMode.ADD;
 			var transparente = brilla || que == 'asfalto' || que == 'calcos' || que == 'reja' || que == 'gota' || que == 'vapor' || que == 'sombra';
 			material.depthWrite = !transparente && que != 'nube';
@@ -111,6 +135,7 @@ function armarCalle(imagenDelCielo, niebla, desde, hasta, achicar) {
 	if (calidad == 'Baja') alto = 360;
 	alto = Std.int(alto / achicar);
 	escena = make3DScene('calle3D', Math.ceil(alto * 8 / 9) * 2, alto);
+	FluxFoxLite.onWarning = avisar;
 	if (escena == null) return false;
 	set3DFog(escena, niebla, desde, hasta);
 	ojo = escena.view;
@@ -121,6 +146,7 @@ function armarCalle(imagenDelCielo, niebla, desde, hasta, achicar) {
 		acomodar();
 		ojo.update(0);
 	});
+	escena.onPostDraw.add(comprobar);
 
 	for (espejo in (reflejos ? [false, true] : [false])) {
 		var cielo = make3DModel(espejo ? 'cieloReflejo' : 'cielo', escena, 'weekend1/cielo');
@@ -139,7 +165,7 @@ function armarCalle(imagenDelCielo, niebla, desde, hasta, achicar) {
 		// Los charcos son transparentes: sin reflejo, abajo va un color parecido al del cielo
 		var fondo = make3DPlane('fondoDelPiso', escena, 400, 400, '464D51');
 		fondo.y = -0.05;
-		fondo.meshes[0].material.shader = FoxShader.fromAsset('foxlite/basic', ['UNSHADED', 'SOLID', 'NO_ALPHA_SCISSOR', 'FOG']);
+		fondo.meshes[0].material.shader = pintura(['SOLID', 'FOG']);
 		fondo.meshes[0].material.renderPriority = 2;
 	}
 
@@ -149,6 +175,52 @@ function armarCalle(imagenDelCielo, niebla, desde, hasta, achicar) {
 	}
 	game.insert(0, escena); // atrás de todo
 	return true;
+}
+
+// ===================== ¿se ve? =====================
+
+// Hay placas de video que aceptan la escena y después no dibujan nada: quedaría todo el fondo negro. Por eso, apenas
+// empieza, se mira una vez lo que quedó dibujado, y si no hay nada vuelve el escenario de siempre.
+var dibujadas = 0;
+var seVe = 0; // 0: todavía no se sabe, 1: sí, -1: no
+var cuantoSeVe = '';
+
+function comprobar() {
+	if (seVe != 0) return;
+	dibujadas += 1; // (con ++ no cuenta: es un error del intérprete de los scripts)
+	if (dibujadas < 3) return;
+	seVe = 1;
+	try {
+		var lienzo = escena.renderTargets.get('default');
+		var alto = lienzo.height;
+		var datos = lienzo.readPixels(Std.int(lienzo.width / 2), 0, 1, alto); // la columna del medio
+		var bytes = Std.isOfType(datos.buffer, Bytes) ? datos.buffer : Bytes.ofData(datos.buffer);
+		var pintados = 0;
+		for (i in 0...alto) if (bytes.get(i * 4 + 3) > 0) pintados += 1; // (el cielo y el piso tapan todo)
+		cuantoSeVe = pintados + ' de ' + alto;
+		trace('[prueba] se ve ' + cuantoSeVe + ', calidad ' + calidad + ', placa ' + FoxRenderer.glDeviceName + ' GLSL ' + FoxRenderer.getGLSLVersion());
+		if (pintados < alto / 4) seVe = -1;
+	}
+	catch (e:Dynamic) {
+		trace('[Weekend 1 en 3D] No se pudo comprobar: ' + e);
+	}
+}
+
+// Saca la escena y deja el escenario como si el mod no estuviera
+function volverA2D() {
+	var placa = '?';
+	try { placa = FoxRenderer.glDeviceName + ' (GLSL ' + FoxRenderer.getGLSLVersion() + ')'; } catch (e:Dynamic) {}
+	var motivo = FoxLog.lastLog == null ? '' : FoxLog.lastLog;
+	if (motivo.length > 300) motivo = motivo.substr(0, 300) + '...';
+	game.remove(escena, true);
+	escena.destroy();
+	escena = null;
+	lluvia = null;
+	gotas = null;
+	cielos = [];
+	devolverEscenario();
+	debugPrint('Placa: ' + placa + '. Se ve ' + cuantoSeVe + '. ' + motivo, 0xFFFFFF00);
+	debugPrint('Weekend 1 en 3D: tu placa de video no pudo dibujar la calle en 3D, así que queda la de siempre. (Con una captura de esto se puede arreglar.)', 0xFFFFFF00);
 }
 
 var saltito = 0.0;
@@ -180,6 +252,7 @@ var luzRayo = 0.0;
 var luzCielo = 0.0;
 var golpe = 0.0;
 var OSCURO = [0.50, 0.56, 0.62];
+var sacados = [];      // los fondos de siempre, y en qué lugar estaba cada uno
 
 function onCreate() {
 	etapa = game.stages != null ? game.stages[0] : null;
@@ -189,8 +262,11 @@ function onCreate() {
 
 	// Los fondos de siempre son todo lo que está atrás del ABot. (El destello blanco de los rayos se queda.)
 	var hasta = game.members.indexOf(etapa.abot);
-	var fondos = [for (i in 1...hasta) game.members[i]];
-	for (fondo in fondos) if (fondo != null && fondo != etapa.additionalLighten) game.remove(fondo, true);
+	for (i in 1...hasta) {
+		var fondo = game.members[i];
+		if (fondo != null && fondo != etapa.additionalLighten) sacados.push({fondo: fondo, lugar: i - 1}); // (-1: el de la escena)
+	}
+	for (cosa in sacados) game.remove(cosa.fondo, true);
 
 	// Un auto espera con las luces prendidas a que cambie el semáforo
 	var cosas = ['calle', 'calleReflejo', 'piso', 'semaforo', 'semaforoReflejo', 'auto', 'autoReflejo'];
@@ -232,6 +308,14 @@ function onCreate() {
 	}
 }
 
+// (Si la placa de video no pudo con el 3D)
+function devolverEscenario() {
+	for (cosa in sacados) game.insert(cosa.lugar, cosa.fondo);
+	materiales = [];
+	materialesCielo = [];
+	rayos = [];
+}
+
 function acomodar() {
 	var camara = FlxG.camera;
 	var zoom = (camara.zoom > 0.05 ? camara.zoom : 0.05) / 0.75;
@@ -255,6 +339,10 @@ function acomodar() {
 
 function onUpdatePost(elapsed) {
 	if (escena == null) return;
+	if (seVe < 0) {
+		volverA2D();
+		return;
+	}
 	tiempo += elapsed;
 	golpe *= Math.exp(-elapsed * 5);
 	moverClima(elapsed, ojo.x * 0.6, 1);

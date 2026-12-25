@@ -1,0 +1,38 @@
+WEEKEND 1 EN 3D
+===============
+Mod para Flux Engine (hecho con FoxLite, el 3D que ya trae el engine).
+
+Qué cambia
+----------
+- Philly Streets (Darnell, Lit Up y 2hot): la calle entera en 3D. Muro con reja, vereda, avenida, edificios,
+  autopista con autos, obra con una grúa que gira, semáforo que funciona (los autos frenan en rojo), piso mojado
+  donde se reflejan la calle y los personajes, lluvia, vapor y luces que laten con la música.
+- La pelea de Blazin': la misma esquina de noche, con la cámara baja que gira despacio, fuera de foco, y rayos en 3D
+  que iluminan la calle.
+- Los personajes siguen en 2D, adelante. Las mecánicas no cambian: la lata, la pistola, Nene con el cuchillo y las
+  cinemáticas son las del juego.
+
+Cómo se instala
+---------------
+1. Pon la carpeta "Weekend1-3D" adentro de la carpeta "mods" de Flux Engine.
+2. Abre el juego, entra a Mods y fíjate que esté activado. Es un mod global: funciona solo en las canciones del
+   Weekend 1 (y en cualquier otra que use esos dos escenarios), sin tener que elegirlo.
+
+Necesita un Flux Engine compilado desde el 24 de diciembre de 2026 (desde que tiene FoxLite). Si tu compu o tu
+celular no puede dibujar en 3D, el mod deja el escenario de siempre.
+
+Si se traba
+-----------
+En Mods > Weekend 1 en 3D > Opciones: baja "Calidad del 3D" a Media o Baja, y apaga "Piso mojado".
+
+Para modificarlo
+----------------
+- stages/phillyStreets.hx y stages/phillyBlazin.hx: los scripts, con comentarios.
+- models/weekend1/*.glb: los modelos. Se abren con Blender. La luz está pintada en los colores de los vértices.
+
+Créditos
+--------
+- FoxLite: dwdvIl (licencia MIT).
+- Escenarios originales, personajes y música: The Funkin' Crew. Este mod no trae ninguna imagen del juego: el cielo
+  lo lee del juego mismo.
+- Modelos, texturas y scripts: hechos con IA (Claude) para Flux Engine, a pedido de Juaquin.

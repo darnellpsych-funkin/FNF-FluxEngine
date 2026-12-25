@@ -7,19 +7,35 @@ permissions:
   contents: read
   actions: read
 jobs:
-  abrir:
+  probar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nombre: Normal, corrida: 51807711290, lista: 'darnell|hard||9000|;blazin|hard||8000|' }
+          - { nombre: PlacaVieja, corrida: 51807711290, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||9000|;blazin|hard||8000|' }
+          - { nombre: AntesEnPlacaVieja, corrida: 51807711290, mas: mods_antes, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|' }
+          - { nombre: NoDibujaNada, corrida: 51807711290, mas: mods_roto, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|;blazin|hard||7000|' }
+    name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Juego
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download 51813584623 -n linuxBuild -D juego && ls juego
+        run: gh run download ${{ matrix.corrida }} -n linuxBuild -D juego && ls juego
       - name: Paquetes
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri libvlc5 vlc-plugin-base > /dev/null
-      - name: Abrir el juego
-        run: bash .github/prueba/abrir.sh juego
-      - name: Fotos
-        if: always()
-        run: for f in $(ls juego/fotos | awk 'NR % 2 == 0' | head -8); do echo "FOTO $f"; base64 -w 3000 "juego/fotos/$f"; echo FINFOTO; done
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick mesa-utils libgl1-mesa-dri libvlc5 vlc-plugin-base libluajit-5.1-2 gdb > /dev/null
+      - name: Probar
+        env:
+          DEPURAR: ${{ matrix.depurar }}
+          MENOS: ${{ matrix.menos }}
+          CADA: ${{ matrix.cada }}
+          MAS: ${{ matrix.mas }}
+          MESA_GL_VERSION_OVERRIDE: ${{ matrix.gl }}
+          MESA_GLSL_VERSION_OVERRIDE: ${{ matrix.glsl }}
+          MESA_EXTENSION_OVERRIDE: ${{ matrix.ext }}
+        run: |
+          for v in MESA_GL_VERSION_OVERRIDE MESA_GLSL_VERSION_OVERRIDE MESA_EXTENSION_OVERRIDE; do [ -n "${!v}" ] || unset $v; done
+          bash prueba/correr.sh juego '${{ matrix.lista }}'
