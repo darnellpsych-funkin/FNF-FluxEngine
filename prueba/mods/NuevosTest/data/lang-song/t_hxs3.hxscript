@@ -1,0 +1,14 @@
+import hx.Contador;
+var veces = 0;
+function onCreatePost()
+{
+	setVar('hxs3_contador', Contador.sumar(10));
+	setVar('hxs3_clase', Type.getClassName(FlxSprite));
+}
+function onStepHit(step)
+{
+	veces++;
+	if (veces == 5) close();
+	setVar('hxs3_veces', veces);
+}
+function onUpdate(e) { var x = null; x.y.z = 5; }

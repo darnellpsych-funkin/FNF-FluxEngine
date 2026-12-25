@@ -1,0 +1,143 @@
+import flixel.FlxSprite;
+import flixel.text.FlxText;
+import flixel.util.FlxColor;
+import enemigos.Jefe;
+import no.existe.Esto;
+
+using StringTools;
+
+// una clase del script, que hereda de una de Flixel
+class Estrella extends FlxSprite
+{
+    public var velocidad:Float;
+
+    function new(x:Float, velocidad:Float = 120)
+    {
+        super(x, 20);
+        this.velocidad = velocidad;
+        makeGraphic(20, 20, FlxColor.YELLOW);
+    }
+
+    override function update(elapsed:Float)
+    {
+        super.update(elapsed);
+        y += velocidad * elapsed;
+        actualizaciones++;
+    }
+}
+
+// y otra que hereda de esa
+class EstrellaRara extends Estrella
+{
+    var giros:Int = 0;
+    function new(x:Float)
+    {
+        super(x, 60);
+        color = 0xFF00FFFF;
+    }
+    function girar():Int { angle += 45; giros++; return giros; }
+    override function update(elapsed:Float)
+    {
+        super.update(elapsed);
+        x += 30 * elapsed;
+    }
+}
+
+enum Poder
+{
+    Fuego(cuanto:Int);
+    Nada;
+}
+
+public var compartida:Int = 7;
+var actualizaciones:Int = 0;
+var pasos:Array<Int> = [];
+var estrella:Estrella;
+var rara:EstrellaRara;
+var jefe;
+var frames:Int = 0;
+
+function sumar(a:Int, b:Int = 10):Int return a + b;
+
+function onCreate()
+{
+    setVar('ale_create', true);
+    setVar('ale_suma', sumar(5) + ':' + sumar(1, 2));
+    setVar('ale_texto', 'Hola ${boyfriend.curCharacter}, bpm $curBpm'.toUpperCase());
+    setVar('ale_using', 'hola mundo'.startsWith('hola') + ' ' + 'a-b'.replace('-', '+'));
+    final lista = [for (i in 0...5) i * i];
+    setVar('ale_lista', lista.join(','));
+    final mapa = ['uno' => 1, 'dos' => 2];
+    mapa['tres'] = 3;
+    var total = 0;
+    for (clave => valor in mapa) total += valor;
+    setVar('ale_mapa', total + ' ' + mapa.exists('dos') + ' ' + mapa['tres']);
+    var m2:Map<Int, String> = new Map();
+    m2.set(4, 'cuatro'); m2[5] = 'cinco';
+    setVar('ale_mapa2', m2.get(4) + m2[5]);
+    var m3 = new Map<String, Int>();
+    m3.set('x', 9);
+    setVar('ale_mapa3', m3.get('x'));
+    var p = Fuego(3);
+    var r = switch (p) { case Fuego(3): 'fuego'; case Nada: 'nada'; default: 'otro'; };
+    setVar('ale_enum', r);
+    setVar('ale_ternario', (health > 0 ? 'vivo' : 'muerto') + (null ?? '!'));
+    var est = {"nombre": 'x', valor: 4};
+    setVar('ale_estructura', est.nombre + est.valor);
+    try { throw 'uy'; } catch (e:Dynamic) { setVar('ale_try', 'atajado ' + e); }
+    setVar('ale_paquete', Esto == null);
+    setVar('ale_llaves', 'a ${ {b: 5}.b } $total-${total > 3 ? 'si' : 'no'}');
+    setVar('ale_poder', p + ' ' + Poder.Fuego(2) + ' ' + Nada);
+    var ver = function(p) return switch (p) { case Fuego(n) if (n > 5): 'mucho ' + n; case Fuego(n): 'fuego ' + n; case Nada: 'nada'; };
+    setVar('ale_patron', ver(Fuego(9)) + ' ' + ver(Fuego(2)) + ' ' + ver(Nada));
+    setVar('ale_patron2', switch ([1, 5]) { case [2, x]: 'no'; case [1, x]: 'si ' + x; } + ' ' + switch (3) { case 1 | 2: 'a'; case 3 | 4: 'b'; });
+    setVar('ale_vars', songName + ' ' + downscroll + ' ' + screenWidth);
+}
+
+function onCreatePost()
+{
+    estrella = new Estrella(300);
+    add(estrella);
+    estrella.cameras = [camHUD];
+    rara = new EstrellaRara(400);
+    add(rara);
+    rara.camera = camHUD;
+    setVar('ale_rara', rara.girar() + rara.girar());
+    setVar('ale_is', (rara is FlxSprite) + ' ' + Std.isOfType(rara, Estrella) + ' ' + Std.isOfType(estrella, EstrellaRara));
+
+    jefe = new Jefe(600, 100, 'Don Jefe');
+    jefe.cameras = [camHUD];
+    add(jefe);
+    jefe.golpear(30);
+    setVar('ale_jefe', jefe.nombre + ' ' + jefe.vida + ' ' + jefe.alpha + ' ' + Jefe.creados);
+
+    makeLuaText('aleTexto', 'ALE-HScript', 400, 20, 100);
+    addLuaText('aleTexto');
+    setVar('ale_luatext', aleTexto.text);
+
+    FlxTween.tween(estrella, {x: 500}, 1, {ease: FlxEase.quadOut, onComplete: function(t) { setVar('ale_tween', Math.round(estrella.x)); }});
+    new FlxTimer().start(0.5, _ -> setVar('ale_timer', true));
+    doTweenAngle('aleGiro', aleTexto, 360, 1, 'linear');
+    // un error en un callback no cierra el juego
+    new FlxTimer().start(0.2, function(t) { noExisteEsto(); });
+    health = 1.5;
+    setVar('ale_health', health);
+}
+
+function postCreate() setVar('ale_postCreate', true);
+function onTweenCompleted(tag:String) setVar('ale_tweenCompleted', tag);
+
+function onUpdate(elapsed:Float)
+{
+    frames++;
+    setVar('ale_frames', frames > 5);
+}
+
+function postUpdate(elapsed:Float) setVar('ale_postUpdate', true);
+
+function onBeatHit() pasos.push(curBeat);
+
+function goodNoteHit(nota) setVar('ale_nota', nota.noteData + ' ' + (nota is Note));
+
+function leer()
+    return [pasos.length > 3, estrella.y > 40, actualizaciones > 10, jefe.angle > 10, rara.x > 410];

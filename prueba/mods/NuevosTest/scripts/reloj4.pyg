@@ -1,0 +1,14 @@
+segundos = 0
+estados = []
+n = 0
+
+
+def onUpdate(elapsed):
+    global segundos, n
+    segundos += elapsed
+    nombre = Type.getClassName(Type.getClass(FlxG.state))
+    n += 1
+    if n < 4:
+        print('cuadro', n, nombre, FlxG.state, FlxG.state is state)
+    if nombre not in estados:
+        estados.append(nombre)

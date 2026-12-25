@@ -1,0 +1,12 @@
+package hx;
+
+/** Lo comparten todos los scripts. */
+class Contador
+{
+	public static var total:Int = 0;
+	public static function sumar(n:Int = 1):Int
+	{
+		total += n;
+		return total;
+	}
+}

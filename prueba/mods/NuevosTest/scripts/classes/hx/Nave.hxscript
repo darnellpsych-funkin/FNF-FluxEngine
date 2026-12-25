@@ -1,0 +1,36 @@
+package hx;
+
+import flixel.FlxSprite;
+import flixel.util.FlxColor;
+
+interface Volador
+{
+	public function volar(cuanto:Float):Float;
+}
+
+class Nave extends FlxSprite implements Volador
+{
+	public var altura(get, set):Float;
+	var _altura:Float = 0;
+	function get_altura():Float return _altura;
+	function set_altura(v:Float):Float return _altura = Math.max(0, v);
+
+	public function new(x:Float, y:Float)
+	{
+		super(x, y);
+		makeGraphic(60, 30, FlxColor.LIME);
+	}
+
+	public function volar(cuanto:Float):Float
+	{
+		altura += cuanto;
+		y -= cuanto;
+		return altura;
+	}
+
+	override public function update(elapsed:Float):Void
+	{
+		super.update(elapsed);
+		x += 20 * elapsed;
+	}
+}

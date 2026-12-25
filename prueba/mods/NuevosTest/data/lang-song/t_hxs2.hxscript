@@ -1,0 +1,136 @@
+import flixel.FlxSprite;
+import flixel.group.FlxSpriteGroup;
+import flixel.text.FlxText;
+import flixel.util.FlxColor;
+import flixel.util.FlxTimer as Reloj;
+import hx.Nave;
+import hx.Contador;
+import no.existe.Nada2;
+
+using StringTools;
+using Lambda;
+
+enum Poder
+{
+	Fuego(cuanto:Int);
+	Hielo(cuanto:Int, lento:Bool);
+	Nada;
+}
+
+typedef Punto = {x:Float, y:Float};
+
+abstract Metros(Float) from Float to Float
+{
+	public inline function new(v:Float) this = v;
+	@:op(A + B) public function mas(otro:Metros):Metros return new Metros((this : Float) + (otro : Float));
+}
+
+class Estrella extends FlxSprite
+{
+	public static var creadas:Int = 0;
+	public var poder:Poder = Fuego(3);
+	public var velocidad:Float = 100;
+
+	public function new(x:Float, y:Float, ?velocidad:Float)
+	{
+		super(x, y);
+		if (velocidad != null) this.velocidad = velocidad;
+		creadas++;
+		makeGraphic(24, 24, FlxColor.YELLOW);
+	}
+
+	override public function update(elapsed:Float):Void
+	{
+		super.update(elapsed);
+		y += velocidad * elapsed;
+		angle += switch (poder)
+		{
+			case Fuego(n) if (n > 2): n * 60 * elapsed;
+			case Fuego(_) | Nada: 0;
+			case Hielo(n, true): 1;
+			default: 2;
+		}
+		vueltas++;
+	}
+
+	public function describir():String return 'Estrella ${Std.int(velocidad)} $poder';
+}
+
+class Doble extends Estrella
+{
+	public var extra:Int = 0;
+	public function new(x:Float) { super(x, 40, 50); extra = 5; }
+	override public function describir():String return super.describir() + ' doble $extra';
+}
+
+var vueltas:Int = 0;
+var pasos:Array<Int> = [];
+var estrella:Estrella = null;
+var nave:Nave;
+var doble:Doble;
+
+function sumar(a:Int, ?b:Int = 10):Int return a + b;
+
+function onCreate()
+{
+	setVar('hxs_create', true);
+	setVar('hxs_suma', sumar(5) + ':' + sumar(1, 2));
+	setVar('hxs_texto', 'Hola ${boyfriend.curCharacter}'.toUpperCase());
+	setVar('hxs_using', 'hola mundo'.startsWith('hola') + ' ' + 'a-b'.replace('-', '+'));
+	setVar('hxs_lista', [for (i in 0...5) if (i % 2 == 0) i * i].join(','));
+	var mapa = [for (i in 0...3) 'k$i' => i];
+	var total = 0;
+	for (clave => valor in mapa) total += valor;
+	setVar('hxs_mapa', total + ' ' + mapa.exists('k2') + ' ' + mapa['k1']);
+	var m2:Map<Int, String> = new Map();
+	m2.set(4, 'cuatro'); m2[5] = 'cinco';
+	setVar('hxs_mapa2', m2.get(4) + m2[5]);
+	var p:Punto = {x: 3, y: 4};
+	setVar('hxs_punto', Math.sqrt(p.x * p.x + p.y * p.y));
+	var d:Metros = 3;
+	var e:Metros = 4;
+	setVar('hxs_metros', (d + e : Float));
+	setVar('hxs_enum', switch (Hielo(4, false)) { case Hielo(n, l): 'hielo $n $l'; case _: 'otro'; });
+	setVar('hxs_lambda', [1, 2, 3].map(x -> x * 2).fold((x, acc) -> x + acc, 0));
+	try { throw 'uy'; } catch (e:String) { setVar('hxs_try', 'atajado ' + e); }
+	setVar('hxs_nulo', (null ?? 'x') + (boyfriend?.curCharacter ?? 'nadie'));
+	setVar('hxs_paquete', Nada2 == null);
+}
+
+function onCreatePost()
+{
+	estrella = new Estrella(300, 20);
+	estrella.cameras = [camHUD];
+	add(estrella);
+	doble = new Doble(380);
+	doble.cameras = [camHUD];
+	doble.color = 0xFF00FFFF;
+	add(doble);
+	setVar('hxs_describir', estrella.describir() + ' | ' + doble.describir() + ' | ' + Estrella.creadas);
+	setVar('hxs_is', (doble is FlxSprite) + ' ' + (doble is Estrella) + ' ' + (estrella is Doble));
+
+	nave = new Nave(600, 200);
+	nave.cameras = [camHUD];
+	add(nave);
+	nave.volar(50);
+	nave.altura = -5;
+	setVar('hxs_nave', nave.altura + ' ' + nave.y + ' ' + (nave is Nave));
+	setVar('hxs_contador', Contador.sumar(2));
+
+	makeLuaText('hxTexto', 'hxScript', 400, 20, 140);
+	addLuaText('hxTexto');
+	setVar('hxs_luatext', hxTexto.text);
+
+	FlxTween.tween(estrella, {x: 500}, 1, {ease: FlxEase.quadOut, onComplete: function(t) setVar('hxs_tween', Math.round(estrella.x))});
+	new Reloj().start(0.5, _ -> setVar('hxs_timer', true));
+	new Reloj().start(0.2, function(t) { noExisteEsto(); });
+	health = 1.4;
+	setVar('hxs_health', health);
+	var grupo = new FlxSpriteGroup(5, 5);
+	grupo.add(new FlxSprite(1, 1));
+	setVar('hxs_grupo', grupo.length + ' ' + grupo.members[0].x);
+}
+
+function onBeatHit() pasos.push(curBeat);
+function goodNoteHit(nota:Note) setVar('hxs_nota', nota.noteData + ' ' + (nota is Note));
+function leer() return [pasos.length > 3, estrella.y > 40, vueltas > 10, estrella.angle > 10, nave.x > 610];

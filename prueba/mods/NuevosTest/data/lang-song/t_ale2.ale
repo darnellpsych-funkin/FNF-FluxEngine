@@ -1,0 +1,15 @@
+// lo que otro .ale puso con public se ve desde este
+function onCreatePost()
+{
+    setVar('ale2_compartida', compartida);
+    compartida = 8;
+    setVar('ale2_cambiada', compartida);
+}
+var veces = 0;
+function onStepHit(step)
+{
+    veces++;
+    if (veces == 5) close();
+    setVar('ale2_veces', veces);
+}
+function onUpdate(e) { var x = null; x.y.z = 5; }

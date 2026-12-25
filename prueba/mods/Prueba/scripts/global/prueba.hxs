@@ -1,0 +1,68 @@
+// Abre las canciones de lista.json una por una (con botplay) y va escribiendo dónde está en estado.txt
+import Sys;
+import Main;
+
+var lista = Json.parse(File.getContent('lista.json'));
+var cual = -1;
+var reloj = 0.0;
+var desde = 0.0;
+var ultimo = 0.0;
+var listo = false;
+
+function decir(texto) Sys.println('[prueba] ' + texto);
+
+function onCreate() {
+	FlxG.autoPause = false;
+	decir('arranco el script global');
+}
+
+function onStateCreatePost(menu) decir('estado: ' + Type.getClassName(Type.getClass(menu)));
+
+function empezar(i) {
+	cual = i;
+	desde = reloj;
+	listo = false;
+	var datos = lista[i];
+	decir('abro ' + datos.song + ' (' + datos.diff + ')');
+	ClientPrefs.data.gameplaySettings.set('botplay', true);
+	if (datos.mod != null) Mods.currentModDirectory = datos.mod;
+	Difficulty.resetList();
+	var indice = 0;
+	for (k in 0...Difficulty.list.length) if (Difficulty.list[k].toLowerCase() == datos.diff) indice = k;
+	Song.loadFromJson(Highscore.formatSong(datos.song, indice), datos.song);
+	PlayState.isStoryMode = datos.story == true;
+	PlayState.storyDifficulty = indice;
+	LoadingState.loadAndSwitchState(new PlayState());
+}
+
+function onUpdate(elapsed) {
+	reloj += elapsed;
+	if (cual < 0) {
+		if (reloj > 4) empezar(0);
+		return;
+	}
+	if (reloj - ultimo < 0.5) return;
+	ultimo = reloj;
+	var datos = lista[cual];
+	var enCancion = Std.isOfType(FlxG.state, PlayState);
+	var pos = enCancion ? Std.int(Conductor.songPosition) : -99999;
+	File.saveContent('estado.txt', datos.song + '_' + (pos < 0 ? 'antes' : '' + pos));
+	if (enCancion && pos > 1000 && !listo) {
+		listo = true;
+		decir(datos.song + ' andando, fps ' + Main.fpsVar.currentFPS);
+	}
+	if (enCancion && pos > datos.hasta || reloj - desde > 120) {
+		decir('termino ' + datos.song + ' en ' + pos + ', fps ' + Main.fpsVar.currentFPS);
+		if (datos.variables == true) {
+			var todas = MusicBeatState.getVariables();
+			var nombres = [for (n in todas.keys()) n];
+			nombres.sort(function(a, b) return a < b ? -1 : (a > b ? 1 : 0));
+			for (n in nombres) if (n.indexOf('_') > 0 && n.indexOf('_') < 6) decir('var ' + n + ' = ' + Std.string(todas.get(n)).substr(0, 300));
+		}
+		if (cual + 1 < lista.length) empezar(cual + 1);
+		else {
+			decir('fin');
+			Sys.exit(0);
+		}
+	}
+}

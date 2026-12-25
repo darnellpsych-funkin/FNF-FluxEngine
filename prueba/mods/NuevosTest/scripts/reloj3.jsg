@@ -1,0 +1,9 @@
+let segundos = 0;
+const estados = [];
+let n = 0;
+function onUpdate(elapsed) {
+	segundos += elapsed;
+	const nombre = Type.getClassName(Type.getClass(FlxG.state));
+	if (n++ < 3) console.log('cuadro', n, nombre, String(FlxG.state), FlxG.state === state, elapsed);
+	if (!estados.includes(nombre)) estados.push(nombre);
+}

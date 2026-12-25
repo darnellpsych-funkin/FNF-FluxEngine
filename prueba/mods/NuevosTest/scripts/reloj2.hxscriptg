@@ -1,0 +1,4 @@
+var segundos = 0.0;
+var estados = [];
+function onStateCreate(estado) estados.push(Type.getClassName(Type.getClass(estado)));
+function onUpdate(elapsed) segundos += elapsed;

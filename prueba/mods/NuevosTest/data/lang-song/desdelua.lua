@@ -1,0 +1,10 @@
+function onCreatePost()
+    runALEHScript([[ var n = 4; function doble(x) return x * 2 + n; ]])
+    setVar('lua_ale', runFluxFunction('ale', 'doble', {5}))
+    runHxScript([[ var n = 6; function triple(x:Int):Int return x * 3 + n; ]])
+    setVar('lua_hx', runFluxFunction('hxscript', 'triple', {5}))
+    runJavaScript([[ const n = 8; const cuatro = x => x * 4 + n; ]])
+    setVar('lua_js', runFluxFunction('js', 'cuatro', {5}))
+    runPython("n = 10\ndef cinco(x):\n    return x * 5 + n")
+    setVar('lua_py', runFluxFunction('py', 'cinco', {5}))
+end

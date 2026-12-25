@@ -1,0 +1,38 @@
+package enemigos;
+
+import flixel.FlxSprite;
+
+class Jefe extends FlxSprite
+{
+    public static var creados:Int = 0;
+
+    public var vida(default, set):Float = 100;
+    function set_vida(valor:Float):Float
+    {
+        vida = FlxMath.bound(valor, 0, 100);
+        alpha = vida / 100;
+        return vida;
+    }
+
+    public var nombre:String;
+
+    public function new(x:Float, y:Float, nombre:String = 'Jefe')
+    {
+        super(x, y);
+        this.nombre = nombre;
+        creados++;
+        makeGraphic(80, 80, FlxColor.RED);
+    }
+
+    public function golpear(cuanto:Float):Float
+    {
+        vida -= cuanto;
+        return vida;
+    }
+
+    override function update(elapsed:Float)
+    {
+        super.update(elapsed);
+        angle += 90 * elapsed;
+    }
+}

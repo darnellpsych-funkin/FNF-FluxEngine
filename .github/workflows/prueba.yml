@@ -1,0 +1,43 @@
+# Prueba: abre el juego ya compilado (de otra corrida de Actions) en una pantalla virtual y le saca fotos
+name: Prueba nativa
+on:
+  push:
+    branches: [ prueba-nativa ]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  probar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: 3D
+            corrida: 51807711290
+            lista: '[{"song":"darnell","diff":"hard","hasta":26000},{"song":"blazin","diff":"hard","hasta":26000}]'
+          - nombre: 3D con OpenGL 3.1
+            corrida: 51807711290
+            gl: '3.1COMPAT'
+            glsl: '140'
+            lista: '[{"song":"2hot","diff":"hard","hasta":14000},{"song":"blazin","diff":"hard","hasta":14000}]'
+          - nombre: Lenguajes
+            corrida: 51813584623
+            lista: '[{"song":"lang-song","diff":"normal","mod":"NuevosTest","hasta":9000,"variables":true}]'
+    name: ${{ matrix.nombre }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Juego
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ matrix.corrida }} -n linuxBuild -D juego && ls juego
+      - name: Paquetes
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick mesa-utils libgl1-mesa-dri libvlc5 vlc-plugin-base libluajit-5.1-2 > /dev/null
+      - name: Probar
+        env:
+          MESA_GL_VERSION_OVERRIDE: ${{ matrix.gl }}
+          MESA_GLSL_VERSION_OVERRIDE: ${{ matrix.glsl }}
+        run: |
+          [ -z "$MESA_GL_VERSION_OVERRIDE" ] && unset MESA_GL_VERSION_OVERRIDE MESA_GLSL_VERSION_OVERRIDE
+          bash prueba/correr.sh juego '${{ matrix.lista }}'

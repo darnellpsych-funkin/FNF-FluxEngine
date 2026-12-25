@@ -1,0 +1,4 @@
+function onCreate()
+{
+	var año = 5;
+}
