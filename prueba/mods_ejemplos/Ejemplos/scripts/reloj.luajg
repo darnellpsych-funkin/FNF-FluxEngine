@@ -1,0 +1,22 @@
+-- reloj.luajg: script global, va en mods/TuMod/scripts/. Corre en todos los menús y
+-- las canciones sin reiniciarse
+
+local segundos, texto = 0, nil
+
+function onStateCreatePost(estado)
+	-- cada menú (o canción) nuevo borra lo que había en el anterior
+	texto = FlxText(0, FlxG.height - 24, FlxG.width - 8, '', 16)
+	texto.alignment = 'right'
+	texto.scrollFactor.set(0, 0)
+	texto.cameras = {FlxG.cameras.list[#FlxG.cameras.list]}
+	add(texto)
+end
+
+cada(1, () -> do
+	segundos++
+	if texto != nil then
+		texto.text = string.format('Jugando hace %02d:%02d', segundos // 60, segundos % 60)
+	end
+end)
+
+function onStateSwitch() texto = nil end

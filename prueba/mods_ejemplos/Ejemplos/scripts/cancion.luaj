@@ -1,0 +1,50 @@
+-- cancion.luaj: va en mods/TuMod/data/tu-cancion/ (o en scripts/ para todas las canciones)
+-- Las funciones de Psych y los objetos del juego, con la sintaxis nueva
+
+local golpes = 0
+
+function onCreate()
+	-- como siempre en Psych
+	makeLuaSprite('luz', '', 0, 0)
+	makeGraphic('luz', screenWidth, screenHeight, 'FFFFFF')
+	setObjectCamera('luz', 'hud')
+	addLuaSprite('luz', true)
+
+	-- y lo que se crea con un nombre se usa directo
+	luz.alpha = 0
+
+	-- también se puede crear con las clases del juego
+	cartel = FlxText(0, 40, FlxG.width, '', 28)
+	cartel.alignment = 'center'
+	cartel.camera = camHUD
+	add(cartel)
+end
+
+function onSongStart()
+	hastaBeat(16)                         -- espera sin frenar el juego
+	destello(0.8)
+	FlxTween.tween(bf, {alpha: 0.5}, 1, {ease: FlxEase.quadInOut, onComplete: t -> bf.alpha = 1})
+	esperar(2)                            -- segundos
+	for i in 0...4 do
+		dad.playAnim(i % 2 == 0 ? 'singLEFT' : 'singRIGHT', true)
+		esperarBeat(1)
+	end
+end
+
+function onBeatHit()
+	if curBeat % 4 != 0 then return end
+	camGame.zoom += 0.05
+	cartel.text = `Beat {curBeat}  -  vida {health * 50, 0}%  -  golpes {golpes}`
+end
+
+function goodNoteHit(id, direccion, tipo, sostenida)
+	if sostenida then return end
+	golpes++
+	if golpes % 50 == 0 then destello(0.3) end
+end
+
+function destello(fuerza = 0.5)
+	luz.alpha = fuerza
+	FlxTween.cancelTweensOf(luz)
+	FlxTween.tween(luz, {alpha: 0}, 0.6)
+end

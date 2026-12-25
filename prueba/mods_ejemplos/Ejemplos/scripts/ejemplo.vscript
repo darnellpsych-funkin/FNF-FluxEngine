@@ -1,0 +1,23 @@
+{
+	"flux": "visualscript",
+	"version": 1,
+	"nodes": [
+		{"id": 1, "type": "beat", "x": 0, "y": 0, "values": {}},
+		{"id": 2, "type": "cadaN", "x": 230, "y": -30, "values": {"valor": 0, "n": 4}},
+		{"id": 3, "type": "golpeZoom", "x": 470, "y": -30, "values": {"juego": 0.015, "hud": 0.03}},
+		{"id": 4, "type": "combo", "x": 0, "y": 170, "values": {}},
+		{"id": 5, "type": "unirTexto", "x": 230, "y": 170, "values": {"a": "Combo: ", "b": ""}},
+		{"id": 6, "type": "textoPantalla", "x": 470, "y": 170, "values": {"texto": "Hola", "x": 20, "y": 120, "tamano": 24}},
+		{"id": 7, "type": "pegadas", "x": 0, "y": 340, "values": {}},
+		{"id": 8, "type": "cadaN", "x": 230, "y": 340, "values": {"valor": 0, "n": 50}},
+		{"id": 9, "type": "animacion", "x": 470, "y": 340, "values": {"personaje": "bf", "animacion": "hey"}}
+	],
+	"connections": [
+		{"from": 1, "fromSlot": "valor", "to": 2, "toSlot": "valor"},
+		{"from": 2, "fromSlot": "resultado", "to": 3, "toSlot": "disparador"},
+		{"from": 4, "fromSlot": "valor", "to": 5, "toSlot": "b"},
+		{"from": 5, "fromSlot": "texto", "to": 6, "toSlot": "texto"},
+		{"from": 7, "fromSlot": "valor", "to": 8, "toSlot": "valor"},
+		{"from": 8, "fromSlot": "resultado", "to": 9, "toSlot": "disparador"}
+	]
+}

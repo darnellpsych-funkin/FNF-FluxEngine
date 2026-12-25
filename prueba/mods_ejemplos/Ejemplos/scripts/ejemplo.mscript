@@ -1,0 +1,61 @@
+// mscript (.mscript): el lenguaje de Chris Rink (https://github.com/chrisrink10/mscript),
+// parecido a Go, JavaScript y Python. Va en mods/TuMod/scripts/ o en mods/TuMod/data/<canción>/,
+// como un .lua o un .hx. (Un .mscriptg en mods/TuMod/scripts/ es un script global.)
+//
+// "var" declara una variable, ":=" la cambia y cada sentencia termina en ";".
+
+var notas := 0;
+var texto := makeText(20, 120, 0, "", 24);
+
+// Las @globales se guardan por mod: siguen ahí la próxima vez que se abre el juego.
+if @mejorRacha == null {
+	@mejorRacha := 0;
+}
+
+// Una función que devuelve otra (closures): cada contador lleva su propia cuenta.
+func contador(paso) {
+	var n := 0;
+	return func() {
+		n += paso;
+		return n;
+	};
+}
+var golpe := contador(1);
+
+// select(condición: valor, ..., porDefecto) da el primer valor cuya condición se cumple.
+func racha(combo) {
+	return select(combo >= 100: "¡" + combo + " seguidas!", combo >= 10: combo + " seguidas", "");
+}
+
+// Las funciones que llama el juego se declaran con func.
+func onCreatePost() {
+	texto.camera := game.camHUD; // los campos del juego se cambian con :=
+	add(texto);
+	debugPrint("Mejor racha guardada: " + @mejorRacha);
+}
+
+func goodNoteHit(note) {
+	if note.isSustainNote {
+		return;
+	}
+	notas += 1;
+	var combo := game.combo;
+	if combo > @mejorRacha {
+		@mejorRacha := combo;
+	}
+	texto.text := "Notas: " + notas + "\n" + racha(combo);
+}
+
+func onBeatHit() {
+	// cada 4 beats, un zoom (golpe() suma 1 cada vez)
+	if golpe() % 4 == 0 {
+		game.camGame.zoom += 0.015;
+	}
+}
+
+func noteMiss(note) {
+	var colores := [0xFFC24B99, 0xFF00FFFF, 0xFF12FA05, 0xFFF9393F];
+	texto.color := colores[note.noteData % $len(colores)];
+	// los objetos van a Haxe como estructuras y las funciones como funciones
+	tween(texto, {alpha: 0.4}, 0.2, null, func(t) { texto.alpha := 1; });
+}

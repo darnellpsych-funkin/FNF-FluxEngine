@@ -1,0 +1,19 @@
+-- modchart.luajxx: un modchart con pocas líneas (usa FunkinModchart)
+-- {beat, cuántos beats, movimiento, valor, modificador, valor, modificador...}
+
+ease {8, 4, 'quadOut', 1, 'drunk'}
+ease {16, 2, 'expoOut', 1, 'reverse', player = 1}          -- 0: oponente, 1: jugador
+ease {24, 4, 'sineInOut', 0.5, 'tipsy', 0.5, 'drunk'}
+set  {32, 0, 'drunk', 0, 'tipsy'}                          -- de golpe
+add  {32, 1, 'backOut', 360, 'confusionOffset'}            -- lo suma al valor que tiene
+func {40, () -> cameraFlash('game', 'FFFFFF', 0.5)}
+func {40, 8, beat -> camHUD.angle = math.sin(beat * math.pi) * 3}    -- durante 8 beats
+func {48, () -> camHUD.angle = 0}
+reset {48, 4, 'quadOut'}                                   -- todo vuelve a la normalidad
+
+-- con las notas de la canción: un golpe de cámara en cada nota larga del oponente
+for _, nota in chart().notes do
+	if !nota.player && nota.length > 0 then
+		func {nota.beat, () -> camGame.zoom += 0.04}
+	end
+end

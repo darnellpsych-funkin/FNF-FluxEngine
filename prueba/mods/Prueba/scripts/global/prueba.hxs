@@ -35,7 +35,12 @@ function empezar(i) {
 	Song.loadFromJson(Highscore.formatSong(datos.song, indice), datos.song);
 	FlxG.sound.playMusic(Paths.music('freakyMenu'), 0); // en el juego siempre hay una música de antes
 	PlayState.isStoryMode = datos.story;
-	if (datos.story) PlayState.storyPlaylist = [datos.song];
+	if (datos.story) {
+		WeekData.reloadWeekFiles(true);
+		PlayState.storyWeek = WeekData.weeksList.indexOf('weekend1');
+		PlayState.storyPlaylist = [datos.song];
+		decir('semana ' + PlayState.storyWeek);
+	}
 	PlayState.storyDifficulty = indice;
 	LoadingState.loadAndSwitchState(new PlayState());
 }

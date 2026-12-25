@@ -1,0 +1,50 @@
+-- clases.luajx: lo de LuaJ X (clases, switch, try...)
+
+class Estrella extends FlxSprite
+	static total = 0
+	velocidadGiro = 90
+
+	function new(x, y, color)
+		super(x, y)
+		this.makeGraphic(24, 24, color ?? FlxColor.YELLOW)
+		this.camera = camHUD
+		Estrella.total++
+	end
+
+	function girar(elapsed)
+		this.angle += this.velocidadGiro * elapsed
+	end
+
+	-- una propiedad: se lee como un campo
+	get chica -> this.scale.x < 1
+end
+
+local estrellas = {}
+
+function onCreatePost()
+	for i in 0...6 do
+		local estrella = new Estrella(80 + i * 40, 160)
+		add(estrella)
+		table.insert(estrellas, estrella)
+	end
+end
+
+function onUpdate(elapsed)
+	for _, estrella in estrellas do estrella:girar(elapsed) end
+end
+
+function onEvent(nombre, valor1, valor2)
+	switch nombre do
+	case 'Estrellas' then
+		try
+			local n = tonumber(valor1) ?? error('el valor 1 tiene que ser un número')
+			for i, estrella in estrellas do estrella.visible = i <= n end
+		catch e
+			debugPrint(e)
+		end
+	case 'Girar', 'Frenar' then
+		for _, estrella in estrellas do
+			estrella.velocidadGiro = nombre == 'Girar' ? 360 : 0
+		end
+	end
+end

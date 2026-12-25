@@ -12,9 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nombre: SinTodoSick, corrida: 51807711290, lista: 'bopeebo|hard||20000|tarde' }
-          - { nombre: TodoSick, corrida: 51807711290, mas: mods_sick, lista: 'bopeebo|hard||20000|tarde' }
-          - { nombre: TodoSickFallos, corrida: 51807711290, mas: mods_sick2, lista: 'bopeebo|hard||20000|nada' }
+          - { nombre: Historia, corrida: 51807711290, menos: nada, cada: 3, lista: 'darnell|hard||6000|historia' }
+          - { nombre: Ejemplos, corrida: 51813584623, mas: mods_ejemplos, depurar: si, lista: 'bopeebo|hard||30000|' }
     name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
     timeout-minutes: 20

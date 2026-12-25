@@ -1,0 +1,53 @@
+/*
+	TScript clásico (.tss): el TScript tipo C de Kevery (2004).
+	Va en mods/TuMod/scripts/ o en mods/TuMod/data/<canción>/, como un .lua o un .hx.
+	(Un .tssg en mods/TuMod/scripts/ es un script global.)
+*/
+
+#define CADA_CUANTOS 4
+
+int golpes = 0;
+int notas = 0;
+object texto = NULL;
+
+void main()
+{
+	DisplayString("ejemplo.tss cargado"); // main() corre cuando se carga el script
+}
+
+void onCreatePost()
+{
+	texto = FlxText(20, 120, 0, "", 24); // las clases de Haxe se llaman como funciones
+	texto.camera = game.camHUD;
+	add(texto);
+}
+
+void goodNoteHit(object note)
+{
+	if (!note.isSustainNote)
+		notas++;
+	texto.text = "Notas: " + IntToString(notas);
+}
+
+void onBeatHit()
+{
+	golpes++;
+	if (golpes % CADA_CUANTOS == 0)
+		game.camGame.zoom += 0.03;
+}
+
+void onSongStart()
+{
+	// no hay diccionarios: NewObject() da un objeto vacío para llenarlo
+	object valores = NewObject();
+	valores.alpha = 0.5;
+	tween(texto, valores, 2);
+	timer(1, cadaSegundo, 0); // una función del script como callback
+}
+
+void cadaSegundo(object t)
+{
+	string s = "segundo ";
+	s.Append(IntToString(t.elapsedLoops));
+	debugPrint(s);
+}

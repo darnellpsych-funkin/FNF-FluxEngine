@@ -1,0 +1,39 @@
+# TScript (.tscript): el lenguaje de Tobias Glasmachers para aprender a programar.
+# Va en mods/TuMod/scripts/ o en mods/TuMod/data/<canción>/, como un .lua o un .hx.
+# (Un .tscriptg en mods/TuMod/scripts/ es un script global.)
+
+var golpes = 0;
+var texto = null;
+
+class Contador
+{
+public:
+	var total = 0;
+	function sumar(n = 1) { total += n; return total; }
+}
+
+var notas = Contador();
+
+function onCreatePost()
+{
+	texto = FlxText(20, 120, 0, "", 24); # las clases de Haxe se llaman como funciones
+	texto.cameras = [game.camHUD];
+	add(texto);
+}
+
+function goodNoteHit(note)
+{
+	if not note.isSustainNote then notas.sumar();
+	texto.text = "Notas: " + notas.total;
+}
+
+function onBeatHit()
+{
+	golpes += 1;
+	if golpes % 4 == 0 then game.camGame.zoom += 0.03;
+}
+
+# también setEventHandler, como en TScript
+setEventHandler("stepHit", function(step) {
+	if step % 16 == 0 then print("step " + step);
+});
