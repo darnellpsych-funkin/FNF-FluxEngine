@@ -210,7 +210,7 @@ function comprobar() {
 function volverA2D() {
 	var placa = '?';
 	try { placa = FoxRenderer.glDeviceName + ' (GLSL ' + FoxRenderer.getGLSLVersion() + ')'; } catch (e:Dynamic) {}
-	var motivo = FoxLog.lastLog == null ? '' : FoxLog.lastLog;
+	var motivo = FoxLog.lastLog == null || FoxLog.lastLog.indexOf('Error') < 0 ? '' : FoxLog.lastLog;
 	if (motivo.length > 300) motivo = motivo.substr(0, 300) + '...';
 	game.remove(escena, true);
 	escena.destroy();

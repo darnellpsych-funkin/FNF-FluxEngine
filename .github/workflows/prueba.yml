@@ -12,10 +12,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nombre: Normal, corrida: 51807711290, lista: 'darnell|hard||9000|;blazin|hard||8000|' }
-          - { nombre: PlacaVieja, corrida: 51807711290, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||9000|;blazin|hard||8000|' }
-          - { nombre: AntesEnPlacaVieja, corrida: 51807711290, mas: mods_antes, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|' }
-          - { nombre: NoDibujaNada, corrida: 51807711290, mas: mods_roto, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|;blazin|hard||7000|' }
+          - { nombre: Normal, corrida: 51807711290, cada: 1, lista: 'darnell|hard||9000|;blazin|hard||8000|' }
+          - { nombre: PlacaVieja, corrida: 51807711290, cada: 1, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||9000|;blazin|hard||8000|' }
+          - { nombre: PlacaMuyVieja, corrida: 51807711290, cada: 1, gl: 2.1, glsl: 120, ext: '-GL_ARB_ES2_compatibility', lista: '2hot|hard||9000|' }
+          - { nombre: AntesEnPlacaVieja, corrida: 51807711290, cada: 1, mas: mods_antes, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|' }
+          - { nombre: NoDibujaNada, corrida: 51807711290, cada: 1, mas: mods_roto, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|;blazin|hard||7000|' }
     name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -32,6 +33,7 @@ jobs:
           DEPURAR: ${{ matrix.depurar }}
           MENOS: ${{ matrix.menos }}
           CADA: ${{ matrix.cada }}
+          MAXIMO: 8
           MAS: ${{ matrix.mas }}
           MESA_GL_VERSION_OVERRIDE: ${{ matrix.gl }}
           MESA_GLSL_VERSION_OVERRIDE: ${{ matrix.glsl }}

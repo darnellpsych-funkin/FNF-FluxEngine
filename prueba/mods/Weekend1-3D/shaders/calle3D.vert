@@ -1,5 +1,5 @@
-// El shader de la escena. Es cortito y no dice #version, igual que los del juego: así también lo entienden
-// las placas de video viejas (con el de FoxLite, que usa cosas más nuevas, no dibujan nada).
+// El shader de la escena. Es corto y no dice #version, como los del juego: lo entienden hasta las placas de video
+// viejas (con el de FoxLite no dibujan nada). Sin acentos: en el juego compilado, un shader con acentos no anda.
 #pragma foxflags
 attribute vec4 foxlite_Position;
 attribute vec2 foxlite_TexCoord;
@@ -24,7 +24,7 @@ void main()
 	desdeElOjo = lugar.xyz;
 	lugarEnLaImagen = foxlite_TexCoord * uvScale + uvOffset;
 #ifdef VERTEX_COLORS
-	tinta = foxlite_Color * color; // la luz ya viene pintada en los vértices
+	tinta = foxlite_Color * color; // la luz ya viene pintada en el modelo
 #else
 	tinta = color;
 #endif
