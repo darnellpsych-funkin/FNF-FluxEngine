@@ -13,8 +13,12 @@ faltan=""
 for lib in $libs; do
 	haxelib path "$lib" >/dev/null 2>&1 || faltan="$faltan $lib"
 done
+# hxcpp usa la version que este puesta de estas dos, y no la que pide Project.xml: que sea la misma
+haxelib path hxvlc:2.0.1 >/dev/null 2>&1 && haxelib set hxvlc 2.0.1 >/dev/null 2>&1
+discord=""
+haxelib path hxdiscord_rpc:1.2.4 >/dev/null 2>&1 && discord=1 && haxelib set hxdiscord_rpc 1.2.4 >/dev/null 2>&1
 if [ -z "$faltan" ]; then
-	haxelib path hxdiscord_rpc:1.2.4 >/dev/null 2>&1 || echo "Discord: no esta hxdiscord_rpc, asi que el juego se compila sin el estado de Discord. No hace falta para jugar."
+	[ -n "$discord" ] || echo "Discord: no esta hxdiscord_rpc, asi que el juego se compila sin el estado de Discord. No hace falta para jugar."
 	exit 0
 fi
 echo

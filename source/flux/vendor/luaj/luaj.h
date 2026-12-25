@@ -14,7 +14,7 @@
 #include "lua.h"
 
 
-#define LUAJ_VERSION	"0.2.0"
+#define LUAJ_VERSION	"0.2.1"
 #define LUAJ_RELEASE	"LuaJ " LUAJ_VERSION
 
 

@@ -5,6 +5,24 @@ cd /d "%~dp0.."
 echo Flux Engine: instalando las librerias...
 echo Puede tardar unos minutos segun tu internet.
 echo.
+rem Haxe trae haxelib, y Git hace falta para las librerias que se bajan de GitHub y GitLab
+set "flux_falta="
+where haxelib >nul 2>&1
+if errorlevel 1 (
+	echo Falta Haxe: instala Haxe 4.3 desde https://haxe.org/download
+	set "flux_falta=1"
+)
+where git >nul 2>&1
+if errorlevel 1 (
+	echo Falta Git: instalalo desde https://git-scm.com/install/windows
+	set "flux_falta=1"
+)
+if defined flux_falta (
+	echo.
+	echo Despues de instalar, reinicia la PC y abre este archivo otra vez.
+	pause
+	exit /b 1
+)
 rem Flux guarda sus librerias en su propia carpeta (.haxelib), separadas de las de otros
 rem engines. Asi no se mezcla con, por ejemplo, el Lime de Git de V-Slice, que no trae lime.ndll.
 if not exist ".haxelib\" (
@@ -32,7 +50,11 @@ haxelib install hxvlc 2.0.1 --skip-dependencies
 haxelib set hxcpp 4.3.2
 haxelib set lime 8.1.2
 haxelib set openfl 9.3.3
+haxelib set flixel 5.6.1
+haxelib set flixel-addons 3.2.2
 haxelib set hscript 2.6.0
+haxelib set hxvlc 2.0.1
+haxelib set hxdiscord_rpc 1.2.4
 haxelib git flxanimate https://github.com/Dot-Stuff/flxanimate 768740a56b26aa0c072720e0d1236b94afe68e3e
 haxelib git linc_luajit https://github.com/superpowers04/linc_luajit 1906c4a96f6bb6df66562b3f24c62f4c5bba14a7
 haxelib git funkin.vis https://github.com/FunkinCrew/funkVis 22b1ce089dd924f15cdc4632397ef3504d464e90
