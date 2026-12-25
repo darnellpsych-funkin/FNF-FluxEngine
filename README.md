@@ -846,6 +846,7 @@ end
 - `add3DScene(escena, adelante)` agrega la escena al juego igual que `addLuaSprite`, y también sirve en los menús. Puede haber varias.
 - Si anda lento, `make3DScene('escena', 640, 360)` dibuja con menos píxeles.
 - Las imágenes pueden ser del mod o del juego (también las de la semana, como `phillyStreets/phillySkybox`), y los colores pintados en los vértices de un `.glb` (Vertex Paint en Blender) se ven: sirven para dejar la luz pintada en el modelo y que ande más rápido.
+- También es para placas de video viejas (OpenGL 3.1 o 2.1). Si la placa no puede con un shader, el error sale en la pantalla.
 - **Con las clases de FoxLite** (para todo lo demás): `import foxlite.FoxScene;`, `import foxlite.loaders.FoxGLTFLoader;`... en `.hx`, `.hxs`, `.rhx`, `.flux`, `.luau` y los `.hxc` de V-Slice. En `.ss` y `.nx`, las listas de opciones como `FoxBlendMode` van con `importClass('foxlite.material.FoxBlendMode')`.
 - Los personajes con atlas de Adobe Animate todavía no se pueden poner adentro de la escena.
 
