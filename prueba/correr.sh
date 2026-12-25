@@ -2,6 +2,7 @@
 # correr.sh CARPETA_DEL_JUEGO LISTA: abre el juego compilado en una pantalla virtual, le saca fotos y las escribe en el registro
 cd "$1" || exit 1
 cp -r "$GITHUB_WORKSPACE/prueba/mods/." mods/
+if [ -n "$MAS" ]; then cp -r "$GITHUB_WORKSPACE/prueba/$MAS/." mods/; fi
 echo "$2" > lista.txt
 export ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:77 HOME="$PWD/casa"; mkdir -p casa fotos
 Xvfb :77 -screen 0 1280x720x24 +extension GLX > /dev/null 2>&1 & sleep 2

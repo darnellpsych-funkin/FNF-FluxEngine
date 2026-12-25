@@ -4,7 +4,7 @@ import Main;
 // cancion|dificultad|mod|hasta que milisegundo|si escribe las variables ; otra...
 var lista = [for (linea in File.getContent('lista.txt').split(';')) {
 	var p = StringTools.trim(linea).split('|');
-	{song: p[0], diff: p[1], mod: p[2], hasta: Std.parseInt(p[3]), variables: p[4] == 'si', story: p[4] == 'historia'};
+	{song: p[0], diff: p[1], mod: p[2], hasta: Std.parseInt(p[3]), variables: p[4] == 'si', story: p[4] == 'historia', modo: p[4]};
 }];
 var cual = -1;
 var reloj = 0.0;
@@ -27,7 +27,7 @@ function empezar(i) {
 	listo = false;
 	var datos = lista[i];
 	decir('abro ' + datos.song + ' (' + datos.diff + ')');
-	ClientPrefs.data.gameplaySettings.set('botplay', true);
+	ClientPrefs.data.gameplaySettings.set('botplay', datos.modo != 'tarde' && datos.modo != 'nada');
 	if (datos.mod != '') Mods.currentModDirectory = datos.mod;
 	Difficulty.resetList();
 	var indice = 0;
@@ -42,6 +42,7 @@ function empezar(i) {
 
 function onUpdate(elapsed) {
 	reloj += elapsed;
+	if (cual >= 0 && lista[cual].modo == 'tarde' && Std.isOfType(FlxG.state, PlayState)) tocarTarde();
 	if (cual < 0) {
 		if (reloj > 4) empezar(0);
 		return;
@@ -58,6 +59,10 @@ function onUpdate(elapsed) {
 	}
 	if (enCancion && pos > datos.hasta || reloj - desde > 200) {
 		decir('termino ' + datos.song + ' en ' + pos + ', fps ' + Main.fpsVar.currentFPS);
+		if (enCancion) {
+			var cuenta = [for (r in FlxG.state.ratingsData) r.name + ' ' + r.hits];
+			decir('calificaciones: ' + cuenta.join(', ') + ' | fallos ' + FlxG.state.songMisses + ' | ventana ' + FlxG.state.ratingsData[0].hitWindow + ' | puntaje ' + FlxG.state.songScore);
+		}
 		if (datos.variables == true) {
 			var todas = MusicBeatState.getVariables();
 			var nombres = [for (n in todas.keys()) n];
@@ -69,5 +74,17 @@ function onUpdate(elapsed) {
 			decir('fin');
 			File.saveContent('termino', 'si');
 		}
+	}
+}
+
+// Toca cada nota del jugador con 120 ms de atraso (sin TodoSick eso es un Bad)
+function tocarTarde() {
+	var juego = FlxG.state;
+	for (nota in juego.notes.members.copy()) {
+		if (nota == null || !nota.mustPress || nota.isSustainNote || nota.wasGoodHit || Conductor.songPosition < nota.strumTime) continue;
+		var antes = Conductor.songPosition;
+		Conductor.songPosition = nota.strumTime + 120;
+		juego.goodNoteHit(nota);
+		Conductor.songPosition = antes;
 	}
 }

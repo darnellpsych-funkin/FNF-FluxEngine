@@ -1,0 +1,65 @@
+-- TodoSick.luajgx: todas las notas que tocas cuentan como Sick, llegues temprano o tarde.
+-- Es un script global: va en mods/scripts/ y corre solo en todas las canciones.
+-- Sirve en Flux Engine, Flux Slice y el Flux del juego base.
+
+-- Con true, las notas que se te pasan también cuentan como Sick: no hay fallos.
+local fallosTambien = true
+
+local dePsych = false -- si la canción corre en Flux Engine o Flux Slice
+local limite = 350    -- cuánto tarda el juego en dar por perdida una nota
+
+-- ===== Flux Engine y Flux Slice =====
+
+-- El Sick deja de tener límite de tiempo: nunca sale Good, Bad ni Shit
+function onCreatePost()
+	local calificaciones = game?.ratingsData
+	dePsych = calificaciones != nil
+	if dePsych then calificaciones[1].hitWindow = 99999 end
+end
+
+-- Con fallosTambien, el juego deja de borrar las notas que se pasan: lo hace el script, y antes las toca
+function onUpdatePost()
+	if !fallosTambien or !dePsych then return end
+	if game.noteKillOffset < 90000 then
+		limite = game.noteKillOffset
+		game.noteKillOffset = 99999
+	end
+	for i = #notes.members, 1, -1 do
+		local nota = notes.members[i]
+		if nota != nil and Conductor.songPosition - nota.strumTime > limite then
+			if nota.mustPress and !nota.wasGoodHit and !nota.ignoreNote and !nota.hitCausesMiss then
+				playerStrums.members[nota.noteData + 1].resetAnim = 0.15 -- la flecha vuelve a la normalidad
+				game.goodNoteHit(nota)
+			end
+			if notes.members[i] == nota then game.invalidateNote(nota) end
+		end
+	end
+end
+
+-- ===== Flux del juego base =====
+
+function onNoteHit(evento)
+	if evento.judgement == nil or !evento.note.mustPress then return end
+	evento.judgement = 'sick'
+	evento.score = 500
+	evento.healthChange = 0.03
+	evento.isComboBreak = false
+	evento.doesNotesplash = true
+end
+
+function onNoteMiss(evento)
+	if !fallosTambien then return end
+	evento.cancel()
+	evento.note.handledMiss = true
+	FlxG.state.applyScore(500, 'sick', 0.03, false)
+	FlxG.state.popUpScore('sick')
+end
+
+-- Una nota larga que se suelta antes tampoco resta
+function onNoteHoldDrop(evento)
+	if !fallosTambien then return end
+	evento.score = 0
+	evento.healthChange = 0
+	evento.isComboBreak = false
+	evento.playSound = false
+end

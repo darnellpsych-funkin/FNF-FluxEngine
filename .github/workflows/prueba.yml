@@ -12,11 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nombre: Historia, corrida: 51807711290, menos: nada, cada: 3, lista: 'darnell|hard||6000|historia' }
-          - { nombre: JS, corrida: 51813584623, depurar: si, lista: 'lang-song|normal|NuevosJS|9000|si' }
-          - { nombre: Python, corrida: 51813584623, depurar: si, lista: 'lang-song|normal|NuevosPy|9000|si' }
-          - { nombre: ALE, corrida: 51813584623, depurar: si, lista: 'lang-song|normal|NuevosALE|9000|si' }
-          - { nombre: Hxs, corrida: 51813584623, depurar: si, lista: 'lang-song|normal|NuevosHxs|9000|si' }
+          - { nombre: SinTodoSick, corrida: 51807711290, lista: 'bopeebo|hard||20000|tarde' }
+          - { nombre: TodoSick, corrida: 51807711290, mas: mods_sick, lista: 'bopeebo|hard||20000|tarde' }
+          - { nombre: TodoSickFallos, corrida: 51807711290, mas: mods_sick2, lista: 'bopeebo|hard||20000|nada' }
     name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -33,4 +31,5 @@ jobs:
           DEPURAR: ${{ matrix.depurar }}
           MENOS: ${{ matrix.menos }}
           CADA: ${{ matrix.cada }}
+          MAS: ${{ matrix.mas }}
         run: bash prueba/correr.sh juego '${{ matrix.lista }}'
