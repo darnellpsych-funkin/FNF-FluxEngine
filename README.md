@@ -1001,7 +1001,9 @@ En FluxScript (`.flux` y `.fluxx`) son las mismas funciones, pero `getStick()` d
 
 ## Compilar
 
-Necesitas [Haxe 4.3](https://haxe.org/download).
+Necesitas [Haxe 4.3](https://haxe.org/download) y [Git](https://git-scm.com). Si los acabas de instalar, reinicia la PC antes de seguir.
+
+Si no quieres compilar: cada vez que cambia el código, GitHub compila Flux para Windows, Linux y Mac. Entra con tu cuenta a [Actions](https://github.com/darnellpsych-funkin/FNF-FluxEngine/actions), abre el último **Build** que terminó bien y baja `windowsBuild` (abajo, en *Artifacts*).
 
 En Windows:
 

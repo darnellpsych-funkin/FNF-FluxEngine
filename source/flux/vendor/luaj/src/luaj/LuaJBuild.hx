@@ -36,6 +36,39 @@ class LuaJBuild
 	{
 		var path:String = Path.join([root(), file]);
 		Context.registerModuleDependency(Context.getLocalModule(), path);
-		return macro $v{sys.io.File.getContent(path)};
+		return split(sys.io.File.getContent(path));
 	}
+
+	#if macro
+	/** Largo máximo de cada pedazo (en letras). */
+	static inline var MAX_PIECE:Int = 2000;
+
+	/**
+	 * Visual Studio 2019 y los anteriores no compilan un texto de más de 16380 bytes escrito de una vez en
+	 * el C++ (error C2026), y uno con acentos queda entero y con 2 bytes por letra. Por eso el archivo entra
+	 * en pedazos, cortados al final de una línea, que se juntan al usarlo.
+	 */
+	static function split(text:String):Expr
+	{
+		if (text.length <= MAX_PIECE)
+			return macro $v{text};
+
+		var pieces:Array<Expr> = [];
+		var piece:String = '';
+		var lines:Array<String> = text.split('\n');
+		for (i in 0...lines.length)
+		{
+			var line:String = i < lines.length - 1 ? lines[i] + '\n' : lines[i];
+			if (piece.length > 0 && piece.length + line.length > MAX_PIECE)
+			{
+				pieces.push(macro $v{piece});
+				piece = '';
+			}
+			piece += line;
+		}
+		if (piece.length > 0)
+			pieces.push(macro $v{piece});
+		return macro [$a{pieces}].join('');
+	}
+	#end
 }
