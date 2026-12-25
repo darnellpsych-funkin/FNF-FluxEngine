@@ -62,6 +62,7 @@
 	<define name="FLUX_NIGHTMAREVISION" if="MODS_ALLOWED" /> <!-- mods de NightmareVision: sus carpetas (songs/<canción>/charts, data/stages...), meta.json, eventos y scripts (source/flux/nightmarevision) -->
 	<define name="MODCHARTS_ALLOWED" if="desktop" /> <!-- FunkinModchart 1.2.5: modcharts (drunk, tipsy...) desde Lua y los otros lenguajes (source/flux/vendor/funkinmodchart) -->
 	<define name="FLUXMODCHART_ALLOWED" if="MODCHARTS_ALLOWED" /> <!-- FluxModChart: los modcharts de Modcharting Tools (modchart.json, startMod, ease...) encima de FunkinModchart (source/flux/vendor/fluxmodchart) -->
+	<define name="FLUX3DRTX_ALLOWED" if="desktop || mobile" /> <!-- 3D con luces, sombras, reflejos y rayos: makeRTXScene, makeRTXModel... desde Lua y los otros lenguajes (source/flux/vendor/flux3drtx) -->
 	<define name="FEATURE_FOXLITE" if="desktop || mobile" /> <!-- 3D con FoxLite 0.3.0: make3DScene, make3DModel (.glb, .gltf, .obj), luces... desde Lua y los otros lenguajes (source/flux/vendor/foxlite) -->
 	<define name="MOONCHART_ALLOWED" if="desktop" /> <!-- Moonchart 0.5.1: jugar charts de osu!mania, StepMania, Quaver y Codename (source/flux/vendor/moonchart) -->
 	<define name="ACHIEVEMENTS_ALLOWED" />
@@ -134,6 +135,13 @@
 		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxDrawTrianglesItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')" />
 		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.addModchartStorage())', 'flixel.FlxBasic')" />
 		<assets path="source/flux/vendor/funkinmodchart/assets/modchart" rename="modchart" embed="true" />
+	</section>
+
+	<!-- Flux3DRTXEngine (paquete flux3drtx), de github.com/darnellpsych-funkin/Flux3DRTXEngine. Usa las conexiones de FoxLite con el juego -->
+	<section if="FLUX3DRTX_ALLOWED">
+		<classpath name="source/flux/vendor/flux3drtx/src" />
+		<haxedef name="flux3drtx" value="0.2.0" />
+		<haxeflag name="--macro" value="include('flux3drtx')" />
 	</section>
 
 	<!-- FoxLite (paquete foxlite): lo mismo que hace su haxelib (include.xml) -->

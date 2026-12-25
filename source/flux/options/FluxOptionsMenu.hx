@@ -119,6 +119,18 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				option.setValue = function(value:Dynamic) { FluxFullscreen.set(value == true); return value; };
 				addOption(option);
 
+				#if FLUX3DRTX_ALLOWED
+				var names:Array<String> = ['Automática', 'Baja', 'Media', 'Alta', 'RTX', 'RTX Ultra'];
+				var values:Array<String> = ['auto', 'low', 'medium', 'high', 'rtx', 'ultra'];
+				var option:Option = new Option('Calidad 3D (RTX):',
+					'Las escenas en 3D de los mods (Flux3DRTXEngine). RTX calcula la luz con rayos: necesita una placa de video potente.\nSi un mod elige su calidad, gana la del mod.',
+					null, STRING, names);
+				option.getValue = function() return names[Std.int(Math.max(0, values.indexOf(ClientPrefs.data.rtxQuality)))];
+				option.setValue = function(value:Dynamic) { ClientPrefs.data.rtxQuality = values[Std.int(Math.max(0, names.indexOf(value)))]; return value; };
+				option.curOption = names.indexOf(option.getValue()); // (sin variable, la opción no lo busca sola)
+				addOption(option);
+				#end
+
 			case 'control':
 				var option:Option = new Option('Zona muerta de las palancas',
 					'Cuánto hay que mover una palanca del control para que cuente.\nSúbela si las flechas se aprietan solas.', 'stickDeadZone', INT);
@@ -135,7 +147,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 			default: // Flux Options
 				addCategory('Optimización', 'Opciones para que Flux corra más rápido en computadoras y celulares lentos.', 'optimizacion');
 				addCategory('Accesibilidad', 'Daltonismo, letra para dislexia y tamaño del HUD.', 'accesibilidad');
-				addCategory('Pantalla', 'La pantalla completa.', 'pantalla');
+				addCategory('Pantalla', 'La pantalla completa y la calidad de las escenas en 3D.', 'pantalla');
 				addCategory('Control', 'Las palancas del control: zona muerta, diagonales y si tocan las notas.', 'control');
 		}
 	}
