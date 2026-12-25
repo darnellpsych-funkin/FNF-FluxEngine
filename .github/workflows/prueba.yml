@@ -12,11 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nombre: Escena, corrida: 51841181767, cada: 1, mas: mods_3d, lista: 'lang-song|normal|Tres3D|6000|' }
-          - { nombre: EscenaVieja, corrida: 51841181767, cada: 1, mas: mods_3d, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'lang-song|normal|Tres3D|6000|' }
-          - { nombre: EscenaMuyVieja, corrida: 51841181767, cada: 1, mas: mods_3d, gl: 2.1, glsl: 120, ext: '-GL_ARB_ES2_compatibility', lista: 'lang-song|normal|Tres3D|6000|' }
-          - { nombre: ModDeAntes, corrida: 51841181767, cada: 1, mas: mods_v1, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|' }
-          - { nombre: Acentos, corrida: 51841181767, cada: 1, mas: mods_acentos, lista: 'bopeebo|hard||6000|' }
+          - { nombre: Normal, corrida: 51807711290, cada: 1, lista: 'darnell|hard||7000|' }
+          - { nombre: PlacaVieja, corrida: 51807711290, cada: 1, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|;blazin|hard||8000|' }
+          - { nombre: NoDibujaNada, corrida: 51807711290, cada: 1, mas: mods_roto, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|' }
+          - { nombre: NoCompila, corrida: 51807711290, cada: 1, mas: mods_nocompila, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|;blazin|hard||7000|' }
     name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -41,3 +40,38 @@ jobs:
         run: |
           for v in MESA_GL_VERSION_OVERRIDE MESA_GLSL_VERSION_OVERRIDE MESA_EXTENSION_OVERRIDE; do [ -n "${!v}" ] || unset $v; done
           bash prueba/correr.sh juego '${{ matrix.lista }}'
+
+  # Lo mismo, pero compilado aca con el Haxe que se baja hoy de haxe.org (4.3.7)
+  como_en_su_pc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.1.7
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.7
+      - name: Librerias
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libvlc-dev libvlccore-dev xvfb imagemagick mesa-utils libgl1-mesa-dri libvlc5 vlc-plugin-base libluajit-5.1-2 > /dev/null
+          haxelib setup ~/haxelib
+          haxelib install hxcpp > /dev/null --quiet
+          chmod +x ./setup/unix.sh
+          sh ./setup/unix.sh > /dev/null
+          echo 'oy9:showMacroty8:loopCosti25y10:includeAllfg' >> ~/settings.cocoa
+          echo "${{github.run_id}}" > VERSION
+          grep -n "function get(" $(dirname $(readlink -f $(which haxe)))/std/haxe/io/Bytes.hx || true
+      - name: Compilar
+        run: haxelib run lime build Project.xml linux --app-version="4.0.0-${{ github.run_id}}" -D officialBuild > compilar.txt 2>&1 || (tail -60 compilar.txt; exit 1)
+        env:
+          HAXELIB_PATH: ${{ github.workspace }}/.haxelib
+      - uses: actions/upload-artifact@v4.3.4
+        with:
+          name: linuxHaxe437
+          path: 'export/release/linux/bin'
+      - name: Probar
+        env:
+          CADA: 1
+          MAXIMO: 8
+          MESA_GL_VERSION_OVERRIDE: 3.1COMPAT
+          MESA_GLSL_VERSION_OVERRIDE: 140
+          MESA_EXTENSION_OVERRIDE: '-GL_ARB_ES2_compatibility'
+        run: bash prueba/correr.sh export/release/linux/bin 'darnell|hard||7000|;blazin|hard||8000|'

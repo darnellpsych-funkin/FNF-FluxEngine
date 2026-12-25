@@ -19,14 +19,20 @@ Cómo se instala
    Weekend 1 (y en cualquier otra que use esos dos escenarios), sin tener que elegirlo.
 
 Necesita un Flux Engine compilado desde el 24 de diciembre de 2026 (desde que tiene FoxLite). Si tu compu o tu
-celular no puede dibujar en 3D, el mod deja el escenario de siempre.
+celular no puede dibujar en 3D, el mod deja el escenario de siempre y avisa en la pantalla qué pasó.
 
 Si se traba
 -----------
 En Mods > Weekend 1 en 3D > Opciones: baja "Calidad del 3D" a Media o Baja, y apaga "Piso mojado".
 
+Cambios
+-------
+- Versión 2 (25 de diciembre de 2026): el fondo ya no queda negro en las placas de video viejas (OpenGL 3.1). Con una
+  de esas, la calidad Automática es Media.
+
 Para modificarlo
 ----------------
+- shaders/calle3D.vert y .frag: cómo se pinta la calle. En un shader no pongas acentos ni ñ: no anda en el juego.
 - stages/phillyStreets.hx y stages/phillyBlazin.hx: los scripts, con comentarios.
 - models/weekend1/*.glb: los modelos. Se abren con Blender. La luz está pintada en los colores de los vértices.
 

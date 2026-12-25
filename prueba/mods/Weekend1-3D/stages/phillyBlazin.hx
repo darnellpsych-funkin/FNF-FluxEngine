@@ -6,7 +6,8 @@
  */
 import flux.foxlite.FluxFoxLite;
 import flux.foxlite.FoxConstants;
-import haxe.io.Bytes;
+import lime.graphics.Image;
+import lime.graphics.ImageBuffer;
 
 // ===================== lo que usan los dos escenarios =====================
 
@@ -189,21 +190,46 @@ function comprobar() {
 	if (seVe != 0) return;
 	dibujadas += 1; // (con ++ no cuenta: es un error del intérprete de los scripts)
 	if (dibujadas < 3) return;
-	seVe = 1;
-	try {
-		var lienzo = escena.renderTargets.get('default');
-		var alto = lienzo.height;
-		var datos = lienzo.readPixels(Std.int(lienzo.width / 2), 0, 1, alto); // la columna del medio
-		var bytes = Std.isOfType(datos.buffer, Bytes) ? datos.buffer : Bytes.ofData(datos.buffer);
-		var pintados = 0;
-		for (i in 0...alto) if (bytes.get(i * 4 + 3) > 0) pintados += 1; // (el cielo y el piso tapan todo)
-		cuantoSeVe = pintados + ' de ' + alto;
-		trace('[prueba] se ve ' + cuantoSeVe + ', calidad ' + calidad + ', placa ' + FoxRenderer.glDeviceName + ' GLSL ' + FoxRenderer.getGLSLVersion());
-		if (pintados < alto / 4) seVe = -1;
+	seVe = 1; // si algo de acá no se puede saber, la calle se queda
+
+	// ¿Hay algún shader que la placa no entendió?
+	var rotos = [];
+	for (objeto in escena.foxGroup.members) partes(objeto, function(parte) for (malla in parte.meshes) {
+		var shader = malla.material.shader;
+		if (shader != null && shader.program == null && shader.__needsCompiling == false) rotos.push(parte.name);
+	});
+	if (rotos.length > 0) {
+		cuantoSeVe = 'Shaders que no andan: ' + rotos.length;
+		seVe = -1;
+		return;
 	}
-	catch (e:Dynamic) {
-		trace('[Weekend 1 en 3D] No se pudo comprobar: ' + e);
+
+	// ¿Quedó algo dibujado? Si parece que no, se pinta todo de blanco y se mira otra vez, para saber si se puede mirar.
+	var lienzo = escena.renderTargets.get('default');
+	var pintados = contar(lienzo);
+	if (pintados < 0) return;
+	cuantoSeVe = 'Se ve ' + pintados + ' de ' + lienzo.height;
+	trace('[prueba] ' + cuantoSeVe + ', calidad ' + calidad + ', placa ' + FoxRenderer.glDeviceName + ' GLSL ' + FoxRenderer.getGLSLVersion());
+	if (pintados > lienzo.height / 4) return;
+	FoxRenderer.setTarget(lienzo);
+	escena.context.clear(1, 1, 1, 1, 1, 0, 1);
+	if (contar(lienzo) > lienzo.height / 2) seVe = -1;
+}
+
+// Cuántos puntos de la columna del medio están pintados (el cielo y el piso tapan todo), o -1 si no se puede saber
+function contar(lienzo) {
+	var alto = lienzo.height;
+	var datos = lienzo.readPixels(Std.int(lienzo.width / 2), 0, 1, alto);
+	if (datos == null) return -1;
+	var imagen = new Image(new ImageBuffer(datos, 1, alto, 32));
+	if (imagen == null || imagen.getPixel32 == null) return -1;
+	var cuantos = 0;
+	for (i in 0...alto) {
+		var punto = imagen.getPixel32(0, i); // rojo, verde, azul y transparencia
+		if (punto == null) return -1;
+		if ((punto & 255) > 0) cuantos += 1;
 	}
+	return cuantos;
 }
 
 // Saca la escena y deja el escenario como si el mod no estuviera
@@ -219,7 +245,7 @@ function volverA2D() {
 	gotas = null;
 	cielos = [];
 	devolverEscenario();
-	debugPrint('Placa: ' + placa + '. Se ve ' + cuantoSeVe + '. ' + motivo, 0xFFFFFF00);
+	debugPrint('Placa: ' + placa + '. ' + cuantoSeVe + '. ' + motivo, 0xFFFFFF00);
 	debugPrint('Weekend 1 en 3D: tu placa de video no pudo dibujar la calle en 3D, así que queda la de siempre. (Con una captura de esto se puede arreglar.)', 0xFFFFFF00);
 }
 
