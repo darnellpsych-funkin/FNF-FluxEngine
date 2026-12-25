@@ -1037,11 +1037,11 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 | rulescript | 0.2.0 | RuleScript (`.rhx`) y los módulos `.hxc` de V-Slice y Dave Engine |
 | nxscript | 0.5.8 | NXScript (`.nx`, `.nxs`) |
 | tjson | 1.4.0 | Leer los JSON de los charts |
-| hxdiscord_rpc | 1.2.4 | Discord |
+| hxdiscord_rpc | 1.2.4 | El estado de Discord (opcional: sin ella el juego se compila igual) |
 | hxvlc | 2.0.1 | Videos y el audio de los `.mp4` |
 | flxanimate | git `768740a` | Los atlas de Adobe Animate |
 | linc_luajit | git `1906c4a` | Lua (`.lua`, `.luag`, `.zs` y LuaSlice) |
-| funkin.vis | git `22b1ce0` | El visualizador de audio del juego base |
+| funkin.vis | git `22b1ce0` | El visualizador de audio del juego base (solo en los builds con `-D officialBuild`) |
 | grig.audio | git `cbf91e2` | Lo usa funkin.vis |
 
 Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart, FoxLite (dwdvIl, MIT), el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana, y el decodificador de ASTC de basis_universal (Binomial LLC, Apache 2.0), para las texturas `.astc`. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de Flux (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
@@ -1049,6 +1049,10 @@ Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxSc
 Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib list`.
 
 Si aparece "Could not load lime.ndll", se estaban usando las librerías de otro engine (por ejemplo el Lime de Git de V-Slice, que no trae `lime.ndll`): falta el paso 2. Si compilas a mano en tu carpeta de librerías de siempre, usa `haxelib set hscript 2.6.0` (RuleScript 0.2.0 no compila con hscript 2.7 o más nuevo).
+
+Si compilas a mano con `haxelib run lime build windows` en vez de los `.bat`, escribe antes `set HAXELIB_PATH=%CD%\.haxelib` en la carpeta de Flux (en Linux y Mac, `export HAXELIB_PATH="$PWD/.haxelib"`). hxcpp 4.3.2 busca las librerías desde la carpeta de Haxe, donde no se ve `.haxelib`, y sin eso dice `Could not find haxelib "hxdiscord_rpc", does it need to be installed?` aunque esté instalada. Los scripts de `art/buildScripts` ya lo hacen.
+
+Si no usas Discord, puedes compilar sin él: borra la línea `<define name="DISCORD_ALLOWED" />` de `Project.xml`.
 
 Los scripts de debug (`build_x64-debug.bat` y `test_x64-debug.bat`) también necesitan `hxcpp-debug-server` (la instala el setup). Para jugar normal alcanza con `build_x64.bat`.
 

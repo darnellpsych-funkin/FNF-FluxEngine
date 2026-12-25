@@ -8,6 +8,9 @@ if not exist ".haxelib\" (
 	pause
 	exit /b 1
 )
+rem hxcpp busca las librerias desde la carpeta de Haxe (HAXEPATH) y ahi no ve la carpeta .haxelib: sin
+rem esta linea dice "Could not find haxelib hxdiscord_rpc" (o hxvlc) aunque esten instaladas
+set "HAXELIB_PATH=%CD%\.haxelib"
 call setup\revisar_librerias.bat debug
 if errorlevel 1 (
 	pause
