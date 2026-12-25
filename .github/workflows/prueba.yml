@@ -12,10 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nombre: Normal, corrida: 51807711290, cada: 1, lista: 'darnell|hard||7000|' }
-          - { nombre: PlacaVieja, corrida: 51807711290, cada: 1, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|;blazin|hard||8000|' }
-          - { nombre: NoDibujaNada, corrida: 51807711290, cada: 1, mas: mods_roto, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|' }
-          - { nombre: NoCompila, corrida: 51807711290, cada: 1, mas: mods_nocompila, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'darnell|hard||7000|;blazin|hard||7000|' }
+          - { nombre: RtxNormal, corrida: 51857893980, cada: 1, mas: mods_rtx, lista: 'fresh|hard|RtxAuto|9000|;fresh|hard|RtxBaja|7000|' }
+          - { nombre: RtxRayos, corrida: 51857893980, cada: 1, mas: mods_rtx, lista: 'fresh|hard|RtxRayos|7000|' }
+          - { nombre: RtxPlacaVieja, corrida: 51857893980, cada: 1, mas: mods_rtx, gl: 3.1COMPAT, glsl: 140, ext: '-GL_ARB_ES2_compatibility', lista: 'fresh|hard|RtxAuto|7000|;fresh|hard|RtxRayos|7000|' }
+          - { nombre: RtxMuyVieja, corrida: 51857893980, cada: 1, mas: mods_rtx, gl: 2.1, glsl: 120, ext: '-GL_ARB_ES2_compatibility -GL_ARB_framebuffer_object -GL_ARB_vertex_array_object', lista: 'fresh|hard|RtxAuto|7000|' }
     name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
