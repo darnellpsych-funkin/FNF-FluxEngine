@@ -8,12 +8,15 @@
  */
 import foxlite.FoxModel;
 import foxlite.FoxShader;
-import foxlite.material.FoxBlendMode;
-import foxlite.material.FoxTriangleFace;
 import foxlite.texture.FoxTexture;
-import foxlite.texture.FoxWrapMode;
+import flux.foxlite.FoxConstants;
 
 // ===================== lo que usan los dos escenarios =====================
+
+// Las constantes de FoxLite (la forma de mezclar, qué lado se ve y cómo se repite una imagen)
+var FoxBlendMode = FoxConstants.ALL.get('foxlite.material.FoxBlendMode');
+var FoxTriangleFace = FoxConstants.ALL.get('foxlite.material.FoxTriangleFace');
+var FoxWrapMode = FoxConstants.ALL.get('foxlite.texture.FoxWrapMode');
 
 var escena = null;   // la escena 3D (es un sprite más del juego)
 var ojo = null;      // su cámara

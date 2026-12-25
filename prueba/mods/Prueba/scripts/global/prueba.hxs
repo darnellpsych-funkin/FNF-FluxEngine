@@ -33,6 +33,7 @@ function empezar(i) {
 	var indice = 0;
 	for (k in 0...Difficulty.list.length) if (Difficulty.list[k].toLowerCase() == datos.diff) indice = k;
 	Song.loadFromJson(Highscore.formatSong(datos.song, indice), datos.song);
+	FlxG.sound.playMusic(Paths.music('freakyMenu'), 0); // en el juego siempre hay una música de antes
 	PlayState.isStoryMode = datos.story == true;
 	PlayState.storyDifficulty = indice;
 	LoadingState.loadAndSwitchState(new PlayState());
