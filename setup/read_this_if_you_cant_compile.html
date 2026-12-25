@@ -39,6 +39,9 @@
 <div class="error"><b>"Falta la carpeta de librerias de Flux" o "Library ... is not installed"</b>
 El setup no terminó o se cerró antes de tiempo. Abre otra vez <code>setup\windows.bat</code> y espera a que diga <b>Listo</b> (lo que ya está no se vuelve a bajar). Si una librería sale con <code>Error</code>, casi siempre es el internet.</div>
 
+<div class="error"><b>"Could not find haxelib "hxdiscord_rpc", does it need to be installed?" (o "hxvlc")</b>
+Era un error de los <code>.bat</code> de Flux anteriores al 25 de diciembre de 2026: la librería sí está instalada, pero hxcpp la buscaba en la carpeta de Haxe y no en <code>.haxelib</code>. Baja la versión nueva de Flux (o solo su carpeta <code>art\buildScripts</code>) y compila de nuevo.</div>
+
 <div class="error"><b>"Could not automatically setup MSVC" o "no encontre las herramientas de C++ de Visual Studio"</b>
 Falta Visual Studio. Abre <code>setup\windows-msvc.bat</code> y, cuando termine, compila de nuevo. Si ya tienes Visual Studio, abre el Visual Studio Installer y agrega "Desarrollo para el escritorio con C++".</div>
 

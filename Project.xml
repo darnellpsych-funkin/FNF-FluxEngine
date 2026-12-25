@@ -192,7 +192,9 @@
 	<haxelib name="hscript" if="RULESCRIPT_ALLOWED" version="2.6.0"/> <!-- RuleScript 0.2.0 NO compila con hscript 2.7+ -->
 	<haxelib name="rulescript" if="RULESCRIPT_ALLOWED" version="0.2.0"/>
 	<haxelib name="hxvlc" if="VIDEOS_ALLOWED" version="2.0.1"/>
-	<haxelib name="hxdiscord_rpc" version="1.2.4" if="DISCORD_ALLOWED"/>
+	<!-- Flux Engine: Discord es opcional. Si falta hxdiscord_rpc, el juego se compila igual, sin el estado de Discord -->
+	<haxelib name="hxdiscord_rpc" version="1.2.4" if="DISCORD_ALLOWED" optional="true"/>
+	<undefine name="DISCORD_ALLOWED" unless="hxdiscord_rpc"/>
 	<haxelib name="flxanimate"/>
 
 	<!-- Disable Discord IO Thread -->
