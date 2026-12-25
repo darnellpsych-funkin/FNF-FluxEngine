@@ -136,9 +136,9 @@ void mainVert_basic(void)
 	#ifdef FOG 
 	
 	#ifdef LINEAR_FOG
-	foxlite_Colorv.rgb = mix(foxlite_Colorv.rgb, fogColor, fogStrength);
+	foxlite_Colorv.rgb = mix(foxlite_Colorv.rgb, fogColor.rgb, fogStrength); // Flux: (era fogColor, que tiene cuatro números)
 	#else
-	foxlite_Colorv.rgb = mix(foxlite_Colorv.rgb, fogColor, fogStrength * fogStrength);
+	foxlite_Colorv.rgb = mix(foxlite_Colorv.rgb, fogColor.rgb, fogStrength * fogStrength);
 	#endif
 	#endif
 	

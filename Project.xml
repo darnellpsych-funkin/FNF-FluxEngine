@@ -257,6 +257,7 @@
 	<!--Macro fixes-->
 	<haxeflag name="--macro" value="allowPackage('flash')" />
 	<haxeflag name="--macro" value="include('my.pack')" />
+	<haxeflag name="--macro" value="addMetadata('@:build(flux.graphics.FluxShaderText.build())', 'lime._internal.backend.native.NativeOpenGLRenderContext')" /> <!-- Flux: un shader con acentos o ñ (aunque sea en un comentario) también compila -->
 
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />
 

@@ -156,6 +156,12 @@ class Flux3D
     var old:Dynamic = tag == null ? null : variables().get(tag);
     if (Std.isOfType(old, Flux3DScene)) (old : Flux3DScene).destroy();
     var scene:Flux3DScene = new Flux3DScene(Std.int(Math.max(1, width ?? 1280)), Std.int(Math.max(1, height ?? 720)));
+    if (!scene.renderTargets.get('default').complete)
+    {
+      onError('make3DScene: la placa de video (${FoxRenderer.glDeviceName}) no aceptó una escena de ${scene.frameWidth}x${scene.frameHeight}.');
+      scene.destroy();
+      return null;
+    }
     if (tag != null) variables().set(tag, scene);
     return scene;
   }

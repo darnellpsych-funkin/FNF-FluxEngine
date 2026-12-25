@@ -27,7 +27,16 @@ Flux y no para FoxLite.
 - Varios materiales por objeto, caras de más de cuatro lados, números negativos, vértices antes del primer objeto y caras sin
   normales. Las imágenes del `.mtl` se buscan al lado del modelo y en `images/`.
 
+**Placas de video viejas** (OpenGL 3.1, como la Intel HD 2000)
+- El shader de los materiales no compilaba y todo quedaba negro: `inverse()` se usa recién desde GLSL 1.50 (antes se calcula), las
+  marcas de los `#include` son comentarios (eran un `#pragma` con `#` en el medio) y se pide `GL_ARB_shader_texture_lod`.
+- `FoxShader.compileOlder`: si un shader no compila con la versión de GLSL de la placa, se prueba con la 1.20 y la 1.10. Si tampoco, el
+  error sale en la pantalla (estaba solo en la consola).
+- `FoxFramebuffer`: primero se le pone el color y después la profundidad, así no avisa `FRAMEBUFFER NOT COMPLETE` mientras se arma.
+  `complete` dice si la placa lo aceptó.
+
 **Dibujo**
+- La niebla con `VERTEX_LIGHTING` y las sombras en OpenGL ES 2 (`shadow2DEXT`) no compilaban.
 - `FoxShader.parkShadowSamplers`: los samplers de sombra que no se usan van a una unidad aparte (con la 0, WebGL y algunas placas no
   dibujan).
 - `FoxTextureBuffer`: la textura de los huesos se podía quedar sin sus parámetros al cambiar de largo, y el modelo se deformaba.

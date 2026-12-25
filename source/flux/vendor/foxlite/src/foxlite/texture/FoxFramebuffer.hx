@@ -38,6 +38,9 @@ class FoxFramebuffer {
 
 	public var drawBuffers:Array<Int> = [];
 
+	/** Flux: si la placa de video aceptó este framebuffer (con lo que tiene puesto hasta ahora). **/
+	public var complete(default, null):Bool = false;
+
 	public var width(get, null):Int;
 	public var height(get, null):Int;
 
@@ -99,7 +102,16 @@ class FoxFramebuffer {
 		hasDepth = texture != null;
 		glTexture.__optimizeForRenderToTexture = hasDepth; // indicate that we do have depth
 		depthBuffer = texture;
-		return FoxRenderer.checkFrameBuffer();
+		return __check();
+	}
+
+	/**
+		Flux: con un OpenGL de antes del 4.1, un framebuffer sin color todavía no está completo (INCOMPLETE_DRAW_BUFFER).
+		No es un error: se comprueba cuando ya lo tiene.
+	**/
+	private function __check():Bool {
+		if(drawBuffers.length == 0) return false;
+		return complete = FoxRenderer.checkFrameBuffer();
 	}
 
 	/**
@@ -136,7 +148,7 @@ class FoxFramebuffer {
 		}
 
 		gl.framebufferTexture2D(gl.FRAMEBUFFER, colorAttachment, gl.TEXTURE_2D, texture?.glTexture?.__textureID, 0);
-		return FoxRenderer.checkFrameBuffer();
+		return __check();
 	}
 
 	/**
@@ -153,10 +165,10 @@ class FoxFramebuffer {
 		if(stencilBuffer != null) GL.deleteRenderbuffer(stencilBuffer);
 		stencilBuffer = null;
 		__initTexture();
+		for(t in 0...textures.length) setColorTexture(t, textures[t]); // Flux: primero el color (ver __check)
 		if(hasDepth) {
 			setDepthTexture(depthBuffer.resize(newWidth, newHeight), hasStencil);
 		}
-		for(t in 0...textures.length) setColorTexture(t, textures[t]);
 	}
 
 	/**
@@ -269,8 +281,8 @@ class FoxFramebuffer {
 		var color = FoxTexture.create(width, height, alphaChannel ? "rgba" : "rgb", type);
 
 		depth.filter = FoxTextureFilter.NEAREST;
+		fb.setColorTexture(0, color); // Flux: primero el color (ver __check)
 		fb.setDepthTexture(depth);
-		fb.setColorTexture(0, color);
 		return fb;
 	}
 
@@ -299,12 +311,12 @@ class FoxFramebuffer {
 		var fb = new FoxFramebuffer();
 		var depth = FoxTexture.create(width, height, "DEPTH24_STENCIL8", "UNSIGNED_INT_24_8");
 		depth.filter = FoxTextureFilter.NEAREST;
-		fb.setDepthTexture(depth);
 
-		for(i in 0...bufferCount) {
+		for(i in 0...bufferCount) { // Flux: primero el color (ver __check)
 			var color = FoxTexture.create(width, height, "rgba" + precision, "float");
 			fb.setColorTexture(i, color);
 		}
+		fb.setDepthTexture(depth);
 		return fb;
 	}
 
@@ -319,9 +331,8 @@ class FoxFramebuffer {
 		depth.filter = FoxTextureFilter.LINEAR; // Enable hardware PCF
 		depth.compareMode = FoxDepthCompareMode.LESS_EQUAL;
 
+		fb.setColorTexture(0, FoxTexture.create(width, height, "r8")); // Flux: primero el color (ver __check)
 		fb.setDepthTexture(depth, false);
-
-		fb.setColorTexture(0, FoxTexture.create(width, height, "r8"));
 		return fb;
 	}
 }

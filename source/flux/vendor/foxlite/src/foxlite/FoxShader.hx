@@ -265,10 +265,8 @@ class FoxShader {
 				else { 
 					// If using main sources as include, remove version pragmas
 					cache = pragmaOGLInc.replace(cache, "");
-					cache = '#pragma include(${
-						// replace this with smth better eventually
-						StringTools.replace(StringTools.replace(file, ".", "__"), "/", "#")
-					})\n$cache\n#pragma endinclude()';
+					// Flux: (era `#pragma include(foxlite#inc#...)`, y con un # en el medio de la línea hay compiladores que no siguen)
+					cache = '//@include($file)\n$cache\n//@endinclude()';
 					FoxCache.shaderIncludes().set(incPath, cache);
 				}
 			}
@@ -326,9 +324,35 @@ class FoxShader {
 	public function compile() {
 		if(program != null) return;
 		program = FoxRenderer.createGLProgramFromSources(__vertSource, __fragSource, assetsKey);
+		if(program == null) compileOlder(); // Flux
 		initCache();
 		__needsCompiling = false;
 	}
+
+	/**
+		Flux: una placa de video vieja puede decir que tiene una versión de GLSL y no tenerla completa. Se prueba con una más
+		vieja, y si tampoco, se avisa en la pantalla (sin esto, el modelo no se ve y no dice por qué).
+	**/
+	private function compileOlder() {
+		var error = FoxRenderer.lastShaderError;
+		var version = new EReg("^\\s*#version[^\n]*", "");
+		if(FoxRenderer.renderContext == "OPENGL" && version.match(__vertSource) && version.match(__fragSource)) {
+			for(older in ["#version 120", "#version 110"]) {
+				program = FoxRenderer.createGLProgramFromSources(version.replace(__vertSource, older), version.replace(__fragSource, older), assetsKey);
+				if(program != null) {
+					FoxLog.log('FoxShader', '"$assetsKey" quedó con $older');
+					return;
+				}
+			}
+		}
+		if(error != null && error.length > 500) error = error.substr(0, 500) + "...";
+		var message = 'La placa de video (${FoxRenderer.glDeviceName}, GLSL ${StringTools.trim(FoxRenderer.getGLSLVersion())}) no pudo con el shader "$assetsKey": $error';
+		__failed++;
+		if(__failed <= 2) FoxLog.warning('FoxShader', message);
+		else FoxLog.log('FoxShader', message); // (suele ser lo mismo en todos: con dos en la pantalla alcanza)
+	}
+
+	private static var __failed:Int = 0;
 
 	public function initCache() {
 		if(program == null) return;
