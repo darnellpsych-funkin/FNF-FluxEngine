@@ -85,6 +85,9 @@ import states.TitleState;
 	public var dyslexicFont:Bool = false;
 	public var hudScale:Int = 100;
 
+	// Flux Engine: Flux Options > Pantalla
+	public var rtxQuality:String = 'auto';
+
 	// Flux Engine: Flux Options > Optimización (source/flux/options; los mismos nombres que en JS Engine)
 	public var charsAndBG:Bool = true;
 	public var ratingPopups:Bool = true;

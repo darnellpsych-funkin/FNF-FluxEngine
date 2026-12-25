@@ -79,7 +79,7 @@ class Flux3D
   /**
    * Agrega la escena al juego: adelante de todo, o atrás de los personajes. Lo conecta cada engine.
    */
-  public static dynamic function addScene(scene:Flux3DScene, front:Bool):Void
+  public static dynamic function addScene(scene:FlxSprite, front:Bool):Void
     FlxG.state.add(scene);
 
   /**
@@ -102,6 +102,15 @@ class Flux3D
    * Todas las funciones, por su nombre.
    */
   public static function functions():Map<String, Dynamic>
+  {
+    var all:Map<String, Dynamic> = own();
+    #if FLUX3DRTX_ALLOWED
+    for (name => func in flux.rtx.FluxRtx.functions()) all.set(name, func); // makeRTXScene, makeRTXModel...
+    #end
+    return all;
+  }
+
+  static function own():Map<String, Dynamic>
   {
     return [
       'make3DScene' => makeScene,

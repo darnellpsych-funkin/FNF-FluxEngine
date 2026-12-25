@@ -25,6 +25,9 @@ class Flux3DHooks
 		#if FLUX_VSLICE_SCRIPTS
 		FluxFoxLite.findMore = flux.vslice.api.VSliceApi.VSAssets.findFile; // los módulos .hxc usan los archivos de su mod
 		#end
+		#if FLUX3DRTX_ALLOWED
+		flux.rtx.FluxRtx.quality = function() return ClientPrefs.data.rtxQuality;
+		#end
 		Flux3D.spriteProblem = function(sprite:FlxSprite):String {
 			if (Std.isOfType(sprite, objects.Character) && (cast sprite : objects.Character).isAnimateAtlas)
 				return 'usa un atlas de Adobe Animate, y esos todavía no se pueden poner en una escena 3D.';
@@ -33,7 +36,7 @@ class Flux3DHooks
 	}
 
 	/** Como `addLuaSprite`: adelante de todo, o atrás de los personajes. */
-	static function addScene(scene:Flux3DScene, front:Bool):Void
+	static function addScene(scene:FlxSprite, front:Bool):Void
 	{
 		var game:PlayState = PlayState.instance;
 		if (game == null || FlxG.state != game)
@@ -72,10 +75,10 @@ class Flux3DHooks
 		FluxFoxLite.setPaths();
 		for (name => func in Flux3D.functions())
 		{
-			// Un objeto no puede ir a Lua: ahí llega `true` si se pudo crear.
+			// Un objeto no puede ir a Lua: ahí llega `true` si se pudo crear. (Los textos, los números y las listas, sí.)
 			Lua_helper.add_callback(funk.lua, name, Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic {
 				var result:Dynamic = Reflect.callMethod(null, func, args);
-				return (Std.isOfType(result, Bool) || Std.isOfType(result, Array)) ? result : result != null;
+				return (Std.isOfType(result, Bool) || Std.isOfType(result, Array) || Std.isOfType(result, String) || Std.isOfType(result, Float)) ? result : result != null;
 			}));
 		}
 	}

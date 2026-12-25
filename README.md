@@ -897,6 +897,32 @@ Está explicado en [el README de LuaJ](https://github.com/darnellpsych-funkin/lu
 
 Los cambios que Flux le hace a FoxLite están en `source/flux/vendor/foxlite/README.md`: si algo del 3D falla en Flux, el aviso es para Flux y no para FoxLite. Para desactivarlo, comenta `FEATURE_FOXLITE` en `Project.xml`.
 
+## 3D con luces, reflejos y rayos (Flux3DRTXEngine)
+
+[Flux3DRTXEngine](https://github.com/darnellpsych-funkin/Flux3DRTXEngine) es el motor 3D propio de Flux (de joaquinalonso, incluido en `source/flux/vendor/flux3drtx`): escenas con sombras, reflejos, niebla y resplandor, y un modo que calcula la luz con rayos en un shader común, sin una placa RTX. Los personajes del juego pueden hacer sombra y reflejarse en el piso.
+
+```lua
+function onCreatePost()
+	if not makeRTXScene('escena') then return end      -- esta placa no puede: queda el escenario de siempre
+	setRTXSky('escena', '05060F', '1A1030', '050508')
+	makeRTXShape('piso', 'escena', 'floor', 40, 40, nil, '4A5264')
+	setRTXMaterial('piso', {roughness = 0.1})
+	setRTXMirror('escena', 0)                          -- el piso refleja
+	addRTXLight('farol', 'escena', 'point', 'FF9040', 6, 2, 2, -1)
+	followRTXCamera('escena', 700, 850)                -- copia la cámara del juego: el punto donde pisan los personajes
+	reflectRTXSprite('reflejo', 'escena', 'boyfriend')
+	addRTXScene('escena', false)                       -- atrás de los personajes
+end
+```
+
+- **Ejemplo completo**, sin ninguna imagen: [`escenario-rtx.lua`](docs/flux-examples/escenario-rtx.lua). Todas las funciones están en [el README del motor](https://github.com/darnellpsych-funkin/Flux3DRTXEngine#en-un-script), y se llaman igual en los demás lenguajes, donde devuelven el objeto.
+- **La calidad** la elige el jugador en Opciones > Flux Options > Pantalla: Automática, Baja, Media, Alta, RTX o RTX Ultra. RTX necesita OpenGL 3.3 y una placa potente; si la placa no puede, la escena se ve sin los rayos.
+- **Modelos**: `.glb`, `.gltf`, `.obj`, `.stl`, `.ply` y `.md2` en la carpeta `models/` del mod. **Imágenes**: las de siempre y también `.astc`, `.dds`, `.ktx`, `.ktx2`, `.pvr`, `.tga`, `.psd`, `.hdr`...
+- **Con sus clases** (`import flux3drtx.flixel.RtxScene;`, `import flux3drtx.model.RtxMaterial;`...) en los HScript.
+- FoxLite sigue estando: tiene física, `tilt3D` y las clases de Away3D. Las dos se pueden usar a la vez, cada una con sus escenas.
+
+Para desactivarlo, comenta `FLUX3DRTX_ALLOWED` en `Project.xml`.
+
 ## Charts de otros juegos (Moonchart)
 
 Con [Moonchart 0.5.1](https://github.com/MaybeMaru/moonchart) (de MaybeMaru, licencia MIT, incluido en `source/flux/vendor/moonchart`), Flux juega charts de otros juegos sin convertirlos antes. Si una canción no tiene chart de Psych (ni de V-Slice), Flux busca en `data/<canción>/` y en `songs/<canción>/`:
@@ -1198,7 +1224,7 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 | funkin.vis | git `22b1ce0` | El visualizador de audio del juego base (solo en los builds con `-D officialBuild`) |
 | grig.audio | git `cbf91e2` | Lo usa funkin.vis |
 
-Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: FluxScript, SScript, Luau, ALE-HScript (AlejoGDOfficial, MIT), hxScript 2.1.0 (MeguminBOT, MIT), QuickJS-ng 0.18.0 (MIT), pocketpy 2.2.1 (blueloveTH, MIT), los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart, FoxLite (dwdvIl, MIT), el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana, y el decodificador de ASTC de basis_universal (Binomial LLC, Apache 2.0), para las texturas `.astc`. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de Flux (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
+Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: Flux3DRTXEngine 0.2.0 (joaquinalonso, EPL 2.0), FluxScript, SScript, Luau, ALE-HScript (AlejoGDOfficial, MIT), hxScript 2.1.0 (MeguminBOT, MIT), QuickJS-ng 0.18.0 (MIT), pocketpy 2.2.1 (blueloveTH, MIT), los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart, FoxLite (dwdvIl, MIT), el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana, y el decodificador de ASTC de basis_universal (Binomial LLC, Apache 2.0), para las texturas `.astc`. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de Flux (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
 
 Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib list`.
 
