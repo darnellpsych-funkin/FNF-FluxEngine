@@ -260,6 +260,7 @@ class FluxALEScript extends FluxScript
 			case EUnterminatedComment: 'falta cerrar un comentario';
 			case EUnterminatedRegex: 'falta cerrar una expresión regular';
 			case EInvalidNumber: 'el número está mal escrito';
+			case EInvalidCharacter(c): 'acá no va "${String.fromCharCode(c)}"' + (c > 127 ? ' (en Haxe los nombres no pueden tener ñ ni acentos)' : '');
 			case EExpected(_, _): original.split('Expected ').join('falta ').split(', got ').join(' (hay ') + ')';
 			case EUnexpected(_): original.split('Unexpected ').join('acá no va ');
 			default: original;

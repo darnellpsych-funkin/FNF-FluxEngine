@@ -3,7 +3,7 @@
 ** QuickJS-ng entero (source/flux/vendor/quickjs, MIT), en un solo archivo.
 */
 
-#include "fluxvm.h"
+#include "fluxvm_api.h"
 
 #ifndef FLUXVM_OLD_COMPILER
 #include "dtoa.c"

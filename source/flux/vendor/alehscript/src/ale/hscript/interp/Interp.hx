@@ -406,14 +406,28 @@ class Interp
                 for (cas in cases)
                     for (condition in cas.conditions)
                     {
-                        allowWildcard = true;
+                        // Flux: `case Fuego(cuanto):`, `case [a, b]:` y `case x if (y):`
+                        final vars:Map<String, Dynamic> = new Map();
 
-                        final cond = eval(condition);
+                        if (!matchCase(condition, key, vars, false))
+                            continue;
 
-                        allowWildcard = false;
-
-                        if (matches(cond, key))
+                        if (cas.guard == null && !vars.iterator().hasNext())
                             return eval(cas.body);
+
+                        var passed:Bool = true;
+
+                        final res:Dynamic = scoped(() -> {
+                            for (id => value in vars)
+                                scope.define(id, value);
+
+                            passed = cas.guard == null || eval(cas.guard) == true;
+
+                            return passed ? eval(cas.body) : null;
+                        });
+
+                        if (passed)
+                            return res;
                     }
 
                 eval(defaultExpr);
@@ -708,10 +722,78 @@ class Interp
         }
     };
 
+    /**
+     * Flux: compara un valor con lo que dice un `case`. Adentro de un constructor, de una lista o de un objeto, un nombre en minúscula es una
+     * variable nueva con lo que hay en ese lugar, como en Haxe.
+     */
+    function matchCase(pattern:Expr, value:Dynamic, vars:Map<String, Dynamic>, inside:Bool):Bool
+    {
+        switch (pattern.type)
+        {
+            case EVar('_'):
+                return true;
+
+            case EVar(id) if (inside && id.charAt(0) == id.charAt(0).toLowerCase()):
+                vars[id] = value;
+
+                return true;
+
+            case EBinOp(TPipe, left, right):
+                return matchCase(left, value, vars, inside) || matchCase(right, value, vars, inside);
+
+            case ECall({type: EVar(id)}, args) | ECall({type: EField(_, id)}, args):
+                var values:Array<Dynamic> = null;
+
+                if (value is ScriptedEnumInstance)
+                {
+                    if (value.id != id)
+                        return false;
+
+                    values = value.arguments;
+                } else if (Reflect.isEnumValue(value)) {
+                    if (std.Type.enumConstructor(value) != id)
+                        return false;
+
+                    values = std.Type.enumParameters(value);
+                } else {
+                    return matches(eval(pattern), value);
+                }
+
+                for (i => arg in args)
+                    if (!matchCase(arg, values[i], vars, true))
+                        return false;
+
+                return true;
+
+            case EArray(members):
+                if (!(value is Array) || value.length != members.length)
+                    return false;
+
+                for (i => member in members)
+                    if (!matchCase(member, value[i], vars, true))
+                        return false;
+
+                return true;
+
+            case EStructure(fields):
+                if (value == null)
+                    return false;
+
+                for (id => field in fields)
+                    if (!matchCase(field, std.Reflect.getProperty(value, id), vars, true))
+                        return false;
+
+                return true;
+
+            default:
+                return matches(eval(pattern), value);
+        }
+    }
+
     function matches(c:Dynamic, v:Dynamic):Bool
         return c is ScriptedEnumInstance && v is ScriptedEnumInstance ? {
             c.arguments.length <= 0 && v.arguments.length <= 0 ? c.id == v.id && c.type == v.type : {
-                if (c.type != v.type)
+                if (c.type != v.type || c.id != v.id) // Flux: el nombre también (Fuego(3) era igual a Hielo(3))
                     return false;
 
                 for (i => arg in (c : ScriptedEnumInstance).arguments)

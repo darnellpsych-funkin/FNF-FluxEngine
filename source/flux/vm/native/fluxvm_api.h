@@ -1,5 +1,5 @@
 /*
-** fluxvm.h
+** fluxvm_api.h
 ** Puente entre Haxe (hxcpp, o JavaScript con Emscripten) y los lenguajes que
 ** corren en su propia maquina virtual: JavaScript (QuickJS-ng), Python
 ** (pocketpy) y, en el engine del juego base, AngelScript.
@@ -9,12 +9,15 @@
 ** la de Lua. Este archivo no incluye nada de los lenguajes a proposito, asi el
 ** codigo que genera hxcpp nunca ve sus cabeceras.
 **
+** Ojo: no se puede llamar fluxvm.h. Windows y Mac no distinguen mayusculas, y
+** las cabeceras que hace Haxe incluirian su propio FluxVM.h en vez de este.
+**
 ** Los indices de la pila: 1 es el primero de la llamada actual y -1 el de
 ** arriba de todo.
 */
 
-#ifndef fluxvm_h
-#define fluxvm_h
+#ifndef fluxvm_api_h
+#define fluxvm_api_h
 
 /*
 ** Los lenguajes son C11, y Visual Studio lo tiene desde la version 2019 16.8.

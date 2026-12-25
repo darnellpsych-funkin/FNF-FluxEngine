@@ -1,0 +1,65 @@
+// Ejemplo de hxScript (.hxscript): lo más parecido a Haxe.
+// Ponlo en mods/TuMod/scripts/ (todas las canciones) o en mods/TuMod/data/<canción>/
+import flixel.FlxSprite;
+import flixel.util.FlxColor;
+import flixel.util.FlxTimer as Reloj;
+import figuras.Figura; // scripts/classes/figuras/Figura.hxscript
+
+using StringTools;
+
+enum Humor
+{
+	Tranquilo;
+	Enojado(cuanto:Int);
+}
+
+class Bicho extends Figura
+{
+	public var humor(default, set):Humor = Tranquilo;
+
+	function set_humor(nuevo:Humor):Humor
+	{
+		color = switch (nuevo)
+		{
+			case Enojado(n) if (n > 5): FlxColor.RED;
+			case Enojado(_): FlxColor.ORANGE;
+			case Tranquilo: FlxColor.LIME;
+		}
+		return humor = nuevo;
+	}
+
+	public function new(x:Float, y:Float)
+	{
+		super(x, y, 60);
+		humor = Tranquilo;
+	}
+
+	override public function update(elapsed:Float):Void
+	{
+		super.update(elapsed);
+		switch (humor)
+		{
+			case Enojado(n): angle += n * 60 * elapsed;
+			default:
+		}
+	}
+}
+
+var bicho:Bicho;
+
+function onCreatePost():Void
+{
+	bicho = new Bicho(100, 300);
+	bicho.cameras = [camHUD];
+	add(bicho);
+
+	new Reloj().start(5, _ -> bicho.humor = Enojado(2));
+	var nombres = [for (i => nombre in ['hola', 'chau']) '$i: ${nombre.toUpperCase()}'];
+	debugPrint(nombres.join(', '));
+}
+
+function noteMiss(nota:Note):Void
+	bicho.humor = switch (bicho.humor) { case Enojado(n): Enojado(n + 1); case Tranquilo: Enojado(1); }
+
+function onBeatHit():Void
+	bicho.saltar();

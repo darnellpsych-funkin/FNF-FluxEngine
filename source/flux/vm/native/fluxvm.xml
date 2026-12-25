@@ -3,16 +3,16 @@
 		Las máquinas virtuales de JavaScript (QuickJS-ng, MIT), Python (pocketpy, MIT) y AngelScript, y el puente con Haxe,
 		compiladas dentro del juego. Las incluye flux.vm.FluxVMNative con @:buildXml (ver FluxVMBuild.hx).
 
-		El código que genera hxcpp solo ve fluxvm.h: las cabeceras de los lenguajes no salen de acá.
+		El código que genera hxcpp solo ve fluxvm_api.h: las cabeceras de los lenguajes no salen de acá.
 	-->
 	<set name="FLUXVM_VENDOR" value="${FLUXVM_PATH}../../vendor/" />
 
 	<files id="fluxvm" dir="${FLUXVM_PATH}">
-		<depend name="${FLUXVM_PATH}fluxvm.h" />
+		<depend name="${FLUXVM_PATH}fluxvm_api.h" />
 		<compilerflag value="-I${FLUXVM_PATH}" />
 		<compilerflag value="-D_GNU_SOURCE" />
 		<compilerflag value="-DNDEBUG" />
-		<!-- Visual Studio: QuickJS y pocketpy son C11 (con uno que no lo tiene, el juego se compila sin ellos: ver fluxvm.h) -->
+		<!-- Visual Studio: QuickJS y pocketpy son C11 (con uno que no lo tiene, el juego se compila sin ellos: ver fluxvm_api.h) -->
 		<section if="windows" unless="mingw">
 			<compilerflag value="/std:c11" />
 			<compilerflag value="/utf-8" />
@@ -41,7 +41,7 @@
 		<compilerflag value="-DFLUXVM_WITH_JAVASCRIPT" if="FLUXVM_JAVASCRIPT" />
 		<compilerflag value="-DFLUXVM_WITH_PYTHON" if="FLUXVM_PYTHON" />
 		<compilerflag value="-DFLUXVM_WITH_ANGELSCRIPT" if="FLUXVM_ANGELSCRIPT" />
-		<file name="fluxvm.c" />
+		<file name="fluxvm_core.c" />
 
 		<section if="FLUXVM_JAVASCRIPT">
 			<compilerflag value="-I${FLUXVM_VENDOR}quickjs" />

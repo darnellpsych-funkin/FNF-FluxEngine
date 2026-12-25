@@ -9,7 +9,7 @@ import haxe.ds.IntMap;
 
 /**
  * Un script con su propia máquina virtual: JavaScript (QuickJS-ng), Python (pocketpy) o, en el engine del juego base,
- * AngelScript. El puente en C está en `native/` (`fluxvm.h` explica cómo se hablan).
+ * AngelScript. El puente en C está en `native/` (`fluxvm_api.h` explica cómo se hablan).
  *
  * Los objetos del juego no se copian: cada vez que el script lee, cambia o llama algo de uno, la máquina virtual se lo
  * pide a esta clase. Las listas `[1, 2]` y los objetos `{x: 1}` del script sí se copian al pasar al juego.
@@ -17,7 +17,7 @@ import haxe.ds.IntMap;
  * Esta clase no depende de Flixel a propósito, así los lenguajes se pueden probar solos.
  */
 @:keep
-@:cppInclude('fluxvm.h')
+@:cppInclude('fluxvm_api.h')
 class FluxVM
 {
 	// lenguajes
@@ -497,7 +497,7 @@ class FluxVM
 	}
 
 	// ------------------------------------------------------------------
-	// El script le pide algo a Haxe (los números son los FVM_K de fluxvm.h)
+	// El script le pide algo a Haxe (los números son los FVM_K de fluxvm_api.h)
 	// ------------------------------------------------------------------
 
 	@:keep @:noCompletion @:allow(flux.vm.FluxVMNative)

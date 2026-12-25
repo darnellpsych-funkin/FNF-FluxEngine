@@ -9,7 +9,7 @@ out="${1:-.}"
 [ $# -gt 0 ] && shift
 vendor=../../vendor
 flags=""
-files="fluxvm.c"
+files="fluxvm_core.c"
 for language in ${*:-javascript python}; do
 	case "$language" in
 		javascript)
@@ -22,7 +22,7 @@ for language in ${*:-javascript python}; do
 			;;
 	esac
 done
-funcs=$(grep -oE '\bfluxvm_[a-z]+ \(' fluxvm.h | sed 's/ (//' | sort -u | sed "s/.*/'_&'/" | tr '\n' ',' | sed 's/,$//')
+funcs=$(grep -oE '\bfluxvm_[a-z]+ \(' fluxvm_api.h | sed 's/ (//' | sort -u | sed "s/.*/'_&'/" | tr '\n' ',' | sed 's/,$//')
 emcc -O2 -std=gnu11 -D_GNU_SOURCE -DNDEBUG -fno-strict-aliasing -funsigned-char -w $flags $files -o "$out/fluxvm_web.js" \
 	-s SINGLE_FILE=1 -s WASM_ASYNC_COMPILATION=0 -s MODULARIZE=0 \
 	-s ALLOW_MEMORY_GROWTH=1 -s ALLOW_TABLE_GROWTH=1 \

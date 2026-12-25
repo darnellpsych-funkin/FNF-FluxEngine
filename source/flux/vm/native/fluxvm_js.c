@@ -1,13 +1,13 @@
 /*
 ** fluxvm_js.c
-** JavaScript para fluxvm.h, con QuickJS-ng (source/flux/vendor/quickjs, MIT).
+** JavaScript para fluxvm_api.h, con QuickJS-ng (source/flux/vendor/quickjs, MIT).
 **
 ** Los objetos de Haxe son objetos "exoticos" de QuickJS: cada vez que el script
 ** lee, cambia o llama algo de uno se lo pide a Haxe, asi no hay copias. Lo que
 ** el script le agrega y en Haxe no existe queda en 'extras'.
 */
 
-#include "fluxvm.h"
+#include "fluxvm_api.h"
 
 #ifndef FLUXVM_OLD_COMPILER
 #include "quickjs.h"

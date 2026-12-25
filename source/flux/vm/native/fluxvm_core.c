@@ -1,9 +1,9 @@
 /*
-** fluxvm.c
-** La parte comun del puente de fluxvm.h: elige la tabla de cada lenguaje.
+** fluxvm_core.c
+** La parte comun del puente de fluxvm_api.h: elige la tabla de cada lenguaje.
 */
 
-#include "fluxvm.h"
+#include "fluxvm_api.h"
 
 #include <stddef.h>
 #include <time.h>

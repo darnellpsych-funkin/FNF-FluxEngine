@@ -1,0 +1,60 @@
+// Ejemplo de ALE-HScript (.ale), el HScript de ALE Psych.
+// Ponlo en mods/TuMod/scripts/ (todas las canciones) o en mods/TuMod/data/<canción>/
+import flixel.FlxSprite;
+import flixel.util.FlxColor;
+
+// una clase del script, que hereda de una del juego
+class Estrella extends FlxSprite
+{
+	public var velocidad:Float;
+
+	function new(x:Float, velocidad:Float = 120)
+	{
+		super(x, -30);
+		this.velocidad = velocidad;
+		makeGraphic(12, 12, FlxColor.YELLOW);
+		angle = 45;
+	}
+
+	override function update(elapsed:Float)
+	{
+		super.update(elapsed);
+		y += velocidad * elapsed;
+		if (y > 720)
+			kill();
+	}
+}
+
+enum Clima
+{
+	Despejado;
+	Lluvia(cuantas:Int);
+}
+
+// las variables public se ven desde los demás .ale
+public var clima:Clima = Despejado;
+
+var estrellas:FlxTypedGroup;
+
+function onCreatePost()
+{
+	estrellas = new FlxTypedGroup();
+	estrellas.cameras = [camHUD];
+	add(estrellas);
+}
+
+function onBeatHit()
+{
+	clima = curBeat % 8 < 4 ? Despejado : Lluvia(3);
+	switch (clima)
+	{
+		case Lluvia(cuantas):
+			for (i in 0...cuantas)
+				estrellas.add(new Estrella(FlxG.random.float(0, 1280), 150 + 50 * i));
+		case Despejado:
+	}
+}
+
+// en ALE Psych el "Post" va adelante: postUpdate es lo mismo que onUpdatePost
+function postUpdate(elapsed:Float)
+	scoreTxt.angle = Math.sin(Conductor.songPosition / 500) * 2;

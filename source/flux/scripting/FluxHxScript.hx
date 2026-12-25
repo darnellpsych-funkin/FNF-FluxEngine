@@ -26,7 +26,7 @@ using StringTools;
  * Es el que más se parece a Haxe: clases (también de las del juego, como FlxSprite), interfaces, `enum`, `abstract`,
  * `typedef`, propiedades, `static`, `switch` con patrones, `using`, comprensiones de listas y mapas...
  *
- *   enum Poder { Fuego(daño:Int); Nada; }
+ *   enum Poder { Fuego(fuerza:Int); Nada; }
  *
  *   class Estrella extends FlxSprite
  *   {
@@ -233,6 +233,7 @@ class FluxHxScript extends FluxScript
 			case EUnterminatedString: 'falta cerrar un texto';
 			case EUnterminatedComment: 'falta cerrar un comentario';
 			case EUnterminatedRegex: 'falta cerrar una expresión regular';
+			case EInvalidChar(c): 'acá no va "${String.fromCharCode(c)}"' + (c > 127 ? ' (en Haxe los nombres no pueden tener ñ ni acentos)' : '');
 			case EHasNoSuper: 'la clase no hereda de ninguna: no tiene super';
 			default: original;
 		}

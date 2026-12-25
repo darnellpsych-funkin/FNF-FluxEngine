@@ -1,13 +1,13 @@
 /*
 ** fluxvm_py.c
-** Python para fluxvm.h, con pocketpy (source/flux/vendor/pocketpy, MIT).
+** Python para fluxvm_api.h, con pocketpy (source/flux/vendor/pocketpy, MIT).
 **
 ** Cada script tiene su propia VM de pocketpy (hay hasta PK_MAX_VMS). Las clases
 ** de Haxe son clases de Python, asi un script puede heredar de ellas; los
 ** objetos le piden a Haxe cada campo y cada metodo.
 */
 
-#include "fluxvm.h"
+#include "fluxvm_api.h"
 
 #ifndef FLUXVM_OLD_COMPILER
 #include "pocketpy/interpreter/vm.h"

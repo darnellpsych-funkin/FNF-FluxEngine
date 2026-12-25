@@ -1,14 +1,14 @@
 package flux.vm;
 
 /**
- * Las funciones de `native/fluxvm.h` (el puente con las máquinas virtuales de JavaScript, Python y AngelScript). En el
+ * Las funciones de `native/fluxvm_api.h` (el puente con las máquinas virtuales de JavaScript, Python y AngelScript). En el
  * navegador usa la versión compilada con Emscripten (`globalThis.FluxVMModule`, ver `native/web.sh`).
  */
 #if cpp
 typedef FluxVMState = cpp.RawPointer<cpp.Void>;
 
 @:build(flux.vm.FluxVMBuild.inject())
-@:headerInclude('fluxvm.h')
+@:headerInclude('fluxvm_api.h')
 @:keep
 class FluxVMNative
 {

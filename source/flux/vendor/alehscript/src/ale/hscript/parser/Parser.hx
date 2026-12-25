@@ -1232,6 +1232,8 @@ class Parser
         {
             var conditions:Array<Expr> = [];
 
+            var guard:Expr = null; // Flux
+
             var isDefault:Bool = false;
 
             switch (peek().type)
@@ -1246,6 +1248,9 @@ class Parser
                         if (!match(TComma))
                             break;
                     }
+
+                    if (match(TIf))
+                        guard = parseExpr();
 
                 case TIdent(val) if (val == 'default'):
                     advance();
@@ -1270,6 +1275,7 @@ class Parser
             else
                 cases.push({
                     conditions: conditions,
+                    guard: guard,
                     body: res
                 });
         }
