@@ -20,6 +20,8 @@ Flux y no para FoxLite.
   intercalados, animaciones con curvas cúbicas, materiales `KHR_materials_pbrSpecularGlossiness`, `KHR_texture_transform`, texturas sin
   `sampler`, nombres de archivo con espacios.
 - Las mallas con varios materiales se dibujan enteras, y cada material tiene sus propias opciones.
+- Los colores pintados en los vértices (`COLOR_0`) se ven solos (había que cambiarle el shader al material), y `FoxMaterial.name` es el
+  nombre del material en el archivo.
 - Los modelos con huesos se ven donde se los pone (se les sumaba dos veces la posición), y dos copias del mismo archivo se animan por
   separado.
 

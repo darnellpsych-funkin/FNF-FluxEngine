@@ -49,7 +49,8 @@ mat4 transpose(in mat4 m) { // Mobile optimized transpose
 #define round(x) (floor(x) + step(0.5, fract(x)))
 #endif
 
-#if __VERSION__ < 140 || (defined(GL_ES) && __VERSION__ < 300)
+// Flux: era 140, pero hay placas de video con GLSL 1.40 (Intel HD 2000) que no tienen inverse(): es de la 1.50
+#if __VERSION__ < 150 || (defined(GL_ES) && __VERSION__ < 300)
 // This is a fast fused transpose-inverse function taking mobile compilers into consideration:
 // On many GPUs, occupancy drops when a shader uses more than 24-32 VGPRs (AMD, and most likely mobile too) 
 // or 32 registers (NVIDIA)

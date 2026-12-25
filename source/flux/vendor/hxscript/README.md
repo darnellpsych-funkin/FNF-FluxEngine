@@ -18,3 +18,4 @@ C++ necesita un hxcpp arreglado), ni lo que trae para Flixel, OpenFL, Ceramic, H
 - `Interp` tiene ganchos para el juego: `wrapFunction` (una función del script que llama el juego), `inherit` y `fillsArguments`.
 - Las clases que se pueden heredar (`FlxSprite`, `MusicBeatState`...) leen y cambian los campos con `flux.scripting.FluxFields`, que en C++
   encuentra también los que Haxe no deja ver con `Reflect`.
+- `macro/Scripted`: un constructor con un número con coma por defecto (`zoom = 0.0`, en el Flixel nuevo) queda `Float` (no compilaba).

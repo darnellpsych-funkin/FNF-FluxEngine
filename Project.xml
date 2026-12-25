@@ -273,8 +273,10 @@
 	<!--Macro fixes-->
 	<haxeflag name="--macro" value="allowPackage('flash')" />
 	<haxeflag name="--macro" value="include('my.pack')" />
+	<haxeflag name="--macro" value="addMetadata('@:build(flux.graphics.FluxShaderText.build())', 'lime._internal.backend.native.NativeOpenGLRenderContext')" /> <!-- Flux: un shader con acentos o ñ (aunque sea en un comentario) también compila -->
 
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />
+	<haxeflag name="--macro" value="addMetadata('@:build(flux.scripting.FluxIrisFix.build())', 'crowplexus.hscript.Interp')" if="HSCRIPT_ALLOWED" /> <!-- Flux: contador++ en los .hx -->
 
 	<!-- Flux: las clases de Haxe van enteras. Los scripts las usan por reflexión (Json.parse, StringTools, Lambda...), y si no
 	     el compilador saca las funciones que el juego no usa: en el juego compilado daban "Null Function Pointer" -->

@@ -1,3 +1,6 @@
+#ifndef GL_ES
+#extension GL_ARB_shader_texture_lod : enable // Flux: texture2DLod() antes de GLSL 1.30
+#endif
 #extension GL_EXT_shader_framebuffer_fetch : enable
 #extension GL_EXT_gpu_shader4 : enable
 #extension GL_EXT_shadow_samplers : enable
@@ -62,8 +65,9 @@ out vec4 _GL_DRAW_BUFFERS[1];
 #endif
 #elif defined(GL_ES) && __VERSION__ < 300
 // Hardware shadow extension
-#define shadow2D shadow2DExt
-#define shadow2DProj shadow2DProjExt
+// Flux: (la extensión las llama shadow2DEXT, y devuelven un solo número)
+#define shadow2D(tex, c) vec4(shadow2DEXT(tex, c))
+#define shadow2DProj(tex, c) vec4(shadow2DProjEXT(tex, c))
 #endif
 
 // -------------------------------------------------

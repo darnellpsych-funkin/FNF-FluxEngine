@@ -11,7 +11,7 @@
 		<depend name="${FLUXVM_PATH}fluxvm_api.h" />
 		<compilerflag value="-I${FLUXVM_PATH}" />
 		<compilerflag value="-D_GNU_SOURCE" />
-		<compilerflag value="-DNDEBUG" />
+		<compilerflag value="-DNDEBUG" unless="FLUXVM_ASSERTS" /> <!-- FLUXVM_ASSERTS: para las pruebas, revisa todo mientras corre -->
 		<!-- Visual Studio: QuickJS y pocketpy son C11 (con uno que no lo tiene, el juego se compila sin ellos: ver fluxvm_api.h) -->
 		<section if="windows" unless="mingw">
 			<compilerflag value="/std:c11" />

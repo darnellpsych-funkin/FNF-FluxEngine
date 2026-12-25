@@ -52,6 +52,18 @@ jobs:
         with:
           name: linuxBuild
           path: 'export/release/linux/bin'
+      # Abre el juego recién compilado y corre dos canciones con los ejemplos de todos los lenguajes
+      - name: Abrir el juego
+        run: |
+          sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri vlc-plugin-base > /dev/null
+          bash .github/prueba/abrir.sh export/release/linux/bin
+      - name: Fotos de la prueba
+        if: always()
+        uses: actions/upload-artifact@v4.3.4
+        with:
+          name: pruebaLinux
+          path: 'export/release/linux/bin/fotos'
+          if-no-files-found: ignore
   buildWindows:
     runs-on: windows-latest
 

@@ -28,7 +28,7 @@ class FluxScopeHooks
 		{
 			case 'screenWidth': return FlxG.width;
 			case 'screenHeight': return FlxG.height;
-			case 'version': return states.MainMenuState.psychEngineVersion;
+			case 'version': return #if FLUX_SLICE mikolka.vslice.ui.MainMenuState #else states.MainMenuState #end.psychEngineVersion;
 			case 'currentModDirectory': return Mods.currentModDirectory;
 			case 'downscroll': return ClientPrefs.data.downScroll;
 			case 'middlescroll': return ClientPrefs.data.middleScroll;

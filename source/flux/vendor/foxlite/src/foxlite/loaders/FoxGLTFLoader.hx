@@ -377,6 +377,7 @@ class FoxGLTFLoader {
 
 				material = new FoxMaterial();
 				material.assetsKey = mat.name;
+				material.name = mat.name; // Flux: para encontrarlo desde un script
 				shaderFlags = extraShaderFlags.copy();
 				if(Std.isOfType(mat.doubleSided, Bool)) material.culling = mat.doubleSided ? FoxTriangleFace.NONE : FoxTriangleFace.BACK;
 				
@@ -472,6 +473,7 @@ class FoxGLTFLoader {
 		else if(materials != null) for(m in materials) materialArray.push(m);
 
 		if(meshes.length == 0 && gltfJson.meshes != null) {
+			var paintedMaterials:IntMap<FoxMaterial> = new IntMap(); // Flux
 			for(mesh in (gltfJson.meshes:Array<Dynamic>)) {
 				for(i=>prim in (mesh.primitives:Array<Dynamic>)) {
 					var mesh = new FoxMesh();
@@ -573,6 +575,16 @@ class FoxGLTFLoader {
 						continue;
 					}
 					if(Std.isOfType(prim.material, Int)) mesh.material = materialArray[prim.material];
+					// Flux: los colores pintados en los vértices (en el formato, se multiplican con el color del material)
+					if(mesh.material?.shader != null && mesh.buffers[FoxVertexBufferType.COLORS] != null) {
+						var painted:FoxMaterial = paintedMaterials.get(prim.material);
+						if(painted == null) {
+							painted = mesh.material.copy();
+							painted.shader = FoxShader.fromAsset(customShaderPath, painted.shader.shaderDefines.concat(['VERTEX_COLORS']));
+							paintedMaterials.set(prim.material, painted);
+						}
+						mesh.material = painted;
+					}
 					// TODO: maybe move render mode to mesh instead of material?
 					//if(Std.isOfType(prim.mode, Int)) ;
 					meshes.push(mesh);

@@ -41,6 +41,8 @@ Los scripts nuevos se cargan en los mismos lugares que los `.hx`: `scripts/`, `d
 
 Si falla una función que el juego llama solo (el `onComplete` de un `FlxTween`, un `FlxTimer`, una señal...), el error se avisa en pantalla con el archivo y la línea, y el juego sigue: también en los `.hx` y en los `.hxc` de V-Slice (en Psych, ahí se cierra). Los lenguajes propios de Flux (TScript, TScript clásico, FScript, EScript, MScript y GDScript) y los `.ale`, `.hxscript`, `.js` y `.py` reciben además el número en `onStepHit(step)`, `onBeatHit(beat)` y `onSectionHit(sección)`.
 
+En los `.hx`, `contador++` y `contador--` cambian la variable: con el HScript de Psych 1.0.4 quedaba igual, y un `while (i < 5) i++;` no terminaba nunca. Y un shader puede tener acentos o ñ (en el juego compilado no andaba, aunque estuvieran en un comentario).
+
 - **NXScript**: sus diccionarios `{...}` y funciones se convierten a `null` al pasarlos a Haxe; usa `toHaxe(valor)` para pasarlos (ej. `FlxTween.tween(spr, toHaxe({"alpha": 0}), 1)`). Las funciones del preset (`setVar`, `debugPrint`...) ya lo hacen solas.
 - **RuleScript**: los campos del PlayState (`boyfriend`, `camGame`, `add(...)`...) se pueden leer directo. Soporta `import ... as`, `using`, propiedades, interpolación `'${x}'`, `??=` y clases en script.
 - **hscript-plus**: agrega clases con herencia (`class Jefe extends Enemigo`). Es una versión vieja de hscript (2017): no tiene `() -> {}`, `?.` ni `??`. Dentro de una clase usa `campo = campo + 1` en vez de `+=`. Flux corrige un bug del original que evaluaba dos veces el lado derecho de `a = b`.
@@ -843,6 +845,7 @@ end
 - Cada objeto queda como variable con su nombre: sirven `setProperty('casa.x', 3)`, `doTweenX`, `startTween`, `setProperty('casa.visible', false)`... La cámara de la escena es `escena.view` (`setProperty('escena.view.fov', 80)`), y la escena es un sprite (`alpha`, `cameras`, shaders).
 - `add3DScene(escena, adelante)` agrega la escena al juego igual que `addLuaSprite`, y también sirve en los menús. Puede haber varias.
 - Si anda lento, `make3DScene('escena', 640, 360)` dibuja con menos píxeles.
+- Las imágenes pueden ser del mod o del juego (también las de la semana, como `phillyStreets/phillySkybox`), y los colores pintados en los vértices de un `.glb` (Vertex Paint en Blender) se ven: sirven para dejar la luz pintada en el modelo y que ande más rápido.
 - **Con las clases de FoxLite** (para todo lo demás): `import foxlite.FoxScene;`, `import foxlite.loaders.FoxGLTFLoader;`... en `.hx`, `.hxs`, `.rhx`, `.flux`, `.luau` y los `.hxc` de V-Slice. En `.ss` y `.nx`, las listas de opciones como `FoxBlendMode` van con `importClass('foxlite.material.FoxBlendMode')`.
 - Los personajes con atlas de Adobe Animate todavía no se pueden poner adentro de la escena.
 

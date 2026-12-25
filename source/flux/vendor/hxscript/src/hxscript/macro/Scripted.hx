@@ -1677,6 +1677,9 @@ class Scripted {
 								switch (arg.value.expr) {
 									case TConst(TString(s)) if (isStdString(arg.v.t)):
 										defaults.push(macro $v{s});
+									// Flux: `new(zoom = 0.0)` (Flixel 5.9): sin su tipo, `zoom == 0` lo volvía Int
+									case TConst(TFloat(s)) if (arg.v.t.follow().match(TAbstract(_.get() => {name: 'Float', pack: []}, _))):
+										defaults.push({pos: pos, expr: EConst(CFloat(s))});
 									default:
 										var expr = Context.getTypedExpr(arg.value);
 										defaults.push(macro cast $expr);
@@ -1695,6 +1698,8 @@ class Scripted {
 										switch (defaultValue.expr) {
 											case EConst(CString(_)):
 												typed = macro :String;
+											case EConst(CFloat(_)): // Flux
+												typed = macro :Float;
 											default:
 										}
 

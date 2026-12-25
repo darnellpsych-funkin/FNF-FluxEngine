@@ -32,6 +32,12 @@ class FluxFoxLite
    */
   public static var findMore:Null<String->Null<String>> = null;
 
+  /**
+   * La carpeta de la semana que se está jugando (`weekend1`), o `null`: ahí también hay imágenes. Lo conecta cada engine.
+   */
+  public static dynamic function levelFolder():Null<String>
+    return null;
+
   static var ready:Bool = false;
 
   static var pathsReady:Bool = false;
@@ -109,7 +115,10 @@ class FluxFoxLite
     var found:Null<String> = FluxHxsPreset.findFile(name);
     if (found == null && findMore != null) found = findMore(name);
     if (found != null) return found;
-    for (root in ['assets/', 'assets/shared/'])
+    var level:Null<String> = levelFolder();
+    var roots:Array<String> = ['assets/', 'assets/shared/'];
+    if (level != null && level != 'shared') roots.unshift('assets/$level/');
+    for (root in roots)
     {
       if (FoxAssets.exists(root + name)) return root + name;
     }
@@ -126,7 +135,9 @@ class FluxFoxLite
     if (path == 'ParallaxSprite' || path == 'parallaxlt.ParallaxSprite') return flux.vendor.parallaxlt.ParallaxSprite;
     var full:Null<String> = path.startsWith('foxlite.') ? path : NAMES.get(path);
     if (full == null) return FluxAway3D.resolve(path);
-    var found:Dynamic = full == 'foxlite.FoxLayer' ? LAYER : (FoxConstants.ALL.get(full) ?? Type.resolveClass(full));
+    var found:Dynamic = full == 'foxlite.FoxLayer' ? LAYER : FoxConstants.ALL.get(full);
+    // (Aparte: con `??` quedaba con el tipo de `resolveClass`, y en el juego compilado las constantes se perdían.)
+    if (found == null) found = Type.resolveClass(full);
     if (found != null) init();
     return found;
   }

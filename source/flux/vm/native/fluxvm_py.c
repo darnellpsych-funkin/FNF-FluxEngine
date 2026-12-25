@@ -301,7 +301,8 @@ static bool noattribute (PyVM *vm, py_Ref self, py_Name name) {
   int id = idof(vm, self);
   py_TValue text;
   int isclass = self->type == tp_type;
-  if (id <= 0 || dunder(name) || (!isclass && !isnative(vm, self->type)) || py_getdict(self, name) || py_tpfindname(isclass ? py_totype(self) : self->type, name))
+  int hasdict = self->type != vm->t_list && self->type != vm->t_map; /* esas se crean sin diccionario: py_getdict leeria cualquier cosa */
+  if (id <= 0 || dunder(name) || (!isclass && !isnative(vm, self->type)) || (hasdict && py_getdict(self, name)) || py_tpfindname(isclass ? py_totype(self) : self->type, name))
     return py_getattr_nohook(self, name);
   if (ask(vm, begin(vm), FVM_KDESCRIBE, id, &text) < 0) return false;
   return py_exception(tp_AttributeError, isclass ? "type object '%s' has no attribute '%n'" : "'%s' object has no attribute '%n'", py_isstr(&text) ? py_tostr(&text) : "?", name);
