@@ -1,0 +1,65 @@
+// Abre las canciones de lista.txt una por una, con botplay, y escribe en la salida cómo le va (ver ../../../abrir.sh)
+import Main;
+
+// canción|dificultad|hasta qué milisegundo; otra...
+var lista = [for (linea in File.getContent('lista.txt').split(';')) {
+	var partes = StringTools.trim(linea).split('|');
+	{song: partes[0], diff: partes[1], hasta: Std.parseInt(partes[2])};
+}];
+var cual = -1;
+var reloj = 0.0;
+var desde = 0.0;
+var ultimo = 0.0;
+
+function decir(texto) trace('[prueba] ' + texto);
+
+function onCreate() {
+	FlxG.autoPause = false;
+	// lo que en el juego compilado se puede perder sin avisar
+	var datos = Json.parse('{"a": [1, 2]}');
+	var mezcla = importClass('foxlite.material.FoxBlendMode');
+	decir((datos.a[1] == 2 && Json.stringify(datos).length > 5 && mezcla != null && mezcla.ADD == 2) ? 'clases bien' : 'ERROR: faltan clases para los scripts');
+}
+
+function onStateCreatePost(menu) decir('menú: ' + Type.getClassName(Type.getClass(menu)));
+
+function empezar(i) {
+	cual = i;
+	desde = reloj;
+	var datos = lista[i];
+	decir('abro ' + datos.song + ' (' + datos.diff + ')');
+	ClientPrefs.data.gameplaySettings.set('botplay', true);
+	Difficulty.resetList();
+	var indice = 0;
+	for (k in 0...Difficulty.list.length) if (Difficulty.list[k].toLowerCase() == datos.diff) indice = k;
+	Song.loadFromJson(Highscore.formatSong(datos.song, indice), datos.song);
+	PlayState.isStoryMode = false;
+	PlayState.storyDifficulty = indice;
+	LoadingState.loadAndSwitchState(new PlayState());
+}
+
+function onUpdate(elapsed) {
+	reloj += elapsed;
+	if (cual < 0) {
+		if (reloj > 3) empezar(0);
+		return;
+	}
+	if (reloj - ultimo < 0.5) return;
+	ultimo = reloj;
+	var datos = lista[cual];
+	var enCancion = Std.isOfType(FlxG.state, PlayState);
+	var pos = enCancion ? Std.int(Conductor.songPosition) : -99999;
+	File.saveContent('estado.txt', datos.song + (pos < 0 ? '' : '_' + pos));
+	if (enCancion && pos > datos.hasta) {
+		decir('terminó ' + datos.song + ' en ' + pos + ' ms, a ' + Main.fpsVar.currentFPS + ' FPS');
+		if (cual + 1 < lista.length) empezar(cual + 1);
+		else {
+			decir('fin');
+			File.saveContent('termino', 'si');
+		}
+	}
+	else if (reloj - desde > 100) {
+		decir('ERROR: ' + datos.song + ' no llegó a ' + datos.hasta + ' ms (va por ' + pos + ')');
+		File.saveContent('termino', 'no');
+	}
+}

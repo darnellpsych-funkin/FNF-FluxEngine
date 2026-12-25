@@ -1,0 +1,27 @@
+package figuras;
+
+import flixel.FlxSprite;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
+
+// Una clase para otros scripts: import figuras.Figura;
+// (también sirve en .ale, con el archivo .ale o .hx)
+class Figura extends FlxSprite
+{
+	public static var creadas(default, null):Int = 0;
+
+	public function new(x:Float, y:Float, lado:Int)
+	{
+		super(x, y);
+		makeGraphic(lado, lado);
+		creadas++;
+	}
+
+	public function saltar():Void
+	{
+		FlxTween.cancelTweensOf(this, ['y']);
+		var piso = y;
+		y -= 30;
+		FlxTween.tween(this, {y: piso}, 0.25, {ease: FlxEase.quadIn});
+	}
+}
