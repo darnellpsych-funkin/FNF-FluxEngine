@@ -213,8 +213,10 @@ function comprobar() {
 	cuantoSeVe = 'Se ve ' + pintados + ' de ' + lienzo.height;
 	trace('[prueba] ' + cuantoSeVe + ', calidad ' + calidad + ', placa ' + FoxRenderer.glDeviceName + ' GLSL ' + FoxRenderer.getGLSLVersion());
 	if (pintados > lienzo.height / 4) return;
-	FoxRenderer.setTarget(lienzo);
-	escena.context.clear(1, 1, 1, 1, 1, 0, 1);
+	var gl = escena.context.gl;
+	gl.bindFramebuffer(36160, lienzo.glTexture.__glFramebuffer);
+	gl.clearColor(1, 1, 1, 1);
+	gl.clear(16384); // (solo el color)
 	if (contar(lienzo) > lienzo.height / 2) seVe = -1;
 }
 
