@@ -2,7 +2,7 @@
 	{
 		"save": "calidad",
 		"name": "Calidad del 3D",
-		"description": "El tamaño con el que se dibuja la escena. Automática: Alta en una compu, Media en un celular\ny Baja si el juego tiene prendido 'Low Quality'. Si se traba, probá con Media o Baja.",
+		"description": "Si se traba, prueba con Media o Baja.\nAutomática: Alta en una compu y Media en un celular.",
 		"type": "string",
 		"value": "Automática",
 		"options": ["Automática", "Ultra", "Alta", "Media", "Baja"]

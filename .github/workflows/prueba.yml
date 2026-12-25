@@ -12,17 +12,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - nombre: 3D
-            corrida: 51807711290
-            lista: 'darnell|hard||26000|;blazin|hard||26000|'
-          - nombre: 3D con OpenGL 3.1
-            corrida: 51807711290
-            gl: '3.1COMPAT'
-            glsl: '140'
-            lista: '2hot|hard||14000|;blazin|hard||14000|'
-          - nombre: Lenguajes
-            corrida: 51813584623
-            lista: 'lang-song|normal|NuevosTest|9000|si'
+          - { nombre: Historia, corrida: 51807711290, menos: nada, cada: 3, lista: 'darnell|hard||6000|historia' }
+          - { nombre: JS, corrida: 51813584623, depurar: si, lista: 'lang-song|normal|NuevosJS|9000|si' }
+          - { nombre: Python, corrida: 51813584623, depurar: si, lista: 'lang-song|normal|NuevosPy|9000|si' }
+          - { nombre: ALE, corrida: 51813584623, depurar: si, lista: 'lang-song|normal|NuevosALE|9000|si' }
+          - { nombre: Hxs, corrida: 51813584623, depurar: si, lista: 'lang-song|normal|NuevosHxs|9000|si' }
     name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -33,11 +27,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh run download ${{ matrix.corrida }} -n linuxBuild -D juego && ls juego
       - name: Paquetes
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick mesa-utils libgl1-mesa-dri libvlc5 vlc-plugin-base libluajit-5.1-2 > /dev/null
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick mesa-utils libgl1-mesa-dri libvlc5 vlc-plugin-base libluajit-5.1-2 gdb > /dev/null
       - name: Probar
         env:
-          MESA_GL_VERSION_OVERRIDE: ${{ matrix.gl }}
-          MESA_GLSL_VERSION_OVERRIDE: ${{ matrix.glsl }}
-        run: |
-          [ -z "$MESA_GL_VERSION_OVERRIDE" ] && unset MESA_GL_VERSION_OVERRIDE MESA_GLSL_VERSION_OVERRIDE
-          bash prueba/correr.sh juego '${{ matrix.lista }}'
+          DEPURAR: ${{ matrix.depurar }}
+          MENOS: ${{ matrix.menos }}
+          CADA: ${{ matrix.cada }}
+        run: bash prueba/correr.sh juego '${{ matrix.lista }}'

@@ -34,7 +34,8 @@ function empezar(i) {
 	for (k in 0...Difficulty.list.length) if (Difficulty.list[k].toLowerCase() == datos.diff) indice = k;
 	Song.loadFromJson(Highscore.formatSong(datos.song, indice), datos.song);
 	FlxG.sound.playMusic(Paths.music('freakyMenu'), 0); // en el juego siempre hay una música de antes
-	PlayState.isStoryMode = datos.story == true;
+	PlayState.isStoryMode = datos.story;
+	if (datos.story) PlayState.storyPlaylist = [datos.song];
 	PlayState.storyDifficulty = indice;
 	LoadingState.loadAndSwitchState(new PlayState());
 }
@@ -55,7 +56,7 @@ function onUpdate(elapsed) {
 		listo = true;
 		decir(datos.song + ' andando, fps ' + Main.fpsVar.currentFPS);
 	}
-	if (enCancion && pos > datos.hasta || reloj - desde > 120) {
+	if (enCancion && pos > datos.hasta || reloj - desde > 200) {
 		decir('termino ' + datos.song + ' en ' + pos + ', fps ' + Main.fpsVar.currentFPS);
 		if (datos.variables == true) {
 			var todas = MusicBeatState.getVariables();
