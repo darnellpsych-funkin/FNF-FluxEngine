@@ -335,18 +335,21 @@ class FoxShader {
 	**/
 	private function compileOlder() {
 		var error = FoxRenderer.lastShaderError;
+		var name = assetsKey ?? "de sombra";
 		var version = new EReg("^\\s*#version[^\n]*", "");
 		if(FoxRenderer.renderContext == "OPENGL" && version.match(__vertSource) && version.match(__fragSource)) {
 			for(older in ["#version 120", "#version 110"]) {
 				program = FoxRenderer.createGLProgramFromSources(version.replace(__vertSource, older), version.replace(__fragSource, older), assetsKey);
 				if(program != null) {
-					FoxLog.log('FoxShader', '"$assetsKey" quedó con $older');
+					FoxLog.log('FoxShader', '"$name" quedó con $older');
 					return;
 				}
+				// (Si con una versión más vieja llegó más lejos, el error que sirve es ese.)
+				if(error.indexOf("VERTEX") >= 0 && FoxRenderer.lastShaderError.indexOf("VERTEX") < 0) error = FoxRenderer.lastShaderError;
 			}
 		}
 		if(error != null && error.length > 500) error = error.substr(0, 500) + "...";
-		var message = 'La placa de video (${FoxRenderer.glDeviceName}, GLSL ${StringTools.trim(FoxRenderer.getGLSLVersion())}) no pudo con el shader "$assetsKey": $error';
+		var message = 'La placa de video (${FoxRenderer.glDeviceName}, GLSL ${StringTools.trim(FoxRenderer.getGLSLVersion())}) no pudo con el shader "$name": $error';
 		__failed++;
 		if(__failed <= 2) FoxLog.warning('FoxShader', message);
 		else FoxLog.log('FoxShader', message); // (suele ser lo mismo en todos: con dos en la pantalla alcanza)
