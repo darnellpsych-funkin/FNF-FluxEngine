@@ -78,6 +78,14 @@ class FluxScript
 	public function get(name:String):Dynamic
 		return null;
 
+	/** Si el engine le pone las clases y funciones (el preset). false: el lenguaje las busca cuando el script las usa (FluxScope). */
+	public function usesPreset():Bool
+		return true;
+
+	/** Si recibe el número en onStepHit(step), onBeatHit(beat) y onSectionHit(sección): en el HScript de Psych no llevan nada. */
+	public function wantsCount():Bool
+		return false;
+
 	/** El objeto cuyos campos el script usa directo (PlayState, un menú o null). */
 	public function setParentInstance(parent:Dynamic):Void {}
 

@@ -21,6 +21,9 @@ class FluxLuaJScript extends FluxScript
 		script.set('close', destroy);
 	}
 
+	override public function usesPreset():Bool
+		return false; // LuaJ busca todo cuando el script lo usa (FluxLuaJ)
+
 	override public function execute():Bool
 	{
 		if (!active || code == null)

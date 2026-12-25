@@ -28,11 +28,15 @@ using StringTools;
  *   .mscript     -> mscript de Chris Rink, hecho en Haxe (define MSCRIPT_ALLOWED)
  *   .gd          -> GDScript, el lenguaje de Godot Engine, hecho en Haxe (define GDSCRIPT_ALLOWED)
  *   .vscript     -> Visual Script, gráficos de nodos hechos con el editor (define VISUALSCRIPT_ALLOWED)
+ *   .ale         -> ALE-HScript, el HScript de ALE Psych (define ALE_HSCRIPT_ALLOWED)
+ *   .hxscript    -> hxScript, el de Infinite Engine (define HXSCRIPT_ALLOWED)
+ *   .js          -> JavaScript, con QuickJS-ng (define JAVASCRIPT_ALLOWED)
+ *   .py          -> Python, con pocketpy (define PYTHON_ALLOWED)
  *   .luaj / .luajx / .luajxx -> LuaJ, el addon de Lua de Flux, en los menús (define LUAJ_ALLOWED).
  *                   En las canciones son scripts de Lua de Psych (ver FluxLuaBackends)
  *
  * Versiones globales: la misma extensión con una "g" al final (.hxsg, .luaug, .ssg,
- * .fluxg, .luajg, .gdg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X, .luajgx para LuaJ X y
+ * .fluxg, .luajg, .gdg, .aleg, .hxscriptg, .jsg, .pyg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X, .luajgx para LuaJ X y
  * .luag para Lua. Corren siempre, en todos los menús y canciones (ver FluxStateScripts y FluxLuaGlobal).
  */
 class FluxScriptHandler
@@ -50,6 +54,10 @@ class FluxScriptHandler
 	public static var MSCRIPT_EXTENSIONS(default, null):Array<String> = ['.mscript'];
 	public static var GDSCRIPT_EXTENSIONS(default, null):Array<String> = ['.gd'];
 	public static var VISUALSCRIPT_EXTENSIONS(default, null):Array<String> = ['.vscript'];
+	public static var ALE_EXTENSIONS(default, null):Array<String> = ['.ale'];
+	public static var HXSCRIPT_EXTENSIONS(default, null):Array<String> = ['.hxscript'];
+	public static var JAVASCRIPT_EXTENSIONS(default, null):Array<String> = ['.js'];
+	public static var PYTHON_EXTENSIONS(default, null):Array<String> = ['.py'];
 	public static var LUAJ_EXTENSIONS(default, null):Array<String> = ['.luaj', '.luajx', '.luajxx'];
 	/** Lua global (FluxLuaGlobal) */
 	public static var LUA_GLOBAL_EXTENSION(default, null):String = '.luag';
@@ -73,6 +81,10 @@ class FluxScriptHandler
 		#if MSCRIPT_ALLOWED exts = exts.concat(MSCRIPT_EXTENSIONS); #end
 		#if GDSCRIPT_ALLOWED exts = exts.concat(GDSCRIPT_EXTENSIONS); #end
 		#if VISUALSCRIPT_ALLOWED exts = exts.concat(VISUALSCRIPT_EXTENSIONS); #end
+		#if ALE_HSCRIPT_ALLOWED exts = exts.concat(ALE_EXTENSIONS); #end
+		#if HXSCRIPT_ALLOWED exts = exts.concat(HXSCRIPT_EXTENSIONS); #end
+		#if JAVASCRIPT_ALLOWED exts = exts.concat(JAVASCRIPT_EXTENSIONS); #end
+		#if PYTHON_ALLOWED exts = exts.concat(PYTHON_EXTENSIONS); #end
 		return exts;
 	}
 
@@ -314,6 +326,26 @@ class FluxScriptHandler
 			for (ext in VISUALSCRIPT_EXTENSIONS)
 				if (matched == ext) script = new FluxVisualScript(origin, code);
 		#end
+		#if ALE_HSCRIPT_ALLOWED
+		if (script == null)
+			for (ext in ALE_EXTENSIONS)
+				if (matched == ext) script = new FluxALEScript(origin, code);
+		#end
+		#if HXSCRIPT_ALLOWED
+		if (script == null)
+			for (ext in HXSCRIPT_EXTENSIONS)
+				if (matched == ext) script = new FluxHxScript(origin, code);
+		#end
+		#if JAVASCRIPT_ALLOWED
+		if (script == null)
+			for (ext in JAVASCRIPT_EXTENSIONS)
+				if (matched == ext) script = new FluxJavaScript(origin, code);
+		#end
+		#if PYTHON_ALLOWED
+		if (script == null)
+			for (ext in PYTHON_EXTENSIONS)
+				if (matched == ext) script = new FluxPython(origin, code);
+		#end
 		#if LUAJ_ALLOWED
 		if (script == null)
 			for (ext in LUAJ_EXTENSIONS)
@@ -323,15 +355,13 @@ class FluxScriptHandler
 		if (script == null) return null;
 
 		script.modFolder = modFolder;
-		#if LUAJ_ALLOWED
-		if (!(script is FluxLuaJScript)) // LuaJ busca todo esto cuando el script lo usa (FluxLuaJ)
-		#end
 		#if FLUXSCRIPT_ALLOWED
 		if (script is FluxScriptLang)
 			setupFluxScript(cast script, modFolder);
 		else
 		#end
-		preset(script);
+		if (script.usesPreset()) // los demás buscan todo esto cuando el script lo usa (FluxScope, FluxLuaJ)
+			preset(script);
 		#if HSCRIPT_IMPROVED_ALLOWED
 		if (script is FluxHScriptImproved) FluxHxsPreset.apply(script);
 		#end

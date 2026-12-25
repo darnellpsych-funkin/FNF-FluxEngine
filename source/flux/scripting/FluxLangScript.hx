@@ -27,6 +27,9 @@ class FluxLangScript extends FluxScript
 		engine.warningHandler = function(message:String) if (FluxScript.onWarning != null) FluxScript.onWarning(this, message);
 	}
 
+	override public function wantsCount():Bool
+		return true;
+
 	override public function execute():Bool
 	{
 		if (!active || code == null || engine == null)

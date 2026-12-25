@@ -86,6 +86,8 @@ jobs:
           path: export/release/windows/bin
   buildMac:
     runs-on: macos-15
+    # GitHub a veces no tiene Mac libres: si pasa eso, lo de Windows y Linux igual cuenta como bien
+    continue-on-error: true
 
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it

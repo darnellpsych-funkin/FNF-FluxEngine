@@ -1,0 +1,84 @@
+<xml>
+	<!--
+		Las máquinas virtuales de JavaScript (QuickJS-ng, MIT), Python (pocketpy, MIT) y AngelScript, y el puente con Haxe,
+		compiladas dentro del juego. Las incluye flux.vm.FluxVMNative con @:buildXml (ver FluxVMBuild.hx).
+
+		El código que genera hxcpp solo ve fluxvm.h: las cabeceras de los lenguajes no salen de acá.
+	-->
+	<set name="FLUXVM_VENDOR" value="${FLUXVM_PATH}../../vendor/" />
+
+	<files id="fluxvm" dir="${FLUXVM_PATH}">
+		<depend name="${FLUXVM_PATH}fluxvm.h" />
+		<compilerflag value="-I${FLUXVM_PATH}" />
+		<compilerflag value="-D_GNU_SOURCE" />
+		<compilerflag value="-DNDEBUG" />
+		<!-- Visual Studio: QuickJS y pocketpy son C11 (con uno que no lo tiene, el juego se compila sin ellos: ver fluxvm.h) -->
+		<section if="windows" unless="mingw">
+			<compilerflag value="/std:c11" />
+			<compilerflag value="/utf-8" />
+			<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" />
+			<compilerflag value="-DWIN32_LEAN_AND_MEAN" />
+			<compilerflag value="-D_WIN32_WINNT=0x0601" />
+			<compilerflag value="/wd4018" />
+			<compilerflag value="/wd4146" />
+			<compilerflag value="/wd4244" />
+			<compilerflag value="/wd4267" />
+			<compilerflag value="/wd4996" />
+			<compilerflag value="${ABI}" if="ABI" />
+		</section>
+		<section unless="windows">
+			<compilerflag value="-std=gnu11" />
+			<compilerflag value="-fno-strict-aliasing" />
+			<compilerflag value="-funsigned-char" />
+			<compilerflag value="-w" />
+		</section>
+		<section if="windows mingw">
+			<compilerflag value="-std=gnu11" />
+			<compilerflag value="-fno-strict-aliasing" />
+			<compilerflag value="-w" />
+		</section>
+
+		<compilerflag value="-DFLUXVM_WITH_JAVASCRIPT" if="FLUXVM_JAVASCRIPT" />
+		<compilerflag value="-DFLUXVM_WITH_PYTHON" if="FLUXVM_PYTHON" />
+		<compilerflag value="-DFLUXVM_WITH_ANGELSCRIPT" if="FLUXVM_ANGELSCRIPT" />
+		<file name="fluxvm.c" />
+
+		<section if="FLUXVM_JAVASCRIPT">
+			<compilerflag value="-I${FLUXVM_VENDOR}quickjs" />
+			<file name="fluxvm_js.c">
+				<depend name="${FLUXVM_PATH}fluxvm_js_prelude.h" />
+				<depend name="${FLUXVM_VENDOR}quickjs/quickjs.h" />
+			</file>
+			<file name="fluxvm_quickjs.c">
+				<depend name="${FLUXVM_VENDOR}quickjs/quickjs.c" />
+			</file>
+		</section>
+
+		<section if="FLUXVM_PYTHON">
+			<compilerflag value="-I${FLUXVM_VENDOR}pocketpy" />
+			<compilerflag value="-I${FLUXVM_VENDOR}pocketpy/include" />
+			<!-- sin archivos, sockets, hilos ni DLL: el script solo toca el juego -->
+			<compilerflag value="-DPK_ENABLE_OS=0" />
+			<compilerflag value="-DPK_MAX_CO_VARNAMES=256" />
+			<file name="fluxvm_py.c">
+				<depend name="${FLUXVM_PATH}fluxvm_py_prelude.h" />
+				<depend name="${FLUXVM_VENDOR}pocketpy/include/pocketpy/pocketpy.h" />
+				<depend name="${FLUXVM_VENDOR}pocketpy/include/pocketpy/interpreter/vm.h" />
+			</file>
+			<file name="fluxvm_pocketpy.c">
+				<depend name="${FLUXVM_VENDOR}pocketpy/pocketpy.c" />
+				<depend name="${FLUXVM_VENDOR}pocketpy/include/pocketpy/pocketpy.h" />
+				<depend name="${FLUXVM_VENDOR}pocketpy/include/pocketpy/interpreter/vm.h" />
+				<depend name="${FLUXVM_VENDOR}pocketpy/src/interpreter/ceval.c" />
+			</file>
+		</section>
+	</files>
+
+	<files id="haxe">
+		<compilerflag value="-I${FLUXVM_PATH}" />
+	</files>
+
+	<target id="haxe">
+		<files id="fluxvm" />
+	</target>
+</xml>
