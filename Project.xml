@@ -40,6 +40,10 @@
 	<define name="ESCRIPT_ALLOWED" /> <!-- .escript: EScript de Claudius Jähn, hecho en Haxe (source/flux/langs/escript) -->
 	<define name="MSCRIPT_ALLOWED" /> <!-- .mscript: mscript de Chris Rink, hecho en Haxe (source/flux/langs/mscript) -->
 	<define name="GDSCRIPT_ALLOWED" /> <!-- .gd: GDScript, el lenguaje de Godot Engine, hecho en Haxe (source/flux/langs/gdscript) -->
+	<define name="ALE_HSCRIPT_ALLOWED" if="FLUXSCRIPT_ALLOWED" /> <!-- .ale: ALE-HScript, el HScript de ALE Psych (incluido en source/flux/vendor/alehscript) -->
+	<define name="HXSCRIPT_ALLOWED" if="FLUXSCRIPT_ALLOWED" /> <!-- .hxscript: hxScript, el de Infinite Engine y Super Plus Engine (incluido en source/flux/vendor/hxscript) -->
+	<define name="JAVASCRIPT_ALLOWED" if="FLUXSCRIPT_ALLOWED" unless="html5" /> <!-- .js: JavaScript con QuickJS-ng, se compila con el juego (source/flux/vendor/quickjs y source/flux/vm). Idea de MultiSlice -->
+	<define name="PYTHON_ALLOWED" if="FLUXSCRIPT_ALLOWED" unless="html5" /> <!-- .py: Python 3 con pocketpy, se compila con el juego (source/flux/vendor/pocketpy y source/flux/vm). Idea de MultiSlice -->
 	<define name="VISUALSCRIPT_ALLOWED" /> <!-- .vscript: Visual Script, nodos basados en VisualScriptEngine, con su editor (source/flux/visualscript) -->
 	<define name="FLUX_GAMEBANANA" if="MODS_ALLOWED" /> <!-- el navegador de mods de GameBanana en el menú de mods (source/flux/gamebanana, adaptado de MultiSlice) -->
 	<define name="FLUX_RAR_7Z" if="FLUX_GAMEBANANA" /> <!-- instalar mods .rar y .7z de GameBanana: compila unrar y el decodificador de 7-Zip dentro del juego (source/flux/vendor/archives). Si no compila, coméntalo y quedan solo los .zip -->
@@ -105,6 +109,18 @@
 	<classpath name="source/flux/vendor/fluxscript/src" if="FLUXSCRIPT_ALLOWED" /> <!-- FluxScript (paquete fluxscript), de github.com/darnellpsych-funkin/FluxScript -->
 	<classpath name="source/flux/vendor/luaj/src" if="LUAJ_ALLOWED" /> <!-- LuaJ (paquete luaj), de github.com/darnellpsych-funkin/luaj -->
 	<classpath name="source/flux/vendor/moonchart/src" if="MOONCHART_ALLOWED" /> <!-- Moonchart (paquete moonchart) -->
+
+	<classpath name="source/flux/vendor/hxscript/src" if="HXSCRIPT_ALLOWED" /> <!-- hxScript (paquete hxscript), solo el intérprete -->
+
+	<!-- ALE-HScript (paquete ale.hscript): sus clases y módulos, y qué clases del juego puede extender un script -->
+	<section if="ALE_HSCRIPT_ALLOWED">
+		<classpath name="source/flux/vendor/alehscript/src" />
+		<haxedef name="ALE_HS_CLASSES" value="true" />
+		<haxedef name="ALE_HS_MODULES" value="true" />
+		<haxedef name="ALE_HS_EXTEND_NATIVE_CLASSES" value="true" />
+		<haxedef name="ALE_HS_EXTENDABLE" value="flixel.FlxBasic,flixel.FlxObject,flixel.FlxSprite,flixel.text.FlxText,flixel.FlxCamera,flixel.group.FlxGroup.FlxTypedGroup,flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup,flixel.FlxState,flixel.FlxSubState,flixel.addons.display.FlxBackdrop,backend.MusicBeatState,backend.MusicBeatSubstate,objects.Character,objects.HealthIcon,objects.BGSprite,objects.Alphabet" />
+		<haxeflag name="--macro" value="ale.hscript.macros.Macros.init()" />
+	</section>
 	<classpath name="source/flux/vendor/zsscript/src" if="FLUX_ZS" /> <!-- transpilador de ZS a Lua de ZS Engine (paquete zsscript) -->
 
 	<!-- FunkinModchart (paquete modchart): lo mismo que hace su haxelib (include.xml y extraParams.hxml) -->
@@ -260,13 +276,11 @@
 	<haxeflag name="--macro" value="addMetadata('@:build(flux.graphics.FluxShaderText.build())', 'lime._internal.backend.native.NativeOpenGLRenderContext')" /> <!-- Flux: un shader con acentos o ñ (aunque sea en un comentario) también compila -->
 
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />
+	<haxeflag name="--macro" value="addMetadata('@:build(flux.scripting.FluxIrisFix.build())', 'crowplexus.hscript.Interp')" if="HSCRIPT_ALLOWED" /> <!-- Flux: contador++ en los .hx -->
 
-	<!-- Flux: clases de Haxe que los .hxs y los .hxc usan por reflexión (si no, el compilador las recorta) -->
-	<haxeflag name="--macro" value="keep('IntIterator')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
-	<haxeflag name="--macro" value="keep('EReg')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
-	<haxeflag name="--macro" value="keep('StringTools')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
-	<haxeflag name="--macro" value="keep('Lambda')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
-	<haxeflag name="--macro" value="keep('DateTools')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
+	<!-- Flux: las clases de Haxe van enteras. Los scripts las usan por reflexión (Json.parse, StringTools, Lambda...), y si no
+	     el compilador saca las funciones que el juego no usa: en el juego compilado daban "Null Function Pointer" -->
+	<haxeflag name="-dce no" />
 	<haxedef name="CUSTOM_CLASSES" if="HXS_FLIXEL_CLASSES" />
 	<haxeflag name="--macro" value="flux.vendor.hsimproved.macros.ClassExtendMacro.init()" if="HXS_FLIXEL_CLASSES" />
 

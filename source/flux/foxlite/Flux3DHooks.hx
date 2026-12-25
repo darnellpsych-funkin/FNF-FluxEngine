@@ -17,6 +17,7 @@ class Flux3DHooks
 		Flux3D.variables = function() return MusicBeatState.getVariables();
 		Flux3D.findObject = findObject;
 		Flux3D.onError = function(message:String) report(message, FlxColor.RED);
+		FluxFoxLite.levelFolder = function() return Paths.currentLevel;
 		Flux3D.addScene = addScene;
 		Flux3D.imageOf = function(name:String):Dynamic return Paths.fileExists('images/$name.png', IMAGE) ? Paths.image(name) : null;
 		Flux3D.callScripts = function(name:String, args:Array<Dynamic>) if (PlayState.instance != null) PlayState.instance.callOnScripts(name, args);

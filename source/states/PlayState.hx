@@ -1951,7 +1951,7 @@ class PlayState extends MusicBeatState
 		if (startedCountdown && !paused)
 		{
 			Conductor.songPosition += elapsed * 1000 * playbackRate;
-			if (Conductor.songPosition >= Conductor.offset)
+			if (Conductor.songPosition >= Conductor.offset && FlxG.sound.music != null) // Flux: (puede no haber música si la canción todavía no empezó)
 			{
 				Conductor.songPosition = FlxMath.lerp(FlxG.sound.music.time + Conductor.offset, Conductor.songPosition, Math.exp(-elapsed * 5));
 				var timeDiff:Float = Math.abs((FlxG.sound.music.time + Conductor.offset) - Conductor.songPosition);
@@ -3569,7 +3569,7 @@ class PlayState extends MusicBeatState
 	public function playerDance():Void
 	{
 		var anim:String = boyfriend.getAnimationName();
-		if(boyfriend.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * boyfriend.singDuration && anim.startsWith('sing') && !anim.endsWith('miss'))
+		if(boyfriend.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / (FlxG.sound.music != null ? FlxG.sound.music.pitch : 1) #end) * boyfriend.singDuration && anim.startsWith('sing') && !anim.endsWith('miss'))
 			boyfriend.dance();
 	}
 
@@ -3716,7 +3716,7 @@ class PlayState extends MusicBeatState
 		if(excludeValues == null) excludeValues = [];
 		if(!excludeValues.contains(LuaUtils.Function_Continue)) excludeValues.push(LuaUtils.Function_Continue);
 
-		// los lenguajes propios de Flux reciben también el número: onBeatHit(beat) (en Psych estas no llevan nada)
+		// algunos lenguajes de Flux reciben también el número: onBeatHit(beat) (en Psych estas no llevan nada)
 		var count:Array<Dynamic> = args.length > 0 ? null : switch(funcToCall)
 		{
 			case 'onStepHit': [curStep];
@@ -3736,7 +3736,7 @@ class PlayState extends MusicBeatState
 			if(exclusions.contains(script.origin) || !script.exists(funcToCall))
 				continue;
 
-			var myValue:Dynamic = script.call(funcToCall, (count != null && script is flux.scripting.FluxLangScript) ? count : args);
+			var myValue:Dynamic = script.call(funcToCall, (count != null && script.wantsCount()) ? count : args);
 			if((myValue == LuaUtils.Function_StopHScript || myValue == LuaUtils.Function_StopAll) && !excludeValues.contains(myValue) && !ignoreStops)
 			{
 				returnVal = myValue;

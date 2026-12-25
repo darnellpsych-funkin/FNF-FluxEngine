@@ -1,0 +1,16 @@
+{
+	"name": "ale-hscript",
+	"url": "https://github.com/AlejoGDOfficial/ALE-HScript",
+	"license": "MIT",
+	"tags": [
+		"haxe",
+		"hscript",
+		"scripting"
+	],
+	"description": "HScript Rewrite",
+	"version": "1.0.0",
+	"releasenote": "",
+	"contributors": [
+		"AlejoGDOfficial"
+	]
+}

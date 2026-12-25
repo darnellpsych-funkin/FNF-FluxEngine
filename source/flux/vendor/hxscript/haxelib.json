@@ -1,0 +1,29 @@
+{
+    "name": "hxscript",
+    "url": "https://github.com/MeguminBOT/hxscript",
+    "description": "An advanced Haxe interpreter. It parses Haxe-shaped source and evaluates it directly, with support of runtime translation into bytecode for extremely fast performance on libhxcpp (falling back to hxcpp) and hashlink.",
+    "license": "MIT",
+    "tags": [
+        "hscript",
+        "interpreter",
+        "scripting",
+        "script",
+        "parser",
+        "modding",
+        "macro",
+        "cppia",
+        "bytecode",
+        "hxcpp",
+        "libhxcpp",
+        "runtime",
+        "game",
+        "hashlink",
+        "hashlinkvm"
+    ],
+    "version": "2.1.0",
+    "releasenote": "See the changelog: https://github.com/MeguminBOT/hxscript/blob/main/CHANGELOG.md",
+    "contributors": [
+        "MeguminBOT"
+    ],
+    "classPath": "src"
+}
