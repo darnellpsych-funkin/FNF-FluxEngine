@@ -129,6 +129,16 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				option.setValue = function(value:Dynamic) { ClientPrefs.data.rtxQuality = values[Std.int(Math.max(0, names.indexOf(value)))]; return value; };
 				option.curOption = names.indexOf(option.getValue()); // (sin variable, la opción no lo busca sola)
 				addOption(option);
+
+				var noteNames:Array<String> = ['No', 'Flechas 3D', 'Mis notas en 3D'];
+				var noteValues:Array<String> = ['no', 'arrows', 'skin'];
+				var option:Option = new Option('Notas en 3D:',
+					'Dibuja las notas de todas las canciones en 3D. "Mis notas en 3D" recorta tu Note Skin (o la del mod).\nLos modcharts también las mueven. Si un mod pone las suyas, ganan las del mod.',
+					null, STRING, noteNames);
+				option.getValue = function() return noteNames[Std.int(Math.max(0, noteValues.indexOf(ClientPrefs.data.rtxNotes)))];
+				option.setValue = function(value:Dynamic) { ClientPrefs.data.rtxNotes = noteValues[Std.int(Math.max(0, noteNames.indexOf(value)))]; return value; };
+				option.curOption = noteNames.indexOf(option.getValue());
+				addOption(option);
 				#end
 
 			case 'control':

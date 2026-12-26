@@ -77,6 +77,7 @@ class RtxRenderer
   var lit:Null<RtxTarget> = null;
   var mixed:Null<RtxTarget> = null;
   var mixedDepth:Null<RtxTarget> = null;
+  var directTarget:Null<RtxTarget> = null;
   var plain:Null<RtxTarget> = null;
   var corners:Null<RtxTarget> = null;
   var cornersSmooth:Null<RtxTarget> = null;
@@ -166,7 +167,8 @@ class RtxRenderer
     var w:Int = Std.int(Math.max(8, Math.round(width * quality.scale)));
     var h:Int = Std.int(Math.max(8, Math.round(height * quality.scale)));
     frame++;
-    traced = quality.rays && RtxGpu.canTrace && prepareRays();
+    var direct:Bool = quality.direct && world.transparent && glassProgram.ok;
+    traced = !direct && quality.rays && RtxGpu.canTrace && prepareRays();
 
     world.root.place();
     world.camera.prepare(width / height);
@@ -186,6 +188,13 @@ class RtxRenderer
     RtxGpu.check('lo de antes');
     drawShadows(world);
     RtxGpu.check('las sombras');
+    if (direct)
+    {
+      drawDirect(world, w, h);
+      RtxGpu.check('los objetos');
+      closeUp(world, directTarget, width, height, into, flip);
+      return true;
+    }
     drawSurface(world, w, h);
     RtxGpu.check('los objetos');
     mirrorOn = !traced && world.mirror != null && quality.mirror > 0 && glassProgram.ok;
@@ -205,15 +214,23 @@ class RtxRenderer
     RtxGpu.check('los reflejos');
     drawGlass(world);
     RtxGpu.check('lo transparente');
+    closeUp(world, mixed, width, height, into, flip);
+    before.copyFrom(world.camera.viewProjection);
+    return true;
+  }
+
+  /**
+   * Lo último: el resplandor y los colores de la pantalla.
+   */
+  function closeUp(world:RtxWorld, from:RtxTarget, width:Int, height:Int, into:Null<RtxTarget>, flip:Bool):Void
+  {
     RtxGpu.toggle(Gl.DEPTH_TEST, false);
     RtxGpu.toggle(Gl.CULL_FACE, false);
     RtxGpu.toggle(Gl.BLEND, false);
-    gl.depthMask(false);
-    var levels:Int = quality.glow && world.look.glow > 0 ? drawGlow(world, w, h) : 0;
-    finish(world, width, height, into, flip, levels);
-    gl.depthMask(true);
-    before.copyFrom(world.camera.viewProjection);
-    return true;
+    RtxGpu.gl.depthMask(false);
+    var levels:Int = quality.glow && world.look.glow > 0 ? drawGlow(world, from) : 0;
+    finish(world, from, width, height, into, flip, levels);
+    RtxGpu.gl.depthMask(true);
   }
 
   static function sized(target:Null<RtxTarget>, width:Int, height:Int, formats:Array<Int>, depth:Bool = false, filter:Int = Gl.LINEAR):RtxTarget
@@ -538,6 +555,37 @@ class RtxRenderer
   }
 
   /**
+   * Todo de una sola vez, con el shader de lo transparente (ver `RtxQuality.direct`).
+   */
+  function drawDirect(world:RtxWorld, width:Int, height:Int):Void
+  {
+    directTarget = sized(directTarget, width, height, [RtxGpu.floatFormat], true);
+    RtxGpu.bind(0, null);
+    directTarget.use();
+    RtxGpu.toggle(Gl.DEPTH_TEST, true);
+    directTarget.clear();
+    glassProgram.use();
+    setCamera(glassProgram, world.camera);
+    setSky(glassProgram, world);
+    setLights(glassProgram, world, false);
+    setFog(glassProgram, world.fog);
+    glassProgram.vec4('uCorte', 0, 0, 0, 1e9);
+    glassProgram.float('uMezcla', 0);
+    glassProgram.float('uBorde', 2);
+    lastMaterial = null;
+    drawn = 0;
+    for (model in solid)
+    {
+      if (!model.seen) continue;
+      cull(model, false);
+      drawModel(glassProgram, model, true, model.isSprite ? SPRITE_CUT : null);
+      drawn++;
+    }
+    RtxGpu.gl.frontFace(Gl.CCW);
+    drawBlended(world, false);
+  }
+
+  /**
    * La escena vista desde abajo del piso, para el reflejo.
    */
   function drawMirror(world:RtxWorld, width:Int, height:Int):Void
@@ -621,6 +669,15 @@ class RtxRenderer
       else
       {
         cull(model, mirrored);
+        if (model.material.oneLayer)
+        {
+          // primero se anota qué es lo de más adelante, y después se dibuja solo eso
+          gl.colorMask(false, false, false, false);
+          gl.depthMask(true);
+          drawModel(glassProgram, model, true);
+          gl.colorMask(true, true, true, true);
+          gl.depthMask(false);
+        }
         drawModel(glassProgram, model, true, edge ? 0 : null);
       }
       if (!mirrored && !edge) drawn++;
@@ -762,7 +819,7 @@ class RtxRenderer
     RtxGpu.fullScreen();
   }
 
-  function drawGlow(world:RtxWorld, width:Int, height:Int):Int
+  function drawGlow(world:RtxWorld, source:RtxTarget):Int
   {
     if (glowDownProgram == null)
     {
@@ -774,9 +831,9 @@ class RtxRenderer
     var levels:Int = 0;
     glowDownProgram.use();
     glowDownProgram.float('uVoltear', 0);
-    var from:GlTexture = mixed.colors[0];
-    var w:Int = width;
-    var h:Int = height;
+    var from:GlTexture = source.colors[0];
+    var w:Int = source.width;
+    var h:Int = source.height;
     while (levels < MAX_GLOW && w > 8 && h > 8)
     {
       w >>= 1;
@@ -806,18 +863,18 @@ class RtxRenderer
     return levels;
   }
 
-  function finish(world:RtxWorld, width:Int, height:Int, into:Null<RtxTarget>, flip:Bool, levels:Int):Void
+  function finish(world:RtxWorld, from:RtxTarget, width:Int, height:Int, into:Null<RtxTarget>, flip:Bool, levels:Int):Void
   {
     if (into == null) into = ownOutput = sized(ownOutput, width, height, [Gl.RGBA8]);
     output = into;
     if (quality.smooth && edgeProgram == null) edgeProgram = new RtxProgram('bordes', RtxShaderFiles.get('pantalla.vert'), RtxShaderFiles.get('bordes.frag'));
     var smooth:Bool = quality.smooth && edgeProgram.ok;
-    if (smooth) plain = sized(plain, mixed.width, mixed.height, [Gl.RGBA8]);
+    if (smooth) plain = sized(plain, from.width, from.height, [Gl.RGBA8]);
     (smooth ? plain : into).use();
     var look:RtxLook = world.look;
     finalProgram.use();
     finalProgram.float('uVoltear', flip && !smooth ? 1 : 0);
-    finalProgram.texture('tEscena', 0, mixed.colors[0]);
+    finalProgram.texture('tEscena', 0, from.colors[0]);
     finalProgram.texture('tBloom', 1, levels == 0 ? RtxTexture.black().texture : glow[0].colors[0]);
     finalProgram.vec4('uFinal0', look.exposure, levels == 0 ? 0 : look.glow / levels, look.saturation, look.contrast);
     finalProgram.vec4('uFinal1', look.vignette, look.grain, frame % 4096, look.keepColors ? 1 : 0);
@@ -928,9 +985,11 @@ class RtxRenderer
 
   function clean():Void
   {
-    var targets:Array<Null<RtxTarget>> = [mixedDepth, surface, lit, mixed, plain, corners, cornersSmooth, reflection, mirror, shadowMap, ownOutput];
+    var targets:Array<Null<RtxTarget>> = [
+      mixedDepth, surface, lit, mixed, directTarget, plain, corners, cornersSmooth, reflection, mirror, shadowMap, ownOutput
+    ];
     for (target in targets.concat(glow).concat(traces).concat(joined).concat(filtered)) if (target != null) target.dispose();
-    mixedDepth = surface = lit = mixed = plain = corners = cornersSmooth = reflection = mirror = shadowMap = ownOutput = output = null;
+    mixedDepth = surface = lit = mixed = directTarget = plain = corners = cornersSmooth = reflection = mirror = shadowMap = ownOutput = output = null;
     glow = [];
     traces = [];
     joined = [];

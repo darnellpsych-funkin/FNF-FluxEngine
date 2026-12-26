@@ -69,6 +69,34 @@ class RtxFunctions
     return null;
 
   /**
+   * El que lee las notas del juego, o `null` si ahora no hay una canción. Lo conecta cada engine que no sea como Psych.
+   */
+  public static dynamic function makeReader():Null<RtxNoteReader>
+  {
+    if (RtxPsychNotes.currentGame() == null) return null;
+    var reader:RtxNoteReader = new RtxPsychNotes();
+    #if flux3drtx_funkinmodchart
+    reader.paths.push(new RtxFunkinModchart());
+    #end
+    return reader;
+  }
+
+  /**
+   * Pone las notas en 3D en el HUD, en el lugar de las de siempre. Lo conecta cada engine que no sea como Psych.
+   */
+  public static dynamic function addNotes(notes:RtxNotes):Void
+  {
+    var game:Dynamic = RtxPsychNotes.currentGame();
+    var hud:Null<FlxCamera> = Reflect.field(game, 'camHUD');
+    if (hud != null) notes.cameras = [hud];
+    var group:Dynamic = Reflect.field(game, 'noteGroup');
+    if (group == null) group = Reflect.field(game, 'notes');
+    var at:Int = FlxG.state.members.indexOf(group);
+    if (at < 0) FlxG.state.add(notes);
+    else FlxG.state.insert(at + 1, notes);
+  }
+
+  /**
    * Todas las funciones, por su nombre.
    */
   public static function functions():Map<String, Dynamic>
@@ -104,7 +132,10 @@ class RtxFunctions
       'stopRTXAnimation' => stopAnimation,
       'getRTXAnimations' => getAnimations,
       'setRTXMorph' => setMorph,
-      'removeRTXObject' => removeObject
+      'removeRTXObject' => removeObject,
+      'makeRTXNotes' => makeNotes,
+      'setRTXNotes' => setNotes,
+      'removeRTXNotes' => removeNotes
     ];
   }
 
@@ -610,6 +641,133 @@ class RtxFunctions
   }
 
   //
+  // Las notas en 3D
+  //
+
+  /**
+   * Las que están ahora en la canción.
+   */
+  public static var notes(default, null):Null<RtxNotes> = null;
+
+  /**
+   * Dibuja las notas de la canción en 3D, en el lugar de las de siempre. Siguen haciendo lo mismo: el juego las mueve, y los modcharts también.
+   *
+   * @param options `style`: `'arrows'` (flechas en 3D), `'skin'` (los dibujos de las notas, recortados en 3D) o `'model'` (con `model` y
+   * `receptorModel`, de la carpeta `models/`). También `quality`, `thickness` (cuán gruesas son), `sparks`, `lamps`, `opponentSparks`,
+   * `depth` (a cuántos píxeles están los ojos: con menos se nota más la profundidad), `tint` y `keep2D`.
+   */
+  public static function makeNotes(tag:String, ?options:Dynamic):Null<RtxNotes>
+  {
+    if (!RtxScene.start())
+    {
+      onError('makeRTXNotes: este dispositivo no puede dibujar en 3D (hace falta OpenGL 3.0 o más).');
+      return null;
+    }
+    var reader:Null<RtxNoteReader> = makeReader();
+    if (reader == null)
+    {
+      onError('makeRTXNotes: solo se puede usar en una canción.');
+      return null;
+    }
+    if (notes != null) removeNotes(notes);
+    RtxGpu.warn = function(message) onError('[RTX] $message');
+    var quality:Dynamic = field(options, 'quality');
+    var made:RtxNotes = new RtxNotes(reader, quality == null ? preferredQuality() : Std.string(quality));
+    if (!made.isWorking())
+    {
+      made.destroy();
+      return null;
+    }
+    notes = made;
+    applyNotes(made, options);
+    if (tag != null && tag != '') variables().set(tag, made);
+    addNotes(made);
+    made.start();
+    return made;
+  }
+
+  /**
+   * Cambia las opciones de las notas en 3D (las mismas de `makeRTXNotes`).
+   */
+  public static function setNotes(target:Dynamic, options:Dynamic):Bool
+  {
+    var found:Null<RtxNotes> = notesOf('setRTXNotes', target);
+    if (found == null) return false;
+    var quality:Dynamic = field(options, 'quality');
+    if (quality != null) found.quality = Std.string(quality);
+    applyNotes(found, options);
+    return true;
+  }
+
+  /**
+   * Vuelve a las notas de siempre.
+   */
+  public static function removeNotes(?target:Dynamic):Bool
+  {
+    var found:Null<RtxNotes> = target == null ? notes : notesOf('removeRTXNotes', target);
+    if (found == null) return false;
+    found.stop();
+    FlxG.state.remove(found, true);
+    for (name in [for (key in variables().keys()) key]) if (variables().get(name) == found) variables().remove(name);
+    found.destroy();
+    if (notes == found) notes = null;
+    return true;
+  }
+
+  static function applyNotes(target:RtxNotes, options:Dynamic):Void
+  {
+    if (options == null) return;
+    var reader:RtxNoteReader = target.reader;
+    var style:Null<String> = field(options, 'style');
+    var model:Null<String> = field(options, 'model');
+    var other:Null<String> = field(options, 'receptorModel');
+    if (model != null)
+    {
+      reader.noteModel = target.assets.model(model);
+      if (reader.noteModel == null) onError('makeRTXNotes: no está o no se pudo leer el modelo "$model" (va en la carpeta models del mod).');
+      else if (style == null) style = 'model';
+      reader.forgetLooks();
+    }
+    if (other != null)
+    {
+      reader.receptorModel = target.assets.model(other);
+      if (reader.receptorModel == null) onError('makeRTXNotes: no está o no se pudo leer el modelo "$other" (va en la carpeta models del mod).');
+      reader.forgetLooks();
+    }
+    var tint:Dynamic = field(options, 'tint');
+    if (tint != null)
+    {
+      reader.tintModels = tint == true;
+      reader.forgetLooks();
+    }
+    if (style != null)
+    {
+      if (['arrows', 'skin', 'model'].indexOf(style) < 0) onError('makeRTXNotes: no existe el estilo "$style" (arrows, skin o model).');
+      else target.setStyle(style);
+    }
+    var number:Dynamic = field(options, 'thickness');
+    if (number != null) target.field.thickness = number;
+    number = field(options, 'depth');
+    if (number != null && number > 50) target.eyeDistance = number;
+    number = field(options, 'opponentSparks');
+    if (number != null) reader.opponentSparks = Std.isOfType(number, Bool) ? (number == true ? 0.45 : 0) : number;
+    var on:Dynamic = field(options, 'sparks');
+    if (on != null) target.field.sparks = on != false;
+    on = field(options, 'lamps');
+    if (on != null) target.field.lamps = on != false;
+    on = field(options, 'keep2D');
+    if (on != null) target.showOriginals(on == true);
+  }
+
+  static function notesOf(from:String, value:Dynamic):Null<RtxNotes>
+  {
+    var found:Dynamic = Std.isOfType(value, String) ? variables().get(value) : value;
+    if (Std.isOfType(found, RtxNotes)) return found;
+    onError('$from: no hay notas en 3D con el nombre "$value" (se crean con makeRTXNotes).');
+    return null;
+  }
+
+  //
   // Ayudas
   //
 
@@ -679,6 +837,7 @@ class RtxFunctions
   {
     var found:Dynamic = Std.isOfType(value, String) ? variables().get(value) : value;
     if (Std.isOfType(found, RtxNode)) return found;
+    if (Std.isOfType(found, RtxNotes)) return (found : RtxNotes).field; // (mover o acostar todas las notas)
     onError('$from: no hay un objeto "$value" en 3D.');
     return null;
   }

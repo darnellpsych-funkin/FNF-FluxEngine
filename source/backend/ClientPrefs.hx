@@ -87,6 +87,7 @@ import states.TitleState;
 
 	// Flux Engine: Flux Options > Pantalla
 	public var rtxQuality:String = 'auto';
+	public var rtxNotes:String = 'no'; // Flux Engine: las notas en 3D ('no', 'arrows' o 'skin')
 
 	// Flux Engine: Flux Options > Optimización (source/flux/options; los mismos nombres que en JS Engine)
 	public var charsAndBG:Bool = true;

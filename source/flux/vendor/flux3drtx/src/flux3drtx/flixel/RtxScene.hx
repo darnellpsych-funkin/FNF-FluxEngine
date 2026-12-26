@@ -154,7 +154,7 @@ class RtxScene extends FlxSprite
       target = RtxTarget.around(@:privateAccess texture.__textureID, width, height);
       if (target.complete) target.clear();
     });
-    renderer = new RtxRenderer(RtxQuality.named(quality = pick(quality)));
+    renderer = new RtxRenderer(qualityNamed(quality = pick(quality)));
     @:bypassAccessor this.quality = quality;
     if (!target.complete || !renderer.working) fail('la placa de video (${RtxGpu.name}) no aceptó la escena');
   }
@@ -170,10 +170,13 @@ class RtxScene extends FlxSprite
     return RtxGpu.glsl < 330 ? 'medium' : 'high';
   }
 
+  function qualityNamed(name:String):RtxQuality
+    return RtxQuality.named(name);
+
   function set_quality(value:String):String
   {
     value = pick(value);
-    if (renderer != null && value != quality) renderer.setQuality(RtxQuality.named(value));
+    if (renderer != null && value != quality) renderer.setQuality(qualityNamed(value));
     return quality = value;
   }
 

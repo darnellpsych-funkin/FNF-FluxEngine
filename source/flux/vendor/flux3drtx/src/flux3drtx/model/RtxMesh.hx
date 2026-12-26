@@ -46,6 +46,7 @@ class RtxMesh
   var indexBuffer:GlBuffer;
   var wide:Bool = false;
   var dirty:Bool = false;
+  var dirtyIndices:Bool = false;
 
   /**
    * @param normals Si faltan, se calculan de los triángulos.
@@ -124,6 +125,33 @@ class RtxMesh
   }
 
   /**
+   * Uno sin nada adentro, para llenarlo con `RtxMeshBuilder`.
+   */
+  public static function empty():RtxMesh
+    return new RtxMesh([], []);
+
+  /**
+   * Cambia todos los triángulos. Se usan los datos que se le pasan, sin copiarlos.
+   */
+  @:allow(flux3drtx.model.RtxMeshBuilder)
+  function load(vertices:Bytes, vertexCount:Int, indices:Vector<Int>, indexCount:Int, minX:Float, minY:Float, minZ:Float, maxX:Float, maxY:Float,
+      maxZ:Float):Void
+  {
+    this.vertices = vertices;
+    this.vertexCount = vertexCount;
+    this.indices = indices;
+    this.indexCount = indexCount;
+    this.minX = minX;
+    this.minY = minY;
+    this.minZ = minZ;
+    this.maxX = maxX;
+    this.maxY = maxY;
+    this.maxZ = maxZ;
+    dirty = dirtyIndices = true;
+    version++;
+  }
+
+  /**
    * Otra igual, que se puede cambiar sin tocar esta.
    */
   public function copy():RtxMesh
@@ -193,7 +221,7 @@ class RtxMesh
     {
       array = gl.createVertexArray();
       gl.bindVertexArray(array);
-      buffer = RtxGpu.buffer(Gl.ARRAY_BUFFER, vertices, Gl.DYNAMIC_DRAW);
+      buffer = RtxGpu.buffer(Gl.ARRAY_BUFFER, vertices, Gl.DYNAMIC_DRAW, vertexCount * STRIDE);
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 3, Gl.FLOAT, false, STRIDE, 0);
       gl.enableVertexAttribArray(1);
@@ -202,25 +230,36 @@ class RtxMesh
       gl.vertexAttribPointer(2, 2, Gl.FLOAT, false, STRIDE, 24);
       gl.enableVertexAttribArray(3);
       gl.vertexAttribPointer(3, 4, Gl.UNSIGNED_BYTE, true, STRIDE, 32);
-      wide = vertexCount > 65535;
-      var data:Bytes = Bytes.alloc(indexCount * (wide ? 4 : 2));
-      for (i in 0...indexCount)
-      {
-        if (wide) data.setInt32(i * 4, indices[i]);
-        else data.setUInt16(i * 2, indices[i]);
-      }
-      indexBuffer = RtxGpu.buffer(Gl.ELEMENT_ARRAY_BUFFER, data);
-      dirty = false;
+      indexBuffer = RtxGpu.buffer(Gl.ELEMENT_ARRAY_BUFFER, packIndices());
+      dirty = dirtyIndices = false;
     }
     else
       gl.bindVertexArray(array);
     if (dirty)
     {
       gl.bindBuffer(Gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(Gl.ARRAY_BUFFER, RtxGpu.view(vertices), Gl.DYNAMIC_DRAW);
+      gl.bufferData(Gl.ARRAY_BUFFER, RtxGpu.view(vertices, false, vertexCount * STRIDE), Gl.DYNAMIC_DRAW);
       dirty = false;
     }
+    if (dirtyIndices)
+    {
+      gl.bindBuffer(Gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+      gl.bufferData(Gl.ELEMENT_ARRAY_BUFFER, RtxGpu.view(packIndices()), Gl.DYNAMIC_DRAW);
+      dirtyIndices = false;
+    }
     gl.drawElements(Gl.TRIANGLES, indexCount, wide ? Gl.UNSIGNED_INT : Gl.UNSIGNED_SHORT, 0);
+  }
+
+  function packIndices():Bytes
+  {
+    wide = vertexCount > 65535;
+    var data:Bytes = Bytes.alloc(indexCount * (wide ? 4 : 2));
+    for (i in 0...indexCount)
+    {
+      if (wide) data.setInt32(i * 4, indices[i]);
+      else data.setUInt16(i * 2, indices[i]);
+    }
+    return data;
   }
 
   public function dispose():Void

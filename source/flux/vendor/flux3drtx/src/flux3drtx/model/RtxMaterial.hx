@@ -72,6 +72,11 @@ class RtxMaterial
   public var doubleSided:Bool = false;
 
   /**
+   * Si es medio transparente, que se vea solo lo de adelante de todo, y no lo que tiene atrás o adentro el mismo objeto (un fantasma).
+   */
+  public var oneLayer:Bool = false;
+
+  /**
    * Si los colores de la imagen ya vienen multiplicados por su transparencia, como las de Flixel.
    */
   public var premultiplied:Bool = false;

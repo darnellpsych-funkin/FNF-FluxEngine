@@ -58,6 +58,7 @@ class Gl
   public static inline final COLOR_WRITEMASK:Int = 0xC23;
   public static inline final POLYGON_OFFSET_FILL:Int = 0x8037;
   public static inline final UNPACK_ALIGNMENT:Int = 0xCF5;
+  public static inline final PACK_ALIGNMENT:Int = 0xD05;
   public static inline final MAX_TEXTURE_SIZE:Int = 0xD33;
   public static inline final TEXTURE_2D:Int = 0xDE1;
   public static inline final TEXTURE_2D_ARRAY:Int = 0x8C1A;
