@@ -949,7 +949,7 @@ class VSAssets
 		if (astc == null)
 			return null;
 		var graphic:flixel.graphics.FlxGraphic = useCache ? FlxG.bitmap.get(astc) : null;
-		return graphic != null ? graphic.bitmap : flux.graphics.FluxAstc.toBitmap(flux.graphics.FluxAstc.read(astc), astc);
+		return graphic != null ? graphic.bitmap : flux.graphics.FluxAstc.load(flux.graphics.FluxAstc.read(astc), astc);
 	}
 
 	public static function getSound(path:String):openfl.media.Sound

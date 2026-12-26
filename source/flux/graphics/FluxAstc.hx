@@ -15,9 +15,12 @@ using StringTools;
  * Flux Engine: las texturas .astc (las comprimidas para celulares) de los mods.
  *
  * Los mods hechos para V-Slice o P-Slice en celular a veces traen `imagen.astc` en vez de `imagen.png`.
- * Si no hay .png, Flux busca el .astc con el mismo nombre y lo decodifica en la CPU (FluxAstcNative),
- * así que se usa igual que un .png: Paths.image, getSparrowAtlas, los atlas de Adobe Animate,
- * Paths.fileExists, la pantalla de carga... Si están los dos, se usa el .png.
+ * Si no hay .png, Flux busca el .astc con el mismo nombre, así que se usa igual que un .png: Paths.image,
+ * getSparrowAtlas, los atlas de Adobe Animate, Paths.fileExists, la pantalla de carga... Si están los dos,
+ * se usa el .png.
+ *
+ * El .astc se pasa a DXT, que ocupa 4 u 8 veces menos en la memoria (FluxDXT). Si hacen falta los puntos de la
+ * imagen, o si la placa de video no lee DXT, se decodifica en la CPU (FluxAstcNative) y ocupa lo mismo que un .png.
  *
  * La idea es de MultiSlice (https://github.com/MultiSliceCrew/MultiSlice, commit 30f0decb1), de
  * BrenoCooler98 y StefanDeluxe93, que decodifica en la CPU los .astc cuando la placa de video no los lee.
@@ -41,8 +44,11 @@ class FluxAstc
 		return astc != null && Paths.fileExists(astc, BINARY, ignoreMods, parentFolder);
 	}
 
-	/** Para Paths.cacheBitmap: el .astc de esta imagen, decodificado. null si no hay o no se pudo leer. */
-	public static function bitmapFor(pngKey:String, ?parentFolder:String):Null<BitmapData>
+	/**
+	 * Para Paths.cacheBitmap: el .astc de esta imagen. null si no hay o no se pudo leer.
+	 * Con `pixels` se decodifica, para poder leerle los puntos.
+	 */
+	public static function bitmapFor(pngKey:String, ?parentFolder:String, pixels:Bool = false):Null<BitmapData>
 	{
 		if (!FluxAstcNative.SUPPORTED)
 			return null;
@@ -51,7 +57,14 @@ class FluxAstc
 			return null;
 		final file:String = Paths.getPath(astc, BINARY, parentFolder, true);
 		final bytes:Null<Bytes> = read(file);
-		return bytes != null ? toBitmap(bytes, file) : null;
+		return bytes != null ? load(bytes, file, pixels) : null;
+	}
+
+	/** Un .astc en DXT, o decodificado si hacen falta los puntos (`pixels`) o si no se pudo. null si no se pudo leer. */
+	public static function load(bytes:Null<Bytes>, ?name:String, pixels:Bool = false):Null<BitmapData>
+	{
+		final compressed:Null<BitmapData> = pixels ? null : FluxDXT.fromAstc(bytes);
+		return compressed != null ? compressed : toBitmap(bytes, name);
 	}
 
 	/** Los bytes de un archivo de los mods o de assets, o null. */
@@ -72,7 +85,7 @@ class FluxAstc
 		return null;
 	}
 
-	/** Un .astc como BitmapData. null si no se pudo leer (el motivo sale en la consola). */
+	/** Un .astc decodificado, como si fuera un .png. null si no se pudo leer (el motivo sale en la consola). */
 	public static function toBitmap(bytes:Bytes, ?name:String):Null<BitmapData>
 	{
 		final label:String = name != null ? name : 'el .astc';

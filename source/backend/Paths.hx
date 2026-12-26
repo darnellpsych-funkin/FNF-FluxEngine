@@ -269,7 +269,7 @@ class Paths
 				bitmap = OpenFlAssets.getBitmapData(file);
 
 			if (bitmap == null) // Flux Engine: si no está el .png, su .astc (las texturas de los mods de celular)
-				bitmap = flux.graphics.FluxAstc.bitmapFor(key, parentFolder);
+				bitmap = flux.graphics.FluxAstc.bitmapFor(key, parentFolder, !allowGPU);
 
 			if (bitmap == null)
 			{
@@ -292,6 +292,7 @@ class Paths
 			bitmap.image = null;
 			bitmap.readable = true;
 		}
+		flux.graphics.FluxDXT.upload(bitmap); // Flux Engine: si es un .astc en DXT, a la memoria de video
 
 		var graph:FlxGraphic = FlxGraphic.fromBitmapData(bitmap, false, key);
 		graph.persist = true;
