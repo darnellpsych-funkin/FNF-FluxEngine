@@ -1191,6 +1191,7 @@ class PlayState extends MusicBeatState
 			Conductor.songPosition = -Conductor.crochet * 5 + Conductor.offset;
 			setOnScripts('startedCountdown', true);
 			callOnScripts('onCountdownStarted');
+			#if FLUX3DRTX_ALLOWED flux.rtx.FluxRtx.onSongStart(); #end // Flux Engine: las notas en 3D
 
 			var swagCounter:Int = 0;
 			if (startOnTime > 0) {

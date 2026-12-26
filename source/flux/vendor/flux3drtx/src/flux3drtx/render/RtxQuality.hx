@@ -69,7 +69,36 @@ class RtxQuality
    */
   public var rayTextures:Int = 256;
 
+  /**
+   * Dibuja todo de una sola vez, sin guardar antes de qué está hecho cada punto. Es mucho más liviano cuando casi toda la imagen está vacía
+   * (las notas en 3D), pero no tiene reflejos, rincones oscuros ni rayos. Solo para escenas transparentes.
+   */
+  public var direct:Bool = false;
+
   public function new() {}
+
+  /**
+   * La de las notas en 3D: `low`, `medium` o `high`.
+   */
+  public static function forNotes(name:String):RtxQuality
+  {
+    var quality:RtxQuality = new RtxQuality();
+    quality.direct = true;
+    quality.shadowSize = 0;
+    quality.mirror = 0;
+    quality.corners = quality.screenReflections = false;
+    switch (name == null ? '' : name.toLowerCase())
+    {
+      case 'low' | 'baja':
+        quality.scale = 0.75;
+        quality.glow = false;
+      case 'medium' | 'media':
+        quality.scale = 1;
+      default:
+        quality.scale = 1.5;
+    }
+    return quality;
+  }
 
   /**
    * `low`, `medium`, `high`, `rtx` o `ultra`.

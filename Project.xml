@@ -140,7 +140,8 @@
 	<!-- Flux3DRTXEngine (paquete flux3drtx), de github.com/darnellpsych-funkin/Flux3DRTXEngine. Usa las conexiones de FoxLite con el juego -->
 	<section if="FLUX3DRTX_ALLOWED">
 		<classpath name="source/flux/vendor/flux3drtx/src" />
-		<haxedef name="flux3drtx" value="0.2.0" />
+		<haxedef name="flux3drtx" value="0.3.0" />
+		<haxedef name="flux3drtx_funkinmodchart" if="MODCHARTS_ALLOWED" /> <!-- las notas en 3D siguen los modcharts de FunkinModchart y FluxModChart -->
 		<haxeflag name="--macro" value="include('flux3drtx')" />
 	</section>
 

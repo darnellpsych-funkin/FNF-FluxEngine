@@ -921,7 +921,21 @@ end
 - **Con sus clases** (`import flux3drtx.flixel.RtxScene;`, `import flux3drtx.model.RtxMaterial;`...) en los HScript.
 - FoxLite sigue estando: tiene física, `tilt3D` y las clases de Away3D. Las dos se pueden usar a la vez, cada una con sus escenas.
 
-Para desactivarlo, comenta `FLUX3DRTX_ALLOWED` en `Project.xml`.
+### Las notas en 3D
+
+En **Opciones > Flux Options > Pantalla > Notas en 3D** se eligen para todas las canciones: *Flechas 3D* o *Mis notas en 3D*, que recorta en 3D los dibujos de tu Note Skin (o la del mod). Funcionan con cualquier cantidad de teclas, para arriba y para abajo, y los modcharts de FunkinModchart, FluxModChart y Modcharting Tools las mueven con profundidad de verdad.
+
+Un mod también puede poner las suyas, y esas ganan:
+
+```lua
+function onCreatePost()
+	makeRTXNotes('notas', {style = 'model', model = 'cristal', receptorModel = 'aro'}) -- models/cristal.glb y models/aro.glb
+end
+```
+
+El ejemplo [`notas-3d.lua`](docs/flux-examples/notas-3d.lua) las combina con un modchart, y todas las opciones están en [el README del motor](https://github.com/darnellpsych-funkin/Flux3DRTXEngine#las-notas-en-3d). Mientras están, los `splashes` se cambian por chispas.
+
+Para desactivar todo el motor, comenta `FLUX3DRTX_ALLOWED` en `Project.xml`.
 
 ## Charts de otros juegos (Moonchart)
 
@@ -1224,7 +1238,7 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 | funkin.vis | git `22b1ce0` | El visualizador de audio del juego base (solo en los builds con `-D officialBuild`) |
 | grig.audio | git `cbf91e2` | Lo usa funkin.vis |
 
-Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: Flux3DRTXEngine 0.2.0 (joaquinalonso, EPL 2.0), FluxScript, SScript, Luau, ALE-HScript (AlejoGDOfficial, MIT), hxScript 2.1.0 (MeguminBOT, MIT), QuickJS-ng 0.18.0 (MIT), pocketpy 2.2.1 (blueloveTH, MIT), los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart, FoxLite (dwdvIl, MIT), el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana, y el decodificador de ASTC de basis_universal (Binomial LLC, Apache 2.0), para las texturas `.astc`. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de Flux (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
+Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: Flux3DRTXEngine 0.3.0 (joaquinalonso, EPL 2.0), FluxScript, SScript, Luau, ALE-HScript (AlejoGDOfficial, MIT), hxScript 2.1.0 (MeguminBOT, MIT), QuickJS-ng 0.18.0 (MIT), pocketpy 2.2.1 (blueloveTH, MIT), los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart, FoxLite (dwdvIl, MIT), el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana, y el decodificador de ASTC de basis_universal (Binomial LLC, Apache 2.0), para las texturas `.astc`. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de Flux (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
 
 Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib list`.
 

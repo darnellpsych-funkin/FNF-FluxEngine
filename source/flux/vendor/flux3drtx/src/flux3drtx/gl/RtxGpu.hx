@@ -269,22 +269,52 @@ class RtxGpu
 
   /**
    * Los bytes de la forma que los quiere OpenGL.
+   * @param length Cuántos se usan. Sin nada, todos.
    */
-  public static function view(data:Null<Bytes>, floats:Bool = false):Null<GlView>
+  public static function view(data:Null<Bytes>, floats:Bool = false, length:Int = -1):Null<GlView>
   {
     if (data == null) return null;
+    if (length < 0) length = data.length;
     #if flux3drtx_web
-    return floats ? new js.lib.Float32Array(data.getData(), 0, data.length >> 2) : new js.lib.Uint8Array(data.getData(), 0, data.length);
+    return floats ? new js.lib.Float32Array(data.getData(), 0, length >> 2) : new js.lib.Uint8Array(data.getData(), 0, length);
     #else
-    return floats ? lime.utils.Float32Array.fromBytes(data, 0, data.length >> 2) : lime.utils.UInt8Array.fromBytes(data, 0, data.length);
+    return floats ? lime.utils.Float32Array.fromBytes(data, 0, length >> 2) : lime.utils.UInt8Array.fromBytes(data, 0, length);
     #end
   }
 
-  public static function buffer(target:Int, data:Bytes, usage:Int = Gl.STATIC_DRAW):GlBuffer
+  /**
+   * Lee un pedazo de una textura (RGBA, 8 bits por color). Sirve para las imágenes que el juego ya borró de la memoria porque están en la placa.
+   */
+  public static function read(texture:GlTexture, x:Int, y:Int, width:Int, height:Int):Null<Bytes>
+  {
+    var data:Bytes = Bytes.alloc(width * height * 4);
+    var good:Bool = false;
+    apart(function() {
+      var target:GlFramebuffer = gl.createFramebuffer();
+      gl.bindFramebuffer(Gl.FRAMEBUFFER, target);
+      gl.framebufferTexture2D(Gl.FRAMEBUFFER, Gl.COLOR_ATTACHMENT0, Gl.TEXTURE_2D, texture, 0);
+      good = gl.checkFramebufferStatus(Gl.FRAMEBUFFER) == Gl.FRAMEBUFFER_COMPLETE;
+      if (good)
+      {
+        gl.pixelStorei(Gl.PACK_ALIGNMENT, 4);
+        #if flux3drtx_web
+        gl.readPixels(x, y, width, height, Gl.RGBA, Gl.UNSIGNED_BYTE, new js.lib.Uint8Array(data.getData(), 0, data.length));
+        #else
+        var out:lime.utils.UInt8Array = lime.utils.UInt8Array.fromBytes(data);
+        gl.readPixels(x, y, width, height, Gl.RGBA, Gl.UNSIGNED_BYTE, out);
+        #end
+      }
+      gl.bindFramebuffer(Gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(target);
+    });
+    return good ? data : null;
+  }
+
+  public static function buffer(target:Int, data:Bytes, usage:Int = Gl.STATIC_DRAW, length:Int = -1):GlBuffer
   {
     var result:GlBuffer = gl.createBuffer();
     gl.bindBuffer(target, result);
-    gl.bufferData(target, view(data), usage);
+    gl.bufferData(target, view(data, false, length), usage);
     return result;
   }
 

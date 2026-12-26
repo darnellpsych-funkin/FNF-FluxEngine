@@ -27,6 +27,8 @@ class Flux3DHooks
 		#end
 		#if FLUX3DRTX_ALLOWED
 		flux.rtx.FluxRtx.quality = function() return ClientPrefs.data.rtxQuality;
+		flux.rtx.FluxRtx.notesStyle = function() return ClientPrefs.data.rtxNotes;
+		flux3drtx.flixel.RtxPsychNotes.directionOf = function(sprite:FlxSprite, lane:Int):Int return flux.keys.FluxKeys.strumDir(lane, sprite); // multi-keys
 		#end
 		Flux3D.spriteProblem = function(sprite:FlxSprite):String {
 			if (Std.isOfType(sprite, objects.Character) && (cast sprite : objects.Character).isAnimateAtlas)

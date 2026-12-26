@@ -42,8 +42,16 @@ void main()
 	vec3 resplandor = textureLod(tBloom, vPantalla, 0.0).rgb * uFinal0.y;
 	float a = clamp(escena.a, 0.0, 1.0);
 	vec3 color = revelar(escena.rgb / max(a, 0.004) + resplandor) * a;
-	if (a < 0.999) color += revelar(resplandor) * (1.0 - a); // (donde no hay nada, el resplandor se suma a lo que haya atras)
+	if (a < 0.999)
+	{
+		// (donde no hay nada, el resplandor y lo que solo suma luz se suman a lo que haya atras)
+		color += revelar(resplandor) * (1.0 - a);
+		color = mix(revelar(escena.rgb + resplandor), color, smoothstep(0.0, 0.04, a));
+	}
 	float r = ruido(gl_FragCoord.xy, uFinal1.z) - 0.5;
 	color += r * (uFinal1.y + 1.0 / 255.0) * a;
-	oColor = vec4(clamp(color, 0.0, 1.0), a);
+	color = clamp(color, 0.0, 1.0);
+	// (Flixel no dibuja lo que es del todo transparente, aunque tenga luz para sumar)
+	if (a < 0.004 && max(color.r, max(color.g, color.b)) > 0.003) a = 0.0045;
+	oColor = vec4(color, a);
 }

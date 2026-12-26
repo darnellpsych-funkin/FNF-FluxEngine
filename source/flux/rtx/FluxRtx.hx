@@ -24,6 +24,13 @@ class FluxRtx
   public static dynamic function quality():String
     return 'auto';
 
+  /**
+   * Si el jugador quiere las notas en 3D aunque el mod no las ponga: `no`, `arrows` (flechas en 3D) o `skin` (sus notas, recortadas en 3D). Lo
+   * conecta cada engine.
+   */
+  public static dynamic function notesStyle():String
+    return 'no';
+
   static var ready:Bool = false;
 
   public static function setup():Void
@@ -42,6 +49,17 @@ class FluxRtx
       var graphic:Dynamic = Flux3D.imageOf(name);
       return graphic == null ? null : graphic.bitmap;
     };
+  }
+
+  /**
+   * Al empezar la cuenta regresiva: las notas en 3D, si el jugador las eligió y ningún script puso las suyas.
+   */
+  public static function onSongStart():Void
+  {
+    setup();
+    var style:String = notesStyle();
+    if (style == 'no' || RtxFunctions.notes != null || !RtxScene.start()) return;
+    RtxFunctions.makeNotes(null, {style: style});
   }
 
   /**
