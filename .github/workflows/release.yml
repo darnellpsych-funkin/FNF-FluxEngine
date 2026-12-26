@@ -1,0 +1,98 @@
+# Flux Engine: arma la versión de PC y la deja en un release en borrador.
+#
+# El borrador solo lo ve quien puede escribir en el repositorio: se prueba y, cuando está bien, se publica desde la página de Releases.
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ releases ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  HXCPP_CACHE_MB: '20000'
+  GIT_TERMINAL_PROMPT: '0'
+
+jobs:
+  borrador:
+    runs-on: ubuntu-24.04
+    outputs:
+      etiqueta: ${{ steps.borrador.outputs.etiqueta }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release/borrador.sh
+
+  windows:
+    needs: borrador
+    runs-on: windows-2022
+    timeout-minutes: 300
+    env:
+      HXCPP_COMPILE_CACHE: C:\hxcpp-cache
+    steps:
+      - name: Git para Windows
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+          git config --global advice.detachedHead false
+
+      - uses: actions/checkout@v4
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.4
+
+      - name: Buscar las librerías guardadas
+        id: librerias
+        uses: actions/cache/restore@v4
+        with:
+          path: .haxelib
+          key: haxelib-windows-1-${{ hashFiles('setup/windows.bat') }}
+
+      - name: Librerías de Haxe
+        if: steps.librerias.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          haxelib newrepo
+          call setup\windows.bat < nul
+
+      - name: Guardar las librerías
+        if: steps.librerias.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .haxelib
+          key: haxelib-windows-1-${{ hashFiles('setup/windows.bat') }}
+
+      - name: Buscar lo ya compilado
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\hxcpp-cache
+          key: compilado-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: compilado-windows-
+
+      - name: Compilar
+        run: bash .github/release/compilar.sh windows -D officialBuild
+
+      - name: Guardar lo compilado
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: C:\hxcpp-cache
+          key: compilado-windows-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Al borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release/subir_pc.sh export/release/windows/bin "${{ needs.borrador.outputs.etiqueta }}"

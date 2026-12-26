@@ -1,0 +1,22 @@
+Flux Engine @VERSION@ para PC
+===========================
+
+Hace falta Windows 10 u 11 de 64 bits.
+
+CÓMO ABRIRLO
+1. Descomprime todo el zip en una carpeta (no lo abras desde adentro del zip).
+2. Entra a la carpeta y abre FluxEngine.exe. No hay que instalar nada.
+3. Si Windows dice "Windows protegió su PC", toca "Más información" y "Ejecutar de todas formas": sale porque el juego no
+   está firmado.
+
+CÓMO PONER MODS
+Copia la carpeta del mod (descomprimida) adentro de "mods" y abre el juego de nuevo. También se activan y se ordenan en el
+menú Mods.
+
+SI ALGO FALLA
+Los errores quedan en la carpeta "crash", al lado de FluxEngine.exe.
+
+CRÉDITOS
+Flux Engine es un fork de Psych Engine (ShadowMario y su equipo). Lo hace joaquinalonso (darnellpsych-funkin), con código
+escrito con ayuda de IA (Claude).
+Los créditos completos están en el README: https://github.com/darnellpsych-funkin/FNF-FluxEngine
