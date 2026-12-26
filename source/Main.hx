@@ -164,6 +164,7 @@ class Main extends Sprite
 		#if FLUX_NIGHTMAREVISION flux.nightmarevision.FluxNightmareVision.init(); #end // Flux Engine: mods de NightmareVision (las clases funkin.* de sus scripts)
 		addChild(new FlxGame(game.width, game.height, game.initialState, game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
 		flux.accessibility.FluxAccessibility.init(); // Flux Engine: filtro de daltonismo (Flux Options > Accesibilidad)
+		flux.graphics.FluxDXT.available(); // Flux Engine: si la placa de video lee DXT (para los .astc de los mods de celular)
 
 		#if !mobile
 		fpsVar = new FPSCounter(10, 3, 0xFFFFFF);
