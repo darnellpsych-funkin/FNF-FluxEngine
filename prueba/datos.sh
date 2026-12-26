@@ -1,0 +1,2 @@
+ETIQUETA=v0.2.0; EXE=FluxEngine.exe
+PASOS="15: 10:{ENTER} 10:{ENTER} 6:{ENTER} 6: 6:{DOWN} 5:{ENTER} 10: 10:"

@@ -1,0 +1,35 @@
+# Prueba (rama temporal): abre la versión de Windows del borrador en GitHub, con OpenGL por software, y saca fotos
+name: Probar en Windows
+on:
+  push:
+    branches: [ windows-prueba ]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  abrir:
+    strategy:
+      fail-fast: false
+      matrix:
+        gl: [ 'normal', 'viejo' ]
+    name: abrir_${{ matrix.gl }}
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar el juego
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . prueba/datos.sh
+          mkdir -p C:/juego && cd C:/juego
+          gh release download "$ETIQUETA" -R "$GITHUB_REPOSITORY" -p '*windows.zip'
+          ls -la; 7z x -bso0 -bsp0 ./*windows.zip; ls
+          mkdir -p C:/mesa && cd C:/mesa
+          gh release download -R pal1000/mesa-dist-win -p '*release-msvc.7z'; 7z x -bso0 -bsp0 ./*.7z; ls x64 | head -40
+      - name: Abrir
+        env:
+          GL: ${{ matrix.gl }}
+        run: bash prueba/abrir.sh
