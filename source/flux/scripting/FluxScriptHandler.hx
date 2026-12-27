@@ -2,6 +2,10 @@ package flux.scripting;
 
 #if FLUX_SCRIPTS_ALLOWED
 import flixel.FlxBasic;
+import flux.scripting.custom.FluxCustomAddon;
+import flux.scripting.custom.FluxCustomLanguage;
+import flux.scripting.custom.FluxCustomLanguages;
+import flux.scripting.custom.FluxCustomNew;
 import psychlua.LuaUtils;
 import psychlua.CustomSubstate;
 
@@ -38,6 +42,9 @@ using StringTools;
  * Versiones globales: la misma extensión con una "g" al final (.hxsg, .luaug, .ssg,
  * .fluxg, .luajg, .gdg, .aleg, .hxscriptg, .jsg, .pyg, .rhxg, .nxg, .nxsg, .hspg), .fluxgx para FluxScript X, .luajgx para LuaJ X y
  * .luag para Lua. Corren siempre, en todos los menús y canciones (ver FluxStateScripts y FluxLuaGlobal).
+ *
+ * Y las extensiones que inventan los jugadores en `custom_scripts/`: add-ons de 1 a 3 de estos lenguajes, o
+ * lenguajes desde cero (ver flux.scripting.custom).
  */
 class FluxScriptHandler
 {
@@ -66,6 +73,17 @@ class FluxScriptHandler
 
 	/** Extensiones activas en esta build. Sin las de LuaJ: en las canciones son scripts de Lua de Psych. */
 	public static function getExtensions():Array<String>
+		return ownExtensions().concat(FluxCustomLanguages.extensions());
+
+	/** Las de los lenguajes de Flux (también las de LuaJ), sin las de los jugadores. */
+	public static function getBuiltinExtensions():Array<String>
+	{
+		var exts:Array<String> = ownExtensions();
+		#if LUAJ_ALLOWED exts = exts.concat(LUAJ_EXTENSIONS); #end
+		return exts;
+	}
+
+	static function ownExtensions():Array<String>
 	{
 		var exts:Array<String> = [];
 		#if NXSCRIPT_ALLOWED exts = exts.concat(NX_EXTENSIONS); #end
@@ -150,7 +168,7 @@ class FluxScriptHandler
 		#if LUA_GLOBAL_ALLOWED
 		if (lower.endsWith(LUA_GLOBAL_EXTENSION))
 		{
-			var lua = new FluxLuaGlobal(path, File.getContent(path));
+			var lua = new FluxLuaGlobal(path, readCode(path));
 			lua.modFolder = modFolder;
 			lua.set('modFolder', modFolder);
 			if (!lua.execute())
@@ -168,8 +186,15 @@ class FluxScriptHandler
 			if (lower.endsWith(globalExtensionOf(ext)) && (best == null || globalExtensionOf(ext).length > globalExtensionOf(best).length))
 				best = ext;
 		if (best != null)
-			return createFromCode(path, best, File.getContent(path), modFolder);
+			return createFromCode(path, best, readCode(path), modFolder);
 		return null;
+	}
+
+	/** El código de un archivo, sin la marca invisible (BOM) que le agrega el Bloc de notas al guardar en UTF-8. */
+	public static function readCode(path:String):String
+	{
+		var code:String = File.getContent(path);
+		return code.charCodeAt(0) == 0xFEFF ? code.substr(1) : code;
 	}
 
 	/** Carpeta del mod si el archivo está en mods/<Mod>/ */
@@ -244,7 +269,7 @@ class FluxScriptHandler
 	{
 		if (path == null || !FileSystem.exists(path)) return null;
 
-		var code:String = File.getContent(path);
+		var code:String = readCode(path);
 		#if GDSCRIPT_ALLOWED
 		if (extensionOf(path) == '.gd' && FluxGDScript.isClassFile(code)) return null; // tiene class_name: es para otros scripts
 		#end
@@ -351,6 +376,12 @@ class FluxScriptHandler
 			for (ext in LUAJ_EXTENSIONS)
 				if (matched == ext) script = new FluxLuaJScript(origin, code, ext);
 		#end
+		if (script == null) // un tipo de script de un jugador (custom_scripts/)
+		{
+			var custom:FluxCustomLanguage = FluxCustomLanguages.byExtension(matched);
+			if (custom != null)
+				script = custom.isAddon ? new FluxCustomAddon(origin, code, custom) : new FluxCustomNew(origin, code, custom);
+		}
 
 		if (script == null) return null;
 

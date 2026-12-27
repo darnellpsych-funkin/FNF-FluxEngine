@@ -1,0 +1,21 @@
+{
+	"nombre": "Trío",
+	"autor": "Flux Engine",
+	"extension": "trio",
+	"tipo": "add-on",
+
+	// De 1 a 3 lenguajes. El primero es el principal.
+	"lenguajes": ["hscript", "luaj", "python"],
+
+	// Tus palabras: cómo la escribes tú y cómo se escribe en el lenguaje.
+	"palabras": {
+		"funcion": "function",
+		"python": {"definir": "def"}
+	},
+
+	// Tus comandos sirven en los tres lenguajes.
+	"comandos": {
+		"decir": "debugPrint($1)",
+		"curar": {"codigo": "game.health += $1", "valores": [0.25]}
+	}
+}

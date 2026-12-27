@@ -37,6 +37,8 @@ Los mods de Lua hechos para **Psych 0.6** que usan los nombres viejos, como `get
 | ZS Script | `.zs` | El transpilador de ZS a Lua de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (incluido en `source/flux/vendor/zsscript`): se corre como un `.lua` |
 | Globales | `.hxsg`, `.luaug`, `.luajg`, `.luajgx`, `.ssg`, `.fluxg`, `.fluxgx`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.gdg`, `.aleg`, `.hxscriptg`, `.jsg`, `.pyg`, `.vscriptg`... y `.luag` | Los mismos lenguajes, pero corren en todo el juego (ver abajo) |
 
+También puedes inventar tu propio tipo de script, con tu extensión y tus palabras: ver [Custom scripts](#custom-scripts-custom_scripts).
+
 Los scripts nuevos se cargan en los mismos lugares que los `.hx`: `scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`. Reciben los mismos callbacks (`onCreate`, `onCreatePost`, `onUpdate`, `onBeatHit`, `goodNoteHit`, ...) y las mismas variables (`game`, `FlxG`, `FlxSprite`, `FlxTween`, `PlayState`, `setVar`, `debugPrint`, `Function_Stop`, ...). Corren después de HScript y respetan `Function_StopHScript` / `Function_StopAll`. Para cambiar valores del juego usa `game.` (`game.health`, `game.combo`...).
 
 Si falla una función que el juego llama solo (el `onComplete` de un `FlxTween`, un `FlxTimer`, una señal...), el error se avisa en pantalla con el archivo y la línea, y el juego sigue: también en los `.hx` y en los `.hxc` de V-Slice (en Psych, ahí se cierra). Los lenguajes propios de Flux (TScript, TScript clásico, FScript, EScript, MScript y GDScript) y los `.ale`, `.hxscript`, `.js` y `.py` reciben además el número en `onStepHit(step)`, `onBeatHit(beat)` y `onSectionHit(sección)`.
@@ -45,7 +47,7 @@ En los `.hx`, `contador++` y `contador--` cambian la variable: con el HScript de
 
 - **NXScript**: sus diccionarios `{...}` y funciones se convierten a `null` al pasarlos a Haxe; usa `toHaxe(valor)` para pasarlos (ej. `FlxTween.tween(spr, toHaxe({"alpha": 0}), 1)`). Las funciones del preset (`setVar`, `debugPrint`...) ya lo hacen solas.
 - **RuleScript**: los campos del PlayState (`boyfriend`, `camGame`, `add(...)`...) se pueden leer directo. Soporta `import ... as`, `using`, propiedades, interpolación `'${x}'`, `??=` y clases en script.
-- **hscript-plus**: agrega clases con herencia (`class Jefe extends Enemigo`). Es una versión vieja de hscript (2017): no tiene `() -> {}`, `?.` ni `??`. Dentro de una clase usa `campo = campo + 1` en vez de `+=`. Flux corrige un bug del original que evaluaba dos veces el lado derecho de `a = b`.
+- **hscript-plus**: agrega clases con herencia (`class Jefe extends Enemigo`). Es una versión vieja de hscript (2017): no tiene `() -> {}`, `?.` ni `??`. Dentro de una clase usa `campo = campo + 1` en vez de `+=`. Flux corrige dos bugs del original: evaluaba dos veces el lado derecho de `a = b`, y llamaba dos veces a las funciones que no devuelven nada.
 - **HScript expandido (`.hxs`)**: el más completo, ver la sección de abajo.
 - **Luau (`.luau`)**: Lua con los objetos del juego directo (`game.boyfriend.alpha = 0.5`), ver la sección de abajo.
 - **Luau clásico (`.luauc`)**: un `.lua` de Psych que corre en Luau, ver la sección de Luau.
@@ -686,6 +688,79 @@ Experimental: para que las clases de un `.hxs` puedan heredar de clases de Flixe
 | `callOnFluxScripts(función, ?argumentos)` / `setOnFluxScripts(variable, valor)` | Llama una función o pone una variable en todos los scripts de Flux |
 
 `callOnHScript` y `setOnHScript` de Psych también llegan a los scripts de Flux.
+
+### Custom scripts (`custom_scripts/`)
+
+La carpeta `custom_scripts/`, al lado de `mods/`, es de los jugadores: sus scripts corren en **todas las canciones** sin hacer un mod. Valen los de cualquier lenguaje de Flux y los de los tipos que inventa cada uno. En **Opciones > Custom Scripts** se prenden y se apagan, y el botón **Crear** arma uno nuevo con su `lenguaje.json`, un ejemplo que ya funciona y un `LEEME.txt` que explica todo lo que se puede escribir. Hay dos clases:
+
+**Un add-on** junta de **1 a 3** lenguajes que Flux ya tiene en un solo archivo, con tu propia extensión. Empieza en el primero, y una línea con `@` y el nombre de otro cambia a ese (`@fin` vuelve al primero). Las funciones de una parte se pueden usar en las otras:
+
+```js
+// ejemplo.trio: HScript + LuaJ + Python
+function onCreatePost() {
+	saludar('BF'); // está en la parte de LuaJ
+}
+
+@luaj
+function saludar(nombre)
+	decir('Hola ' .. nombre)
+end
+
+@python
+def onBeatHit():
+    if curBeat % 16 == 0:
+        curar(0.05)
+```
+
+**Un script desde cero** es un lenguaje tuyo, en español (también entiende las palabras en inglés). Da lo mismo escribir con tildes o sin ellas:
+
+```
+var racha = 0
+
+cuando empieza
+	decir "Hola {bf.curCharacter}, hoy toca {cancion}"
+fin
+
+cada 4 golpes
+	rebote 0.03
+fin
+
+cuando nota
+	racha += 1
+	si racha % 50 es 0 y no botplay
+		vida += 0.2
+		mover camara 0 20 0.1
+		esperar 0.2 segundos
+		mover camara 0 0 0.1 "quadOut"
+	fin
+fin
+
+cuando tecla "B"
+	botplay = no botplay
+fin
+```
+
+En los dos, el `lenguaje.json` cambia lo que quieras:
+
+| En `lenguaje.json` | Qué es |
+|---|---|
+| `"extension": "bf"` | Con qué terminan los archivos (los que ya usa Flux no se pueden) |
+| `"tipo": "add-on"` o `"nuevo"` | Las dos clases de arriba |
+| `"lenguajes": ["hscript", "luaj", "python"]` | De un add-on: de 1 a 3, el primero es el principal |
+| `"palabras": {"listo": "fin"}` | Cómo la escribes tú y cómo es de verdad. En un add-on pueden ser de un solo lenguaje: `"lua": {"fin": "end"}` |
+| `"comandos": {"curar": {"codigo": "game.health += $1", "valores": [0.25]}}` | Un comando y su código en HScript. `$1`, `$2`... son los datos, y `valores` lo que valen si no se ponen |
+| `"eventos": {"mitad": {"funcion": "onBeatHit", "si": "curBeat == 64"}}` | Un `cuando mitad` (solo en los nuevos) |
+| `"variables": {"enemigo": "game.dad"}` | Un atajo (solo en los nuevos) |
+| `"bloques": "espacios"` | Los bloques terminan con los espacios, como en Python, en vez de con `fin` (solo en los nuevos) |
+
+Los comandos largos van en la misma carpeta, en `comandos.` y la extensión de un lenguaje (`comandos.flux` en uno nuevo): sus funciones se pueden usar en todos los scripts de ese tipo.
+
+- Los errores dicen el archivo y la línea, también en un lenguaje desde cero (`línea 12: falta el "fin" de "si"`).
+- Con una `g` al final de la extensión (`.bfg`) corre también en los menús, como los demás globales.
+- Un mod puede llevar su tipo de script en `mods/TuMod/custom_scripts/<tipo>/`, y entonces sus scripts van en los lugares de siempre: `scripts/`, `data/<canción>/`, `stages/`...
+- Los de un lenguaje desde cero se pasan a FluxScript (`source/flux/scripting/custom/FluxCustomCompiler.hx`), así que también tienen todas las funciones de Psych: `makeLuaSprite "caja" "imagen" 100 200`.
+
+Ejemplos: [`custom_scripts/bf`](docs/flux-examples/custom_scripts/bf) (desde cero, con un `botplay.bf` que se prende con la tecla B) y [`custom_scripts/trio`](docs/flux-examples/custom_scripts/trio) (un add-on de HScript, LuaJ y Python).
 
 ## Mods de V-Slice (fases 1 y 2: canciones, personajes y escenarios)
 

@@ -79,6 +79,12 @@ class InterpPlus extends Interp {
 	}
 
 	function startExprSteps(e:Expr):Dynamic {
+		// Flux Engine: el original, si una función no devolvía nada, seguía con los otros
+		// pasos y la llamaba de nuevo ("debugPrint('hola')" salía dos veces).
+		switch (edef(e)) {
+			case ECall(_, _): return InterpECall.expr(this, e);
+			default:
+		}
 		var ret:Dynamic = null;
 		for (step in exprSteps) {
 			ret = step(e);

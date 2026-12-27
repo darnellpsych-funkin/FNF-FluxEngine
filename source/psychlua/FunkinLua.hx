@@ -1604,7 +1604,7 @@ class FunkinLua {
 			var isString:Bool = code == null && !FileSystem.exists(scriptName);
 			var result:Dynamic = null;
 			if(code != null)
-				result = LuaL.dostring(lua, code);
+				result = doNamed(code); // Flux Engine: los errores dicen el archivo y la línea
 			else if(!isString)
 				result = LuaL.dofile(lua, scriptName);
 			else
@@ -1629,6 +1629,25 @@ class FunkinLua {
 		trace('lua file loaded succesfully:' + scriptName);
 
 		call('onCreate', []);
+	}
+
+	/** Flux Engine: como LuaL.dostring, pero en los errores sale el nombre del script en vez del código. */
+	function doNamed(code:String):Int
+	{
+		if(LuaL.loadbuffer(lua, code, haxe.io.Bytes.ofString(code).length, '@$scriptName') == Lua.LUA_OK && Lua.pcall(lua, 0, Lua.LUA_MULTRET, 0) == Lua.LUA_OK)
+			return Lua.LUA_OK;
+		return 1; // como luaL_dostring: el mensaje queda en la posición 1
+	}
+
+	/** Flux Engine: corre más Lua en este script (los comandos de un add-on de custom_scripts/). `false` si falló. */
+	public function runChunk(code:String):Bool
+	{
+		if(lua == null || closed) return false;
+		if(backend != null) return backend.run(code);
+		if(doNamed(code) == Lua.LUA_OK) return true;
+		luaTrace('$scriptName\n' + Lua.tostring(lua, -1), true, false, FlxColor.RED);
+		Lua.pop(lua, 1);
+		return false;
 	}
 
 	//main

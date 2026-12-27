@@ -134,7 +134,7 @@ class CoolUtil
 		#if sys
 			if(!absolute) folder =  Sys.getCwd() + '$folder';
 
-			folder = folder.replace('/', '\\');
+			#if windows folder = folder.replace('/', '\\'); #end // Flux Engine: solo en Windows (en Linux y Mac la carpeta no existía)
 			if(folder.endsWith('/')) folder.substr(0, folder.length - 1);
 
 			#if linux

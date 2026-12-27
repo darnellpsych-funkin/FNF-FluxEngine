@@ -2,6 +2,9 @@ package flux.scripting;
 
 #if FLUX_SCRIPTS_ALLOWED
 import flixel.FlxState;
+import flux.scripting.custom.FluxCustomAddon;
+import flux.scripting.custom.FluxCustomLanguages;
+import flux.scripting.custom.FluxCustomScripts;
 
 using StringTools;
 
@@ -89,6 +92,7 @@ class FluxStateScripts
 	static function onPreStateCreate(state:FlxState):Void
 	{
 		inMenu = !Std.isOfType(state, states.PlayState) && !Std.isOfType(state, states.LoadingState);
+		FluxCustomLanguages.refresh(); // los tipos de script de custom_scripts/, por si el jugador cambió alguno
 		reloadGlobals();
 		for (script in globalScripts)
 			if (script != null && script.active)
@@ -169,6 +173,10 @@ class FluxStateScripts
 	public static function forwardsToGlobals(name:String):Bool
 		return !OWN_CALLBACKS.contains(name);
 
+	/** Los globales se vuelven a leer en el próximo menú o canción, aunque sean los mismos archivos. */
+	public static function reloadSoon():Void
+		globalSignature = null;
+
 	static function reloadGlobals():Void
 	{
 		var files:Array<String> = [];
@@ -180,6 +188,8 @@ class FluxStateScripts
 			for (file in listGlobalScripts(folder))
 				if (!files.contains(file))
 					files.push(file);
+		for (file in FluxCustomScripts.globalFiles()) // los del jugador (custom_scripts/)
+			files.push(file);
 		var signature:String = files.join('|');
 		if (signature == globalSignature)
 			return;
@@ -210,9 +220,15 @@ class FluxStateScripts
 			FluxScriptHandler.creatingGlobal = false;
 			if (script == null)
 				continue;
-			script.setParentInstance(null); // no pertenece a ningún estado
-			globalScripts.push(script);
-			script.call('onCreate');
+			var group:Array<FluxScript> = [script];
+			if (script is FluxCustomAddon) // sus partes de Lua van aparte: en las canciones reciben otros datos
+				group = (cast script : FluxCustomAddon).takeLuaParts().concat(group);
+			for (part in group)
+			{
+				part.setParentInstance(null); // no pertenece a ningún estado
+				globalScripts.push(part);
+				part.call('onCreate');
+			}
 		}
 	}
 
