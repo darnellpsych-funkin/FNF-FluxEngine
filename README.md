@@ -1120,7 +1120,7 @@ Los mods de fans usan los personajes y escenarios de VsDnB (`bf`, `gf`, `dave`..
 
 Para desactivarlo, comenta `FLUX_DAVE` en `Project.xml` (o `FLUX_DAVE_SCRIPTS` para dejar solo las canciones).
 
-## Mods de P-Slice (fase 1)
+## Mods de P-Slice
 
 Los mods hechos para [P-Slice](https://github.com/Psych-Slice/P-Slice) (el Psych con cosas de V-Slice, de Mikolka9144) que usan su API:
 
@@ -1129,10 +1129,19 @@ Los mods hechos para [P-Slice](https://github.com/Psych-Slice/P-Slice) (el Psych
 - **Eventos de chart**: `Vslice Scroll Speed`, `Set Camera Bopping`, `Target Camera` y `Zoom Camera`, también en el editor de charts. En Lua están `camZoomingFrequency` (el "bop" cada tantos beats; 0 = en cada sección, como Psych) y `defaultStageZoom`.
 - **Nene con su ABot** (`markAsPicoCapable`): el ABot detrás de Nene (el pixelado en escenarios pixel), Nene saca el cuchillo cuando la vida baja de la mitad y la muerte usa los sonidos de Pico si existen. En los escenarios del juego base sale solo cuando la GF es Nene, como en P-Slice.
 - `data/LoadingScreen.hx` (la pantalla de carga del mod) ya funcionaba igual que en P-Slice.
+- **`metadata.json`** (`data/<canción>/metadata.json`):
+  - `allowErectVariants`: Erect y Nightmare cargan la canción `<canción>-erect` (sus charts y su audio), en Freeplay, en Story Mode y al cambiar la dificultad en la pausa. La versión Erect no sale aparte en la lista.
+  - Si la semana no dice qué dificultades hay, salen las que la canción tiene en su carpeta.
+  - `altInstrumentalSongs`: con **TAB** en Freeplay se elige otro instrumental.
+  - `songRating` sale al lado de la dificultad (`LV 14`), y `freeplayPrevStart` dice desde dónde suena con ESPACIO.
+- **Escenarios y personajes que P-Slice trae y Flux no** (`limoRideErect`, `mainStageErect`, `schoolPico`, `pico-player`, `nene-dark`...): si el mod no los incluye, va el que más se parece en vez de un fondo negro.
+- **Personajes de Adobe Animate con etiquetas**: la animación puede ser una etiqueta de la línea de tiempo y no solo un símbolo.
+- **Scripts**: los `import` de P-Slice (`mikolka.funkin.FlxAtlasSprite`, `mikolka.compatibility.VsliceOptions`, `ModsHelper`, `NativeFileSystem`, `IntervalShake`, `VideoCutscene`, `UserErrorSubstate`, `mobile.backend.TouchUtil`...) van a los de Flux, `exitSong()` también usa los stickers, y `removeFromGroup(grupo, número, true)` funciona como antes.
+- **Funciones de celular**: `touchJustPressed`, `touchPressedObject`... usan el mouse, y los botones de pantalla (`addTouchPad`, `touchPadPressed`, `extraHintPressed`, `vibrate`) existen pero no hacen nada, así el mod sigue con el teclado.
 
-Falta el Freeplay de V-Slice con el DJ y lo que usa (`metadata.json`, `registry/players`, estilos, álbumes y `registry/cards`): va con el nuevo Freeplay.
+Falta el Freeplay de V-Slice con el DJ y lo que usa (`freeplayCharacter`, `registry/players`, estilos, álbumes y `registry/cards`): va con el nuevo Freeplay.
 
-Portado de P-Slice (Mikolka9144, licencia Apache 2.0); cada archivo de `source/flux/pslice/` dice de dónde viene y qué cambió. Los stickers y el ABot son imágenes del juego base. Para desactivarlo, comenta `FLUX_PSLICE` en `Project.xml`.
+Al día con P-Slice 3.4.2. Portado de P-Slice (Mikolka9144, licencia Apache 2.0); cada archivo de `source/flux/pslice/` dice de dónde viene y qué cambió. Los stickers y el ABot son imágenes del juego base. Para desactivarlo, comenta `FLUX_PSLICE` en `Project.xml`.
 
 ## Mods de NightmareVision
 

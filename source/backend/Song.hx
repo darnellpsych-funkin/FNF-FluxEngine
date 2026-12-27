@@ -130,6 +130,7 @@ class Song
 		if(folder == null) folder = jsonInput;
 		PlayState.SONG = getChart(jsonInput, folder);
 		#if FLUX_VSLICE flux.vslice.FluxVSliceMerge.song(Paths.formatToSongPath(folder), Paths.formatToSongPath(Difficulty.getString()), PlayState.SONG); #end // Flux Engine: los mods de V-Slice que le cambian los personajes a una canción
+		#if FLUX_PSLICE flux.pslice.FluxPSlice.fixSong(PlayState.SONG); #end // Flux Engine: escenarios y personajes que solo trae P-Slice
 		loadedSongName = folder;
 		chartPath = _lastPath;
 		#if windows

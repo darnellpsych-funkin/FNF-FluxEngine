@@ -163,7 +163,12 @@ class ReflectionFunctions
 			}
 			else groupOrArray.insert(index, obj);
 		});
-		Lua_helper.add_callback(lua, "removeFromGroup", function(group:String, ?index:Int = -1, ?tag:String = null, ?destroy:Bool = true) {
+		Lua_helper.add_callback(lua, "removeFromGroup", function(group:String, ?index:Int = -1, ?tag:Dynamic = null, ?destroy:Bool = true) {
+			if(Std.isOfType(tag, Bool)) // Flux Engine: removeFromGroup(grupo, número, borrar) de Psych 0.7 y de P-Slice
+			{
+				destroy = tag;
+				tag = null;
+			}
 			var obj:FlxSprite = null;
 			if(tag != null)
 			{

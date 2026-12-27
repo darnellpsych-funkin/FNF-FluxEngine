@@ -552,7 +552,7 @@ class LoadingState extends MusicBeatState
 				prepare(imgs, snds, mscs);
 			}
 
-			songsToPrepare.push('$folder/Inst');
+			songsToPrepare.push(#if FLUX_PSLICE Paths.formatToSongPath(flux.pslice.PSliceMeta.instOf(folder)) #else folder #end + '/Inst'); // Flux Engine: los otros instrumentales de P-Slice
 
 			var player1:String = song.player1;
 			var player2:String = song.player2;

@@ -761,14 +761,19 @@ class FunkinLua {
 				FlxTransitionableState.skipNextTransOut = true;
 			}
 
+			#if FLUX_PSLICE // Flux Engine: stickers de P-Slice si el mod los usa
+			var stickers:Bool = !skipTransition && flux.pslice.FluxPSlice.stickersToMenu(game.subState != null ? game.subState : game);
+			if(!stickers) {
+			#end
 			if(PlayState.isStoryMode)
 				MusicBeatState.switchState(new StoryMenuState());
 			else
 				MusicBeatState.switchState(new FreeplayState());
+			#if FLUX_PSLICE } #end
 
 			#if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
 
-			FlxG.sound.playMusic(Paths.music('freakyMenu'));
+			#if FLUX_PSLICE if(!stickers) #end FlxG.sound.playMusic(Paths.music('freakyMenu'));
 			PlayState.changedDifficulty = false;
 			PlayState.chartingMode = false;
 			game.transitioning = true;

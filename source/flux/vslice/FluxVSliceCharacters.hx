@@ -33,7 +33,7 @@ class FluxVSliceCharacters
 	/** Personajes del juego base de V-Slice que Psych no tiene, y el que más se parece. */
 	static var SIMILAR:Map<String, String> = [
 		'bf-dark' => 'bf', 'gf-dark' => 'gf', 'spooky-dark' => 'spooky', 'tankman-bloody' => 'tankman',
-		'pico-dark' => 'pico-playable', 'pico-christmas' => 'pico-playable', 'pico-holding-nene' => 'pico-playable', 'pico-pixel' => 'bf-pixel',
+		'pico-dark' => 'pico-playable', 'pico-christmas' => 'pico-playable', 'pico-holding-nene' => 'pico-playable', 'pico-pixel' => 'bf-pixel', 'pico-player' => 'pico-playable',
 		'nene-dark' => 'nene', 'nene-christmas' => 'nene', 'nene-tankmen' => 'nene', 'nene-pixel' => 'gf-pixel', 'otis-speaker' => 'pico-speaker'
 	];
 

@@ -310,6 +310,7 @@ class StoryMenuState extends MusicBeatState
 			// Nevermind that's stupid lmao
 			try
 			{
+				#if FLUX_PSLICE songArray = flux.pslice.PSliceMeta.storySongs(songArray, Difficulty.getString(curDifficulty, false)); #end // Flux Engine: en P-Slice, las Erect son otras canciones
 				PlayState.storyPlaylist = songArray;
 				PlayState.isStoryMode = true;
 				selectedWeek = true;
