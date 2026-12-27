@@ -82,8 +82,8 @@ class FluxVSlice
 			var chartPath:String = findDataFile(id, 'chart', variation);
 			if (metaPath == null || chartPath == null) return null;
 
-			var metadata:Dynamic = Json.parse(File.getContent(metaPath));
-			var chart:Dynamic = Json.parse(File.getContent(chartPath));
+			var metadata:Dynamic = FluxVSliceMerge.apply(dataFile(id, 'metadata', variation), Json.parse(File.getContent(metaPath)));
+			var chart:Dynamic = FluxVSliceMerge.apply(dataFile(id, 'chart', variation), Json.parse(File.getContent(chartPath)));
 			return convert(chart, metadata, diff, id, variation);
 		}
 		catch (e:Dynamic)
@@ -108,9 +108,11 @@ class FluxVSlice
 		timeChanges.sort((a, b) -> a.t < b.t ? -1 : (a.t > b.t ? 1 : 0));
 
 		// Psych se encarga de secciones, notas, BPM y FocusCamera; el resto de eventos los convierto aquí
+		// (las secciones quedan con el mustHitSection que corresponde, pero la cámara la mueve el evento: FluxVSliceCamera)
 		var allEvents:Array<Dynamic> = chart.events != null ? chart.events : [];
-		chart.events = allEvents.filter(e -> e.e == 'FocusCamera');
-		var otherEvents:Array<Dynamic> = allEvents.filter(e -> e.e != 'FocusCamera');
+		var otherEvents:Array<Dynamic> = allEvents.copy();
+		var focusEvents:Array<Dynamic> = allEvents.filter(e -> e.e == 'FocusCamera');
+		chart.events = focusEvents;
 		if (chart.notes == null) chart.notes = {};
 		if (chart.scrollSpeed == null) chart.scrollSpeed = {};
 		var allDifficulties:Array<String> = [for (d in difficulties) Std.string(d)];
@@ -146,6 +148,8 @@ class FluxVSlice
 			playerVocals: playerVocals,
 			opponentVocals: opponentVocals,
 			noteStyle: playData.noteStyle,
+			stage: playData.stage, // con el nombre de V-Slice ("mainStage", no "stage")
+			focusEvents: focusEvents.length > 0,
 			// para PlayState.currentSong / currentChart de los scripts
 			songName: metadata.songName,
 			artist: metadata.artist,
@@ -154,6 +158,12 @@ class FluxVSlice
 			generatedBy: metadata.generatedBy,
 			timeChanges: timeChanges
 		});
+
+		// lo del juego base que Psych no tiene
+		song.stage = FluxVSliceStage.available(song.stage);
+		song.player1 = FluxVSliceCharacters.available(song.player1);
+		song.player2 = FluxVSliceCharacters.available(song.player2);
+		song.gfVersion = FluxVSliceCharacters.available(song.gfVersion);
 		return song;
 	}
 
@@ -171,7 +181,7 @@ class FluxVSlice
 	public static function findVariationForDifficulty(id:String, diff:String):String
 	{
 		var metaPath:String = findDataFile(id, 'metadata', '');
-		if (metaPath == null) return null;
+		if (metaPath == null) return findLooseVariation(id, diff);
 		try
 		{
 			var meta:Dynamic = Json.parse(File.getContent(metaPath));
@@ -193,10 +203,45 @@ class FluxVSlice
 		return null;
 	}
 
+	/** El mod solo trae variaciones de una canción del juego (un Erect, un Pico Mix...). */
+	static function findLooseVariation(id:String, diff:String):String
+	{
+		#if MODS_ALLOWED
+		for (mod in FluxVSliceAssets.modsToCheck())
+			for (variation in variationsIn(Paths.mods('$mod/data/songs/$id'), id))
+			{
+				var meta:Dynamic = FluxVSliceAssets.readJson(Paths.mods('$mod/data/songs/$id/$id-metadata-$variation.json'));
+				var diffs:Array<Dynamic> = meta != null && meta.playData != null ? meta.playData.difficulties : null;
+				if (diffs != null && diffs.contains(diff)) return variation;
+			}
+		#end
+		return null;
+	}
+
+	/** Las variaciones que tienen su metadata y su chart en esa carpeta. */
+	public static function variationsIn(folder:String, id:String):Array<String>
+	{
+		var list:Array<String> = [];
+		if (!FileSystem.exists(folder) || !FileSystem.isDirectory(folder)) return list;
+		var prefix:String = '$id-metadata-';
+		for (file in FileSystem.readDirectory(folder))
+			if (file.startsWith(prefix) && file.endsWith('.json'))
+			{
+				var variation:String = file.substring(prefix.length, file.length - '.json'.length);
+				if (FileSystem.exists('$folder/$id-chart-$variation.json')) list.push(variation);
+			}
+		// el orden de la carpeta cambia según el sistema: primero erect, como en el juego
+		list.sort((a, b) -> (a == 'erect' ? '' : a) < (b == 'erect' ? '' : b) ? -1 : 1);
+		return list;
+	}
+
+	static function dataFile(id:String, kind:String, variation:String):String
+		return 'data/songs/$id/$id-$kind' + (variation != null && variation.length > 0 ? '-$variation' : '') + '.json';
+
 	/** data/songs/<id>/<id>-<kind>[-variation].json en el mod actual, mods globales o assets */
 	public static function findDataFile(id:String, kind:String, variation:String):String
 	{
-		var file:String = 'data/songs/$id/$id-$kind' + (variation != null && variation.length > 0 ? '-$variation' : '') + '.json';
+		var file:String = dataFile(id, kind, variation);
 		#if MODS_ALLOWED
 		var modPath:String = Paths.modFolders(file);
 		if (FileSystem.exists(modPath)) return modPath;
@@ -206,9 +251,13 @@ class FluxVSlice
 		return null;
 	}
 
-	/** Tipos de nota de V-Slice -> tipos de Psych */
+	/** Tipos de nota de V-Slice -> tipos de Psych (si un mod trae un script para ese tipo, queda como está) */
 	static function noteKind(kind:String):String
 	{
+		#if FLUX_VSLICE_SCRIPTS
+		if (flux.vslice.modules.FluxVSliceModules.noteKinds.exists(kind))
+			return kind;
+		#end
 		return switch (kind)
 		{
 			case 'alt': 'Alt Animation';
@@ -217,6 +266,20 @@ class FluxVSlice
 			case 'gf' | 'gfSing' | 'gf-sing': 'GF Sing';
 			case 'hurt': 'Hurt Note';
 			default: kind;
+		}
+	}
+
+	/** Al revés: el nombre de V-Slice de un tipo de nota de Psych (para los scripts que miran `note.kind`) */
+	public static function vsliceKind(type:String):String
+	{
+		return switch (type)
+		{
+			case 'Alt Animation': 'alt';
+			case 'No Animation': 'noanim';
+			case 'Hey!': 'hey';
+			case 'GF Sing': 'gf';
+			case 'Hurt Note': 'hurt';
+			default: type;
 		}
 	}
 

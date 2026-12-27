@@ -32,6 +32,44 @@ class FluxVSliceInterp extends FluxRuleScriptInterp
 		#end
 	}
 
+	/** Se acaba de leer `super` (para saber si es `super.algo()` o una variable con el mismo objeto). */
+	var readingSuper:Bool = false;
+
+	override function resolve(id:String):Dynamic
+	{
+		if (variables.exists(id))
+			return getScriptProp(variables.get(id));
+		if (id == HxcLoader.SELF) // `this` como valor: el objeto de verdad
+			return superInstance != null ? superInstance : this;
+		if (id == 'super' && superInstance != null)
+		{
+			readingSuper = true;
+			return superInstance;
+		}
+		if (!locals.exists(id) && !isSuperField(id))
+		{
+			// lo que el objeto tiene en V-Slice y acá pone el adaptador (`zIndex`, `characterId`...)
+			if (superInstance != null)
+			{
+				var value:Dynamic = VSliceAdapter.getField(superInstance, id);
+				if (value != VSliceAdapter.UNHANDLED)
+					return value;
+			}
+			// una clase que Psych también tiene y los scripts del juego base usan sin importar (SpraycanAtlasSprite...)
+			var type:Dynamic = VSliceTypes.resolveGlobal(id);
+			if (type != null)
+				return type;
+		}
+		return super.resolve(id);
+	}
+
+	override function setVar(name:String, v:Dynamic):Void
+	{
+		if (superInstance != null && !variables.exists(name) && !isSuperField(name) && VSliceAdapter.setField(superInstance, name, v))
+			return; // `zIndex = 5;` en un personaje
+		super.setVar(name, v);
+	}
+
 	override function resolveType(path:String):Dynamic
 	{
 		#if FLUX_DAVE_SCRIPTS
@@ -96,6 +134,9 @@ class FluxVSliceInterp extends FluxRuleScriptInterp
 
 	override function get(o:Dynamic, f:String):Dynamic
 	{
+		readingSuper = false;
+		if (o == this && superInstance != null && !variables.exists(f))
+			o = superInstance; // `this.algo` que no es del script: es del objeto
 		if (o != null && o != this)
 		{
 			#if FLUX_DAVE_SCRIPTS
@@ -120,6 +161,8 @@ class FluxVSliceInterp extends FluxRuleScriptInterp
 		if (dave && o != null && o != this && flux.dave.DaveAdapter.setField(o, f, v))
 			return v;
 		#end
+		if (o == this && superInstance != null && !variables.exists(f))
+			o = superInstance;
 		if (o != null && o != this && VSliceAdapter.setField(o, f, v))
 			return v;
 		if (o == VSMissing)
@@ -129,6 +172,8 @@ class FluxVSliceInterp extends FluxRuleScriptInterp
 
 	override function fcall(o:Dynamic, f:String, args:Array<Dynamic>):Dynamic
 	{
+		var asSuper:Bool = readingSuper && o == superInstance;
+		readingSuper = false;
 		if (o == null)
 			error(EInvalidAccess(f));
 		if (o == VSMissing)
@@ -137,14 +182,38 @@ class FluxVSliceInterp extends FluxRuleScriptInterp
 		var fn:Dynamic = get(o, f);
 		if (fn == null || !Reflect.isFunction(fn))
 			error(ECustom('No existe la función "$f" en ${VSliceAdapter.describe(o)}'));
-		return call(o, fn, args);
+		if (o == this && superInstance != null && !variables.exists(f))
+			o = superInstance; // `this.algo()` que no es del script: es del objeto
+		return callFunction(o, fn, args, asSuper);
 	}
 
 	override function call(o:Dynamic, f:Dynamic, args:Array<Dynamic>):Dynamic
 	{
+		readingSuper = false;
 		if (f == null)
 			error(ECustom('Se llamó a una función que es null'));
-		return super.call(o, f, args);
+		return callFunction(o, f, args, false);
+	}
+
+	/**
+	 * Solo `super.algo()` llama a la versión original de una función que el script cambió (RuleScript lo
+	 * hacía con cualquier llamada al objeto, así que `var yo = this; yo.algo()` se saltaba la del script).
+	 */
+	function callFunction(o:Dynamic, f:Dynamic, args:Array<Dynamic>, asSuper:Bool):Dynamic
+	{
+		isSuperCall = asSuper;
+		var result:Dynamic = null;
+		try
+		{
+			result = Reflect.callMethod(o, f, args);
+		}
+		catch (e:Dynamic)
+		{
+			isSuperCall = false; // que un error no deje "super" puesto para las llamadas que siguen
+			throw e;
+		}
+		isSuperCall = false;
+		return result;
 	}
 
 	/** `for (x in null)` no hace nada (en vez de cortar todo el script con "Invalid iterator"). */
@@ -195,6 +264,8 @@ class FluxVSliceInterp extends FluxRuleScriptInterp
 		// new SparrowCharacter('bf') / new BaseCharacter('bf', 'sparrow') de V-Slice -> personaje de Flux
 		if (type == objects.Character && args.length > 0 && Std.isOfType(args[0], String))
 			return flux.vslice.api.VSliceApi.VSCharacterDataParser.fetchCharacter(args[0]);
+		if (type == null)
+			type = VSliceTypes.resolveGlobal(cl);
 		if (type != null && Std.isOfType(type, Class))
 			return Type.createInstance(type, args);
 		return super.cnew(cl, args);

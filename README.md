@@ -695,6 +695,7 @@ Pon la carpeta del mod de V-Slice dentro de `mods/` (la que tiene `_polymod_meta
 - **Semanas** (`data/levels/*.json`): salen en Story Mode y Freeplay, con el título y el color del level.
 - **Canciones** (`data/songs/<canción>/<canción>-metadata.json` y `-chart.json`): todas las dificultades, cambios de BPM, cámara (`FocusCamera`) y tipos de nota comunes.
 - **Variaciones**: Erect y Nightmare se suman como dificultades de la canción normal; los mixes que repiten dificultades (Pico Mix, BF Mix...) salen aparte en Freeplay con su nombre.
+- **Variaciones de una canción del juego**: si el mod solo trae, por ejemplo, un Erect o un Pico Mix de 2hot, cada una sale en Freeplay con su nombre. Los escenarios Erect y los personajes del juego que Psych no tiene (`bf-dark`, `nene-christmas`...) se cambian por el más parecido.
 - **Audio** con los nombres de V-Slice: `Inst.ogg`, `Inst-erect.ogg`, `Voices-bf.ogg`, `Voices-dad-erect.ogg`, `Voices-pico-pico.ogg`...
 - **Eventos**: `PlayAnimation`, `ScrollSpeed`, `ZoomCamera` (también con `easeDir`), `SetCameraBop`, `SetHealthIcon`, `SetTargetBopSpeed` y `Subtitles` (la letra abajo de la pantalla). Los demás llegan a `onEvent` de los scripts con el valor en JSON.
 - **Cambios de personaje**: V-Slice no trae un evento para eso y cada mod usa el suyo, casi siempre el `ChangeCharacter` de NebulaStellaNova (`{"character": "dad", "newchar": "finn-sword"}`). Flux lo convierte al "Change Character" de Psych: los personajes se cargan al empezar y cambian en su lugar del escenario, con su ícono. También entiende nombres parecidos (`SetCharacter`, `SwitchCharacter`, `Change Character`...) con `character`/`char`/`target` y `newchar`/`id`/`to`.
@@ -703,13 +704,44 @@ Pon la carpeta del mod de V-Slice dentro de `mods/` (la que tiene `_polymod_meta
 
 Si un personaje o un escenario no existe en Psych, Flux usa el de V-Slice:
 
-- **Personajes** (`data/characters/<id>.json`): `sparrow`, `multisparrow` y `packer`. Las animaciones, sus offsets (que en V-Slice crecen con la escala), `flipX`, `scale`, `singTime`, `danceEvery`, el ícono y los offsets de cámara funcionan como en V-Slice. `animateatlas` todavía no.
-- **Escenarios** (`data/stages/<id>.json`): los props con su posición, escala, scroll, alpha, ángulo, color, blend, `flipX`/`flipY` y animaciones. Los que tienen `danceEvery` bailan con la canción. Los personajes quedan parados en su lugar (el centro de abajo, como en V-Slice), con la escala, el scroll, el alpha y los offsets de cámara del escenario, y todo se ordena por `zIndex`. También el zoom (`cameraZoom`).
+- **Personajes** (`data/characters/<id>.json`): `sparrow`, `multisparrow`, `packer`, `animateatlas` y `multianimateatlas` (los atlas de Adobe Animate, también mezclados con sparrow). Las animaciones, sus offsets (que en V-Slice crecen con la escala), `flipX`, `scale`, `singTime`, `danceEvery`, el ícono, el color de la barra de vida y los offsets de cámara funcionan como en V-Slice.
+- **Escenarios** (`data/stages/<id>.json`): los props (imagen, color sólido, `sparrow`, `packer` o `animateatlas`) con su posición, escala, scroll, alpha, ángulo, color, blend, `flipX`/`flipY` y animaciones. Los que tienen `danceEvery` bailan con la canción. Los personajes quedan parados en su lugar (el centro de abajo, como en V-Slice), con la escala, el scroll, el alpha y los offsets de cámara del escenario, y todo se ordena por `zIndex`. También el zoom (`cameraZoom`).
 - Los props con nombre se pueden usar desde Lua y HScript (`getProperty('bg.alpha')`), y desde los módulos con `getNamedProp`. El `refresh()` de los módulos ordena el escenario por `zIndex` sin mover el HUD.
 - **Game over**: si el jugador tiene `firstDeath`, `deathLoop` y `deathConfirm` (como en V-Slice), el game over usa al mismo personaje, en el mismo lugar y con el mismo tamaño.
-- Los archivos que el mod guarda en `shared/` (por ejemplo `shared/images/characters/...`) se encuentran solos.
+- Los archivos que el mod guarda en `shared/` (por ejemplo `shared/images/characters/...`) se encuentran solos. Las imágenes del juego base que en V-Slice tienen otro nombre (A-Bot, los números del combo, el "ready, set, go"...) también.
 
-Todavía no (próximas fases): los scripts de canción, escenario y personajes (`extends Song`, `Stage`, `SparrowCharacter`...), las skins de notas (`noteStyle`) y los props o personajes `animateatlas`. Los módulos, tipos de nota y eventos con script sí (ver abajo). Para desactivar todo lo de V-Slice, comenta `FLUX_VSLICE` en `Project.xml` (el ícono y el nombre en el menú de mods se siguen viendo).
+Los atlas de Adobe Animate se dibujan con [flixel-animate](https://github.com/MaybeMaru/flixel-animate) de **MaybeMaru** (licencia MIT, incluido en `source/flux/vendor/flixelanimate`), el mismo que usa V-Slice.
+
+### Scripts de canciones, escenarios y personajes (`.hxc`)
+
+Flux también corre las clases que hacen `extends Song`, `extends Stage` y `extends SparrowCharacter` (o `MultiSparrowCharacter`, `PackerCharacter`, `AnimateAtlasCharacter`, `MultiAnimateAtlasCharacter` y `BaseCharacter`):
+
+- Reciben los eventos en el orden de V-Slice: módulos, canción, eventos del chart, tipos de nota, escenario y personajes.
+- **Canciones**: `onSongLoaded`, `onCountdownStart` (se puede cancelar para mostrar un video, y la canción empieza cuando el script pone `isInCountdown = true`), `onSongEnd`, `onSongRetry`...
+- **Escenarios**: `buildStage`, `addCharacter`, `getNamedProp`, `getBoyfriend`, `refresh`...
+- **Personajes**: `playAnimation`, `playSingAnimation`, `dance`, `onAnimationFinished`, `onAnimationFrame`, `onNoteHit`, `set_alpha`... con `super.algo()` para llamar al original. También los que usan Lua o Psych con `playAnim` pasan por el script.
+- Una clase puede heredar de otra de un `.hxc` (`class PicoDark extends PicoBase`) y usar sus propios `enum`.
+- Los valores por defecto de las funciones (`volume:Float = 1`) y los argumentos que faltan funcionan como en Polymod.
+- De los efectos de V-Slice: `DropShadowShader`, `TextureSwap`, `AdjustColorShader`, `HSVShader`, `WiggleEffectRuntime`, `GaussianBlurShader`, `ABotVis`, `RetroCameraFade`, `IntervalShake`, `FunkTrail` y `Sequence`. Y el `FlxAtlasSprite` de los V-Slice viejos.
+
+### Mods que cambian el juego base (`_merge` y `_append`)
+
+Muchos mods de V-Slice no traen canciones: cambian las del juego. Flux los usa así:
+
+- **Un mod de V-Slice sin canciones propias funciona en todas las canciones** (un botplay, una skin...). Uno con canciones solo se usa en las suyas, como los de Psych.
+- **`_merge/data/.../<archivo>.json`**: los cambios de JSON Patch (`add`, `replace`, `remove`, `move`, `copy`, `test`, también con rutas JSONPath) sobre el archivo del juego o de otro mod. **`_append/data/.../<archivo>.json`**: los campos que reemplaza o suma.
+- Funciona también con las canciones y personajes de Psych: si el mod cambia a los personajes de una canción del juego (`playData/characters/player`), Flux los pone; y si solo cambia los dibujos de un personaje (`shared/images/characters/bf/...`), Flux arma el personaje con las animaciones de ese atlas.
+- **`_merge/scripts/...hxc`**: `@:merge_combine`, `@:merge_insert(n)`, `@:merge_add` y `@:merge_override` cambian las clases de otro mod. Si la clase es del juego base (que no es de código abierto), corre sola con lo que trae el mod.
+
+### Opciones de los mods de V-Slice
+
+Lo que un módulo agrega al menú de opciones de V-Slice (`OptionsState`, `PreferencesMenu`: casillas, números, porcentajes, listas y páginas) sale en **Opciones > V-Slice Mods**.
+
+Todavía no: las skins de notas (`noteStyle`), los diálogos (`Conversation`, `DialogueBox`), los scripts de semanas (`extends Level`) y del Freeplay o la selección de personaje, y las carpetas nuevas del 0.9.0 (`gameplay/...`). Para desactivar todo lo de V-Slice, comenta `FLUX_VSLICE` en `Project.xml` (el ícono y el nombre en el menú de mods se siguen viendo).
+
+Probado con Reimaginated (Guilherme, Felix y Fan De FNF), Configurable Animations (Fan De FNF), el botplay de snezhok174 y Kai0903, Bambi Covers, los Girlfriend Mixes, VS AGOTI Old, EVIL B01-K1LL3R y 2hot Erect.
+
+El detector es de Flux. La idea de leer así los mods de V-Slice viene de [Vortex Engine](https://github.com/VeritonR/Vortex-Engine), de **VeritonR**: ¡gracias!
 
 ## Módulos de V-Slice (`.hxc`, fase 5)
 
@@ -733,8 +765,8 @@ Probado con el botplay de snezhok174 y Kai0903: la opción "Enable Botplay" apar
 También con Specter Client (V-Slice 0.8.7): "Specter Client" aparece en la pausa y abre su menú, y funcionan el bot (probado en los modos GOOD y MAXIMUM), el timeBar, los colores de las notas, los atajos de teclado (Binds), Health Drain y All Notes SICK.
 
 Límites por ahora:
-- Se usan los módulos, los tipos de nota y los eventos (y los personajes, escenarios y módulos de Dave Engine, ver abajo). Las clases de canciones, escenarios y personajes de V-Slice (`extends Song`, `Stage`, `BaseCharacter`...) todavía se ignoran con un aviso en la consola.
-- Lo que Flux todavía no tiene (por ejemplo el menú de opciones de V-Slice, `OptionsState`/`PreferencesMenu`) no rompe el módulo: el `.hxc` carga igual, la consola dice qué falta y esas partes no hacen nada. Por eso la página de opciones del botplay no aparece.
+- Se usan los módulos, los tipos de nota, los eventos, las canciones, los escenarios y los personajes (y los de Dave Engine, ver abajo). Las demás clases (`extends DialogueBox`, `Conversation`, `Level`...) se ignoran con un aviso en la consola.
+- Lo que Flux todavía no tiene no rompe el módulo: el `.hxc` carga igual, la consola dice qué falta y esas partes no hacen nada.
 - Los errores de un módulo salen en la consola y, si estás jugando, en pantalla, con el archivo y la línea. El mismo error se muestra 3 veces como máximo.
 
 Necesita RuleScript (`RULESCRIPT_ALLOWED`). Para desactivar los módulos, comenta `FLUX_VSLICE_SCRIPTS` en `Project.xml`.
@@ -1304,6 +1336,9 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * Ezhalt - Pessy's Easter Egg Jingle.
 * MaliciousBunny - Video for the Final Update.
 * Fla-man-Max - LuaSlice (Flux usa su API de Lua para los mods de LuaSlice).
+* [The Funkin' Crew](https://github.com/FunkinCrew/Funkin) - V-Slice (Apache 2.0; la capa de los mods de V-Slice sigue su código, y algunos efectos y sombreadores salen de ahí: `source/flux/vslice/`).
+* [MaybeMaru](https://github.com/MaybeMaru/flixel-animate) - flixel-animate (MIT; los atlas de Animate de los mods de V-Slice, en `source/flux/vendor/flixelanimate` con su licencia).
+* [VeritonR](https://github.com/VeritonR/Vortex-Engine) - Vortex Engine (la idea de que un engine de Psych corra los scripts de canciones, escenarios y personajes de V-Slice; el código es de Flux).
 * Roberto Ierusalimschy, Waldemar Celes y Luiz Henrique de Figueiredo (PUC-Rio) - [Lua](https://www.lua.org) (MIT; LuaJ es un fork de Lua 5.5, en `source/flux/vendor/luaj` con su licencia).
 * Tobias Glasmachers - TScript (Flux trae un intérprete hecho en Haxe que sigue su documentación).
 * Kevery - TScript clásico, el TScriptVM y TSCompiler (Flux trae un intérprete hecho en Haxe que sigue su compilador y sus demos).

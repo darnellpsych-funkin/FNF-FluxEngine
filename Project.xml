@@ -53,6 +53,7 @@
 	<define name="FLUX_SCRIPTS_ALLOWED" if="NXSCRIPT_ALLOWED || RULESCRIPT_ALLOWED || HSCRIPT_PLUS_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || LUAU_ALLOWED || SSCRIPT_ALLOWED || FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || GDSCRIPT_ALLOWED || VISUALSCRIPT_ALLOWED" />
 	<define name="LUA_GLOBAL_ALLOWED" if="LUA_ALLOWED FLUX_SCRIPTS_ALLOWED" /> <!-- .luag: Lua que corre en todos los menús y canciones -->
 	<define name="FLUX_VSLICE" if="MODS_ALLOWED" /> <!-- cargar mods de V-Slice (fase 1: canciones, charts, audio y semanas) -->
+	<define name="FLUX_ANIMATE" if="FLUX_VSLICE" /> <!-- los personajes y props de V-Slice hechos con Adobe Animate, con flixel-animate, la librería de V-Slice (source/flux/vendor/flixelanimate) -->
 	<define name="FLUX_VSLICE_SCRIPTS" if="FLUX_VSLICE RULESCRIPT_ALLOWED" /> <!-- módulos .hxc de V-Slice (fase 5, usa RuleScript) -->
 	<define name="FLUX_LUASLICE" if="LUA_ALLOWED FLUX_VSLICE_SCRIPTS" /> <!-- los .lua/.luag de los mods de LuaSlice (fork de V-Slice con Lua) con su API -->
 	<define name="FLUX_CODENAME" if="MODS_ALLOWED" /> <!-- mods de Codename Engine: personajes, escenarios y semanas en XML, eventos de los charts -->
@@ -111,6 +112,7 @@
 	<classpath name="source/flux/vendor/luaj/src" if="LUAJ_ALLOWED" /> <!-- LuaJ (paquete luaj), de github.com/darnellpsych-funkin/luaj -->
 	<classpath name="source/flux/vendor/moonchart/src" if="MOONCHART_ALLOWED" /> <!-- Moonchart (paquete moonchart) -->
 
+	<classpath name="source/flux/vendor/flixelanimate/src" if="FLUX_ANIMATE" /> <!-- flixel-animate (paquete animate), de github.com/MaybeMaru/flixel-animate -->
 	<classpath name="source/flux/vendor/hxscript/src" if="HXSCRIPT_ALLOWED" /> <!-- hxScript (paquete hxscript), solo el intérprete -->
 
 	<!-- ALE-HScript (paquete ale.hscript): sus clases y módulos, y qué clases del juego puede extender un script -->

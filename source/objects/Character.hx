@@ -4,6 +4,7 @@ import backend.animation.PsychAnimationController;
 
 import flixel.util.FlxSort;
 import flixel.util.FlxDestroyUtil;
+import flixel.graphics.frames.FlxAtlasFrames;
 
 import openfl.utils.AssetType;
 import openfl.utils.Assets;
@@ -38,7 +39,7 @@ typedef AnimArray = {
 	var offsets:Array<Int>;
 }
 
-class Character extends FlxSprite
+class Character extends #if FLUX_ANIMATE animate.FlxAnimate #else FlxSprite #end // Flux Engine: flixel-animate, para los personajes de V-Slice hechos con Animate
 {
 	/**
 	 * In case a character is missing, it will use this on its place
@@ -61,6 +62,12 @@ class Character extends FlxSprite
 	public var idleSuffix:String = '';
 	public var danceIdle:Bool = false; //Character use "danceLeft" and "danceRight" instead of "idle"
 	public var skipDance:Bool = false;
+	public var selfAnimated:Bool = false; // Flux Engine: canta y baila solo con los eventos de la canción (personajes de V-Slice con script)
+	#if FLUX_VSLICE_SCRIPTS
+	/** Flux Engine: playAnimation(nombre, reiniciar, ignorarOtras) de V-Slice: hasta que termine, solo la cambian las de ignoreExclusionPref */
+	public var canPlayOtherAnims:Bool = true;
+	public var ignoreExclusionPref:Array<String> = ['sing'];
+	#end
 
 	public var healthIcon:String = 'face';
 	public var animationsArray:Array<AnimArray> = [];
@@ -96,11 +103,29 @@ class Character extends FlxSprite
 	public var daveScript:flux.dave.api.DaveCharacter = null;
 	#end
 
+	/** Flux Engine: como `new Character(...)`, pero si es un personaje de V-Slice con script (.hxc) lo crea con él. */
+	public static function make(x:Float, y:Float, ?character:String = 'bf', ?isPlayer:Bool = false):Character
+	{
+		#if FLUX_VSLICE_SCRIPTS
+		var scripted:Character = flux.vslice.modules.FluxVSliceModules.createCharacter(character, isPlayer);
+		if (scripted != null)
+		{
+			scripted.setPosition(x, y);
+			return scripted;
+		}
+		#end
+		return new Character(x, y, character, isPlayer);
+	}
+
 	public function new(x:Float, y:Float, ?character:String = 'bf', ?isPlayer:Bool = false)
 	{
 		super(x, y);
 
+		#if FLUX_ANIMATE
+		anim = new flux.vslice.FluxVSliceAtlas.FluxAnimateController(this); // también cambia `animation`; igual que el de Psych, y además lee atlas de Animate
+		#else
 		animation = new PsychAnimationController(this);
+		#end
 
 		animOffsets = new Map<String, Array<Dynamic>>();
 		this.isPlayer = isPlayer;
@@ -142,9 +167,9 @@ class Character extends FlxSprite
 		var dave:Dynamic = flux.dave.DaveCharacters.find(character, path);
 		#end
 		#if FLUX_VSLICE
-		// Flux Engine: si no hay personaje de Psych, se busca el de V-Slice (data/characters/<id>.json)
-		if (#if FLUX_DAVE_SCRIPTS dave == null && #end !#if MODS_ALLOWED FileSystem.exists(path) #else Assets.exists(path) #end)
-			vslice = flux.vslice.FluxVSliceCharacters.find(character);
+		// Flux Engine: el personaje de V-Slice (data/characters/<id>.json), si ningún mod trae uno de Psych con ese nombre
+		#if FLUX_DAVE_SCRIPTS if (dave == null) #end
+			vslice = flux.vslice.FluxVSliceCharacters.choose(character);
 		if (vslice == null)
 		#end
 		#if FLUX_DAVE_SCRIPTS
@@ -326,11 +351,14 @@ class Character extends FlxSprite
 		if (daveScript != null) flux.dave.DaveCharacters.update(this, elapsed); // el update() del script de Dave Engine
 		#end
 
-		if(debugMode || (!isAnimateAtlas && animation.curAnim == null) || (isAnimateAtlas && (atlas.anim.curInstance == null || atlas.anim.curSymbol == null)))
+		if(debugMode || selfAnimated || (!isAnimateAtlas && animation.curAnim == null) || (isAnimateAtlas && (atlas.anim.curInstance == null || atlas.anim.curSymbol == null)))
 		{
 			super.update(elapsed);
 			return;
 		}
+		#if FLUX_VSLICE_SCRIPTS
+		if (!canPlayOtherAnims && isAnimationFinished()) canPlayOtherAnims = true;
+		#end
 
 		if(heyTimer > 0)
 		{
@@ -394,7 +422,7 @@ class Character extends FlxSprite
 		return !isAnimateAtlas ? (animation.curAnim == null) : (atlas.anim.curInstance == null || atlas.anim.curSymbol == null);
 	}
 
-	var _lastPlayedAnimation:String;
+	var _lastPlayedAnimation:String = ''; // Flux Engine: nunca null
 	inline public function getAnimationName():String
 	{
 		return _lastPlayedAnimation;
@@ -443,7 +471,7 @@ class Character extends FlxSprite
 	/**
 	 * FOR GF DANCING SHIT
 	 */
-	public function dance()
+	public function dance(force:Bool = false) // Flux Engine: force es para los personajes de V-Slice con script
 	{
 		if (!debugMode && !skipDance && !specialAnim)
 		{
@@ -486,6 +514,9 @@ class Character extends FlxSprite
 			if (AnimName == null) return;
 		}
 		#end
+		#if FLUX_VSLICE_SCRIPTS
+		if (!canPlayOtherAnims && !canInterrupt(AnimName, Force)) return;
+		#end
 		specialAnim = false;
 		if(!isAnimateAtlas)
 		{
@@ -524,6 +555,20 @@ class Character extends FlxSprite
 				danced = !danced;
 		}
 	}
+
+	#if FLUX_VSLICE_SCRIPTS
+	/** Flux Engine: si esa animación puede cortar a una que se puso con "ignorarOtras" (como en V-Slice) */
+	function canInterrupt(name:String, restart:Bool):Bool
+	{
+		if (restart && getAnimationName() == name)
+			return true;
+		if (ignoreExclusionPref != null)
+			for (prefix in ignoreExclusionPref)
+				if (name.startsWith(prefix))
+					return true;
+		return false;
+	}
+	#end
 
 	function loadMappedAnims():Void
 	{
@@ -576,7 +621,7 @@ class Character extends FlxSprite
 
 	#if FLUX_VSLICE
 	/**
-	 * Flux Engine: carga un personaje con el formato de V-Slice (sparrow, multisparrow o packer).
+	 * Flux Engine: carga un personaje con el formato de V-Slice (sparrow, multisparrow, packer, animateatlas o multianimateatlas).
 	 * Los offsets de las animaciones funcionan como en V-Slice: `offset` queda el del hitbox
 	 * y el de la animación se resta al dibujar, multiplicado por la escala (getScreenPosition).
 	 */
@@ -593,20 +638,18 @@ class Character extends FlxSprite
 		updateHitbox();
 
 		var keys:Array<String> = [assetPath];
-		if (renderType == 'multisparrow')
+		if (renderType.startsWith('multi'))
 			for (anim in anims)
 				if (anim.assetPath != null && !keys.contains(Std.string(anim.assetPath)))
 					keys.push(Std.string(anim.assetPath));
-		switch (renderType)
-		{
-			case 'packer':
-				frames = Paths.getPackerAtlas(assetPath);
-			case 'animateatlas' | 'multianimateatlas':
-				trace('[Flux V-Slice] $curCharacter: los personajes "$renderType" todavía no funcionan en Flux');
-				frames = Paths.getMultiAtlas(keys);
-			default:
-				frames = Paths.getMultiAtlas(keys);
-		}
+		#if FLUX_ANIMATE
+		var settings:Dynamic = data.atlasSettings != null ? data.atlasSettings : {swfMode: true};
+		applyStageMatrix = settings.applyStageMatrix == true;
+		useRenderTexture = settings.useRenderTexture == true;
+		#end
+		frames = loadVSliceFrames(renderType, keys, anims #if FLUX_ANIMATE , settings #end);
+		if (frames == null)
+			trace('[Flux V-Slice] $curCharacter: no se encontraron las imágenes de "$assetPath"');
 		imageFile = keys.join(',');
 
 		for (anim in anims)
@@ -620,11 +663,15 @@ class Character extends FlxSprite
 			if (Std.isOfType(anim.frameIndices, Array))
 				for (index in (anim.frameIndices : Array<Dynamic>)) indices.push(Std.int(index));
 
+			#if FLUX_ANIMATE
+			if (frames == null || !flux.vslice.FluxVSliceAtlas.addAnimation(this, anim)) continue; // el prefijo no está en el atlas
+			#else
 			if (indices.length > 0)
 				animation.addByIndices(name, prefix, indices, '', fps, loop, anim.flipX == true, anim.flipY == true);
 			else
 				animation.addByPrefix(name, prefix, fps, loop, anim.flipX == true, anim.flipY == true);
 			if (!animation.exists(name)) continue; // el prefijo no está en el atlas
+			#end
 
 			var offsets:Array<Dynamic> = Std.isOfType(anim.offsets, Array) ? anim.offsets : [];
 			var offsetX:Float = offsets.length > 0 ? offsets[0] : 0;
@@ -653,11 +700,76 @@ class Character extends FlxSprite
 		singDuration = (data.singTime != null ? data.singTime : 8.0) / 1.1; // V-Slice cuenta pasos, Psych pasos * 1.1
 		originalFlipX = (data.flipX == true);
 		flipX = (originalFlipX != isPlayer);
-		healthColorArray = isPlayer ? [102, 255, 51] : [255, 0, 0]; // los colores de la barra de vida de V-Slice
+		setVSliceHealthColor(isPlayer);
 		vocalsFile = '';
 		noAntialiasing = (data.isPixel == true);
 		antialiasing = ClientPrefs.data.antialiasing ? !noAntialiasing : false;
 		editorIsPlayer = null;
+	}
+
+	/**
+	 * El color de la barra de vida: en una canción de V-Slice, el de V-Slice (verde el jugador y rojo el oponente). En una de Psych,
+	 * el del personaje de Psych con el mismo nombre o el mismo ícono ("bf-spooky" es celeste como "bf").
+	 */
+	public function setVSliceHealthColor(player:Bool):Void
+	{
+		healthColorArray = player ? [102, 255, 51] : [255, 0, 0];
+		if (PlayState.SONG == null || flux.vslice.FluxVSlice.isVSlice(PlayState.SONG)) return;
+		for (id in [curCharacter, healthIcon])
+		{
+			var psych:Dynamic = flux.vslice.FluxVSliceAssets.readJson(Paths.getPath('characters/$id.json', TEXT));
+			if (psych != null && Std.isOfType(psych.healthbar_colors, Array) && (psych.healthbar_colors : Array<Dynamic>).length > 2)
+			{
+				healthColorArray = psych.healthbar_colors;
+				return;
+			}
+		}
+	}
+
+	/** Los dibujos del personaje: uno o varios atlas (`keys`), de Sparrow o de Animate. Null si falta el principal. */
+	function loadVSliceFrames(renderType:String, keys:Array<String>, anims:Array<Dynamic> #if FLUX_ANIMATE , settings:Dynamic #end):FlxAtlasFrames
+	{
+		#if FLUX_ANIMATE
+		var list:Array<FlxAtlasFrames> = [];
+		for (key in keys)
+		{
+			// cada animación puede venir de un atlas de otro tipo que el del personaje
+			var type:String = renderType;
+			var atlasSettings:Dynamic = settings;
+			if (key != keys[0])
+				for (anim in anims)
+					if (anim.assetPath == key)
+					{
+						if (anim.renderType != null) type = Std.string(anim.renderType);
+						if (anim.atlasSettings != null) atlasSettings = anim.atlasSettings;
+						break;
+					}
+			var part:FlxAtlasFrames = null;
+			if (type.endsWith('animateatlas'))
+				part = flux.vslice.FluxVSliceAtlas.load(key, null, atlasSettings);
+			else
+			{
+				key = flux.vslice.FluxVSliceAtlas.stripLibrary(key);
+				if (Paths.fileExists('images/$key.png', IMAGE))
+					part = type == 'packer' ? Paths.getPackerAtlas(key) : Paths.getAtlas(key);
+			}
+			if (part == null)
+			{
+				if (list.length == 0) return null;
+				trace('[Flux V-Slice] $curCharacter: no se encontró "$key"');
+				continue;
+			}
+			list.push(part);
+		}
+		return list.length > 1 ? flux.vslice.FluxVSliceAtlas.combine(list) : list[0];
+		#else
+		return switch (renderType)
+		{
+			case 'packer': Paths.getPackerAtlas(keys[0]);
+			case 'animateatlas' | 'multianimateatlas': null;
+			default: Paths.getMultiAtlas(keys);
+		}
+		#end
 	}
 
 	/** Cada animación usa el offset del hitbox (el de V-Slice se aplica al dibujar). Llamar después de updateHitbox(). */
@@ -676,6 +788,45 @@ class Character extends FlxSprite
 			name = dash > 0 ? name.substring(0, dash) : null;
 		}
 		return name;
+	}
+
+	// ----- para los personajes de V-Slice con script (flux.vslice.api.VSBaseCharacter) -----
+
+	/** Pone la animación tal cual, sin lo que agrega el playAnim de Psych. */
+	function vslicePlay(name:String, restart:Bool, reversed:Bool):Void
+	{
+		_lastPlayedAnimation = name; // antes: al ponerla ya se llama a onAnimationFrame del script
+		if (!isAnimateAtlas)
+			animation.play(name, restart, reversed, 0);
+		#if flxanimate
+		else
+		{
+			atlas.anim.play(name, restart, reversed, 0);
+			atlas.update(0);
+		}
+		#end
+	}
+
+	function vsliceSeek(frame:Int):Void
+	{
+		if (!isAnimateAtlas)
+			animation.curAnim.curFrame = Std.int(Math.min(frame, animation.curAnim.numFrames - 1));
+		#if flxanimate
+		else
+			atlas.anim.curFrame = frame;
+		#end
+	}
+
+	function setVSliceOffsets(value:Array<Float>):Void
+		vsliceCurrentOffsets = value;
+
+	function vsliceAnimationNames():Array<String>
+	{
+		var names:Array<String> = animation.getNameList();
+		for (name in animOffsets.keys())
+			if (!names.contains(name))
+				names.push(name);
+		return names;
 	}
 
 	override public function getScreenPosition(?result:FlxPoint, ?camera:FlxCamera):FlxPoint

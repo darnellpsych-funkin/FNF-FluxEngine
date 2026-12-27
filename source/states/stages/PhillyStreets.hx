@@ -798,6 +798,10 @@ class PhillyStreets extends BaseStage
 		FlxTween.quadPath(sprite, path, duration, true, {onComplete: function(_) car2Interruptable = true});
 	}
 
+	/** Flux Engine: si la canción tiene un script de V-Slice que se encarga de las latas (como 2hot en V-Slice). */
+	function scriptedCans():Bool
+		return #if FLUX_VSLICE_SCRIPTS flux.vslice.modules.FluxVSliceModules.songHandles('onNoteHit') #else false #end;
+
 	override function goodNoteHit(note:Note)
 	{
 		// 10% chance of playing combo50/combo100 animations for Nene
@@ -817,6 +821,21 @@ class PhillyStreets extends BaseStage
 
 		switch(note.noteType)
 		{
+			// Flux Engine: un jugador de V-Slice con script hace sus propias animaciones; solo falta la lata
+			case 'weekend-1-cockgun' if (boyfriend.selfAnimated):
+				game.notes.forEachAlive(function(note:Note)
+				{
+					if(note.noteType == 'weekend-1-firegun')
+						note.blockHit = false;
+				});
+
+			case 'weekend-1-firegun' if (boyfriend.selfAnimated):
+				if(!scriptedCans())
+				{
+					spraycan.playCanShot();
+					new FlxTimer().start(1/24, function(tmr) darkenStageProps());
+				}
+
 			case 'weekend-1-cockgun': // HE'S PULLING HIS COCK OUT
 				boyfriend.holdTimer = 0;
 				// Flux Engine: un jugador sin pistola (como BF en 2hot (BF Mix)) se prepara para golpear la lata
@@ -853,6 +872,7 @@ class PhillyStreets extends BaseStage
 				boyfriend.playAnim(hasGun ? 'shoot' : 'attack', true);
 				boyfriend.specialAnim = true;
 				FlxG.sound.play(hasGun ? Paths.soundRandom('shots/shot', 1, 4) : Paths.sound('Kick_Can_FORWARD'));
+				if(scriptedCans()) return; // Flux Engine
 				spraycan.playCanShot();
 
 				new FlxTimer().start(1/24, function(tmr)
@@ -903,6 +923,11 @@ class PhillyStreets extends BaseStage
 	override function opponentNoteHit(note:Note)
 	{
 		var sndTime:Float = note.strumTime - Conductor.songPosition;
+		if(dad.selfAnimated) // Flux Engine: un oponente de V-Slice con script hace sus propias animaciones; solo falta la lata
+		{
+			if(note.noteType == 'weekend-1-kickcan' && !scriptedCans()) spraycan.playCanStart();
+			return;
+		}
 		switch(note.noteType)
 		{
 			case 'weekend-1-lightcan':
@@ -921,7 +946,7 @@ class PhillyStreets extends BaseStage
 				dad.playAnim('kickCan', true);
 				dad.specialAnim = true;
 				kickCanSnd.play(true, sndTime - 50);
-				spraycan.playCanStart();
+				if(!scriptedCans()) spraycan.playCanStart(); // Flux Engine: scriptedCans
 				camFollow.x += 250;
 				game.cameraSpeed = 1.5;
 				game.defaultCamZoom -= 0.1;
@@ -944,6 +969,9 @@ class PhillyStreets extends BaseStage
 	{
 		switch(note.noteType)
 		{
+			case 'weekend-1-firegun' if (boyfriend.selfAnimated || scriptedCans()): // Flux Engine: los scripts de V-Slice
+				if(!scriptedCans()) game.health -= 0.4;
+
 			case 'weekend-1-firegun':
 				// Flux Engine: a un jugador sin pistola (como BF en 2hot (BF Mix)) la lata lo golpea con su animación de daño
 				var missAnim:String = boyfriend.hasAnimation('shootMISS') ? 'shootMISS' : 'hurt';

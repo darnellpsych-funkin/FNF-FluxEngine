@@ -20,6 +20,19 @@ class OptionsState extends MusicBeatState
 	public static var menuBG:FlxSprite;
 	public static var onPlayState:Bool = false;
 
+	#if FLUX_VSLICE_SCRIPTS
+	/** Flux Engine: el menú abierto y sus páginas, para los módulos .hxc de V-Slice que agregan opciones (flux.vslice.api.VSliceOptions) */
+	public static var instance:OptionsState;
+	public var optionsCodex(get, never):flux.vslice.api.VSliceOptions.VSCodex;
+	var vsliceCodex:flux.vslice.api.VSliceOptions.VSCodex = null;
+
+	function get_optionsCodex():flux.vslice.api.VSliceOptions.VSCodex
+	{
+		if (vsliceCodex == null) vsliceCodex = new flux.vslice.api.VSliceOptions.VSCodex();
+		return vsliceCodex;
+	}
+	#end
+
 	function openSelectedSubstate(label:String) {
 		switch(label)
 		{
@@ -39,10 +52,13 @@ class OptionsState extends MusicBeatState
 				openSubState(new options.LanguageSubState());
 			case 'Flux Options': // Flux Engine
 				openSubState(new flux.options.FluxOptionsMenu());
-			#if FLUX_LUASLICE
-			default:
-				flux.luaslice.FluxLuaSliceOptions.open(this, label); // Flux Engine: páginas de opciones de los scripts de LuaSlice
-			#end
+			default: // Flux Engine: páginas de opciones de los scripts de LuaSlice y de los módulos de V-Slice
+				#if FLUX_LUASLICE
+				if (flux.luaslice.FluxLuaSliceOptions.open(this, label)) return;
+				#end
+				#if FLUX_VSLICE_SCRIPTS
+				flux.vslice.api.VSliceOptions.FluxVSliceOptions.open(this, label);
+				#end
 		}
 	}
 
@@ -51,6 +67,7 @@ class OptionsState extends MusicBeatState
 
 	override function create()
 	{
+		#if FLUX_VSLICE_SCRIPTS instance = this; #end
 		#if DISCORD_ALLOWED
 		DiscordClient.changePresence("Options Menu", null);
 		#end
@@ -69,13 +86,7 @@ class OptionsState extends MusicBeatState
 		#if FLUX_LUASLICE
 		flux.luaslice.FluxLuaSliceOptions.prepare(this, options); // Flux Engine: scripts/options de LuaSlice y sus páginas
 		#end
-		for (num => option in options)
-		{
-			var optionText:Alphabet = new Alphabet(0, 0, Language.getPhrase('options_$option', option), true);
-			optionText.screenCenter();
-			optionText.y += (92 * (num - (options.length / 2))) + 45;
-			grpOptions.add(optionText);
-		}
+		regenOptions();
 
 		selectorLeft = new Alphabet(0, 0, '>', true);
 		add(selectorLeft);
@@ -86,6 +97,24 @@ class OptionsState extends MusicBeatState
 		ClientPrefs.saveSettings();
 
 		super.create();
+	}
+
+	// Flux Engine: aparte, para rehacer la lista cuando un módulo agrega la suya (si son muchas, se achican para que entren)
+	function regenOptions()
+	{
+		for (text in grpOptions.members) text.destroy();
+		grpOptions.clear();
+
+		var gap:Float = Math.min(92, 720 / options.length);
+		for (num => option in options)
+		{
+			var optionText:Alphabet = new Alphabet(0, 0, Language.getPhrase('options_$option', option), true);
+			if (gap < 90) optionText.setScale(gap / 92);
+			optionText.screenCenter();
+			optionText.y += (gap * (num - (options.length / 2))) + 45 * gap / 92;
+			grpOptions.add(optionText);
+		}
+		if (selectorLeft != null) changeSelection();
 	}
 
 	override function closeSubState()
@@ -99,6 +128,7 @@ class OptionsState extends MusicBeatState
 
 	override function update(elapsed:Float) {
 		super.update(elapsed);
+		#if FLUX_VSLICE_SCRIPTS flux.vslice.api.VSliceOptions.FluxVSliceOptions.update(this); #end
 
 		if (controls.UI_UP_P)
 			changeSelection(-1);
@@ -142,6 +172,7 @@ class OptionsState extends MusicBeatState
 	override function destroy()
 	{
 		ClientPrefs.loadPrefs();
+		#if FLUX_VSLICE_SCRIPTS if (instance == this) instance = null; #end
 		super.destroy();
 	}
 }

@@ -12,6 +12,7 @@ import psychlua.LuaUtils;
 
 /**
  * Eventos de chart de V-Slice que Psych no tiene:
+ *   FocusCamera       {char: 0 | 1 | 2 | -1, x, y, duration (steps), ease} (ver FluxVSliceCamera)
  *   ZoomCamera        {zoom, duration (steps), ease, mode: "stage" | "direct"}
  *   SetCameraBop      {rate (beats), intensity}
  *   SetHealthIcon     {char: 0 | 1, id}
@@ -24,12 +25,11 @@ import psychlua.LuaUtils;
  */
 class FluxVSliceEvents
 {
-	static var zoomTween:FlxTween;
 	static var stageZoomFor:PlayState;
 	static var stageZoom:Float = 1;
 
 	/** Los eventos que Flux hace solo (si un mod trae un script con el mismo nombre, se usa este). */
-	public static var BUILT_IN(default, null):Array<String> = ['ZoomCamera', 'SetCameraBop', 'Subtitles', 'SetHealthIcon', 'SetTargetBopSpeed', 'PlayAnimation'];
+	public static var BUILT_IN(default, null):Array<String> = ['FocusCamera', 'ZoomCamera', 'SetCameraBop', 'Subtitles', 'SetHealthIcon', 'SetTargetBopSpeed', 'PlayAnimation'];
 
 	public static inline function handles(eventName:String):Bool
 		return BUILT_IN.contains(eventName);
@@ -38,10 +38,25 @@ class FluxVSliceEvents
 	public static function stageChanged():Void
 		stageZoomFor = null;
 
+	/** El zoom del escenario, sin lo que hayan cambiado los eventos (stageZoom de V-Slice). */
+	public static function stageZoomOf(game:PlayState):Float
+	{
+		if (stageZoomFor != game)
+		{
+			stageZoomFor = game;
+			stageZoom = game.defaultCamZoom;
+		}
+		return stageZoom;
+	}
+
 	public static function trigger(game:PlayState, eventName:String, value1:String, value2:String)
 	{
 		switch (eventName)
 		{
+			case 'FocusCamera':
+				if (value1 != null && value1.length > 0)
+					FluxVSliceCamera.focus(game, parse(value1));
+
 			case 'PlayAnimation':
 				// las de bf, dad y gf ya son "Play Animation" de Psych; aquí quedan los props y otros personajes
 				var v:Dynamic = parse(value1);
@@ -68,31 +83,17 @@ class FluxVSliceEvents
 			case 'ZoomCamera':
 				var v:Dynamic = parse(value1);
 				if (v == null) return;
-				if (stageZoomFor != game)
-				{
-					stageZoomFor = game;
-					stageZoom = game.defaultCamZoom;
-				}
 				var zoom:Float = v.zoom != null ? v.zoom : 1;
 				// "direct" (por defecto en V-Slice) = zoom absoluto; "stage" = relativo al zoom del escenario
-				var target:Float = (v.mode == 'stage') ? stageZoom * zoom : zoom;
+				var target:Float = (v.mode == 'stage') ? stageZoomOf(game) * zoom : zoom;
 				var steps:Float = v.duration != null ? v.duration : 4;
 				var ease:String = easeName(v);
 
-				if (zoomTween != null) zoomTween.cancel();
+				stageZoomOf(game); // antes de cambiarlo
 				if (ease.toUpperCase() == 'INSTANT' || steps <= 0)
-				{
-					game.defaultCamZoom = target;
-					FlxG.camera.zoom = target;
-				}
+					FluxVSliceCamera.zoomTo(game, target, 0, true);
 				else
-				{
-					var seconds:Float = steps * Conductor.stepCrochet / 1000 / game.playbackRate;
-					zoomTween = FlxTween.tween(game, {defaultCamZoom: target}, seconds, {
-						ease: LuaUtils.getTweenEaseByString(ease),
-						onComplete: function(_) zoomTween = null
-					});
-				}
+					FluxVSliceCamera.zoomTo(game, target, steps * Conductor.stepCrochet / 1000 / game.playbackRate, LuaUtils.getTweenEaseByString(ease));
 
 			case 'SetCameraBop':
 				var v:Dynamic = parse(value1);
@@ -177,7 +178,7 @@ class FluxVSliceEvents
 	}
 
 	/** El ease de V-Slice: "circ" + easeDir "Out" = "circOut" (los de Psych/Flixel). */
-	static function easeName(v:Dynamic):String
+	public static function easeName(v:Dynamic):String
 	{
 		var ease:String = v.ease != null ? Std.string(v.ease) : 'linear';
 		var lower:String = ease.toLowerCase();

@@ -6,8 +6,10 @@ package flux.vslice;
  *
  * Igual que en V-Slice, el offset de cada animación no reemplaza a `offset`:
  * se resta al dibujar, multiplicado por la escala (ver getScreenPosition).
+ *
+ * Los scripts lo crean con `new StageProp()` y `new Bopper(cada cuántos beats)`.
  */
-class VSliceProp extends FlxSprite
+class VSliceProp extends #if FLUX_VSLICE_SCRIPTS flux.vslice.api.VSFunkinSprite #elseif FLUX_ANIMATE animate.FlxAnimate #else FlxSprite #end
 {
 	/** Nombre del prop en el JSON del escenario (getNamedProp) */
 	public var name:String = null;
@@ -31,6 +33,17 @@ class VSliceProp extends FlxSprite
 
 	public var currentOffsets(default, null):Array<Float> = [0, 0];
 
+	/** Se suma a los offsets de todas las animaciones. */
+	public var globalOffsets:Array<Float> = [0, 0];
+
+	/** Con playAnimation(nombre, reiniciar, true) queda en false hasta que termina: mientras, las demás no la cortan. */
+	public var canPlayOtherAnims:Bool = true;
+
+	/** Animaciones que se pueden poner igual aunque `canPlayOtherAnims` sea false. */
+	public var ignoreExclusionPref:Array<String> = [];
+
+	public var isPixel:Bool = false;
+
 	var hasDanced:Bool = false;
 
 	public function setAnimationOffsets(name:String, x:Float, y:Float):Void
@@ -40,17 +53,36 @@ class VSliceProp extends FlxSprite
 			currentOffsets = [x, y];
 	}
 
+	/** Donde lo puso el escenario (resetPosition vuelve ahí). */
+	public var originalPosition:FlxPoint = new FlxPoint();
+
+	public function resetPosition():Void
+		setPosition(originalPosition.x, originalPosition.y);
+
+	#if !FLUX_VSLICE_SCRIPTS
 	public function hasAnimation(name:String):Bool
 		return animation.exists(name);
 
 	public function getCurrentAnimation():String
 		return animation.curAnim != null ? animation.curAnim.name : '';
+	#end
 
 	public function playAnimation(name:String, restart:Bool = false, ignoreOther:Bool = false, reversed:Bool = false):Void
 	{
 		if (!animation.exists(name))
 			return;
+		if (!canPlayOtherAnims && !(restart && animation.curAnim != null && animation.curAnim.name == name))
+		{
+			var allowed:Bool = false;
+			for (prefix in ignoreExclusionPref)
+				if (StringTools.startsWith(name, prefix))
+					allowed = true;
+			if (!allowed)
+				return;
+		}
 		animation.play(name, restart, reversed, 0);
+		if (ignoreOther)
+			canPlayOtherAnims = false;
 		var offsets:Array<Float> = animOffsets.get(name);
 		currentOffsets = offsets != null ? offsets : [0, 0];
 	}
@@ -69,6 +101,16 @@ class VSliceProp extends FlxSprite
 			playAnimation('idle$idleSuffix', forceRestart);
 	}
 
+	override public function update(elapsed:Float):Void
+	{
+		super.update(elapsed);
+		if (!canPlayOtherAnims && (animation.curAnim == null || animation.curAnim.finished))
+			canPlayOtherAnims = true;
+	}
+
+	/** Los eventos de un Bopper que un script puede cambiar (stepHit llama al de los pasos). */
+	public function onStepHit(event:Dynamic):Void {}
+
 	/** Bopper.onStepHit de V-Slice */
 	public function stepHit(step:Int):Void
 	{
@@ -79,8 +121,8 @@ class VSliceProp extends FlxSprite
 	override public function getScreenPosition(?result:FlxPoint, ?camera:FlxCamera):FlxPoint
 	{
 		var output:FlxPoint = super.getScreenPosition(result, camera);
-		output.x -= currentOffsets[0] * scale.x;
-		output.y -= currentOffsets[1] * scale.y;
+		output.x -= (currentOffsets[0] + globalOffsets[0]) * scale.x;
+		output.y -= (currentOffsets[1] + globalOffsets[1]) * scale.y;
 		return output;
 	}
 }

@@ -477,20 +477,22 @@ class PlayState extends MusicBeatState
 		add(luaDebugGroup);
 		#end
 
+		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onStageCreate(this); #end // Flux Engine: la canción y el escenario con script de los mods de V-Slice
+
 		if (!stageData.hide_girlfriend)
 		{
 			if(SONG.gfVersion == null || SONG.gfVersion.length < 1) SONG.gfVersion = 'gf'; //Fix for the Chart Editor
-			gf = new Character(0, 0, SONG.gfVersion);
+			gf = Character.make(0, 0, SONG.gfVersion); // Flux Engine: Character.make (era new Character): con su script si es de V-Slice
 			startCharacterPos(gf);
 			gfGroup.scrollFactor.set(0.95, 0.95);
 			gfGroup.add(gf);
 		}
 
-		dad = new Character(0, 0, SONG.player2);
+		dad = Character.make(0, 0, SONG.player2);
 		startCharacterPos(dad, true);
 		dadGroup.add(dad);
 
-		boyfriend = new Character(0, 0, SONG.player1, true);
+		boyfriend = Character.make(0, 0, SONG.player1, true);
 		startCharacterPos(boyfriend);
 		boyfriendGroup.add(boyfriend);
 		
@@ -555,7 +557,8 @@ class PlayState extends MusicBeatState
 				#end
 
 				#if HSCRIPT_ALLOWED
-				if(file.toLowerCase().endsWith('.hx') || file.toLowerCase().endsWith('.hscript')) // Flux Engine: .hscript es igual que .hx
+				if((file.toLowerCase().endsWith('.hx') || file.toLowerCase().endsWith('.hscript')) // Flux Engine: .hscript es igual que .hx
+					#if FLUX_VSLICE && !flux.vslice.FluxVSliceAssets.isUnusedClass(folder + file) #end) // Flux Engine: en un mod de V-Slice puede ser una clase
 					initHScript(folder + file);
 				#end
 
@@ -761,7 +764,8 @@ class PlayState extends MusicBeatState
 				#end
 
 				#if HSCRIPT_ALLOWED
-				if(file.toLowerCase().endsWith('.hx') || file.toLowerCase().endsWith('.hscript')) // Flux Engine: .hscript es igual que .hx
+				if((file.toLowerCase().endsWith('.hx') || file.toLowerCase().endsWith('.hscript')) // Flux Engine: .hscript es igual que .hx
+					#if FLUX_VSLICE && !flux.vslice.FluxVSliceAssets.isUnusedClass(folder + file) #end) // Flux Engine: en un mod de V-Slice puede ser una clase
 					initHScript(folder + file);
 				#end
 
@@ -783,6 +787,7 @@ class PlayState extends MusicBeatState
 			eventNotes.sort(sortByTime);
 		}
 
+		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onSongLoaded(this); #end // Flux Engine: antes de la cuenta regresiva, como en V-Slice
 		startCallback();
 		RecalculateRating(false, false);
 
@@ -803,7 +808,6 @@ class PlayState extends MusicBeatState
 
 		stagesFunc(function(stage:BaseStage) stage.createPost());
 		callOnScripts('onCreatePost');
-		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onSongLoaded(this); #end
 		
 		var splash:NoteSplash = new NoteSplash();
 		grpNoteSplashes.add(splash);
@@ -891,7 +895,7 @@ class PlayState extends MusicBeatState
 		switch(type) {
 			case 0:
 				if(!boyfriendMap.exists(newCharacter)) {
-					var newBoyfriend:Character = new Character(0, 0, newCharacter, true);
+					var newBoyfriend:Character = Character.make(0, 0, newCharacter, true); // Flux Engine: Character.make
 					boyfriendMap.set(newCharacter, newBoyfriend);
 					boyfriendGroup.add(newBoyfriend);
 					startCharacterPos(newBoyfriend);
@@ -901,7 +905,7 @@ class PlayState extends MusicBeatState
 
 			case 1:
 				if(!dadMap.exists(newCharacter)) {
-					var newDad:Character = new Character(0, 0, newCharacter);
+					var newDad:Character = Character.make(0, 0, newCharacter);
 					dadMap.set(newCharacter, newDad);
 					dadGroup.add(newDad);
 					startCharacterPos(newDad, true);
@@ -911,7 +915,7 @@ class PlayState extends MusicBeatState
 
 			case 2:
 				if(gf != null && !gfMap.exists(newCharacter)) {
-					var newGf:Character = new Character(0, 0, newCharacter);
+					var newGf:Character = Character.make(0, 0, newCharacter);
 					newGf.scrollFactor.set(0.95, 0.95);
 					gfMap.set(newCharacter, newGf);
 					gfGroup.add(newGf);
@@ -1014,12 +1018,15 @@ class PlayState extends MusicBeatState
 		#if FLUX_DAVE_SCRIPTS
 		if (daveStage != null) daveStage.placeCharacter(char, char.isPlayer ? 'bf' : (gfCheck ? 'dad' : 'gf')); // onCharacterAdd del escenario de Dave
 		#end
-		#if FLUX_VSLICE
+		#if FLUX_VSLICE_SCRIPTS
+		if (FluxVSliceModules.placeCharacter(this, char, char.isPlayer ? 'bf' : (gfCheck ? 'dad' : 'gf'))) return; // Flux Engine: escenario de V-Slice
+		#elseif FLUX_VSLICE
 		if (vsliceStage != null)
 		{
 			vsliceStage.placeCharacter(char, char.isPlayer ? 'bf' : (gfCheck ? 'dad' : 'gf'));
 			return;
 		}
+		if (flux.vslice.FluxVSliceCharacters.placeOnPsychStage(this, char, char.isPlayer ? 'bf' : (gfCheck ? 'dad' : 'gf'))) return;
 		#end
 		if(gfCheck && char.curCharacter.startsWith('gf')) { //IF DAD IS GIRLFRIEND, HE GOES TO HER POSITION
 			char.setPosition(GF_X, GF_Y);
@@ -1723,8 +1730,8 @@ class PlayState extends MusicBeatState
 	}
 
 	function eventEarlyTrigger(event:EventNote):Float {
-		var returnedValue:Null<Float> = callOnScripts('eventEarlyTrigger', [event.event, event.value1, event.value2, event.strumTime], true);
-		if(returnedValue != null && returnedValue != 0) {
+		var returnedValue:Dynamic = callOnScripts('eventEarlyTrigger', [event.event, event.value1, event.value2, event.strumTime], true);
+		if(Std.isOfType(returnedValue, Float) && returnedValue != 0) { // Flux Engine: sin scripts que respondan no es un número
 			return returnedValue;
 		}
 
@@ -2561,6 +2568,7 @@ class PlayState extends MusicBeatState
 		if(sec < 0) sec = 0;
 
 		if(SONG.notes[sec] == null) return;
+		#if FLUX_VSLICE if (flux.vslice.FluxVSliceCamera.sectionMoved(this)) return; #end // Flux Engine: en V-Slice la mueven los eventos FocusCamera
 
 		if (gf != null && SONG.notes[sec].gfSection)
 		{
@@ -2580,6 +2588,7 @@ class PlayState extends MusicBeatState
 	
 	public function moveCameraToGirlfriend()
 	{
+		#if FLUX_VSLICE if (flux.vslice.FluxVSliceCamera.focusScripted(this, 'gf')) return; #end // Flux Engine: cameraFocusPoint de V-Slice
 		camFollow.setPosition(gf.getMidpoint().x, gf.getMidpoint().y);
 		camFollow.x += gf.cameraPosition[0] + girlfriendCameraOffset[0];
 		camFollow.y += gf.cameraPosition[1] + girlfriendCameraOffset[1];
@@ -2592,6 +2601,7 @@ class PlayState extends MusicBeatState
 		if(isDad)
 		{
 			if(dad == null) return;
+			#if FLUX_VSLICE if (flux.vslice.FluxVSliceCamera.focusScripted(this, 'dad')) return; #end // Flux Engine: cameraFocusPoint de V-Slice
 			camFollow.setPosition(dad.getMidpoint().x + 150, dad.getMidpoint().y - 100);
 			camFollow.x += dad.cameraPosition[0] + opponentCameraOffset[0];
 			camFollow.y += dad.cameraPosition[1] + opponentCameraOffset[1];
@@ -2600,6 +2610,7 @@ class PlayState extends MusicBeatState
 		else
 		{
 			if(boyfriend == null) return;
+			#if FLUX_VSLICE if (flux.vslice.FluxVSliceCamera.focusScripted(this, 'bf')) return; #end // Flux Engine: cameraFocusPoint de V-Slice
 			camFollow.setPosition(boyfriend.getMidpoint().x - 100, boyfriend.getMidpoint().y - 100);
 			camFollow.x -= boyfriend.cameraPosition[0] - boyfriendCameraOffset[0];
 			camFollow.y += boyfriend.cameraPosition[1] + boyfriendCameraOffset[1];
@@ -3230,7 +3241,7 @@ class PlayState extends MusicBeatState
 		var char:Character = boyfriend;
 		if((note != null && note.gfNote) || (SONG.notes[curSection] != null && SONG.notes[curSection].gfSection)) char = gf;
 
-		if(char != null && (note == null || !note.noMissAnimation) && char.hasMissAnimations)
+		if(char != null && !char.selfAnimated && (note == null || !note.noMissAnimation) && char.hasMissAnimations) // Flux Engine: selfAnimated
 		{
 			var postfix:String = '';
 			if(note != null) postfix = note.animSuffix;
@@ -3271,7 +3282,11 @@ class PlayState extends MusicBeatState
 			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, note.noteData)))] + note.animSuffix;
 			if(note.gfNote) char = gf;
 
-			if(char != null)
+			if(char != null && char.selfAnimated) // Flux Engine: ya cantó con su script; la nota larga lo mantiene cantando
+			{
+				if(note.isSustainNote) char.holdTimer = 0;
+			}
+			else if(char != null)
 			{
 				var canPlay:Bool = true;
 				if(note.isSustainNote)
@@ -3334,7 +3349,11 @@ class PlayState extends MusicBeatState
 					animCheck = 'cheer';
 				}
 
-				if(char != null)
+				if(char != null && char.selfAnimated) // Flux Engine: ya cantó con su script; la nota larga lo mantiene cantando
+				{
+					if(note.isSustainNote) char.holdTimer = 0;
+				}
+				else if(char != null)
 				{
 					var canPlay:Bool = true;
 					if(note.isSustainNote)
@@ -3427,6 +3446,7 @@ class PlayState extends MusicBeatState
 	override function destroy() {
 		#if cpp cpp.vm.Gc.enable(true); #end // Flux Engine: el recolector de basura vuelve al salir de la canción (Flux Options > Optimización > Memoria)
 		#if FLUX_LUASLICE flux.luaslice.FluxLuaSlice.endGameplay(this); #end // Flux Engine: onDestroy de los scripts de LuaSlice
+		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onPlayStateDestroy(this); #end // Flux Engine: y del escenario y los personajes de V-Slice
 		if (psychlua.CustomSubstate.instance != null)
 		{
 			closeSubState();
@@ -3559,16 +3579,18 @@ class PlayState extends MusicBeatState
 
 	public function characterBopper(beat:Int):Void
 	{
-		if (gf != null && beat % Math.round(gfSpeed * gf.danceEveryNumBeats) == 0 && !gf.getAnimationName().startsWith('sing') && !gf.stunned)
+		// Flux Engine: los selfAnimated bailan solos (personajes de V-Slice con script)
+		if (gf != null && !gf.selfAnimated && beat % Math.round(gfSpeed * gf.danceEveryNumBeats) == 0 && !gf.getAnimationName().startsWith('sing') && !gf.stunned)
 			gf.dance();
-		if (boyfriend != null && beat % boyfriend.danceEveryNumBeats == 0 && !boyfriend.getAnimationName().startsWith('sing') && !boyfriend.stunned)
+		if (boyfriend != null && !boyfriend.selfAnimated && beat % boyfriend.danceEveryNumBeats == 0 && !boyfriend.getAnimationName().startsWith('sing') && !boyfriend.stunned)
 			boyfriend.dance();
-		if (dad != null && beat % dad.danceEveryNumBeats == 0 && !dad.getAnimationName().startsWith('sing') && !dad.stunned)
+		if (dad != null && !dad.selfAnimated && beat % dad.danceEveryNumBeats == 0 && !dad.getAnimationName().startsWith('sing') && !dad.stunned)
 			dad.dance();
 	}
 
 	public function playerDance():Void
 	{
+		if(boyfriend.selfAnimated) return; // Flux Engine: vuelve solo a la pose de espera
 		var anim:String = boyfriend.getAnimationName();
 		if(boyfriend.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / (FlxG.sound.music != null ? FlxG.sound.music.pitch : 1) #end) * boyfriend.singDuration && anim.startsWith('sing') && !anim.endsWith('miss'))
 			boyfriend.dance();

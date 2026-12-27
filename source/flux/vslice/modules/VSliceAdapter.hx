@@ -8,6 +8,10 @@ import flixel.FlxBasic;
 import flixel.FlxG;
 import flixel.animation.FlxAnimationController;
 import flixel.group.FlxGroup.FlxTypedGroup;
+import flixel.math.FlxPoint;
+import flux.vslice.FluxVSliceCamera;
+import flux.vslice.api.VSBaseCharacter;
+import flux.vslice.api.VSScripted;
 import flux.vslice.api.VSliceApi;
 import flux.vslice.modules.VSliceProxies;
 import haxe.ds.ObjectMap;
@@ -28,6 +32,7 @@ using StringTools;
  * Psych (.lua, .hx, .rhx...) no se ven afectados.
  */
 @:keep
+@:access(states.PlayState)
 class VSliceAdapter
 {
 	/** Valor especial: "no lo manejo, usá el campo normal". */
@@ -63,6 +68,11 @@ class VSliceAdapter
 			case 'zIndex':
 				if (Std.isOfType(o, FlxBasic))
 					return getZIndex(cast o);
+			case 'color':
+				// el blanco de siempre de Flixel es 0xFFFFFF, sin alfa: con FlxTween.color(prop, 1, x, colorDeAntes) el prop
+				// terminaba invisible (en V-Slice los props ya traen el alfa en su color)
+				if (Std.isOfType(o, flixel.FlxSprite))
+					return (cast o : flixel.FlxSprite).color | 0xFF000000;
 			case 'refresh':
 				if (Std.isOfType(o, FlxTypedGroup) && Reflect.getProperty(o, 'refresh') == null)
 					return function() sortByZIndex(o);
@@ -70,6 +80,10 @@ class VSliceAdapter
 				// animation.onFinish.add(...) de Flixel 5.9+ (Flux usa 5.6, que tiene finishCallback)
 				if (Std.isOfType(o, FlxAnimationController) && Reflect.field(o, f) == null)
 					return animationSignal(cast o, f);
+			case 'scriptGet' | 'scriptSet' | 'scriptCall':
+				var access:Dynamic = scriptAccess(o, f);
+				if (access != null)
+					return access;
 			default:
 		}
 
@@ -91,7 +105,97 @@ class VSliceAdapter
 			return characterGet(cast o, f);
 		if (Std.isOfType(o, VSTallies))
 			return (o : VSTallies).getValue(f);
+		if (Std.isOfType(o, objects.HealthIcon))
+			return iconGet(cast o, f);
+		if (Std.isOfType(o, substates.GameOverSubstate))
+			return gameOverGet(cast o, f);
 		return UNHANDLED;
+	}
+
+	// ----- los íconos de la barra de vida y la pantalla de game over -----
+
+	static function iconGet(icon:objects.HealthIcon, f:String):Dynamic
+	{
+		return switch (f)
+		{
+			case 'characterId': icon.getCharacter();
+			case 'loadCharacter': function(id:String) icon.changeIcon(id);
+			case 'configure': function(data:Dynamic) if (data != null && data.id != null) icon.changeIcon(data.id);
+			case 'size': icon.scale;
+			case 'isPixel': !icon.antialiasing;
+			case 'autoUpdate': true;
+			case 'bopEvery': 4;
+			case 'bopAngle': 0;
+			case 'iconOffset': FlxPoint.weak(0, 0);
+			case 'playAnimation': function(name:String, ?fallback:String, restart:Bool = false) if (icon.animation.exists(name)) icon.animation.play(name, restart);
+			case 'snapToTargetSize' | 'toggleOldIcon' | 'updatePosition' | 'onStepHit': Reflect.makeVarArgs(function(_) return null);
+			default: UNHANDLED;
+		}
+	}
+
+	static function iconSet(icon:objects.HealthIcon, f:String, value:Dynamic):Bool
+	{
+		switch (f)
+		{
+			case 'characterId':
+				icon.changeIcon(value);
+			case 'isPixel':
+				icon.antialiasing = value != true && ClientPrefs.data.antialiasing;
+			case 'size':
+				icon.scale.copyFrom(value);
+			case 'autoUpdate' | 'bopEvery' | 'bopAngle' | 'iconOffset':
+			default:
+				return false;
+		}
+		return true;
+	}
+
+	static function gameOverGet(screen:substates.GameOverSubstate, f:String):Dynamic
+	{
+		return switch (f)
+		{
+			case 'startDeathMusic':
+				function(volume:Float = 1, force:Bool = false) @:privateAccess screen.coolStartDeath(volume);
+			case 'resetCameraZoom':
+				function() {
+					var stage:VSStage = currentStageOf(PlayState.instance);
+					if (stage != null)
+						FlxG.camera.zoom = stage.camZoom;
+				};
+			case 'parentPlayState': PlayState.instance;
+			case 'gameOverMusic': FlxG.sound.music;
+			case 'isChartingMode': PlayState.chartingMode;
+			case 'cameraFollowPoint': @:privateAccess screen.camFollow;
+			case 'dispatchEvent': FluxVSliceModules.callEvent;
+			default: UNHANDLED;
+		}
+	}
+
+	/** scriptGet / scriptSet / scriptCall de Polymod en lo que tenga script (y en los escenarios de Psych). */
+	static function scriptAccess(o:Dynamic, f:String):Dynamic
+	{
+		if (Std.isOfType(o, VSStage))
+		{
+			var stage:VSStage = cast o;
+			switch (f)
+			{
+				case 'scriptGet':
+					return function(name:String):Dynamic return stage.scriptVariable(name);
+				case 'scriptSet':
+					return function(name:String, value:Dynamic):Dynamic return stage.setScriptVariable(name, value);
+				default:
+			}
+		}
+		else if (!Std.isOfType(o, rulescript.scriptedClass.RuleScriptedClass) && !Std.isOfType(o, VSScripted) && !Std.isOfType(o, Character))
+			return null;
+		return switch (f)
+		{
+			case 'scriptGet': function(name:String):Dynamic return VSScriptAccess.get(o, name);
+			case 'scriptSet': function(name:String, value:Dynamic):Dynamic return VSScriptAccess.set(o, name, value);
+			default:
+				Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic
+					return args.length > 0 ? VSScriptAccess.call(o, args[0], args.length > 1 ? args[1] : null) : null);
+		}
 	}
 
 	/** Devuelve true si escribió el valor. */
@@ -120,6 +224,8 @@ class VSliceAdapter
 			(o : VSTallies).setValue(f, value);
 			return true;
 		}
+		if (Std.isOfType(o, objects.HealthIcon))
+			return iconSet(cast o, f, value);
 		return false;
 	}
 
@@ -147,9 +253,24 @@ class VSliceAdapter
 		return stage;
 	}
 
+	/** El PlayState.currentSong de V-Slice de este PlayState. */
+	public static function currentSongOf(game:PlayState):VSSong
+	{
+		checkGame(game);
+		return song;
+	}
+
 	/** Recuerda qué personaje es (bf, dad o gf) para characterType / name. */
 	public static function setCharacterRole(character:Character, role:String):Void
 	{
+		if (Std.isOfType(character, VSBaseCharacter))
+		{
+			var scripted:VSBaseCharacter = cast character;
+			scripted.characterType = role;
+			if (role != 'other')
+				scripted.name = role;
+			return;
+		}
 		var extra:Dynamic = extraOf(character);
 		extra.characterType = role;
 		extra.name = role;
@@ -321,8 +442,83 @@ class VSliceAdapter
 				return game.isDead;
 			case 'isInCountdown':
 				return game.startingSong;
-			case 'isMinimalMode' | 'needsReset' | 'disableKeys':
+			case 'isMinimalMode' | 'needsReset' | 'disableKeys' | 'isSubState' | 'shouldSubstatePause' | 'isGameOverState':
 				return false;
+			case 'isChartingMode':
+				return PlayState.chartingMode;
+			case 'mayPauseGame':
+				return game.canPause;
+			case 'deathCounter':
+				return PlayState.deathCounter;
+			case 'startTimestamp':
+				return PlayState.startOnTime;
+			case 'currentStageId':
+				return VSStage.currentId();
+			case 'currentInstrumental':
+				var info:Dynamic = VSSong.vsliceInfo();
+				return info != null && info.instrumental != null ? info.instrumental : '';
+
+			// ----- cámara -----
+			case 'cameraFollowPoint':
+				return game.camFollow;
+			case 'currentCameraZoom':
+				return game.defaultCamZoom;
+			case 'stageZoom':
+				return flux.vslice.FluxVSliceEvents.stageZoomOf(game);
+			case 'defaultHUDCameraZoom':
+				return 1.0;
+			case 'cameraBopIntensity':
+				return 1 + 0.015 * game.camZoomingMult;
+			case 'hudCameraZoomIntensity':
+				return 0.03 * game.camZoomingMult;
+			case 'cameraBopMultiplier':
+				return 1.0;
+			case 'cameraZoomRate':
+				return game.camZoomingFrequency > 0 ? game.camZoomingFrequency : (game.camZooming ? 4 : 0);
+			case 'cameraZoomRateOffset':
+				return 0;
+			case 'tweenCameraToPosition':
+				return Reflect.makeVarArgs(function(args:Array<Dynamic>) {
+					FluxVSliceCamera.moveTo(game, num(args, 0), num(args, 1), num(args, 2), args.length > 3 ? args[3] : null);
+					return null;
+				});
+			case 'tweenCameraToFollowPoint':
+				return Reflect.makeVarArgs(function(args:Array<Dynamic>) {
+					FluxVSliceCamera.moveTo(game, game.camFollow.x, game.camFollow.y, num(args, 0), args.length > 1 ? args[1] : null);
+					return null;
+				});
+			case 'tweenCameraZoom':
+				// (zoom, segundos, directo, ease): si no es directo, se multiplica por el zoom del escenario
+				return Reflect.makeVarArgs(function(args:Array<Dynamic>) {
+					var stageZoom:Float = flux.vslice.FluxVSliceEvents.stageZoomOf(game);
+					var direct:Bool = args.length > 2 && args[2] == true;
+					FluxVSliceCamera.zoomTo(game, num(args, 0, 1) * (direct ? 1 : stageZoom), num(args, 1), args.length > 3 ? args[3] : null);
+					return null;
+				});
+			case 'cancelCameraFollowTween':
+				return function() FluxVSliceCamera.cancelFollow(game);
+			case 'cancelCameraZoomTween':
+				return function() FluxVSliceCamera.cancelZoom();
+			case 'cancelAllCameraTweens':
+				return function() {
+					FluxVSliceCamera.cancelFollow(game);
+					FluxVSliceCamera.cancelZoom();
+				};
+			case 'resetCamera':
+				return Reflect.makeVarArgs(function(args:Array<Dynamic>) {
+					FluxVSliceCamera.resetCamera(game, args.length < 1 || args[0] != false, args.length < 2 || args[1] != false, args.length < 3 || args[2] != false);
+					return null;
+				});
+
+			// ----- lo que Psych no tiene -----
+			case 'togglePauseButton' | 'startConversation' | 'tweenScrollSpeed' | 'cancelScrollSpeedTweens':
+				return Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic {
+					if (f == 'startConversation')
+						game.startCountdown(); // Flux no tiene los diálogos de V-Slice: la canción sigue
+					return null;
+				});
+			case 'pauseButton' | 'pauseCircle' | 'hitbox' | 'subtitles' | 'currentConversation' | 'camCutouts' | 'camSubtitles' | 'justUnpaused':
+				return null;
 			case 'currentDifficulty':
 				checkGame(game);
 				return song.getDifficulty().difficulty;
@@ -340,6 +536,19 @@ class VSliceAdapter
 				if (popUps == null)
 					popUps = new VSPopUpStuff();
 				return popUps;
+			case 'instrumentalVolume':
+				return FlxG.sound.music != null ? FlxG.sound.music.volume : 1;
+			case 'playerVocalsVolume':
+				return game.vocals.volume;
+			case 'opponentVocalsVolume':
+				return game.opponentVocals.volume;
+			case 'pauseMusic':
+				return function() {
+					if (FlxG.sound.music != null)
+						FlxG.sound.music.pause();
+					game.vocals.pause();
+					game.opponentVocals.pause();
+				};
 			case 'exit':
 				return function() exitToMenu(game);
 			case 'popUpScore':
@@ -427,7 +636,45 @@ class VSliceAdapter
 			case 'isGamePaused':
 				game.paused = value == true;
 				return true;
-			case 'isMinimalMode' | 'needsReset' | 'disableKeys' | 'isInCountdown':
+			case 'instrumentalVolume':
+				if (FlxG.sound.music != null)
+					FlxG.sound.music.volume = value;
+				return true;
+			case 'playerVocalsVolume':
+				game.vocals.volume = value;
+				return true;
+			case 'opponentVocalsVolume':
+				game.opponentVocals.volume = value;
+				return true;
+			case 'isInCountdown':
+				if (value == true)
+					FluxVSliceModules.startWithoutCountdown(game);
+				return true;
+			case 'isMinimalMode' | 'needsReset' | 'disableKeys' | 'shouldSubstatePause' | 'justUnpaused' | 'cameraBopMultiplier'
+				| 'defaultHUDCameraZoom' | 'cameraZoomRateOffset':
+				return true;
+			case 'mayPauseGame':
+				game.canPause = value == true;
+				return true;
+			case 'deathCounter':
+				PlayState.deathCounter = Std.int(value);
+				return true;
+			case 'cameraFollowPoint':
+				game.camFollow = value;
+				return true;
+			case 'currentCameraZoom':
+				flux.vslice.FluxVSliceEvents.stageZoomOf(game); // antes de cambiarlo
+				game.defaultCamZoom = value;
+				return true;
+			case 'cameraBopIntensity':
+				game.camZoomingMult = Math.max(0, ((value : Float) - 1) / 0.015);
+				return true;
+			case 'hudCameraZoomIntensity':
+				return true;
+			case 'cameraZoomRate':
+				game.camZoomingFrequency = Std.int(value) <= 0 ? 0 : value;
+				if (Std.int(value) <= 0)
+					game.camZoomingMult = 0;
 				return true;
 			#if FLUX_DAVE_SCRIPTS
 			case 'gfOverride':
@@ -452,7 +699,14 @@ class VSliceAdapter
 		return false;
 	}
 
+	static function num(args:Array<Dynamic>, index:Int, fallback:Float = 0):Float
+		return args.length > index && args[index] != null ? args[index] : fallback;
+
 	// ----- Notas -----
+
+	/** El tipo de la nota con su nombre de V-Slice (en una canción de V-Slice, "Alt Animation" es "alt"). */
+	public static function kindOf(note:Note):String
+		return VSSong.vsliceInfo() != null ? flux.vslice.FluxVSlice.vsliceKind(note.noteType) : note.noteType;
 
 	static function noteGet(note:Note, f:String):Dynamic
 	{
@@ -469,7 +723,7 @@ class VSliceAdapter
 			case 'tooEarly':
 				return !note.canBeHit && note.strumTime > Conductor.songPosition;
 			case 'kind' | 'noteKind':
-				return note.noteType;
+				return kindOf(note);
 			case 'scoreable':
 				return !note.ignoreNote && !note.hitCausesMiss;
 			case 'holdNoteSprite':
@@ -561,8 +815,44 @@ class VSliceAdapter
 
 	static var SING_ANIMS:Array<String> = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'];
 
+	/** Donde mira la cámara con cada personaje sin script: el punto y dónde estaba el personaje cuando se calculó. */
+	static var focusPoints:ObjectMap<Character, {point:FlxPoint, x:Float, y:Float}> = new ObjectMap<Character, {point:FlxPoint, x:Float, y:Float}>();
+
+	/**
+	 * El cameraFocusPoint del personaje, o null si se usan las cuentas de siempre (uno sin script al
+	 * que ningún script le pidió su cameraFocusPoint).
+	 */
+	public static function focusPoint(character:Character, role:String):FlxPoint
+	{
+		if (Std.isOfType(character, VSBaseCharacter))
+		{
+			return (cast character : VSBaseCharacter).cameraFocusPoint;
+		}
+		return focusPoints.exists(character) ? followedFocus(character) : null;
+	}
+
+	static function followedFocus(character:Character):FlxPoint
+	{
+		var data = focusPoints.get(character);
+		if (data == null)
+		{
+			var game:PlayState = PlayState.instance;
+			var point:FlxPoint = game != null ? FluxVSliceCamera.psychFocus(game, character, roleInGame(character)) : character.getMidpoint();
+			data = {point: point, x: character.x, y: character.y};
+			focusPoints.set(character, data);
+		}
+		// se mueve con el personaje
+		data.point.x += character.x - data.x;
+		data.point.y += character.y - data.y;
+		data.x = character.x;
+		data.y = character.y;
+		return data.point;
+	}
+
 	static function characterGet(character:Character, f:String):Dynamic
 	{
+		if (Std.isOfType(character, VSBaseCharacter)) // con script: ya tiene los campos de V-Slice
+			return f == 'animOffsets' ? character.vsliceCurrentOffsets : UNHANDLED;
 		#if FLUX_DAVE_SCRIPTS
 		if (character.daveScript != null) // personaje de Dave Engine: skins, danceTypes, isDanceAnimation()...
 		{
@@ -582,9 +872,17 @@ class VSliceAdapter
 			case 'getCurrentAnimation':
 				return function() return character.getAnimationName();
 			case 'playAnimation':
+				// (nombre, reiniciar, ignorarOtras, alRevés)
 				return Reflect.makeVarArgs(function(args:Array<Dynamic>) {
-					if (args.length > 0 && args[0] != null)
-						character.playAnim(Std.string(args[0]), args.length > 1 && args[1] == true, args.length > 3 && args[3] == true);
+					var name:String = correctName(character, args.length > 0 && args[0] != null ? Std.string(args[0]) : null);
+					if (name == null)
+						return null;
+					character.playAnim(name, args.length > 1 && args[1] == true, args.length > 3 && args[3] == true);
+					if (args.length > 2 && args[2] == true && character.getAnimationName() == name)
+					{
+						character.canPlayOtherAnims = false;
+						character.specialAnim = !name.startsWith('sing'); // que Psych no la cambie por la de espera
+					}
 					return null;
 				});
 			case 'playSingAnimation':
@@ -592,6 +890,8 @@ class VSliceAdapter
 					var dir:Int = args.length > 0 ? Std.int(args[0]) % 4 : 0;
 					var miss:Bool = args.length > 1 && args[1] == true;
 					var suffix:String = args.length > 2 && args[2] != null ? Std.string(args[2]) : '';
+					if (suffix.length > 0 && !suffix.startsWith('-'))
+						suffix = '-$suffix';
 					character.playAnim(SING_ANIMS[dir] + (miss ? 'miss' : '') + suffix, true);
 					character.holdTimer = 0;
 					return null;
@@ -648,8 +948,7 @@ class VSliceAdapter
 				var original:Dynamic = extraOf(character).originalPosition;
 				return original != null ? original : new flixel.math.FlxPoint(character.x, character.y);
 			case 'cameraFocusPoint':
-				var mid = character.getMidpoint();
-				return new flixel.math.FlxPoint(mid.x + character.cameraPosition[0], mid.y + character.cameraPosition[1]);
+				return followedFocus(character); // el script lo puede mover: la cámara usa este mismo punto
 			case 'characterType':
 				var extra:Dynamic = characterExtras.get(character);
 				return extra != null && extra.characterType != null ? extra.characterType : roleInGame(character);
@@ -686,6 +985,13 @@ class VSliceAdapter
 
 	static function characterSet(character:Character, f:String, value:Dynamic):Bool
 	{
+		if (Std.isOfType(character, VSBaseCharacter))
+		{
+			if (f != 'animOffsets')
+				return false;
+			@:privateAccess character.setVSliceOffsets(value);
+			return true;
+		}
 		#if FLUX_DAVE_SCRIPTS
 		if (character.daveScript != null && flux.dave.DaveCharacters.setField(character, f, value))
 			return true;
@@ -731,6 +1037,17 @@ class VSliceAdapter
 		return 'other';
 	}
 
+	/** Si no existe, prueba sin el sufijo ("singLEFT-alt" -> "singLEFT"), como en V-Slice. Null si no hay ninguna. */
+	static function correctName(character:Character, name:String):String
+	{
+		while (name != null && !character.hasAnimation(name))
+		{
+			var dash:Int = name.lastIndexOf('-');
+			name = dash > 0 ? name.substring(0, dash) : null;
+		}
+		return name;
+	}
+
 	static function isSinging(character:Character):Bool
 	{
 		var anim:String = character.getAnimationName();
@@ -744,7 +1061,17 @@ class VSliceAdapter
 		var stage = flux.vslice.FluxVSliceStage.current;
 		if (stage != null && stage.hasZIndex(object))
 			return stage.zIndexOf(object);
-		return zIndexes.exists(object) ? zIndexes.get(object) : 0;
+		if (zIndexes.exists(object))
+			return zIndexes.get(object);
+		if (PlayState.instance != null && Std.isOfType(object, Character))
+			return switch (roleInGame(cast object)) // en un escenario de Psych: los de los escenarios del juego en V-Slice
+			{
+				case 'gf': 100;
+				case 'dad': 200;
+				case 'bf': 300;
+				default: 0;
+			}
+		return 0;
 	}
 
 	/** V-Slice ordena los objetos por zIndex con refresh(); el orden entre iguales se mantiene. */
@@ -752,10 +1079,9 @@ class VSliceAdapter
 	{
 		if (group == null || !Std.isOfType(group, FlxTypedGroup))
 			return;
-		var stage = flux.vslice.FluxVSliceStage.current;
-		if (stage != null && group == stage.game)
+		if (Std.isOfType(group, PlayState))
 		{
-			stage.refresh(); // ordena solo el escenario; el HUD y lo de Lua quedan donde estaban
+			sortGame(cast group);
 			return;
 		}
 		var typed:FlxTypedGroup<FlxBasic> = cast group;
@@ -765,6 +1091,68 @@ class VSliceAdapter
 			var zb:Int = b != null ? getZIndex(b) : 0;
 			return za - zb;
 		});
+	}
+
+	/** Si se dibuja en el HUD (o en otra cámara) y no en el escenario. */
+	public static function isHud(game:PlayState, object:FlxBasic):Bool
+	{
+		if (object == game.uiGroup || object == game.noteGroup || object == game.comboGroup)
+			return true;
+		var camera:flixel.FlxCamera = object.cameras != null && object.cameras.length > 0 ? object.cameras[0] : null;
+		return camera != null && camera != FlxG.camera;
+	}
+
+	/**
+	 * PlayState.refresh() de V-Slice: ordena por zIndex. Lo del escenario y lo del HUD se ordenan por
+	 * separado, y lo que no tiene zIndex (los props de Psych, lo de Lua...) se queda al lado de lo que
+	 * tenía antes: así un prop con zIndex 150 queda entre la GF (100) y el oponente (200), como en V-Slice.
+	 */
+	static function sortGame(game:PlayState):Void
+	{
+		for (hud in [false, true])
+		{
+			var slots:Array<Int> = [];
+			var entries:Array<{object:FlxBasic, z:Int}> = [];
+			var reached:Int = 0; // el zIndex de lo último que está en su lugar
+			for (i in 0...game.members.length)
+			{
+				var member:FlxBasic = game.members[i];
+				if (member == null || isHud(game, member) != hud)
+					continue;
+				var fixed:Null<Int> = fixedZIndex(game, member);
+				if (fixed != null && fixed > reached)
+					reached = fixed;
+				slots.push(i);
+				entries.push({object: member, z: fixed != null ? fixed : (hasZIndex(member) ? getZIndex(member) : reached)});
+			}
+			haxe.ds.ArraySort.sort(entries, function(a, b) return a.z - b.z);
+			for (i in 0...slots.length)
+				game.members[slots[i]] = entries[i].object;
+		}
+	}
+
+	/** El zIndex que tienen en V-Slice los grupos del PlayState y los props del escenario (null: no es uno de esos). */
+	static function fixedZIndex(game:PlayState, object:FlxBasic):Null<Int>
+	{
+		var stage = flux.vslice.FluxVSliceStage.current;
+		var known:Bool = stage != null && stage.hasZIndex(object);
+		if (object == game.gfGroup)
+			return known ? stage.zIndexOf(object) : 100;
+		if (object == game.dadGroup)
+			return known ? stage.zIndexOf(object) : 200;
+		if (object == game.boyfriendGroup)
+			return known ? stage.zIndexOf(object) : 300;
+		if (object == game.comboGroup || object == game.uiGroup)
+			return 800;
+		if (object == game.noteGroup)
+			return 1000;
+		return (stage != null && stage.props.contains(cast object)) ? stage.zIndexOf(object) : null;
+	}
+
+	static function hasZIndex(object:FlxBasic):Bool
+	{
+		var stage = flux.vslice.FluxVSliceStage.current;
+		return zIndexes.exists(object) || (stage != null && stage.hasZIndex(object));
 	}
 
 	// ----- animation.onFinish / onFrameChange -----
@@ -820,6 +1208,8 @@ class VSliceAdapter
 		animationSignals = new ObjectMap<FlxAnimationController, Map<String, VSAnimationSignal>>();
 		zIndexes = new ObjectMap<FlxBasic, Int>();
 		characterExtras = new ObjectMap<Character, Dynamic>();
+		focusPoints = new ObjectMap<Character, {point:FlxPoint, x:Float, y:Float}>();
+		FluxVSliceCamera.reset();
 		cachedGame = null;
 		playerStrumline = opponentStrumline = null;
 		stage = null;

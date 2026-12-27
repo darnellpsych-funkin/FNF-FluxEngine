@@ -8,6 +8,9 @@ import flixel.FlxBasic;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.group.FlxSpriteGroup;
 import flixel.math.FlxPoint;
+import flux.vslice.api.ScriptEvent;
+import flux.vslice.api.VSBaseCharacter;
+import flux.vslice.api.VSScripted;
 import flux.vslice.api.VSliceApi.VSSongEventData;
 import sys.FileSystem;
 import objects.Character;
@@ -337,10 +340,24 @@ class VSNoteData
  *   PlayState.instance.currentStage.buildStage();
  *   PlayState.instance.add(PlayState.instance.currentStage);
  *   PlayState.instance.currentStage.addCharacter(bf, CharacterType.BF);
+ *
+ * Los escenarios con script (`class X extends Stage` en un .hxc) son una clase que
+ * extiende esta (FluxScriptedStage): el script cambia buildStage(), addCharacter(),
+ * onUpdate(), onBeatHit()... y llama a las originales con `super`.
  */
 @:keep
-class VSStage
+class VSStage extends VSScripted
 {
+	/** El nombre de V-Slice del escenario de la canción ("mainStage", no "stage"). */
+	public static function currentId():String
+	{
+		var name:String = PlayState.curStage;
+		var info:Dynamic = VSSong.vsliceInfo();
+		if (info != null && info.stage != null && PlayState.SONG != null && PlayState.SONG.stage == name)
+			return Std.string(info.stage);
+		return flux.vslice.FluxVSliceStage.vsliceName(name);
+	}
+
 	public var id(default, null):String;
 
 	/** El PlayState actual. */
@@ -377,27 +394,47 @@ class VSStage
 	/** Personajes que agregaron los scripts con addCharacter(..., OTHER), por id. */
 	public var extraCharacters(default, null):Map<String, Character> = new Map<String, Character>();
 
-	public function new(id:String)
+	public function new(id:String, ?params:Dynamic)
 	{
+		super();
 		this.id = id;
 		#if FLUX_VSLICE
-		if (id != null)
+		if (id != null && !creatingInitial)
 			_vslice = flux.vslice.FluxVSliceStage.fromId(id);
 		#end
 		_camZoom = #if FLUX_VSLICE vslice != null ? vslice.cameraZoom : #end 1.0;
 	}
 
-	/** El escenario con el que empezó la canción. */
+	/** Se está creando el escenario de la canción (sus props ya los cargó el PlayState). */
+	static var creatingInitial:Bool = false;
+
+	/** El escenario con el que empezó la canción (con su script, si algún mod trae uno para él). */
 	public static function forGame(game:PlayState):VSStage
 	{
-		var stage:VSStage = new VSStage(null);
-		stage.id = PlayState.curStage;
+		var id:String = currentId();
+		creatingInitial = true;
+		var stage:VSStage = FluxVSliceModules.createStage(id);
+		if (stage == null && id != PlayState.curStage)
+			stage = FluxVSliceModules.createStage(PlayState.curStage);
+		if (stage == null)
+			stage = new VSStage(id);
+		creatingInitial = false;
+
+		stage.id = id;
 		stage.initial = true;
 		#if FLUX_VSLICE
 		stage._vslice = game != null ? game.vsliceStage : null;
 		#end
 		stage._camZoom = game != null ? game.defaultCamZoom : 1.0;
 		return stage;
+	}
+
+	/** Stage.onCreate de V-Slice: arma el escenario (el script puede cambiar buildStage). */
+	override public function onCreate(event:ScriptEvent):Void
+	{
+		unsuper();
+		buildStage();
+		refresh();
 	}
 
 	/** Si es el PlayState.currentStage ahora. */
@@ -539,9 +576,22 @@ class VSStage
 		if (character == null || game == null)
 			return;
 		var role:String = roleOf(type);
+		if (placing && role != null)
+		{
+			#if FLUX_VSLICE
+			if (vslice != null)
+			{
+				vslice.placeCharacter(character, role);
+				placed = true;
+			}
+			#end
+			VSliceAdapter.setCharacterRole(character, role);
+			return;
+		}
 		if (role == null)
 		{
 			extraCharacters.set(character.curCharacter, character);
+			VSliceAdapter.setCharacterRole(character, 'other');
 			if (!game.members.contains(character))
 				game.add(character);
 			#if FLUX_VSLICE
@@ -552,6 +602,7 @@ class VSStage
 				flux.vslice.FluxVSliceStage.current.setZIndex(character, VSliceAdapter.getZIndex(character));
 			#end
 			character.dance();
+			FluxVSliceModules.characterAdded(character);
 			return;
 		}
 
@@ -560,6 +611,33 @@ class VSStage
 			return; // se agrega al juego cuando el escenario pase a ser el actual
 
 		placeInGame(character, role);
+	}
+
+	/** El PlayState está poniendo a este personaje en el escenario (al empezar o al precargar uno). */
+	var placing:Bool = false;
+
+	/** Si `addCharacter` ya lo puso en su lugar (false: lo pone Psych). */
+	var placed:Bool = false;
+
+	/**
+	 * Lo llama el PlayState por cada personaje que crea: pasa por addCharacter, que el script puede
+	 * cambiar (para ponerle un shader, moverlo...). Devuelve false si el lugar lo tiene que poner Psych.
+	 */
+	public function placeFromGame(character:Character, role:String):Bool
+	{
+		placing = true;
+		placed = false;
+		try
+		{
+			addCharacter(character, role);
+		}
+		catch (e:Dynamic)
+		{
+			placing = false;
+			throw e;
+		}
+		placing = false;
+		return placed;
 	}
 
 	/** Pone al personaje como bf, dad o gf de Psych en este escenario. */
@@ -573,6 +651,10 @@ class VSStage
 		{
 			character.isPlayer = player;
 			character.flipX = !character.flipX;
+			#if FLUX_VSLICE
+			if (character.vsliceData != null)
+				character.setVSliceHealthColor(player);
+			#end
 		}
 		if (!character.alive)
 			character.revive();
@@ -628,6 +710,7 @@ class VSStage
 		VSliceAdapter.setCharacterRole(character, role);
 		game.reloadHealthBarColors();
 		character.dance();
+		FluxVSliceModules.characterAdded(character);
 	}
 
 	static function roleOf(type:Dynamic):String
@@ -648,7 +731,7 @@ class VSStage
 	{
 		for (character in extraCharacters)
 		{
-			if (character == null || !character.exists || !character.alive || character.stunned)
+			if (character == null || !character.exists || !character.alive || character.stunned || character.selfAnimated)
 				continue;
 			var anim:String = character.getAnimationName();
 			if (anim != null && anim.startsWith('sing'))
@@ -660,9 +743,65 @@ class VSStage
 
 	// ----- props -----
 
-	/** Props con nombre del escenario; si no hay, las variables del PlayState (las de Lua/HScript). */
+	/** Los props que agregaron los scripts con addProp / addBopper. */
+	public var addedProps(default, null):Map<String, Dynamic> = new Map<String, Dynamic>();
+
+	/** Los que bailan con la canción (addBopper). */
+	public var boppers(default, null):Array<Dynamic> = [];
+
+	public function addProp(prop:FlxBasic, ?name:String):Void
+	{
+		unsuper();
+		if (prop == null)
+			return;
+		if (name != null)
+		{
+			addedProps.set(name, prop);
+			if (Std.isOfType(prop, flux.vslice.VSliceProp))
+				(cast prop : flux.vslice.VSliceProp).name = name;
+		}
+		add(prop);
+	}
+
+	public function addBopper(bopper:FlxBasic, ?name:String):Void
+	{
+		unsuper();
+		if (bopper == null)
+			return;
+		if (!boppers.contains(bopper))
+			boppers.push(bopper);
+		addProp(bopper, name);
+	}
+
+	/** Los boppers de los scripts bailan en su paso (los del JSON los mueve FluxVSliceStage). */
+	public function stepBoppers(step:Int):Void
+	{
+		for (bopper in boppers)
+			if (Std.isOfType(bopper, flux.vslice.VSliceProp) && (bopper : flux.vslice.VSliceProp).exists)
+				(bopper : flux.vslice.VSliceProp).stepHit(step);
+	}
+
+	/** Todos los props con nombre (los del JSON y los de los scripts). */
+	public var namedProps(get, never):Map<String, Dynamic>;
+
+	function get_namedProps():Map<String, Dynamic>
+	{
+		var all:Map<String, Dynamic> = new Map<String, Dynamic>();
+		if (vslice != null)
+			for (name => prop in vslice.namedProps)
+				all.set(name, prop);
+		for (name => prop in addedProps)
+			all.set(name, prop);
+		return all;
+	}
+
+	/** Props con nombre del escenario; si no hay, las variables del PlayState (las de Lua/HScript) o las del escenario de Psych. */
 	public function getNamedProp(name:String):Dynamic
 	{
+		if (name == null)
+			return null;
+		if (addedProps.exists(name))
+			return addedProps.get(name);
 		#if FLUX_VSLICE
 		if (vslice != null)
 		{
@@ -671,7 +810,47 @@ class VSStage
 				return prop;
 		}
 		#end
-		return game != null ? game.variables.get(name) : null;
+		if (game == null)
+			return null;
+		if (game.variables.exists(name))
+			return game.variables.get(name);
+		// los escenarios de Psych guardan sus props en variables con (casi) los mismos nombres
+		if (initial && vslice == null)
+			for (stage in game.stages)
+			{
+				var prop:Dynamic = stage != null ? Reflect.field(stage, name) : null;
+				if (prop != null && Std.isOfType(prop, FlxBasic))
+					return prop;
+			}
+		return null;
+	}
+
+	/** Las variables del escenario: las del script o, en uno de Psych, las de su clase (phillyStreets: rainShaderStartIntensity...). */
+	public function scriptVariable(name:String):Dynamic
+	{
+		if (scriptInterp != null)
+			return VSScriptAccess.get(this, name);
+		var owner:Dynamic = psychStageWith(name);
+		return owner != null ? Reflect.getProperty(owner, name) : Reflect.getProperty(this, name);
+	}
+
+	public function setScriptVariable(name:String, value:Dynamic):Dynamic
+	{
+		if (scriptInterp != null)
+			return VSScriptAccess.set(this, name, value);
+		var owner:Dynamic = psychStageWith(name);
+		if (owner != null)
+			Reflect.setProperty(owner, name, value);
+		return value;
+	}
+
+	function psychStageWith(name:String):Dynamic
+	{
+		if (game != null && initial && vslice == null)
+			for (stage in game.stages)
+				if (stage != null && Type.getInstanceFields(Type.getClass(stage)).contains(name))
+					return stage;
+		return null;
 	}
 
 	/** Agrega algo al escenario: se ordena por zIndex con los props (refresh) y se va con el escenario. */
@@ -703,6 +882,10 @@ class VSStage
 		for (role => character in roles)
 			if (character == object)
 				roles.remove(role);
+		for (name => prop in addedProps)
+			if (prop == object)
+				addedProps.remove(name);
+		boppers.remove(object);
 		#if FLUX_VSLICE
 		if (vslice != null)
 			vslice.removeExtra(object);
@@ -716,11 +899,109 @@ class VSStage
 		return object;
 	}
 
-	/** Lo que hay en el escenario (en Flux, todo el PlayState). */
-	public var members(get, never):Array<FlxBasic>;
+	/** Lo que hay en el escenario, en el orden en que se dibuja: los props y los personajes (sin el HUD ni las notas). */
+	public var members(get, never):Array<Dynamic>;
 
-	function get_members():Array<FlxBasic>
-		return game != null ? game.members : [];
+	function get_members():Array<Dynamic>
+	{
+		var list:Array<Dynamic> = [];
+		if (game == null)
+			return list;
+		for (member in game.members)
+		{
+			if (member == null)
+				continue;
+			if (member == game.gfGroup || member == game.dadGroup || member == game.boyfriendGroup)
+			{
+				for (character in (cast member : FlxSpriteGroup).members)
+					if (character != null)
+						list.push(character);
+			}
+			else if (Std.isOfType(member, flixel.FlxSprite) && !VSliceAdapter.isHud(game, member))
+				list.push(member);
+		}
+		return list;
+	}
+
+	public var length(get, never):Int;
+
+	function get_length():Int
+		return members.length;
+
+	public function forEach(fn:Dynamic->Void, recurse:Bool = false):Void
+		for (member in members)
+			fn(member);
+
+	public function forEachAlive(fn:Dynamic->Void, recurse:Bool = false):Void
+		for (member in members)
+			if (member != null && member.exists && member.alive)
+				fn(member);
+
+	public function forEachExists(fn:Dynamic->Void, recurse:Bool = false):Void
+		for (member in members)
+			if (member != null && member.exists)
+				fn(member);
+
+	public function forEachOfType(type:Dynamic, fn:Dynamic->Void, recurse:Bool = false):Void
+		for (member in members)
+			if (member != null && Std.isOfType(member, type))
+				fn(member);
+
+	/** Agrega algo en un lugar de la lista (el orden final lo da el zIndex, con refresh). */
+	public function insert(position:Int, object:FlxBasic):FlxBasic
+		return add(object);
+
+	/** Stage.setShader de V-Slice: el mismo shader para todo el escenario. */
+	public function setShader(shader:Dynamic):Void
+	{
+		unsuper();
+		for (member in members)
+			(member : flixel.FlxSprite).shader = shader;
+	}
+
+	/** Pausar y seguir las animaciones de todo el escenario. */
+	public function pause():Void
+	{
+		for (member in members)
+			if (member != null && (member : flixel.FlxSprite).animation != null)
+				(member : flixel.FlxSprite).animation.pause();
+	}
+
+	public function resume():Void
+	{
+		for (member in members)
+			if (member != null && (member : flixel.FlxSprite).animation != null)
+				(member : flixel.FlxSprite).animation.resume();
+	}
+
+	public var alpha(get, set):Float;
+
+	var _alpha:Float = 1.0;
+
+	function get_alpha():Float
+		return _alpha;
+
+	/** Como un grupo de Flixel: la transparencia de cada cosa se multiplica. */
+	function set_alpha(value:Float):Float
+	{
+		value = value < 0 ? 0 : (value > 1 ? 1 : value);
+		var factor:Float = _alpha > 0 ? value / _alpha : 0;
+		for (member in members)
+		{
+			var sprite:flixel.FlxSprite = member;
+			sprite.alpha = _alpha > 0 ? sprite.alpha * factor : value;
+		}
+		return _alpha = value;
+	}
+
+	public var color(default, set):Int = 0xFFFFFFFF;
+
+	function set_color(value:Int):Int
+	{
+		for (member in members)
+			(member : flixel.FlxSprite).color = value;
+		return color = value;
+	}
 
 	public function refresh():Void
 	{
@@ -880,7 +1161,50 @@ class VSStage
 		return value;
 	}
 
-	public function dispatchToCharacters(event:Dynamic):Void {}
+	/** Los personajes del escenario (bf, dad, gf y los que agregaron los scripts, por id). */
+	public var characters(get, never):Map<String, Character>;
+
+	function get_characters():Map<String, Character>
+	{
+		var all:Map<String, Character> = new Map<String, Character>();
+		for (role in ROLE_NAMES)
+		{
+			var character:Character = roleCharacter(role);
+			if (character != null)
+				all.set(role, character);
+		}
+		for (id => character in extraCharacters)
+			all.set(id, character);
+		return all;
+	}
+
+	/** Le manda el evento a los personajes con script: primero dad, después bf y gf (como V-Slice). */
+	public function dispatchToCharacters(event:ScriptEvent):Void
+	{
+		for (role in ['dad', 'bf', 'gf'])
+		{
+			dispatchToCharacter(role, event);
+			if (!event.shouldPropagate)
+				return;
+		}
+		for (character in extraCharacters)
+		{
+			if (character != null && character.selfAnimated && character.exists)
+				FluxVSliceModules.dispatchTo(character, event);
+			if (!event.shouldPropagate)
+				return;
+		}
+	}
+
+	public function dispatchToCharacter(id:String, event:ScriptEvent):Void
+	{
+		var character:Character = getCharacter(id);
+		if (character != null && character.selfAnimated && character.frames != null)
+			FluxVSliceModules.dispatchTo(character, event);
+	}
+
+	public function fetchAssetPaths():Array<String>
+		return [];
 
 	public function toString():String
 		return 'Stage($id)';
@@ -906,7 +1230,9 @@ class VSStageRegistry
 	/** Un escenario nuevo (sin armar). Null si no hay uno de V-Slice con ese id. */
 	public function fetchEntry(id:String):VSStage
 	{
-		var stage:VSStage = new VSStage(id);
+		var stage:VSStage = FluxVSliceModules.createStage(id); // con su script, si tiene
+		if (stage == null)
+			stage = new VSStage(id);
 		#if FLUX_VSLICE
 		if (stage.vslice == null)
 		{
@@ -1109,21 +1435,33 @@ class VSVoices
 /**
  * Song de V-Slice (PlayState.currentSong). validScore = false hace que no se
  * guarde el puntaje. Los datos vienen del chart de V-Slice (o del de Psych).
+ *
+ * Las canciones con script (`class X extends Song` en un .hxc) son una clase que
+ * extiende esta (FluxScriptedSong). Como en V-Slice, el objeto es el mismo entre
+ * una partida y otra: `onSongRetry` avisa que se reinició y `onDestroy` que se salió.
  */
 @:keep
-class VSSong
+class VSSong extends VSScripted
 {
 	public var id(default, null):String;
 
-	public function new(id:String)
+	public function new(id:String, ?params:Dynamic)
+	{
+		super();
 		this.id = id;
+	}
 
-	/** La canción que se está jugando. */
+	/** La canción que se está jugando (con su script, si algún mod trae uno para ella). */
 	public static function forGame(game:PlayState):VSSong
 	{
 		var info:Dynamic = vsliceInfo();
 		var id:String = (info != null && info.id != null) ? Std.string(info.id) : (PlayState.SONG != null ? Paths.formatToSongPath(PlayState.SONG.song) : '');
-		return new VSSong(id);
+		var song:VSSong = FluxVSliceModules.songFor(id);
+		if (song == null)
+			song = new VSSong(id);
+		song._current = null;
+		song._difficulties = null;
+		return song;
 	}
 
 	/** Lo que guardó FluxVSlice del chart de V-Slice (null si la canción es de Psych). */
@@ -1237,6 +1575,39 @@ class VSSong
 
 	public function toString():String
 		return 'Song($id)';
+}
+
+/** SongRegistry de V-Slice: `SongRegistry.instance.fetchEntry('bopeebo')`. */
+@:keep
+class VSSongRegistry
+{
+	public static var instance(get, never):VSSongRegistry;
+
+	static var _instance:VSSongRegistry;
+
+	static function get_instance():VSSongRegistry
+	{
+		if (_instance == null)
+			_instance = new VSSongRegistry();
+		return _instance;
+	}
+
+	public function new() {}
+
+	/** La canción con ese id (la de su script, si tiene). Null si no hay ningún chart de V-Slice con ese id. */
+	public function fetchEntry(id:String, ?params:Dynamic):VSSong
+	{
+		var song:VSSong = FluxVSliceModules.songFor(id);
+		if (song != null)
+			return song;
+		return hasEntry(id) ? new VSSong(id) : null;
+	}
+
+	public function hasEntry(id:String):Bool
+		return id != null && FluxVSliceModules.withModFallback(function():Dynamic return flux.vslice.FluxVSlice.findDataFile(id, 'metadata', '')) != null;
+
+	public function listEntryIds():Array<String>
+		return [];
 }
 
 /**
