@@ -53,10 +53,38 @@ class FluxVSliceStage
 	{
 		if (id == null || id.length == 0)
 			return null;
-		var data:Dynamic = FluxVSliceAssets.readJson(FluxVSliceAssets.findData('data/stages/$id.json'));
+		var data:Dynamic = FluxVSliceMerge.read(FluxVSliceAssets.findData('data/stages/$id.json'), 'data/stages/$id.json');
 		if (data == null || !Std.isOfType(data.props, Array))
 			return null;
 		return new FluxVSliceStage(id, data);
+	}
+
+	/** Los escenarios del juego base que en Psych tienen otro nombre (nombre de Psych -> nombre de V-Slice). */
+	static var NAMES:Map<String, String> = [
+		'stage' => 'mainStage', 'spooky' => 'spookyMansion', 'philly' => 'phillyTrain', 'limo' => 'limoRide', 'mall' => 'mallXmas',
+		'tank' => 'tankmanBattlefield'
+	];
+
+	/** "spooky" -> "spookyMansion" */
+	public static function vsliceName(stage:String):String
+		return stage != null && NAMES.exists(stage) ? NAMES.get(stage) : stage;
+
+	/** "spookyMansion" -> "spooky" */
+	public static function psychName(stage:String):String
+	{
+		for (psych => vslice in NAMES)
+			if (vslice == stage)
+				return psych;
+		return stage;
+	}
+
+	/** Psych no tiene los escenarios Erect del juego: si ningún mod trae ese, va el normal. */
+	public static function available(stage:String):String
+	{
+		if (stage == null || !stage.endsWith('Erect') || Paths.fileExists('stages/$stage.json', TEXT)
+			|| FluxVSliceAssets.findData('data/stages/$stage.json') != null)
+			return stage;
+		return psychName(stage.substr(0, stage.length - 'Erect'.length));
 	}
 
 	/** Los JSON de V-Slice de data/stages/ (de los mods activos y del juego). */
@@ -64,7 +92,7 @@ class FluxVSliceStage
 	{
 		if (id == null || id.length == 0)
 			return null;
-		var data:Dynamic = FluxVSliceAssets.readJson(FluxVSliceAssets.findData('data/stages/$id.json'));
+		var data:Dynamic = FluxVSliceMerge.read(FluxVSliceAssets.findData('data/stages/$id.json'), 'data/stages/$id.json');
 		return (data != null && Std.isOfType(data.props, Array)) ? data : null;
 	}
 
@@ -105,12 +133,20 @@ class FluxVSliceStage
 			return;
 
 		// resetCharacter: la animación de baile desde el principio y el hitbox medido con ella
-		var start:String = (char.danceIdle ? 'danceLeft' : 'idle') + char.idleSuffix;
-		if (char.hasAnimation(start))
-			char.playAnim(start, true);
-		char.updateHitbox();
-		if (char.vsliceData != null)
-			char.refreshVSliceOffsets();
+		#if FLUX_VSLICE_SCRIPTS
+		var scripted:flux.vslice.api.VSBaseCharacter = char.selfAnimated ? cast char : null;
+		if (scripted != null)
+			scripted.resetCharacter(true);
+		else
+		#end
+		{
+			var start:String = (char.danceIdle ? 'danceLeft' : 'idle') + char.idleSuffix;
+			if (char.hasAnimation(start))
+				char.playAnim(start, true);
+			char.updateHitbox();
+			if (char.vsliceData != null)
+				char.refreshVSliceOffsets();
+		}
 
 		// parado sobre la posición del escenario (el centro de abajo del personaje)
 		var position:Array<Float> = floats(charData.position, [0, 0]);
@@ -127,6 +163,18 @@ class FluxVSliceStage
 		if (charData.angle != null)
 			char.angle = charData.angle;
 		setZIndex(char, zIndexOfRole(role));
+
+		#if FLUX_VSLICE_SCRIPTS
+		if (scripted != null)
+		{
+			// su cameraFocusPoint, con los offsets de la cámara del escenario
+			scripted.originalPosition.set(char.x, char.y);
+			scripted.resetCameraFocusPoint();
+			var stageOffsets:Array<Float> = cameraOffsetsOf(role);
+			scripted.cameraFocusPoint.x += stageOffsets[0];
+			scripted.cameraFocusPoint.y += stageOffsets[1];
+		}
+		#end
 
 		// V-Slice enfoca el centro del personaje + sus cameraOffsets + los del escenario
 		// (los del escenario van en el StageFile). Esto deja las cuentas de Psych iguales.
@@ -444,6 +492,8 @@ class FluxVSliceStage
 	function makeProp(propData:Dynamic):VSliceProp
 	{
 		var assetPath:String = propData.assetPath != null ? Std.string(propData.assetPath) : '';
+		if (!assetPath.startsWith('#'))
+			assetPath = FluxVSliceAssets.imageKey(assetPath);
 		var animations:Array<Dynamic> = Std.isOfType(propData.animations, Array) ? propData.animations : [];
 		var animType:String = propData.animType != null ? Std.string(propData.animType) : 'sparrow';
 		var isSolidColor:Bool = assetPath.startsWith('#');
@@ -461,8 +511,17 @@ class FluxVSliceStage
 				case 'packer':
 					prop.frames = Paths.getPackerAtlas(assetPath);
 				case 'animateatlas':
-					trace('[Flux V-Slice] escenario $id: el prop "${prop.name}" usa animateatlas, que todavía no funciona en Flux');
+					#if FLUX_ANIMATE
+					var settings:Dynamic = propData.atlasSettings;
+					prop.applyStageMatrix = settings != null && settings.applyStageMatrix == true;
+					prop.useRenderTexture = settings != null && settings.useRenderTexture == true;
+					var atlas = FluxVSliceAtlas.load(assetPath, data.directory, settings);
+					if (atlas != null)
+						prop.frames = atlas;
+					#else
+					trace('[Flux V-Slice] escenario $id: el prop "${prop.name}" usa animateatlas, que no está en esta versión de Flux');
 					return null;
+					#end
 				default:
 					prop.frames = Paths.getSparrowAtlas(assetPath);
 			}
@@ -496,6 +555,7 @@ class FluxVSliceStage
 		var position:Array<Float> = floats(propData.position, [0, 0]);
 		prop.x = position[0];
 		prop.y = position[1];
+		prop.originalPosition.set(prop.x, prop.y);
 		prop.alpha = propData.alpha != null ? propData.alpha : 1.0;
 		prop.antialiasing = ClientPrefs.data.antialiasing && propData.isPixel != true;
 		var scroll:Array<Float> = floats(propData.scroll, [1, 1]);
@@ -523,6 +583,13 @@ class FluxVSliceStage
 			var looped:Bool = (anim.looped == true);
 			if (animType == 'packer')
 				prop.animation.add(name, indices);
+			#if FLUX_ANIMATE
+			else if (animType == 'animateatlas')
+			{
+				if (anim.prefix != null && !FluxVSliceAtlas.addAnimation(prop, anim))
+					trace('[Flux V-Slice] escenario $id: el atlas de "${prop.name}" no tiene "${anim.prefix}"');
+			}
+			#end
 			else if (anim.prefix != null)
 			{
 				if (indices.length > 0)

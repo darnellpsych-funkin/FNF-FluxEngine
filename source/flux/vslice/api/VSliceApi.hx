@@ -148,6 +148,40 @@ class VSConductor
 
 	public function getTimeWithDiff():Float
 		return Conductor.songPosition;
+
+	/**
+	 * En Psych la posición la lleva PlayState: esto solo la cambia si el script da una (para empezar la canción
+	 * antes o después, por ejemplo).
+	 */
+	public function update(?songPos:Float, applyOffsets:Bool = true, forceDispatch:Bool = false):Void
+	{
+		if (songPos != null)
+			Conductor.songPosition = songPos + (applyOffsets ? combinedOffset : 0);
+		else if (PlayState.instance == null && FlxG.sound.music != null)
+			Conductor.songPosition = FlxG.sound.music.time;
+	}
+
+	public function getTimeInSteps(ms:Float):Float
+		return Conductor.getStep(ms);
+
+	public function getTimeInMeasures(ms:Float):Float
+		return Conductor.getBeat(ms) / 4;
+
+	public function getStepTimeInMs(step:Float):Float
+		return backend.Conductor.beatToSeconds(step / 4);
+
+	public function getBeatTimeInMs(beat:Float):Float
+		return backend.Conductor.beatToSeconds(beat);
+
+	public function getMeasureTimeInMs(measure:Float):Float
+		return backend.Conductor.beatToSeconds(measure * 4);
+
+	public function getTimeWithDelta():Float
+		return Conductor.songPosition;
+
+	/** Pone un BPM a mano (null: el de la canción). */
+	public function forceBPM(?bpm:Float):Void
+		Conductor.bpm = bpm != null ? bpm : startingBPM;
 }
 
 /** Save.instance.modOptions de V-Slice (se guarda aparte, en "fluxVSlice"). */
@@ -185,6 +219,33 @@ class VSSave
 
 	function get_modOptions():Map<String, Dynamic>
 		return save.data.modOptions;
+
+	/** Si la canción tiene puntaje en alguna de esas dificultades (o en cualquiera). Psych los guarda por canción y dificultad. */
+	public function hasBeatenSong(songId:String, ?difficulties:Array<String>, ?variation:String):Bool
+		return hasScore(backend.Highscore.songScores, songId, difficulties);
+
+	public function hasBeatenLevel(levelId:String, ?difficulties:Array<String>):Bool
+		return hasScore(backend.Highscore.weekScores, levelId, difficulties) || states.StoryMenuState.weekCompleted.get(levelId) == true;
+
+	static function hasScore(scores:Map<String, Int>, id:String, difficulties:Array<String>):Bool
+	{
+		if (id == null)
+			return false;
+		id = backend.Paths.formatToSongPath(id);
+		for (key => score in scores)
+		{
+			if (score <= 0 || (key != id && !key.startsWith(id + '-')))
+				continue;
+			var difficulty:String = key == id ? 'normal' : key.substr(id.length + 1);
+			if (difficulties == null || difficulties.contains(difficulty))
+				return true;
+		}
+		return false;
+	}
+
+	/** En Flux están todos. */
+	public function isCharacterUnlocked(character:String):Bool
+		return true;
 
 	public function flush():Void
 	{
@@ -353,12 +414,19 @@ class VSConstants
 	public static var HEALTH_GOOD_BONUS:Float = 0.75 / 100.0 * 2.0;
 	public static var HEALTH_BAD_BONUS:Float = 0.0;
 	public static var HEALTH_SHIT_BONUS:Float = -1.0 / 100.0 * 2.0;
-	public static var HEALTH_MISS_PENALTY:Float = 4.0 / 100.0 * 2.0;
-	public static var HEALTH_GHOST_MISS_PENALTY:Float = 2.0 / 100.0 * 2.0;
-	public static var HEALTH_HOLD_BONUS_PER_SECOND:Float = 7.5 / 100.0 * 2.0;
+	public static var HEALTH_MISS_PENALTY:Float = -4.0 / 100.0 * 2.0;
+	public static var HEALTH_GHOST_MISS_PENALTY:Float = -4.0 / 100.0 * 2.0;
+	public static var HEALTH_HOLD_BONUS_PER_SECOND:Float = 6.0 / 100.0 * 2.0;
 	public static var HEALTH_HOLD_DROP_PENALTY_PER_SECOND:Float = 0.0;
-	public static var HEALTH_MINE_PENALTY:Float = 15.0 / 100.0 * 2.0;
+	public static var HEALTH_HOLD_DROP_PENALTY_MAX:Float = 0.0;
+	public static var HEALTH_MINE_PENALTY:Float = -15.0 / 100.0 * 2.0;
 	public static var SCORE_HOLD_BONUS_PER_SECOND:Float = 250.0;
+	public static var SCORE_HOLD_DROP_PENALTY_PER_SECOND:Float = -125.0;
+	public static var JUDGEMENT_KILLER_COMBO_BREAK:Bool = false;
+	public static var JUDGEMENT_SICK_COMBO_BREAK:Bool = false;
+	public static var JUDGEMENT_GOOD_COMBO_BREAK:Bool = false;
+	public static var JUDGEMENT_BAD_COMBO_BREAK:Bool = true;
+	public static var JUDGEMENT_SHIT_COMBO_BREAK:Bool = true;
 	public static var MS_PER_SEC:Int = 1000;
 	public static var SECS_PER_MIN:Int = 60;
 	public static var STEPS_PER_BEAT:Int = 4;
@@ -370,6 +438,61 @@ class VSConstants
 	public static var DEFAULT_STAGE:String = 'mainStage';
 	public static var DEFAULT_NOTE_STYLE:String = 'funkin';
 	public static var STRUMLINE_SIZE:Int = 4;
+	public static var COLOR_NOTES:Array<Int> = [0xFFFF22AA, 0xFF00EEFF, 0xFF00CC00, 0xFFCC1111];
+	public static var DEFAULT_DIFFICULTY_LIST:Array<String> = ['easy', 'normal', 'hard'];
+	public static var DEFAULT_DIFFICULTY_LIST_ERECT:Array<String> = ['erect', 'nightmare'];
+	public static var DEFAULT_DIFFICULTY_LIST_FULL:Array<String> = ['easy', 'normal', 'hard', 'erect', 'nightmare'];
+	public static var DEFAULT_VARIATION_LIST:Array<String> = ['default', 'erect', 'pico', 'bf'];
+	public static var DEFAULT_HEALTH_ICON:String = 'face';
+	public static var DEFAULT_PIXEL_NOTE_STYLE:String = 'pixel';
+	public static var DEFAULT_ALBUM_ID:String = 'volume1';
+	public static var DEFAULT_SONGNAME:String = 'Unknown';
+	public static var DEFAULT_ARTIST:String = 'Unknown';
+	public static var DEFAULT_CHARTER:String = 'Unknown';
+	public static var DEFAULT_SCROLLSPEED:Float = 1.0;
+	public static var DEFAULT_TIME_SIGNATURE_NUM:Int = 4;
+	public static var DEFAULT_TIME_SIGNATURE_DEN:Int = 4;
+	public static var DEFAULT_BOP_INTENSITY:Float = 1.015;
+	public static var DEFAULT_ZOOM_RATE:Int = 4;
+	public static var DEFAULT_ZOOM_OFFSET:Int = 0;
+	public static var DEFAULT_PROP_RATE:Int = 1;
+	public static var DEFAULT_CAMERA_FOLLOW_RATE:Float = 0.04;
+	public static var DEFAULT_VIBRATION_PERIOD:Float = 0.1;
+	public static var DEFAULT_VIBRATION_DURATION:Float = 0.1;
+	public static var DEFAULT_VIBRATION_AMPLITUDE:Float = 0.5;
+	public static var DEFAULT_VIBRATION_SHARPNESS:Float = 1;
+	public static var MIN_VIBRATION_AMPLITUDE:Float = 0.25;
+	public static var MAX_VIBRATION_AMPLITUDE:Float = 1;
+	public static var ANIMATION_HOLD_SUFFIX:String = '-hold';
+	public static var ANIMATION_END_SUFFIX:String = '-end';
+	public static var HIT_WINDOW_MS:Float = 160.0;
+	public static var HOLD_DROP_PENALTY_THRESHOLD_MS:Float = 160.0;
+	public static var GHOST_TAP_DELAY:Float = 3 / 8;
+	public static var SCORE_GHOST_MISS_PENALTY:Float = -10.0;
+	public static var RANK_PERFECT_THRESHOLD:Float = 1.00;
+	public static var RANK_EXCELLENT_THRESHOLD:Float = 0.90;
+	public static var RANK_GREAT_THRESHOLD:Float = 0.80;
+	public static var RANK_GOOD_THRESHOLD:Float = 0.60;
+	public static var PIXEL_ART_SCALE:Float = 6;
+	public static var COUNTDOWN_VOLUME:Float = 0.6;
+	public static var STRUMLINE_X_OFFSET:Float = 48;
+	public static var STRUMLINE_Y_OFFSET:Float = 24;
+	public static var CENSOR_EXPLETIVES:Bool = false;
+	public static var LIBRARY_SEPARATOR:String = ':';
+	public static var EXT_SOUND:String = 'ogg';
+	public static var EXT_IMAGE:String = 'png';
+	public static var EXT_DATA:String = 'json';
+	public static var EXT_VIDEO:String = 'mp4';
+	public static var US_PER_MS:Int = 1000;
+	public static var NS_PER_US:Int = 1000;
+	public static var NS_PER_MS:Int = 1000000;
+
+	public static var TITLE:String = "Friday Night Funkin'";
+
+	/** Los mods lo usan para saber en qué versión están: la capa de Flux sigue al 0.8.5. */
+	public static var VERSION:String = 'v0.8.5';
+
+	public static var VERSION_SUFFIX:String = '';
 	public static var PIXELS_PER_MS:Float = 0.45;
 	public static var COLOR_HEALTH_BAR_RED:Int = 0xFFFF0000;
 	public static var COLOR_HEALTH_BAR_GREEN:Int = 0xFF66FF33;
@@ -549,7 +672,7 @@ class VSScriptEventDispatcher
 class VSPaths
 {
 	public static function image(key:String, ?library:String):Dynamic
-		return FluxVSliceModules.withModFallback(() -> Paths.image(key));
+		return FluxVSliceModules.withModFallback(() -> Paths.image(flux.vslice.FluxVSliceAssets.imageKey(key)));
 
 	public static function sound(key:String, ?library:String):Dynamic
 		return FluxVSliceModules.withModFallback(() -> Paths.sound(key));
@@ -564,10 +687,33 @@ class VSPaths
 		return Paths.font(key);
 
 	public static function getSparrowAtlas(key:String, ?library:String):Dynamic
-		return FluxVSliceModules.withModFallback(() -> Paths.getSparrowAtlas(key));
+		return FluxVSliceModules.withModFallback(() -> Paths.getSparrowAtlas(flux.vslice.FluxVSliceAssets.imageKey(key)));
 
 	public static function getPackerAtlas(key:String, ?library:String):Dynamic
-		return FluxVSliceModules.withModFallback(() -> Paths.getPackerAtlas(key));
+		return FluxVSliceModules.withModFallback(() -> Paths.getPackerAtlas(flux.vslice.FluxVSliceAssets.imageKey(key)));
+
+	#if FLUX_ANIMATE
+	/** La carpeta de un atlas de Animate (para FlxAtlasSprite y FunkinSprite.createTextureAtlas). */
+	public static function animateAtlas(path:String, ?library:String):String
+		return (library != null && library.length > 0) ? '$library:$path' : path;
+
+	public static function getAnimateAtlas(key:String, ?library:String, ?settings:Dynamic):Dynamic
+		return FluxVSliceModules.withModFallback(() -> flux.vslice.FluxVSliceAtlas.load(key, library, settings));
+	#end
+
+	/** "shared:characters/bf" -> "characters/bf". */
+	public static function stripLibrary(path:String):String
+		return path != null && path.indexOf(':') >= 0 ? path.substr(path.indexOf(':') + 1) : path;
+
+	/** "shared:characters/bf" -> "shared". */
+	public static function getLibrary(path:String):String
+		return path != null && path.indexOf(':') >= 0 ? path.substr(0, path.indexOf(':')) : 'preload';
+
+	public static function srt(key:String, ?library:String, ?directory:String = ''):String
+		return findPath('data/$directory$key.srt');
+
+	public static function ui(key:String, ?library:String):String
+		return findPath('data/ui/$key.xml');
 
 	public static function json(key:String, ?library:String):String
 		return findPath('data/$key.json');
@@ -1121,7 +1267,7 @@ class VSCharacterDataParser
 		if (charId == null || charId.length == 0)
 			return null;
 		return FluxVSliceModules.withModFallback(function():Dynamic {
-			return characterExists(charId) ? new objects.Character(0, 0, charId, false) : null;
+			return characterExists(charId) ? objects.Character.make(0, 0, charId, false) : null;
 		});
 	}
 

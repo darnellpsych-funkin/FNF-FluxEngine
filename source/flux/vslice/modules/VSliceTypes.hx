@@ -5,6 +5,9 @@ import flux.vslice.api.Module;
 import flux.vslice.api.ScriptEvent;
 import flux.vslice.api.VSFunkinSprite;
 import flux.vslice.api.VSliceApi;
+import flux.vslice.api.VSliceExtras;
+import flux.vslice.api.VSliceGraphics;
+import flux.vslice.api.VSliceOptions;
 import flux.vslice.modules.VSliceProxies;
 
 using StringTools;
@@ -36,6 +39,37 @@ class VSliceTypes
 		return vsliceName != null ? vsliceName : name;
 	}
 
+	/** Las clases que en V-Slice son scripts del juego base: los mods las usan sin importar nada. */
+	static var globals:Map<String, Dynamic>;
+
+	/**
+	 * Una clase que un script usa sin importar, o null: las que en V-Slice son scripts del juego base (`new SpraycanAtlasSprite(0, 0)`)
+	 * y, por su nombre corto, las que Flux conoce (un `_merge` usa los imports del script que cambia, y Flux no los tiene).
+	 */
+	public static function resolveGlobal(name:String):Dynamic
+	{
+		if (name == null || name.length < 3 || name.charAt(0) != name.charAt(0).toUpperCase() || FluxVSliceModules.classes.exists(name))
+			return null; // si un mod trae la suya, va esa
+		if (globals == null)
+		{
+			if (aliases == null)
+				init();
+			globals = [
+				'SpraycanAtlasSprite' => VSSpraycan, #if FLUX_ANIMATE 'ABotAtlasSprite' => VSABotAtlasSprite, #end 'FlxSprite' => flixel.FlxSprite, 'FlxTween' => flixel.tweens.FlxTween, 'FlxEase' => flixel.tweens.FlxEase,
+				'FlxTimer' => flixel.util.FlxTimer, 'FlxMath' => flixel.math.FlxMath, 'FlxText' => flixel.text.FlxText, 'FlxSound' => flixel.sound.FlxSound,
+				'FlxGraphic' => flixel.graphics.FlxGraphic, 'FlxFlicker' => flixel.effects.FlxFlicker, 'FlxRuntimeShader' => flixel.addons.display.FlxRuntimeShader,
+				'FlxSpriteGroup' => flixel.group.FlxSpriteGroup, 'FlxCamera' => flixel.FlxCamera, 'FlxObject' => flixel.FlxObject
+			];
+			for (path => type in aliases)
+			{
+				var short:String = path.substr(path.lastIndexOf('.') + 1);
+				if (type != VSDataType && !globals.exists(short))
+					globals.set(short, type);
+			}
+		}
+		return globals.get(name);
+	}
+
 	public static function resolve(path:String):Dynamic
 	{
 		if (aliases == null)
@@ -45,6 +79,9 @@ class VSliceTypes
 		var type:Dynamic = aliases.get(path);
 		if (type != null)
 			return type;
+		// 0.9 movió algunas clases de paquete ("funkin.assets.Paths" es "funkin.Paths")
+		if (path.startsWith('funkin.assets.'))
+			return resolve('funkin.' + path.substr('funkin.assets.'.length));
 
 		// "funkin.modding.events.ScriptEvent.HitNoteScriptEvent" -> "funkin.modding.events.HitNoteScriptEvent"
 		var parts:Array<String> = path.split('.');
@@ -155,7 +192,11 @@ class VSliceTypes
 		// --- juego (Psych) ---
 		add(['funkin.play.PlayState'], states.PlayState);
 		add(['funkin.play.PauseSubState'], substates.PauseSubState);
-		add(['funkin.play.GameOverSubState'], substates.GameOverSubstate);
+		add(['funkin.play.GameOverSubState'], VSGameOverSubState);
+		vsliceNames.set('substates.GameOverSubstate', 'funkin.play.GameOverSubState');
+		add(['funkin.play.Countdown'], VSCountdown);
+		add(['funkin.play.cutscene.VideoCutscene'], VSVideoCutscene);
+		add(['funkin.play.cutscene.CutsceneType', 'funkin.play.cutscene.VideoCutscene.CutsceneType'], VSCutsceneType);
 		add(['funkin.play.PlayStatePlaylist'], VSPlayStatePlaylist);
 		add(['funkin.play.scoring.Scoring'], VSScoring);
 		add(['funkin.play.notes.NoteSprite'], objects.Note);
@@ -178,6 +219,8 @@ class VSliceTypes
 		add(['funkin.play.character.CharacterType', 'funkin.play.character.BaseCharacter.CharacterType'], VSCharacterType);
 		add(['funkin.data.song.SongData.SongEventData', 'funkin.data.song.SongEventData'], VSSongEventData);
 		add(['funkin.play.stage.Stage'], VSStage);
+		add(['funkin.play.stage.StageProp'], flux.vslice.VSliceProp);
+		add(['funkin.play.stage.Bopper'], VSBopper);
 		add(['funkin.play.song.Song'], VSSong);
 		add(['funkin.audio.VoicesGroup'], VSVoices);
 		add(['funkin.Conductor'], VSConductor);
@@ -196,6 +239,33 @@ class VSliceTypes
 		add(['flixel.input.FlxInput.FlxInputState', 'flixel.input.FlxInputState'], VSFlxInputState);
 		add(['funkin.input.PreciseInputManager'], VSPreciseInputManager);
 		add(['funkin.graphics.shaders.HSVShader'], flux.vslice.api.VSHSVShader);
+		add(['funkin.graphics.shaders.AdjustColorShader'], VSAdjustColorShader);
+		add(['funkin.graphics.shaders.RuntimeRainShader'], shaders.RainShader);
+		add(['funkin.graphics.shaders.DropShadowShader'], VSDropShadowShader);
+		add(['funkin.graphics.shaders.TextureSwap'], VSTextureSwap);
+		add(['funkin.graphics.shaders.WiggleEffectRuntime', 'funkin.graphics.shaders.WiggleEffect'], VSWiggleEffectRuntime);
+		add([
+			'funkin.graphics.shaders.WiggleEffectType',
+			'funkin.graphics.shaders.WiggleEffectRuntime.WiggleEffectType'
+		], VSWiggleEffectType);
+		add(['funkin.graphics.shaders.GaussianBlurShader'], VSGaussianBlurShader);
+		add(['funkin.audio.visualize.ABotVis'], VSABotVis);
+		#if FLUX_ANIMATE
+		add(['funkin.graphics.adobeanimate.FlxAtlasSprite'], VSFlxAtlasSprite);
+		#end
+		add(['funkin.effects.RetroCameraFade'], VSRetroCameraFade);
+		add(['funkin.effects.IntervalShake'], VSIntervalShake);
+		add(['funkin.effects.FunkTrail'], VSFunkTrail);
+		add(['funkin.util.Sequence', 'funkin.util.TimerUtil.Sequence'], VSSequence);
+		add(['funkin.data.song.SongRegistry'], VSSongRegistry);
+
+		// --- utilidades ---
+		add(['funkin.util.SortUtil'], VSSortUtil);
+		add(['funkin.util.MathUtil'], VSMathUtil);
+		add(['funkin.util.HapticUtil'], VSHapticUtil);
+		add(['funkin.util.TouchUtil'], VSTouchUtil);
+		add(['funkin.mobile.input.ControlsHandler'], VSControlsHandler);
+		add(['funkin.ui.FullScreenScaleMode'], VSFullScreenScaleMode);
 		// tipos de datos que solo se usan en anotaciones (así no avisa que faltan)
 		add([
 			'funkin.data.stage.StageData',
@@ -206,7 +276,10 @@ class VSliceTypes
 			'funkin.data.song.SongData.SongMetadata',
 			'funkin.data.character.CharacterData',
 			'funkin.play.song.Song.SongDifficulty',
-			'funkin.play.event.SongEvent.SongEventParams'
+			'funkin.play.event.SongEvent.SongEventParams',
+			'funkin.data.stage.StageData.StageDataCharacter',
+			'funkin.play.notes.NoteDirection',
+			'funkin.play.notes.SustainTrail'
 		], VSDataType);
 		add(['funkin.graphics.FunkinCamera'], flixel.FlxCamera);
 		add(['funkin.audio.FunkinSound'], VSFunkinSound);
@@ -216,7 +289,21 @@ class VSliceTypes
 		add(['funkin.ui.mainmenu.MainMenuState'], states.MainMenuState);
 		add(['funkin.ui.story.StoryMenuState'], states.StoryMenuState);
 		add(['funkin.ui.freeplay.FreeplayState'], states.FreeplayState);
-		// El menú de opciones de V-Slice es muy distinto al de Psych: queda como VSMissing
+		// --- el menú de opciones: lo que agregan los módulos sale en Opciones > V-Slice Mods ---
+		add(['funkin.ui.options.OptionsState'], options.OptionsState);
+		add(['funkin.ui.options.PreferencesMenu'], VSPreferencesMenu);
+		add(['funkin.ui.options.OptionsState.OptionsMenu', 'funkin.ui.options.OptionsMenu'], VSOptionsMenu);
+		add(['funkin.ui.Page', 'funkin.ui.options.OptionsState.Page'], VSPage);
+		add(['funkin.ui.Codex'], VSCodex);
+		add(['funkin.ui.TextMenuList'], VSTextMenuList);
+		add(['funkin.ui.TextMenuList.TextMenuItem', 'funkin.ui.TextMenuItem'], VSMenuItem);
+		add([
+			'funkin.ui.options.items.CheckboxPreferenceItem',
+			'funkin.ui.options.items.NumberPreferenceItem',
+			'funkin.ui.options.items.EnumPreferenceItem',
+			'funkin.ui.AtlasText',
+			'funkin.ui.AtlasText.AtlasFont'
+		], VSDataType);
 	}
 }
 #end

@@ -15,6 +15,8 @@ using StringTools;
  *   canción normal.
  * - Las variaciones que repiten dificultades (Pico Mix, BF Mix...) van en una
  *   semana aparte que solo se ve en Freeplay.
+ * - Un mod que solo le agrega variaciones a una canción de otro (un Erect o un Pico Mix de una
+ *   canción del juego) también: cada variación es una canción de Freeplay, con su nombre.
  */
 class FluxVSliceWeeks
 {
@@ -37,13 +39,14 @@ class FluxVSliceWeeks
 		{
 			var directory:String = directories[i];
 			if (i > 0 && i < originalLength) continue; // assets/shared no tiene mods de V-Slice
-			var levelsDir:String = directory + 'data/levels/';
-			if (!FileSystem.exists(levelsDir) || !FileSystem.isDirectory(levelsDir)) continue;
-
 			var modFolder:String = '';
 			#if MODS_ALLOWED
 			if (i >= originalLength) modFolder = directory.substring(Paths.mods().length, directory.length - 1);
 			#end
+			if (isStoryMode != true && FileSystem.exists(directory + '_polymod_meta.json')) addVariations(directory, modFolder, isStoryMode);
+
+			var levelsDir:String = directory + 'data/levels/';
+			if (!FileSystem.exists(levelsDir) || !FileSystem.isDirectory(levelsDir)) continue;
 
 			var files:Array<String> = FileSystem.readDirectory(levelsDir);
 			files.sort((a, b) -> a < b ? -1 : (a > b ? 1 : 0));
@@ -127,6 +130,42 @@ class FluxVSliceWeeks
 		}
 		if (extraSongs.length > 0)
 			pushWeek(prefix + '_mixes', makeWeek(extraSongs, levelName + ' (Mixes)', extraDiffs, true, false), modFolder, isStoryMode);
+	}
+
+	/** Las canciones de las que el mod solo trae variaciones: la canción es del juego o de otro mod. */
+	static function addVariations(directory:String, modFolder:String, isStoryMode:Null<Bool>)
+	{
+		var songsDir:String = directory + 'data/songs/';
+		if (!FileSystem.exists(songsDir) || !FileSystem.isDirectory(songsDir)) return;
+		var ids:Array<String> = FileSystem.readDirectory(songsDir);
+		ids.sort((a, b) -> a < b ? -1 : (a > b ? 1 : 0));
+
+		// una semana de Psych tiene las mismas dificultades en todas sus canciones: va una por cada lista de dificultades
+		var weeks:Array<{diffs:Array<String>, songs:Array<Dynamic>}> = [];
+		for (id in ids)
+		{
+			if (FileSystem.exists('$songsDir$id/$id-metadata.json')) continue;
+			for (variation in FluxVSlice.variationsIn('$songsDir$id', id))
+			{
+				var meta:Dynamic = readJson('$songsDir$id/$id-metadata-$variation.json');
+				if (meta == null || meta.playData == null) continue;
+				var diffs:Array<String> = meta.playData.difficulties != null ? [for (diff in (meta.playData.difficulties : Array<Dynamic>)) Std.string(diff)] : [];
+				if (diffs.length == 0) continue;
+
+				var name:String = meta.songName != null ? Std.string(meta.songName) : id;
+				if (Paths.formatToSongPath(name) == Paths.formatToSongPath(id)) name += ' (' + variation.charAt(0).toUpperCase() + variation.substr(1) + ')';
+				FluxVSlice.registerSong(name, {id: id, variations: [for (diff in diffs) diff => variation]});
+
+				var entry:Array<Dynamic> = songEntry(name, iconFor(directory, meta), DEFAULT_COLOR);
+				var key:String = diffs.join(',');
+				var week = null;
+				for (other in weeks) if (other.diffs.join(',') == key) week = other;
+				if (week == null) weeks.push(week = {diffs: diffs, songs: []});
+				week.songs.push(entry);
+			}
+		}
+		for (i in 0...weeks.length)
+			pushWeek('vslice_${modFolder}_variaciones$i', makeWeek(weeks[i].songs, 'Mixes', weeks[i].diffs.copy(), true, false), modFolder, isStoryMode);
 	}
 
 	/** [nombre, ícono, [r, g, b]] armado con push() (en C++ un literal mezclado puede perder el color) */

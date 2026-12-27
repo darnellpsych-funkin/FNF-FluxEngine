@@ -81,7 +81,7 @@ class ScriptEventType
 	{
 		if (_methods == null)
 			_methods = [
-				CREATE => 'onCreate', DESTROY => 'onDestroy', UPDATE => 'onUpdate', PAUSE => 'onPause', RESUME => 'onResume',
+				CREATE => 'onCreate', DESTROY => 'onDestroy', ADDED => 'onAdd', UPDATE => 'onUpdate', PAUSE => 'onPause', RESUME => 'onResume',
 				SONG_BEAT_HIT => 'onBeatHit', SONG_STEP_HIT => 'onStepHit', SONG_START => 'onSongStart', SONG_END => 'onSongEnd',
 				SONG_RETRY => 'onSongRetry', SONG_LOADED => 'onSongLoaded', SONG_EVENT => 'onSongEvent', GAME_OVER => 'onGameOver',
 				NOTE_INCOMING => 'onNoteIncoming', NOTE_HIT => 'onNoteHit', NOTE_MISS => 'onNoteMiss', NOTE_GHOST_MISS => 'onNoteGhostMiss',
@@ -164,10 +164,12 @@ class HoldNoteScriptEvent extends NoteScriptEvent
 	public var holdNote(default, null):Dynamic;
 	public var score:Int;
 	public var isComboBreak:Bool = false;
+	public var hitDiff:Float = 0;
+	public var doesNotesplash:Bool = false;
 
-	public function new(type:String, holdNote:Dynamic, healthChange:Float, score:Int, isComboBreak:Bool, cancelable:Bool = true)
+	public function new(type:String, holdNote:Dynamic, healthChange:Float, score:Int, isComboBreak:Bool, comboCount:Int = 0, cancelable:Bool = true)
 	{
-		super(type, null, healthChange, 0, cancelable);
+		super(type, null, healthChange, comboCount, true);
 		this.holdNote = holdNote;
 		this.score = score;
 		this.isComboBreak = isComboBreak;

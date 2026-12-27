@@ -89,7 +89,7 @@ class FluxPolymodPack
 
 	/**
 	 * El nombre y la descripción de `_polymod_meta.json`, con los nombres de `pack.json` (`name` y
-	 * `description`), o null si el mod no lo tiene o no se puede leer.
+	 * `description`), o null si el mod no lo tiene o no se puede leer. `runsGlobally`: si vale para todas las canciones.
 	 */
 	public static function getPack(folder:String):Dynamic
 	{
@@ -101,7 +101,11 @@ class FluxPolymodPack
 		{
 			var meta:Dynamic = tjson.TJSON.parse(File.getContent(path));
 			if (meta == null) return null;
-			return {name: text(Reflect.field(meta, 'title')), description: text(Reflect.field(meta, 'description'))};
+			return {
+				name: text(Reflect.field(meta, 'title')),
+				description: text(Reflect.field(meta, 'description')),
+				runsGlobally: !hasSongs(folder)
+			};
 		}
 		catch (e:Dynamic)
 		{
@@ -109,6 +113,20 @@ class FluxPolymodPack
 		}
 		#end
 		return null;
+	}
+
+	/**
+	 * Un mod de V-Slice sin canciones propias (una skin, sonidos, módulos...) es para todo el juego: en V-Slice los mods activos
+	 * siempre valen para todas las canciones.
+	 */
+	static function hasSongs(folder:String):Bool
+	{
+		#if MODS_ALLOWED
+		for (path in ['songs', 'data/songs', 'data/levels', 'gameplay/songs', 'ui/story-mode/levels', 'weeks'])
+			if (FileSystem.exists(Paths.mods('$folder/$path')))
+				return true;
+		#end
+		return false;
 	}
 
 	static function text(value:Dynamic):String

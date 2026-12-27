@@ -150,6 +150,12 @@ class NoteKind
 @:keep
 class VSNoteKindManager
 {
+	/** `for (kind in NoteKindManager.noteKinds)`: los que trajeron los mods. */
+	public static var noteKinds(get, never):Map<String, NoteKind>;
+
+	static function get_noteKinds():Map<String, NoteKind>
+		return flux.vslice.modules.FluxVSliceModules.noteKinds;
+
 	public static function getNoteKind(?noteKind:String):NoteKind
 		return noteKind == null ? null : flux.vslice.modules.FluxVSliceModules.noteKinds.get(noteKind);
 
