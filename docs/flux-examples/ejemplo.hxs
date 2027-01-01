@@ -1,4 +1,4 @@
-// HScript expandido de Flux Engine (.hxs). Ponelo en mods/TuMod/scripts/ (o data/<canción>/).
+// HScript expandido de SKEngine (.hxs). Ponelo en mods/TuMod/scripts/ (o data/<canción>/).
 
 // Una clase propia del script
 class Contador {

@@ -100,7 +100,7 @@ class EsLib
 		inline function c(ns:EsObj, name:String, v:Dynamic):Void
 			ns.setAttr(name, new EsAttr(v, CONST));
 		c(escript, 'VERSION', 702);
-		c(escript, 'VERSION_STRING', 'EScript 0.7.2 Egon (https://github.com/EScript) - Flux Engine (Haxe)');
+		c(escript, 'VERSION_STRING', 'EScript 0.7.2 Egon (https://github.com/EScript) - SKEngine (Haxe)');
 		c(escript, 'ATTR_NORMAL_ATTRIBUTE', 0);
 		c(escript, 'ATTR_CONST_BIT', EsFlag.CONST);
 		c(escript, 'ATTR_PRIVATE_BIT', EsFlag.PRIVATE);
@@ -1644,11 +1644,11 @@ class EsLib
 			return null;
 		});
 		gdef(vm, g, 'system', 1, 1, function(vm, self, args):Dynamic {
-			vm.warn('system(...) is not available in Flux Engine.');
+			vm.warn('system(...) is not available in SKEngine.');
 			return -1;
 		});
 		gdef(vm, g, 'exec', 2, 2, function(vm, self, args):Dynamic {
-			vm.warn('exec(...) is not available in Flux Engine.');
+			vm.warn('exec(...) is not available in SKEngine.');
 			return -1;
 		});
 		gdef(vm, g, 'time', 0, 0, (vm, self, args) -> Math.ffloor(Date.now().getTime() / 1000));

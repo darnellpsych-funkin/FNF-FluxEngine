@@ -1,10 +1,10 @@
 /*
- * FluxModChart: la variante "original" de Modcharting Tools.
+ * SKModChart: la variante "original" de Modcharting Tools.
  *
  * Las clases de Modcharting Tools 1.0.1 de TheZoroForce240 (https://github.com/TheZoroForce240/FNF-Modcharting-Tools)
  * que los forks cambiaron (tipsy, mini y bounceY). Se usan con setModchartingToolsVersion('original').
  * Licencia Apache 2.0 (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: imports de Psych Engine. Las cuentas no cambian.
+ * Cambios de SKModChart: imports de Psych Engine. Las cuentas no cambian.
  */
 package modcharting.variants.original;
 

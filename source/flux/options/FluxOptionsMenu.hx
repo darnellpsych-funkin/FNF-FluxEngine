@@ -26,7 +26,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 	public function new(category:String = '')
 	{
 		title = titleOf(category);
-		rpcTitle = 'Flux Options'; // Discord Rich Presence
+		rpcTitle = 'SK Options'; // Discord Rich Presence
 		fill(category);
 		super();
 	}
@@ -43,7 +43,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 			case 'accesibilidad': 'Accesibilidad';
 			case 'pantalla': 'Pantalla';
 			case 'control': 'Control';
-			default: 'Flux Options';
+			default: 'SK Options';
 		}
 	}
 
@@ -155,7 +155,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				addBool('Tocar notas con las palancas', 'En las canciones de 4 teclas, las dos palancas del control también tocan las flechas.', 'stickNotes');
 
 			default: // Flux Options
-				addCategory('Optimización', 'Opciones para que Flux corra más rápido en computadoras y celulares lentos.', 'optimizacion');
+				addCategory('Optimización', 'Opciones para que SKEngine corra más rápido en computadoras y celulares lentos.', 'optimizacion');
 				addCategory('Accesibilidad', 'Daltonismo, letra para dislexia y tamaño del HUD.', 'accesibilidad');
 				addCategory('Pantalla', 'La pantalla completa y la calidad de las escenas en 3D.', 'pantalla');
 				addCategory('Control', 'Las palancas del control: zona muerta, diagonales y si tocan las notas.', 'control');

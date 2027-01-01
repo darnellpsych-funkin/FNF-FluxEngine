@@ -1,8 +1,8 @@
 @echo off
 color 0a
-rem la carpeta de Flux, aunque se abra desde otro lado
+rem la carpeta de SKEngine, aunque se abra desde otro lado
 cd /d "%~dp0.."
-echo Flux Engine: instalando las librerias...
+echo SKEngine: instalando las librerias...
 echo Puede tardar unos minutos segun tu internet.
 echo.
 rem Haxe trae haxelib, y Git hace falta para las librerias que se bajan de GitHub y GitLab
@@ -23,10 +23,10 @@ if defined flux_falta (
 	pause
 	exit /b 1
 )
-rem Flux guarda sus librerias en su propia carpeta (.haxelib), separadas de las de otros
+rem SKEngine guarda sus librerias en su propia carpeta (.haxelib), separadas de las de otros
 rem engines. Asi no se mezcla con, por ejemplo, el Lime de Git de V-Slice, que no trae lime.ndll.
 if not exist ".haxelib\" (
-	echo Creando la carpeta de librerias de Flux: .haxelib
+	echo Creando la carpeta de librerias de SKEngine: .haxelib
 	haxelib newrepo
 )
 rem Las mismas que setup/unix.sh, hmm.json y Project.xml. FluxScript, SScript, Luau, hscript-improved,

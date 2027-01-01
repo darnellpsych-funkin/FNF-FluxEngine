@@ -1,4 +1,4 @@
-# Modcharting Tools en Flux (FluxModChart)
+# Modcharting Tools en SKEngine (SKModChart)
 
 Copia estos archivos a `mods/<tu mod>/data/<canción>/`:
 

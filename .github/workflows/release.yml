@@ -1,4 +1,4 @@
-# Flux Engine: arma la versión de PC y la deja en un release en borrador.
+# SKEngine: arma la versión de PC y la deja en un release en borrador.
 #
 # El borrador solo lo ve quien puede escribir en el repositorio: se prueba y, cuando está bien, se publica desde la página de Releases.
 name: Release

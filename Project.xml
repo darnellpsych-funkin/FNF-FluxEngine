@@ -2,7 +2,7 @@
 <project>
 	<!-- _________________________ Application Settings _________________________ -->
 
-	<app title="Friday Night Funkin': Flux Engine" file="FluxEngine" packageName="com.shadowmario.psychengine" package="com.shadowmario.psychengine" main="Main" version="0.2.8" company="ShadowMario" />
+	<app title="Friday Night Funkin': SKEngine" file="SKEngine" packageName="com.shadowmario.psychengine" package="com.shadowmario.psychengine" main="Main" version="0.2.8" company="ShadowMario" />
 
 	<!--Switch Export with Unique ApplicationID and Icon-->
 	<set name="APP_ID" value="0x0100f6c013bbc000" />
@@ -24,7 +24,7 @@
 	<define name="HSCRIPT_ALLOWED" if="desktop" />
 	<define name="LUA_ALLOWED" if="desktop" />
 
-	<!-- FLUX ENGINE: lenguajes de scripting extra (borra o comenta una línea para desactivarlo) -->
+	<!-- SKENGINE: lenguajes de scripting extra (borra o comenta una línea para desactivarlo) -->
 	<define name="NXSCRIPT_ALLOWED" if="desktop" />   <!-- .nx / .nxs -->
 	<define name="RULESCRIPT_ALLOWED" if="desktop" /> <!-- .rhx -->
 	<define name="HSCRIPT_PLUS_ALLOWED" if="desktop" /> <!-- .hsp (incluido en source/flux/vendor/hsplus, no necesita haxelib) -->
@@ -62,7 +62,7 @@
 	<define name="FLUX_PSLICE" if="MODS_ALLOWED" /> <!-- mods de P-Slice: su API de Lua, stickers, eventos y Nene con ABot (source/flux/pslice) -->
 	<define name="FLUX_NIGHTMAREVISION" if="MODS_ALLOWED" /> <!-- mods de NightmareVision: sus carpetas (songs/<canción>/charts, data/stages...), meta.json, eventos y scripts (source/flux/nightmarevision) -->
 	<define name="MODCHARTS_ALLOWED" if="desktop" /> <!-- FunkinModchart 1.2.5: modcharts (drunk, tipsy...) desde Lua y los otros lenguajes (source/flux/vendor/funkinmodchart) -->
-	<define name="FLUXMODCHART_ALLOWED" if="MODCHARTS_ALLOWED" /> <!-- FluxModChart: los modcharts de Modcharting Tools (modchart.json, startMod, ease...) encima de FunkinModchart (source/flux/vendor/fluxmodchart) -->
+	<define name="SKMODCHART_ALLOWED" if="MODCHARTS_ALLOWED" /> <!-- SKModChart: los modcharts de Modcharting Tools (modchart.json, startMod, ease...) encima de FunkinModchart (source/flux/vendor/skmodchart) -->
 	<define name="FLUX3DRTX_ALLOWED" if="desktop || mobile" /> <!-- 3D con luces, sombras, reflejos y rayos: makeRTXScene, makeRTXModel... desde Lua y los otros lenguajes (source/flux/vendor/flux3drtx) -->
 	<define name="FEATURE_FOXLITE" if="desktop || mobile" /> <!-- 3D con FoxLite 0.3.0: make3DScene, make3DModel (.glb, .gltf, .obj), luces... desde Lua y los otros lenguajes (source/flux/vendor/foxlite) -->
 	<define name="MOONCHART_ALLOWED" if="desktop" /> <!-- Moonchart 0.5.1: jugar charts de osu!mania, StepMania, Quaver y Codename (source/flux/vendor/moonchart) -->
@@ -131,7 +131,7 @@
 		<haxedef name="FM_ENGINE" value="PSYCH" />
 		<haxedef name="FM_ENGINE_VERSION" value="1.0" />
 		<classpath name="source/flux/vendor/funkinmodchart" />
-		<classpath name="source/flux/vendor/fluxmodchart/src" if="FLUXMODCHART_ALLOWED" /> <!-- FluxModChart (paquetes fluxmodchart y modcharting), de github.com/darnellpsych-funkin/FluxModChart -->
+		<classpath name="source/flux/vendor/skmodchart/src" if="SKMODCHART_ALLOWED" /> <!-- SKModChart (paquetes skmodchart y modcharting), de github.com/darnellpsych-funkin/FluxModChart -->
 		<haxeflag name="--macro" value="modchart.backend.macros.Macro.includeFiles()" />
 		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxCamera())', 'flixel.FlxCamera')" />
 		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxDrawTrianglesItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')" />
@@ -143,7 +143,7 @@
 	<section if="FLUX3DRTX_ALLOWED">
 		<classpath name="source/flux/vendor/flux3drtx/src" />
 		<haxedef name="flux3drtx" value="0.3.0" />
-		<haxedef name="flux3drtx_funkinmodchart" if="MODCHARTS_ALLOWED" /> <!-- las notas en 3D siguen los modcharts de FunkinModchart y FluxModChart -->
+		<haxedef name="flux3drtx_funkinmodchart" if="MODCHARTS_ALLOWED" /> <!-- las notas en 3D siguen los modcharts de FunkinModchart y SKModChart -->
 		<haxeflag name="--macro" value="include('flux3drtx')" />
 	</section>
 

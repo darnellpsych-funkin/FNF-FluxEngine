@@ -1,9 +1,9 @@
 /*
- * FluxModChart: las funciones de Modcharting Tools para Lua y HScript.
+ * SKModChart: las funciones de Modcharting Tools para Lua y HScript.
  *
  * De FNF Modcharting Tools (TheZoroForce240, forks de EdwhakKB y Glowsoony), licencia Apache 2.0
  * (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: el PlayfieldRenderer sale de PlayfieldRenderer.get() (se crea al usarlo),
+ * Cambios de SKModChart: el PlayfieldRenderer sale de PlayfieldRenderer.get() (se crea al usarlo),
  * las funciones encienden el modchart, los nombres de las clases se buscan primero en la
  * versión elegida (original/edwhak/glow), y las funciones de Lua se registran con
  * addLocalCallback de Psych 1.0.
@@ -15,7 +15,7 @@ import modcharting.Modifier;
 //for lua and hscript
 class ModchartFuncs
 {
-    // FluxModChart: startMod busca los modificadores por nombre, así que estos módulos se compilan siempre
+    // SKModChart: startMod busca los modificadores por nombre, así que estos módulos se compilan siempre
     @:keep static var __modules:Array<Class<Dynamic>> = [
         modcharting.ModifiersGlow.DrunkScaleModifier,
         modcharting.variants.original.Modifiers.TipsyXModifier,
@@ -70,7 +70,7 @@ class ModchartFuncs
             ease(beat, time, easeStr, argsAsString, null, tag);
         });
 
-        // FluxModChart: extras
+        // SKModChart: extras
         add('getMod', function(name:String) {
             return getMod(name);
         });
@@ -78,7 +78,7 @@ class ModchartFuncs
             return getSubMod(name, subValName);
         });
         add('setModchartingToolsVersion', function(version:String) {
-            return fluxmodchart.FluxModChart.setMTVersion(version);
+            return skmodchart.SKModChart.setMTVersion(version);
         });
     }
 
@@ -129,7 +129,7 @@ class ModchartFuncs
         });
         set('getMod', getMod);
         set('getSubMod', getSubMod);
-        set('setModchartingToolsVersion', fluxmodchart.FluxModChart.setMTVersion);
+        set('setModchartingToolsVersion', skmodchart.SKModChart.setMTVersion);
 
         set('PlayfieldRenderer', PlayfieldRenderer);
         set('ModchartUtil', ModchartUtil);
@@ -151,7 +151,7 @@ class ModchartFuncs
         if (modClass == null)
             return null;
         var packs = ['modcharting.'];
-        var version = fluxmodchart.FluxModChart.mtVersion;
+        var version = skmodchart.SKModChart.mtVersion;
         if (version != 'edwhak')
             packs.unshift('modcharting.variants.' + version + '.');
         for (pack in packs)
@@ -266,14 +266,14 @@ class ModchartFuncs
         return renderer.playfields.length - 1;
     }
     /**
-     * FluxModChart: addPlayfield de Lua. Con x, y o z (o si ya se usa Modcharting Tools) es el
+     * SKModChart: addPlayfield de Lua. Con x, y o z (o si ya se usa Modcharting Tools) es el
      * de Modcharting Tools; si no, el de FunkinModchart (un PlayField más, sin moverlo).
      */
     public static function addPlayfieldAuto(?x:Null<Float>, ?y:Null<Float>, ?z:Null<Float>):Int
     {
         if (x != null || y != null || z != null || PlayfieldRenderer.isUsed())
             return addPlayfield(x != null ? x : 0, y != null ? y : 0, z != null ? z : 0);
-        return fluxmodchart.FluxModChart.addFunkinPlayfield();
+        return skmodchart.SKModChart.addFunkinPlayfield();
     }
     public static function removePlayfield(idx:Int, ?instance:Dynamic = null)
     {
@@ -317,7 +317,7 @@ class ModchartFuncs
     {
         if (argsAsString == null)
             return [];
-        // FluxModChart: también saca tabs y saltos de línea de los nombres (los [[ ]] de Lua los tienen)
+        // SKModChart: también saca tabs y saltos de línea de los nombres (los [[ ]] de Lua los tienen)
         return [for (arg in argsAsString.trim().replace(' ', '').split(',')) arg.trim()];
     }
 
@@ -400,7 +400,7 @@ class ModchartFuncs
         renderer.eventManager.addEvent(beat, func, args);
     }
 
-    /** FluxModChart: el valor de un modificador (0 si no existe). */
+    /** SKModChart: el valor de un modificador (0 si no existe). */
     public static function getMod(name:String):Float
     {
         var renderer = PlayfieldRenderer.get();
@@ -408,7 +408,7 @@ class ModchartFuncs
             return renderer.modifierTable.modifiers.get(name).currentValue;
         return 0;
     }
-    /** FluxModChart: el valor de un submodificador (0 si no existe). */
+    /** SKModChart: el valor de un submodificador (0 si no existe). */
     public static function getSubMod(name:String, subValName:String):Float
     {
         var renderer = PlayfieldRenderer.get();

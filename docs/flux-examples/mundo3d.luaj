@@ -1,4 +1,4 @@
--- Un mundo en 3D atrás de los personajes (Flux Engine y sus variantes, con FoxLite).
+-- Un mundo en 3D atrás de los personajes (SKEngine y sus variantes, con FoxLite).
 -- Se guarda como mods/MiMod/data/<canción>/mundo3d.luaj y no necesita ninguna imagen.
 
 local mundo, torre, pelota, anillo

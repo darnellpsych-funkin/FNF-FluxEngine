@@ -1,5 +1,5 @@
 /*
- * FluxModChart: los tweens de los modificadores (tweenModifier, ease).
+ * SKModChart: los tweens de los modificadores (tweenModifier, ease).
  *
  * Modcharting Tools usa un FlxTweenManager propio; este hace las mismas cuentas que
  * FlxTween (VarTween y NumTween): el valor inicial se toma en el primer update, al terminar

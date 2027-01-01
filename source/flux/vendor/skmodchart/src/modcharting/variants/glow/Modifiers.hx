@@ -1,10 +1,10 @@
 /*
- * FluxModChart: la variante "glow" de Modcharting Tools.
+ * SKModChart: la variante "glow" de Modcharting Tools.
  *
  * Las clases que el fork de Glowsoony (https://github.com/Glowsoony/FNF-Modcharting-Tools) hace distinto: reverse que
  * refleja desde el centro, stealth/sudden/hidden/vanish/blink con brillo, etc. Se usan con setModchartingToolsVersion('glow').
  * Licencia Apache 2.0 (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: Conductor y PlayState de Psych Engine, TimeVector sin lime y las rutas de Psych para ArrowPath.
+ * Cambios de SKModChart: Conductor y PlayState de Psych Engine, TimeVector sin lime y las rutas de Psych para ArrowPath.
  */
 package modcharting.variants.glow;
 
@@ -457,7 +457,7 @@ class ArrowPath extends Modifier {
     public var _pathDistance:Float = 0;
 
     override public function noteMath(noteData:NotePositionData, lane:Int, curPos:Float, pf:Int) {
-        // FluxModChart: data/<canción>/customMods/path<N>.txt de Psych (en ese engine era data/songs/...)
+        // SKModChart: data/<canción>/customMods/path<N>.txt de Psych (en ese engine era data/songs/...)
         var path:String = 'customMods/path' + subValues.get('path').value + '.txt';
         if (ModchartUtil.readSongTextFile(path) != null){
             var newPosition = executePath(0, (curPos*0.45), lane, lane < 4 ? 0 : 1, new TimeVector(noteData.x, noteData.y, noteData.z, 0), path);

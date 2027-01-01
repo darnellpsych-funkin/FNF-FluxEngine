@@ -1,9 +1,9 @@
 /*
- * FluxModChart: la posición de una flecha o nota mientras pasa por los modificadores.
+ * SKModChart: la posición de una flecha o nota mientras pasa por los modificadores.
  *
  * Basado en NotePositionData de FNF Modcharting Tools (TheZoroForce240, EdwhakKB, Glowsoony),
  * licencia Apache 2.0 (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: tiene todos los campos de los forks (skew, brillo, arrowPath...)
+ * Cambios de SKModChart: tiene todos los campos de los forks (skew, brillo, arrowPath...)
  * y get() crea una nueva en lugar de usar FlxPool (Modcharting Tools nunca las devolvía al pool).
  */
 package modcharting;

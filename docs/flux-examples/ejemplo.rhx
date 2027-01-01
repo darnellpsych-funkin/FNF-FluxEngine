@@ -1,4 +1,4 @@
-// Flux Engine - ejemplo de RuleScript
+// SKEngine - ejemplo de RuleScript
 // Ponlo en: mods/TuMod/scripts/ejemplo.rhx  (o data/<cancion>/, stages/, characters/...)
 import flixel.tweens.FlxTween as Tw;
 import flixel.util.FlxColor;

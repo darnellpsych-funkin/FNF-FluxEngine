@@ -1,9 +1,9 @@
 @echo off
 color 0a
-rem Flux Engine: instala las herramientas de C++ de Visual Studio 2022 (Build Tools), que hxcpp usa
+rem SKEngine: instala las herramientas de C++ de Visual Studio 2022 (Build Tools), que hxcpp usa
 rem para compilar en Windows: el compilador MSVC y el SDK de Windows. No instala el editor de
 rem Visual Studio. Si ya estan, no hace nada.
-rem la carpeta de Flux, aunque se abra desde otro lado
+rem la carpeta de SKEngine, aunque se abra desde otro lado
 cd /d "%~dp0.."
 call setup\revisar_msvc.bat mostrar
 if not errorlevel 1 (
@@ -13,7 +13,7 @@ if not errorlevel 1 (
 	pause
 	exit /b 0
 )
-echo Flux Engine: instalando las herramientas de C++ de Visual Studio 2022.
+echo SKEngine: instalando las herramientas de C++ de Visual Studio 2022.
 echo Entre lo que se baja y lo que se instala son unos 5 GB: puede tardar bastante.
 echo Va a aparecer el instalador de Microsoft. Si Windows pregunta si dejas que haga cambios, di que si.
 echo.

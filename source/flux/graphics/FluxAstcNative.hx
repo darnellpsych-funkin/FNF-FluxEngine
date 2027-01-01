@@ -113,8 +113,8 @@ class FluxAstcNative
 		{
 			case OK: 'bien';
 			case TOO_SHORT: 'el archivo está vacío o cortado';
-			case NOT_ASTC: SUPPORTED ? 'no es un .astc' : 'esta versión de Flux no lee .astc';
-			case BAD_BLOCK: 'usa bloques que Flux no lee (una textura 3D o un tamaño de bloque raro)';
+			case NOT_ASTC: SUPPORTED ? 'no es un .astc' : 'esta versión de SKEngine no lee .astc';
+			case BAD_BLOCK: 'usa bloques que SKEngine no lee (una textura 3D o un tamaño de bloque raro)';
 			case BAD_SIZE: 'el tamaño de la imagen no sirve (0 o más de 16384)';
 			case TRUNCATED: 'el archivo está cortado (le faltan bloques)';
 			case UNREADABLE: 'no se pudo leer ningún bloque (¿es un ASTC HDR?)';

@@ -607,7 +607,7 @@ class GdLib
 		engine.fn('get_frames_per_second', function(_) return GdHost.platform.framesPerSecond())
 			.fn('get_process_frames', function(_) return GdInterp.current != null ? GdInterp.current.tree.frame : 0)
 			.fn('is_editor_hint', function(_) return false)
-			.fn('get_version_info', function(_) return GdDict.of(['major', 'minor', 'string'], [4, 0, '4.0 (Flux)']));
+			.fn('get_version_info', function(_) return GdDict.of(['major', 'minor', 'string'], [4, 0, '4.0 (SKEngine)']));
 
 		for (kind in ['InputEventKey', 'InputEventMouseButton', 'InputEventMouseMotion'])
 			addClass(kind, ['InputEventWithModifiers', 'InputEvent', 'Resource', 'RefCounted', 'Object'], null,

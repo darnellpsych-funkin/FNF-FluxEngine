@@ -1,5 +1,5 @@
 extends Node
-# GDScript (.gd): el lenguaje de Godot Engine (https://godotengine.org), en Flux.
+# GDScript (.gd): el lenguaje de Godot Engine (https://godotengine.org), en SKEngine.
 # Va en mods/TuMod/scripts/ o en mods/TuMod/data/<canción>/, como un .lua o un .hx.
 # (Un .gdg en mods/TuMod/scripts/ es un script global.)
 

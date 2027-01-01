@@ -20,8 +20,8 @@ export ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:77 HOME="$PWD/casa"
 Xvfb :77 -screen 0 1280x720x24 +extension GLX > /dev/null 2>&1 &
 pantalla=$!
 sleep 2
-chmod +x FluxEngine
-timeout -k 5 240 ./FluxEngine > salida.txt 2>&1 &
+chmod +x SKEngine
+timeout -k 5 240 ./SKEngine > salida.txt 2>&1 &
 juego=$!
 for n in $(seq 1 240); do
 	sleep 1
@@ -31,7 +31,7 @@ for n in $(seq 1 240); do
 	if [ $((n % 6)) = 0 ]; then import -window root -resize 960x540 -quality 80 "fotos/$(printf %03d "$n")_$(tr -c 'a-zA-Z0-9_\n-' '_' < estado.txt 2> /dev/null).jpg" 2> /dev/null; fi
 done
 sleep 2
-pkill -9 FluxEngine
+pkill -9 SKEngine
 wait $juego
 codigo=$?
 kill $pantalla 2> /dev/null

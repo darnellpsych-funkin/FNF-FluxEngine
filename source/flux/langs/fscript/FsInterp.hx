@@ -198,7 +198,7 @@ class FsInterp implements LangEngine
 						mod.globals.set(b.name, closureOf(b.value, mod.root, b.line));
 				case SBackendImport(name, line):
 					mod.globals.set(name, new FsNative(name, 1, function(_):Dynamic {
-						throw '"$name" es un [<Import>] de los backends de .NET: no se puede correr en Flux';
+						throw '"$name" es un [<Import>] de los backends de .NET: no se puede correr en SKEngine';
 					}, []));
 				case SExpr(e):
 					last = eval(e, mod.root, false);

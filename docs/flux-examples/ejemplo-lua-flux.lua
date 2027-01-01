@@ -1,4 +1,4 @@
--- Flux Engine - Lua usando RuleScript, NXScript y hscript-plus
+-- SKEngine - Lua usando RuleScript, NXScript y hscript-plus
 -- Ponlo en: mods/TuMod/scripts/ejemplo-lua-flux.lua
 
 function onCreatePost()
@@ -21,7 +21,7 @@ function onCreatePost()
 end
 
 function onBeatHit()
-	-- Avisar a todos los scripts de Flux (.rhx, .nx, .hsp)
+	-- Avisar a todos los scripts de SKEngine (.rhx, .nx, .hsp)
 	if curBeat % 16 == 0 then
 		callOnFluxScripts('onAvisoDeLua', {curBeat})
 	end

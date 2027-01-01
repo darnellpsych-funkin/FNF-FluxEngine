@@ -1,9 +1,9 @@
 /*
- * FluxModChart: cuaterniones para StrumLineRotateModifier.
+ * SKModChart: cuaterniones para StrumLineRotateModifier.
  *
  * De FNF Modcharting Tools (TheZoroForce240, fork de EdwhakKB), licencia Apache 2.0
  * (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: con la versión 'original' usa Math.cos/sin como Modcharting Tools 1.0.1
+ * Cambios de SKModChart: con la versión 'original' usa Math.cos/sin como Modcharting Tools 1.0.1
  * (los forks usan FlxMath.fastCos/fastSin).
  */
 package modcharting;
@@ -27,7 +27,7 @@ class SimpleQuaternion
     {
         //https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
         var cr:Float, sr:Float, cp:Float, sp:Float, cy:Float, sy:Float;
-        if (fluxmodchart.FluxModChart.mtVersion == 'original')
+        if (skmodchart.SKModChart.mtVersion == 'original')
         {
             cr = Math.cos(roll * FlxAngle.TO_RAD);
             sr = Math.sin(roll * FlxAngle.TO_RAD);

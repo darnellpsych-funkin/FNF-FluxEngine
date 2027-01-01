@@ -1,4 +1,4 @@
-# Flux Engine - ejemplo de NXScript
+# SKEngine - ejemplo de NXScript
 # Ponlo en: mods/TuMod/scripts/ejemplo.nx  (o data/<cancion>/, stages/, characters/...)
 
 var cuadro = null

@@ -327,7 +327,7 @@ class FluxCustomMenu extends MusicBeatSubstate
 		{
 			isAddon = true;
 			show('languages');
-		}, 'Junta de 1 a ${FluxCustomLanguage.MAX_LANGUAGES} lenguajes de Flux, con tu extensión, tus palabras y tus comandos.', 0xFF16323A, 24);
+		}, 'Junta de 1 a ${FluxCustomLanguage.MAX_LANGUAGES} lenguajes de SKEngine, con tu extensión, tus palabras y tus comandos.', 0xFF16323A, 24);
 		button(PANEL_X + 40, y + 100, width, 88, 'Un script desde cero', function()
 		{
 			isAddon = false;

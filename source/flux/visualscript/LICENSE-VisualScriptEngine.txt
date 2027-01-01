@@ -1,9 +1,9 @@
-Visual Script de Flux Engine (source/flux/visualscript y source/flux/scripting/FluxVisualScript.hx)
+Visual Script de SKEngine (source/flux/visualscript y source/flux/scripting/FluxVisualScript.hx)
 está basado en VisualScriptEngine de Viktor Kovacs:
 https://github.com/kovacsv/VisualScriptEngine
 
 VisualScriptEngine es una biblioteca en C++ para hacer editores de programación visual con nodos.
-Flux no usa su código C++: el motor y el editor están hechos de cero en Haxe siguiendo su diseño.
+SKEngine no usa su código C++: el motor y el editor están hechos de cero en Haxe siguiendo su diseño.
 
 Qué se tomó de VisualScriptEngine:
 - NodeEngine: los nodos que calculan un valor con lo que les llega por las entradas, las entradas
@@ -19,7 +19,7 @@ Qué se tomó de VisualScriptEngine:
   una entrada, arrastrar una entrada conectada para desconectarla, el menú para agregar nodos, la
   selección con un rectángulo, mover la vista, el zoom, copiar y deshacer.
 
-Lo que cambió o agregó Flux:
+Lo que cambió o agregó SKEngine:
 - Todo está escrito en Haxe; no hay código C++ de VisualScriptEngine.
 - El archivo .vscript guarda el gráfico en JSON (VSE usa su propio formato binario).
 - Los nodos de lógica (comparar, si, y, o, no, cada N, unir texto), de matemática extra (resto,

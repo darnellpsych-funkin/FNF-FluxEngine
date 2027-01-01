@@ -1,5 +1,5 @@
 /*
- * FluxModChart: un evento de modchart (set o ease) en un momento de la canción.
+ * SKModChart: un evento de modchart (set o ease) en un momento de la canción.
  *
  * De FNF Modcharting Tools (TheZoroForce240), licencia Apache 2.0 (ver LICENSE-Apache-2.0.txt y NOTICE.md).
  */

@@ -1,9 +1,9 @@
 /*
- * FluxModChart: corre los eventos de modchart cuando la canción llega a su momento.
+ * SKModChart: corre los eventos de modchart cuando la canción llega a su momento.
  *
  * De FNF Modcharting Tools (TheZoroForce240, forks de EdwhakKB y Glowsoony), licencia Apache 2.0
  * (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: ordena solo cuando se agregan eventos y actualiza también
+ * Cambios de SKModChart: ordena solo cuando se agregan eventos y actualiza también
  * Modifier.step, beatFloor y stepFloor (del fork de Glowsoony).
  */
 package modcharting;
@@ -62,7 +62,7 @@ class ModchartEventManager
         sorted = true;
     }
 
-    /** FluxModChart: cuántos eventos faltan. */
+    /** SKModChart: cuántos eventos faltan. */
     public var length(get, never):Int;
     function get_length()
         return events.length;

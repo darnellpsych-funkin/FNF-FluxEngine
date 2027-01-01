@@ -1,6 +1,6 @@
 -- Un escenario en 3D con luces, sombras y reflejos, atrás de los personajes (Flux3DRTXEngine).
 -- Se guarda como mods/MiMod/data/<canción>/escenario-rtx.lua y no necesita ninguna imagen.
--- La calidad se elige en Opciones > Flux Options > Pantalla. Con RTX, la luz se calcula con rayos.
+-- La calidad se elige en Opciones > SK Options > Pantalla. Con RTX, la luz se calcula con rayos.
 
 local colores = {'C24B99', '00FFFF', '12FA05', 'F9393F'} -- los de las notas
 local giros = {90, 180, 0, -90}

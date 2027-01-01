@@ -1,4 +1,4 @@
-package fluxmodchart;
+package skmodchart;
 
 import modchart.backend.core.ModifierParameters;
 import modchart.backend.core.VisualParameters;
@@ -19,9 +19,9 @@ import modcharting.PlayfieldRenderer;
  * centro de la pantalla), así que las posiciones, el tamaño y el orden por z quedan iguales.
  * Las notas largas las dibuja FunkinModchart siguiendo el mismo camino.
  */
-class FluxMTBridge extends Modifier
+class SKMTBridge extends Modifier
 {
-	public static inline var NAME:String = 'fluxmodchart';
+	public static inline var NAME:String = 'skmodchart';
 
 	public var renderer:PlayfieldRenderer;
 	public var playfield:Playfield;
@@ -38,21 +38,21 @@ class FluxMTBridge extends Modifier
 	}
 
 	/** Pone el puente en un PlayField de FunkinModchart (o actualiza el que ya tiene). */
-	public static function attach(field:PlayField, renderer:PlayfieldRenderer, playfield:Playfield):FluxMTBridge
+	public static function attach(field:PlayField, renderer:PlayfieldRenderer, playfield:Playfield):SKMTBridge
 	{
 		if (field == null)
 			return null;
 		var group = field.modifiers;
 		var existing:Dynamic = group.modifiers.get(NAME);
-		if (existing != null && Std.isOfType(existing, FluxMTBridge))
+		if (existing != null && Std.isOfType(existing, SKMTBridge))
 		{
-			var bridge:FluxMTBridge = cast existing;
+			var bridge:SKMTBridge = cast existing;
 			bridge.renderer = renderer;
 			bridge.playfield = playfield;
 			return bridge;
 		}
 
-		var bridge = new FluxMTBridge(field, renderer, playfield);
+		var bridge = new SKMTBridge(field, renderer, playfield);
 		group.addScriptedModifier(NAME, bridge);
 
 		// moverlo justo después de reverse (FunkinModchart los corre en el orden en que se agregaron)

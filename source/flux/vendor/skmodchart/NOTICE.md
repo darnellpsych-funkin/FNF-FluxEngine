@@ -14,7 +14,7 @@ licencia Apache 2.0 (texto completo en [LICENSE-Apache-2.0.txt](LICENSE-Apache-2
 
 Modcharting Tools da crédito a NotITG (inspiración) y OpenITG (cuentas de algunos modificadores).
 
-Cambios de FluxModChart (cada archivo dice los suyos al principio):
+Cambios de SKModChart (cada archivo dice los suyos al principio):
 
 - `Modifier.hx`: los modificadores del fork de EdwhakKB, con `BeatX/Y/Z` del fork de Glowsoony, la clase
   base con lo que agregó ese fork (`update`, `doesUpdate`, `step`...), `TimeVector` sin lime y `ArrowPath`
@@ -30,5 +30,5 @@ Cambios de FluxModChart (cada archivo dice los suyos al principio):
 
 ## FunkinModchart
 
-FluxModChart usa **FunkinModchart** (https://github.com/TheoDevelops/FunkinModchart, TheoDev, licencia
+SKModChart usa **FunkinModchart** (https://github.com/TheoDevelops/FunkinModchart, TheoDev, licencia
 Apache 2.0) para dibujar. No viene en este repositorio.

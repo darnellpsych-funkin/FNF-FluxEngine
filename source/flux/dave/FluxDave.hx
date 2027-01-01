@@ -57,12 +57,12 @@ class FluxDave
 			if (!DaveData.isChart(chart)) return null;
 			var json:Dynamic = DaveData.toPsychSong(meta, chart, id, Paths.formatToSongPath);
 			var song:SwagSong = Song.parseJSON(Json.stringify(json), jsonInput);
-			trace('[Flux Dave Engine] $chartPath');
+			trace('[SK Dave Engine] $chartPath');
 			return song;
 		}
 		catch (e:Dynamic)
 		{
-			trace('[Flux Dave Engine] Error al cargar $id ($diff): $e');
+			trace('[SK Dave Engine] Error al cargar $id ($diff): $e');
 			return null;
 		}
 	}

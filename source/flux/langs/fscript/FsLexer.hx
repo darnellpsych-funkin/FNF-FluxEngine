@@ -299,7 +299,7 @@ class FsLexer
 						{
 							var big:Float = Std.parseFloat(text);
 							if (text.length > 10 || big > 2147483647)
-								throw fail('El número $text es muy grande para un int (en Flux los int son de 32 bits): usa ${text}.0', line);
+								throw fail('El número $text es muy grande para un int (en SKEngine los int son de 32 bits): usa ${text}.0', line);
 							add('INT', Std.parseInt(text), line, col, idx - start);
 						}
 						col += idx - start;

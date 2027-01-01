@@ -136,7 +136,7 @@ class FluxVSliceNoteStyle
 		var builtin:Dynamic = id == 'funkin' || id == 'pixel' ? builtin(id == 'pixel') : null;
 		if (data == null && builtin == null)
 		{
-			trace('[Flux V-Slice] No está el estilo de notas "$id" (data/notestyles/$id.json): van las notas de siempre.');
+			trace('[SK V-Slice] No está el estilo de notas "$id" (data/notestyles/$id.json): van las notas de siempre.');
 			cache.set(id, null);
 			return null;
 		}

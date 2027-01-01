@@ -1,9 +1,9 @@
 /*
- * FluxModChart: utilidades de Modcharting Tools.
+ * SKModChart: utilidades de Modcharting Tools.
  *
  * De FNF Modcharting Tools (TheZoroForce240, fork de EdwhakKB), licencia Apache 2.0
  * (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: solo Psych Engine 0.7/1.0, readSongTextFile/findSongFile para leer
+ * Cambios de SKModChart: solo Psych Engine 0.7/1.0, readSongTextFile/findSongFile para leer
  * archivos de la carpeta de la canción y, con la versión 'glow', smoothStepOut bien puesto.
  */
 package modcharting;
@@ -160,7 +160,7 @@ class ModchartUtil
             case 'smoothstepin': return FlxEase.smoothStepIn;
             case 'smoothstepinout': return FlxEase.smoothStepInOut;
             // Modcharting Tools daba smoothStepInOut acá; el fork de Glowsoony usa el de Psych (smoothStepOut)
-            case 'smoothstepout': return fluxmodchart.FluxModChart.mtVersion == 'glow' ? FlxEase.smoothStepOut : FlxEase.smoothStepInOut;
+            case 'smoothstepout': return skmodchart.SKModChart.mtVersion == 'glow' ? FlxEase.smoothStepOut : FlxEase.smoothStepInOut;
             case 'smootherstepin': return FlxEase.smootherStepIn;
             case 'smootherstepinout': return FlxEase.smootherStepInOut;
             case 'smootherstepout': return FlxEase.smootherStepOut;
@@ -194,7 +194,7 @@ class ModchartUtil
     }
 
     /**
-     * FluxModChart: la ruta de un archivo de la carpeta de la canción (data/<canción>/<archivo>),
+     * SKModChart: la ruta de un archivo de la carpeta de la canción (data/<canción>/<archivo>),
      * primero en los mods y después en assets. null si no existe.
      */
     public static function findSongFile(file:String):Null<String>
@@ -209,7 +209,7 @@ class ModchartUtil
         return null;
     }
 
-    /** FluxModChart: las líneas de un archivo de texto de la carpeta de la canción, o null. */
+    /** SKModChart: las líneas de un archivo de texto de la carpeta de la canción, o null. */
     public static function readSongTextFile(file:String):Null<Array<String>>
     {
         var path = findSongFile(file);

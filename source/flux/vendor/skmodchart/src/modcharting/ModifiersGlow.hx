@@ -1,9 +1,9 @@
 /*
- * FluxModChart: los modificadores que solo tiene el fork de Glowsoony de Modcharting Tools.
+ * SKModChart: los modificadores que solo tiene el fork de Glowsoony de Modcharting Tools.
  *
  * Copiados de https://github.com/Glowsoony/FNF-Modcharting-Tools (TheZoroForce240, EdwhakKB, Glowsoony y colaboradores).
  * Licencia Apache 2.0 (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: Conductor y PlayState de Psych Engine en lugar de los de su engine. Las cuentas no cambian.
+ * Cambios de SKModChart: Conductor y PlayState de Psych Engine en lugar de los de su engine. Las cuentas no cambian.
  */
 package modcharting;
 

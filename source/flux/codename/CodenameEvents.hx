@@ -39,7 +39,7 @@ class CodenameEvents
 			}
 			catch (e:Dynamic)
 			{
-				trace('[Flux Codename] events.json inválido: $eventsPath ($e)');
+				trace('[SK Codename] events.json inválido: $eventsPath ($e)');
 			}
 		}
 		var lines:Array<Dynamic> = Std.isOfType(chart.strumLines, Array) ? chart.strumLines : [];

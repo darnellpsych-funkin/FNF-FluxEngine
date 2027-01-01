@@ -1,12 +1,12 @@
 /*
- * FluxModChart: el PlayfieldRenderer de Modcharting Tools.
+ * SKModChart: el PlayfieldRenderer de Modcharting Tools.
  *
  * Basado en PlayfieldRenderer de FNF Modcharting Tools (TheZoroForce240, forks de EdwhakKB y
  * Glowsoony), licencia Apache 2.0 (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: no dibuja. Tiene lo mismo que usan los scripts (modifiers,
+ * Cambios de SKModChart: no dibuja. Tiene lo mismo que usan los scripts (modifiers,
  * modifierTable, eventManager, playfields, modchart...) y calcula la posición de cada flecha
  * y nota igual que Modcharting Tools; FunkinModchart las dibuja con esas posiciones
- * (ver fluxmodchart.FluxMTBridge). Se crea al usarlo (game.playfieldRenderer o una función).
+ * (ver skmodchart.SKMTBridge). Se crea al usarlo (game.playfieldRenderer o una función).
  */
 package modcharting;
 
@@ -42,11 +42,11 @@ class PlayfieldRenderer extends FlxBasic
         return modifierTable.modifiers; //back compat with lua modcharts
     }
 
-    /** FluxModChart: true cuando la canción usa Modcharting Tools (su json o sus funciones). */
+    /** SKModChart: true cuando la canción usa Modcharting Tools (su json o sus funciones). */
     public var used(default, null):Bool = false;
-    /** FluxModChart: true cuando las flechas ya existen y se guardaron sus posiciones. */
+    /** SKModChart: true cuando las flechas ya existen y se guardaron sus posiciones. */
     public var strumsReady(default, null):Bool = false;
-    /** FluxModChart: true cuando FunkinModchart ya dibuja las flechas con estas posiciones. */
+    /** SKModChart: true cuando FunkinModchart ya dibuja las flechas con estas posiciones. */
     public var drawing:Bool = false;
 
     /** El PlayfieldRenderer de la canción (lo crea la primera vez). */
@@ -75,8 +75,8 @@ class PlayfieldRenderer extends FlxBasic
         this.playStateInstance = instance;
         current = this;
 
-        // FluxModChart: las teclas de la canción para los modificadores de cada carril (x0, x1...)
-        var keys = fluxmodchart.FluxModChart.keyCount();
+        // SKModChart: las teclas de la canción para los modificadores de cada carril (x0, x1...)
+        var keys = skmodchart.SKModChart.keyCount();
         NoteMovement.keyCount = keys;
         NoteMovement.playerKeyCount = keys;
         NoteMovement.totalKeyCount = keys * 2;
@@ -99,32 +99,32 @@ class PlayfieldRenderer extends FlxBasic
     public function addNewPlayfield(?x:Float = 0, ?y:Float = 0, ?z:Float = 0, ?alpha:Float = 1)
     {
         playfields.push(new Playfield(x,y,z,alpha));
-        fluxmodchart.FluxModChart.syncPlayfields(this);
+        skmodchart.SKModChart.syncPlayfields(this);
     }
 
-    /** FluxModChart: saca un playfield (y su PlayField de FunkinModchart). */
+    /** SKModChart: saca un playfield (y su PlayField de FunkinModchart). */
     public function removePlayfield(playfield:Playfield)
     {
         if (playfield == null || !playfields.remove(playfield))
             return;
-        fluxmodchart.FluxModChart.removeField(playfield);
+        skmodchart.SKModChart.removeField(playfield);
     }
 
-    /** FluxModChart: la canción usa Modcharting Tools, así que FunkinModchart dibuja las flechas. */
+    /** SKModChart: la canción usa Modcharting Tools, así que FunkinModchart dibuja las flechas. */
     public function use()
     {
         if (used)
             return;
         used = true;
-        fluxmodchart.FluxModChart.activate(this);
+        skmodchart.SKModChart.activate(this);
     }
 
-    /** FluxModChart: lo llama el engine cuando se crean las flechas (startCountdown). */
+    /** SKModChart: lo llama el engine cuando se crean las flechas (startCountdown). */
     public function onStrumsReady()
     {
         captureStrums();
         if (used)
-            fluxmodchart.FluxModChart.activate(this);
+            skmodchart.SKModChart.activate(this);
     }
 
     function captureStrums()
@@ -140,7 +140,7 @@ class PlayfieldRenderer extends FlxBasic
     override function update(elapsed:Float)
     {
         eventManager.update(elapsed);
-        tweenManager.update(elapsed * fluxmodchart.FluxModChart.playbackRate()); //should be automatically paused when you pause in game
+        tweenManager.update(elapsed * skmodchart.SKModChart.playbackRate()); //should be automatically paused when you pause in game
         modifierTable.update(elapsed);
         super.update(elapsed);
     }
@@ -155,7 +155,7 @@ class PlayfieldRenderer extends FlxBasic
             return ModchartUtil.getScrollSpeed(playStateInstance);
     }
 
-    /** FluxModChart: llama una función en todos los scripts de la canción. */
+    /** SKModChart: llama una función en todos los scripts de la canción. */
     public function callOnScripts(name:String, args:Array<Dynamic>)
     {
         if (instance == null)
@@ -163,12 +163,12 @@ class PlayfieldRenderer extends FlxBasic
         try instance.callOnScripts(name, args) catch (e:Dynamic) {}
     }
 
-    // ---------- FluxModChart: las cuentas de Modcharting Tools para cada flecha y nota ----------
+    // ---------- SKModChart: las cuentas de Modcharting Tools para cada flecha y nota ----------
 
     /** El 0.45 de Psych (cuánto se mueven las notas por milisegundo y velocidad). */
     public function getNoteDist():Float
     {
-        var noteDist = fluxmodchart.FluxModChart.mtVersion == 'glow' ? -0.55 : -0.45;
+        var noteDist = skmodchart.SKModChart.mtVersion == 'glow' ? -0.55 : -0.45;
         if (ModchartUtil.getDownscroll(instance))
             noteDist *= -1;
         return noteDist;
@@ -178,7 +178,7 @@ class PlayfieldRenderer extends FlxBasic
     public function getStartScale(lane:Int):Float
     {
         if (ModchartUtil.getIsPixelStage(instance))
-            return PlayState.daPixelZoom * fluxmodchart.FluxModChart.noteScale();
+            return PlayState.daPixelZoom * skmodchart.SKModChart.noteScale();
         return lane >= 0 && lane < NoteMovement.defaultScale.length ? NoteMovement.defaultScale[lane] : NoteMovement.arrowScale;
     }
 
@@ -226,12 +226,12 @@ class PlayfieldRenderer extends FlxBasic
 
     public static function warn(message:String)
     {
-        trace('[FluxModChart] ' + message);
+        trace('[SKModChart] ' + message);
         try
         {
             var game:Dynamic = PlayState.instance;
             if (game != null)
-                game.addTextToDebug('FluxModChart: ' + message, 0xFFFF6E40);
+                game.addTextToDebug('SKModChart: ' + message, 0xFFFF6E40);
         }
         catch (e:Dynamic) {}
     }
@@ -249,7 +249,7 @@ class PlayfieldRenderer extends FlxBasic
             tweenManager.clear();
         if (current == this)
             current = null;
-        fluxmodchart.FluxModChart.onRendererDestroyed(this);
+        skmodchart.SKModChart.onRendererDestroyed(this);
         super.destroy();
     }
 }

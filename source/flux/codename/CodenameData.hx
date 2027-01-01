@@ -24,7 +24,7 @@ class CodenameData
 		}
 		catch (e:Dynamic)
 		{
-			trace('[Flux Codename] XML inválido: $e');
+			trace('[SK Codename] XML inválido: $e');
 			return null;
 		}
 	}

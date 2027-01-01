@@ -90,6 +90,7 @@ class Main extends Sprite
 		#end
 		Mods.loadTopMod();
 
+		flux.FluxOldSaves.copy(); // Flux Engine: las opciones y los puntajes de cuando se llamaba Flux Engine
 		FlxG.save.bind('funkin', CoolUtil.getSavePath());
 		Highscore.load();
 
@@ -246,7 +247,7 @@ class Main extends Sprite
 		}
 		errMsg += '\nUncaught Error: ' + message;
 
-		var path:String = './crash/FluxEngine_debug_' + Date.now().toString().replace(' ', '_').replace(':', "'") + '.txt';
+		var path:String = './crash/SKEngine_debug_' + Date.now().toString().replace(' ', '_').replace(':', "'") + '.txt';
 		try
 		{
 			if (!sys.FileSystem.exists('./crash/'))
@@ -274,7 +275,7 @@ class Main extends Sprite
 		dateNow = dateNow.replace(" ", "_");
 		dateNow = dateNow.replace(":", "'");
 
-		path = "./crash/" + "FluxEngine_" + dateNow + ".txt";
+		path = "./crash/" + "SKEngine_" + dateNow + ".txt";
 
 		for (stackItem in callStack)
 		{
@@ -291,7 +292,7 @@ class Main extends Sprite
 		// remove if you're modding and want the crash log message to contain the link
 		// please remember to actually modify the link for the github page to report the issues to.
 		#if officialBuild
-		errMsg += "\nPlease report this error to the GitHub page: https://github.com/darnellpsych-funkin/FNF-FluxEngine";
+		errMsg += "\nPlease report this error to the GitHub page: https://github.com/darnellpsych-funkin/FNF-SKEngine";
 		#end
 		errMsg += "\n\n> Crash Handler written by: sqirra-rng";
 

@@ -136,7 +136,7 @@ class FluxMoonchart
 		});
 		lastChartPath = Path.join([Path.directory(chosen.path), input + '.json']);
 
-		trace('[Flux Moonchart] ${chosen.kind}: ${chosen.path} ($chosenDiff)');
+		trace('[SK Moonchart] ${chosen.kind}: ${chosen.path} ($chosenDiff)');
 		return song;
 	}
 
@@ -309,7 +309,7 @@ class FluxMoonchart
 				}
 				catch (e:Dynamic)
 				{
-					trace('[Flux Moonchart] No se pudo leer $path: $e');
+					trace('[SK Moonchart] No se pudo leer $path: $e');
 				}
 			}
 
@@ -364,7 +364,7 @@ class FluxMoonchart
 		var mode:String = headerValue(text, 'Mode');
 		var keys:Null<Int> = Std.parseInt(headerValue(text, 'CircleSize'));
 		if (mode != '3') file.error = 'no es de osu!mania (Mode: $mode)';
-		else if (keys != 4) file.error = 'es de $keys teclas y Flux solo juega charts de 4 teclas';
+		else if (keys != 4) file.error = 'es de $keys teclas y SKEngine solo juega charts de 4 teclas';
 		return file;
 	}
 
@@ -379,7 +379,7 @@ class FluxMoonchart
 			audio: headerValue(text, 'AudioFile')
 		};
 		var mode:String = headerValue(text, 'Mode');
-		if (mode != 'Keys4') file.error = 'es de ${mode == 'Keys7' ? '7' : mode} teclas y Flux solo juega charts de 4 teclas';
+		if (mode != 'Keys4') file.error = 'es de ${mode == 'Keys7' ? '7' : mode} teclas y SKEngine solo juega charts de 4 teclas';
 		return file;
 	}
 
@@ -492,7 +492,7 @@ class FluxMoonchart
 				if (FileSystem.exists(path) && !warnedMp3.contains(path))
 				{
 					warnedMp3.push(path);
-					trace('[Flux Moonchart] Flux no puede reproducir $path: conviértelo a OGG ($ogg)');
+					trace('[SK Moonchart] SKEngine no puede reproducir $path: conviértelo a OGG ($ogg)');
 				}
 				return null;
 			}

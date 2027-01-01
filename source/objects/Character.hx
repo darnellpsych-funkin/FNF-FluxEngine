@@ -666,7 +666,7 @@ class Character extends #if FLUX_ANIMATE animate.FlxAnimate #else FlxSprite #end
 		#end
 		frames = loadVSliceFrames(renderType, keys, anims #if FLUX_ANIMATE , settings #end);
 		if (frames == null)
-			trace('[Flux V-Slice] $curCharacter: no se encontraron las imágenes de "$assetPath"');
+			trace('[SK V-Slice] $curCharacter: no se encontraron las imágenes de "$assetPath"');
 		imageFile = keys.join(',');
 
 		for (anim in anims)
@@ -773,7 +773,7 @@ class Character extends #if FLUX_ANIMATE animate.FlxAnimate #else FlxSprite #end
 			if (part == null)
 			{
 				if (list.length == 0) return null;
-				trace('[Flux V-Slice] $curCharacter: no se encontró "$key"');
+				trace('[SK V-Slice] $curCharacter: no se encontró "$key"');
 				continue;
 			}
 			list.push(part);

@@ -1,10 +1,10 @@
 /*
- * FluxModChart: las posiciones de las flechas antes de los modificadores.
+ * SKModChart: las posiciones de las flechas antes de los modificadores.
  *
  * De FNF Modcharting Tools (TheZoroForce240, fork de EdwhakKB), licencia Apache 2.0
  * (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: guarda también lo que mide cada flecha (para dibujarla con
- * FunkinModchart), la escala sale de FluxModChart.noteScale() (multi-keys) y setNotePath
+ * Cambios de SKModChart: guarda también lo que mide cada flecha (para dibujarla con
+ * FunkinModchart), la escala sale de SKModChart.noteScale() (multi-keys) y setNotePath
  * acepta cualquier objeto con x, y, z.
  */
 package modcharting;
@@ -23,7 +23,7 @@ class NoteMovement
     public static var defaultSkewX:Array<Float> = [];
     public static var defaultSkewY:Array<Float> = [];
 
-    /** FluxModChart: ancho y alto de cada flecha (strumLineNotes) al empezar la canción. */
+    /** SKModChart: ancho y alto de cada flecha (strumLineNotes) al empezar la canción. */
     public static var strumWidths:Array<Float> = [];
     public static var strumHeights:Array<Float> = [];
 
@@ -56,7 +56,7 @@ class NoteMovement
             var skew:Dynamic = Reflect.getProperty(strum, 'skew');
             defaultSkewX.push(skew != null ? skew.x : 0);
             defaultSkewY.push(skew != null ? skew.y : 0);
-            var s = arrowScale * fluxmodchart.FluxModChart.noteScale();
+            var s = arrowScale * skmodchart.SKModChart.noteScale();
             defaultScale.push(s);
             arrowSizes.push(160*s);
             strumWidths.push(strum.width);
