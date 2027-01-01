@@ -426,6 +426,7 @@ class PlayState extends MusicBeatState
 			stageUI = stageData.stageUI;
 		else if (stageData.isPixelStage == true) //Backward compatibility
 			stageUI = "pixel";
+		#if FLUX_VSLICE stageUI = flux.vslice.FluxVSliceNoteStyle.setup(SONG, stageUI); #end // Flux Engine: la skin de notas de V-Slice (noteStyle)
 
 		BF_X = stageData.boyfriend[0];
 		BF_Y = stageData.boyfriend[1];
@@ -1233,19 +1234,19 @@ class PlayState extends MusicBeatState
 				switch (swagCounter)
 				{
 					case 0:
-						FlxG.sound.play(Paths.sound('intro3' + introSoundsSuffix), 0.6);
+						FlxG.sound.play(countdownSound(0, 'intro3'), 0.6);
 						tick = THREE;
 					case 1:
-						countdownReady = createCountdownSprite(introAlts[0], antialias);
-						FlxG.sound.play(Paths.sound('intro2' + introSoundsSuffix), 0.6);
+						countdownReady = createCountdownSprite(introAlts[0], antialias, 1);
+						FlxG.sound.play(countdownSound(1, 'intro2'), 0.6);
 						tick = TWO;
 					case 2:
-						countdownSet = createCountdownSprite(introAlts[1], antialias);
-						FlxG.sound.play(Paths.sound('intro1' + introSoundsSuffix), 0.6);
+						countdownSet = createCountdownSprite(introAlts[1], antialias, 2);
+						FlxG.sound.play(countdownSound(2, 'intro1'), 0.6);
 						tick = ONE;
 					case 3:
-						countdownGo = createCountdownSprite(introAlts[2], antialias);
-						FlxG.sound.play(Paths.sound('introGo' + introSoundsSuffix), 0.6);
+						countdownGo = createCountdownSprite(introAlts[2], antialias, 3);
+						FlxG.sound.play(countdownSound(3, 'introGo'), 0.6);
 						tick = GO;
 					case 4:
 						tick = START;
@@ -1275,7 +1276,17 @@ class PlayState extends MusicBeatState
 		return true;
 	}
 
-	inline private function createCountdownSprite(image:String, antialias:Bool):FlxSprite
+	/** El sonido de un paso de la cuenta regresiva: el de la skin de notas de V-Slice o el de siempre. */
+	function countdownSound(step:Int, name:String):openfl.media.Sound
+	{
+		#if FLUX_VSLICE
+		var own:openfl.media.Sound = flux.vslice.FluxVSliceNoteStyle.countdownSound(step);
+		if (own != null) return own;
+		#end
+		return Paths.sound(name + introSoundsSuffix);
+	}
+
+	private function createCountdownSprite(image:String, antialias:Bool, step:Int):FlxSprite
 	{
 		var spr:FlxSprite = new FlxSprite().loadGraphic(Paths.image(image));
 		spr.cameras = [camHUD];
@@ -1284,9 +1295,17 @@ class PlayState extends MusicBeatState
 
 		if (PlayState.isPixelStage)
 			spr.setGraphicSize(Std.int(spr.width * daPixelZoom));
+		spr.antialiasing = antialias;
+		#if FLUX_VSLICE
+		var look = flux.vslice.FluxVSliceNoteStyle.countdown(step); // Flux Engine: la imagen de la skin de notas de V-Slice
+		if (look != null)
+		{
+			flux.vslice.FluxVSliceNoteStyle.apply(spr, look);
+			spr.updateHitbox();
+		}
+		#end
 
 		spr.screenCenter();
-		spr.antialiasing = antialias;
 		insert(members.indexOf(noteGroup), spr);
 		FlxTween.tween(spr, {/*y: spr.y + 100,*/ alpha: 0}, Conductor.crochet / 1000, {
 			ease: FlxEase.cubeInOut,
@@ -2818,6 +2837,7 @@ class PlayState extends MusicBeatState
 			Paths.image(uiFolder + rating.image + uiPostfix);
 		for (i in 0...10)
 			Paths.image(uiFolder + 'num' + i + uiPostfix);
+		#if FLUX_VSLICE flux.vslice.FluxVSliceNoteStyle.preload(); #end
 	}
 
 	private function popUpScore(note:Note = null):Void
@@ -2851,7 +2871,7 @@ class PlayState extends MusicBeatState
 
 		// Flux Engine: Flux Options > Optimización > Notas, "Menos lag con botplay" (sin splashes ni popups con botplay)
 		var lessLag:Bool = cpuControlled && ClientPrefs.data.lessBotLag;
-		if(daRating.noteSplash && !note.noteSplashData.disabled && !lessLag)
+		if(daRating.noteSplash && !note.noteSplashData.disabled && !lessLag #if FLUX_VSLICE && !flux.vslice.FluxVSliceNoteStyle.splashesOff #end)
 			spawnNoteSplashOnNote(note);
 
 		if(!cpuControlled) {
@@ -2910,6 +2930,10 @@ class PlayState extends MusicBeatState
 			rating.setGraphicSize(Std.int(rating.width * daPixelZoom * 0.85));
 			comboSpr.setGraphicSize(Std.int(comboSpr.width * daPixelZoom * 0.85));
 		}
+		#if FLUX_VSLICE
+		var look = flux.vslice.FluxVSliceNoteStyle.judgement(daRating.name); // Flux Engine: la imagen de la skin de notas de V-Slice
+		if (look != null) flux.vslice.FluxVSliceNoteStyle.apply(rating, look);
+		#end
 
 		comboSpr.updateHitbox();
 		rating.updateHitbox();
@@ -2929,6 +2953,10 @@ class PlayState extends MusicBeatState
 
 			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
 			else numScore.setGraphicSize(Std.int(numScore.width * daPixelZoom));
+			#if FLUX_VSLICE
+			var digit = flux.vslice.FluxVSliceNoteStyle.comboNumber(Std.parseInt(separatedScore.charAt(i)));
+			if (digit != null) flux.vslice.FluxVSliceNoteStyle.apply(numScore, digit);
+			#end
 			numScore.updateHitbox();
 
 			numScore.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
@@ -3445,6 +3473,7 @@ class PlayState extends MusicBeatState
 	}
 
 	override function destroy() {
+		#if FLUX_VSLICE flux.vslice.FluxVSliceNoteStyle.clear(); #end // Flux Engine: la skin de notas de V-Slice es solo de la partida
 		#if cpp cpp.vm.Gc.enable(true); #end // Flux Engine: el recolector de basura vuelve al salir de la canción (Flux Options > Optimización > Memoria)
 		#if FLUX_LUASLICE flux.luaslice.FluxLuaSlice.endGameplay(this); #end // Flux Engine: onDestroy de los scripts de LuaSlice
 		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onPlayStateDestroy(this); #end // Flux Engine: y del escenario y los personajes de V-Slice

@@ -72,6 +72,11 @@ class ScriptEventType
 	public static var SUBSTATE_CLOSE_END:String = 'SUBSTATE_CLOSE_END';
 	public static var FOCUS_LOST:String = 'FOCUS_LOST';
 	public static var FOCUS_GAINED:String = 'FOCUS_GAINED';
+	public static var DIALOGUE_START:String = 'DIALOGUE_START';
+	public static var DIALOGUE_LINE:String = 'DIALOGUE_LINE';
+	public static var DIALOGUE_COMPLETE_LINE:String = 'DIALOGUE_COMPLETE_LINE';
+	public static var DIALOGUE_SKIP:String = 'DIALOGUE_SKIP';
+	public static var DIALOGUE_END:String = 'DIALOGUE_END';
 
 	/** Función del módulo que recibe cada tipo de evento. */
 	public static var methods(get, never):Map<String, String>;
@@ -89,7 +94,9 @@ class ScriptEventType
 				COUNTDOWN_END => 'onCountdownEnd', STATE_CHANGE_BEGIN => 'onStateChangeBegin', STATE_CHANGE_END => 'onStateChangeEnd',
 				SUBSTATE_OPEN_BEGIN => 'onSubStateOpenBegin', SUBSTATE_OPEN_END => 'onSubStateOpenEnd',
 				SUBSTATE_CLOSE_BEGIN => 'onSubStateCloseBegin', SUBSTATE_CLOSE_END => 'onSubStateCloseEnd',
-				FOCUS_LOST => 'onFocusLost', FOCUS_GAINED => 'onFocusGained'
+				FOCUS_LOST => 'onFocusLost', FOCUS_GAINED => 'onFocusGained',
+				DIALOGUE_START => 'onDialogueStart', DIALOGUE_LINE => 'onDialogueLine', DIALOGUE_COMPLETE_LINE => 'onDialogueCompleteLine',
+				DIALOGUE_SKIP => 'onDialogueSkip', DIALOGUE_END => 'onDialogueEnd'
 			];
 		return _methods;
 	}
@@ -295,6 +302,19 @@ class PauseScriptEvent extends ScriptEvent
 	{
 		super(ScriptEventType.PAUSE, true);
 		this.gitaroo = gitaroo;
+	}
+}
+
+/** Los de una conversación (`conversation` es la que está corriendo). */
+@:keep
+class DialogueScriptEvent extends ScriptEvent
+{
+	public var conversation(default, null):Dynamic;
+
+	public function new(type:String, conversation:Dynamic, cancelable:Bool = true)
+	{
+		super(type, cancelable);
+		this.conversation = conversation;
 	}
 }
 

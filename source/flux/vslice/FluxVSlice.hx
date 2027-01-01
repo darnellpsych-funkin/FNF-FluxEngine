@@ -208,9 +208,9 @@ class FluxVSlice
 	{
 		#if MODS_ALLOWED
 		for (mod in FluxVSliceAssets.modsToCheck())
-			for (variation in variationsIn(Paths.mods('$mod/data/songs/$id'), id))
+			for (variation in variationsIn(FluxVSliceLayout.path(Paths.mods('$mod/'), 'data/songs/$id'), id))
 			{
-				var meta:Dynamic = FluxVSliceAssets.readJson(Paths.mods('$mod/data/songs/$id/$id-metadata-$variation.json'));
+				var meta:Dynamic = FluxVSliceAssets.readJson(FluxVSliceLayout.path(Paths.mods('$mod/'), 'data/songs/$id/$id-metadata-$variation.json'));
 				var diffs:Array<Dynamic> = meta != null && meta.playData != null ? meta.playData.difficulties : null;
 				if (diffs != null && diffs.contains(diff)) return variation;
 			}

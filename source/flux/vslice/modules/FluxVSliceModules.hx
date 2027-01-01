@@ -14,6 +14,7 @@ import flux.vslice.api.NoteKind;
 import flux.vslice.api.ScriptEvent;
 import flux.vslice.api.SongEvent;
 import flux.vslice.api.VSBaseCharacter;
+import flux.vslice.api.VSDialogue;
 import flux.vslice.api.VSScripted;
 import flux.vslice.api.VSliceApi.VSScoring;
 import flux.vslice.api.VSliceApi.VSSongEventData;
@@ -94,6 +95,13 @@ class FluxVSliceModules
 	/** Tipos de nota de los .hxc (tipo de nota del chart -> script). */
 	public static var noteKinds(default, null):Map<String, NoteKind> = new Map<String, NoteKind>();
 
+	/** La skin de notas que pide un tipo de nota (`noteStyleId` de su NoteKind), o null. */
+	public static function noteStyleOf(type:String):String
+	{
+		var kind:NoteKind = noteKinds.get(type);
+		return kind != null && kind.noteStyleId != null && kind.noteStyleId.length > 0 ? kind.noteStyleId : null;
+	}
+
 	/** Eventos con script de los .hxc (id del evento -> script). */
 	public static var songEvents(default, null):Map<String, SongEvent> = new Map<String, SongEvent>();
 
@@ -146,7 +154,7 @@ class FluxVSliceModules
 
 	/** Si hay algo a quien mandarle eventos (módulos, tipos de nota, eventos o scripts de la canción). */
 	public static inline function hasModules():Bool
-		return modules.length > 0 || noteKindCount > 0 || activeEvents.length > 0 || playScripts #if FLUX_LUASLICE || flux.luaslice.FluxLuaSlice.hasScripts() #end;
+		return modules.length > 0 || noteKindCount > 0 || activeEvents.length > 0 || playScripts || conversation != null #if FLUX_LUASLICE || flux.luaslice.FluxLuaSlice.hasScripts() #end;
 
 	static var noteKindCount:Int = 0;
 
@@ -161,6 +169,9 @@ class FluxVSliceModules
 
 	/** Los personajes con script (id -> clase de cada mod). */
 	static var characterClasses:Map<String, Array<VSliceClassInfo>> = new Map<String, Array<VSliceClassInfo>>();
+
+	/** Las conversaciones, cajas y personajes que hablan con script ("conversations/<id>" -> clase de cada mod). */
+	static var dialogueClasses:Map<String, Array<VSliceClassInfo>> = new Map<String, Array<VSliceClassInfo>>();
 
 	// ----- Carga -----
 
@@ -276,6 +287,19 @@ class FluxVSliceModules
 				loadedPlay.push('personaje ${info.superId != null ? info.superId : info.name} [${info.mod}]');
 				continue;
 			}
+			var folder:String = switch (info.superName)
+			{
+				case 'Conversation' | 'ScriptedConversation': 'conversations';
+				case 'DialogueBox' | 'ScriptedDialogueBox': 'boxes';
+				case 'Speaker' | 'ScriptedSpeaker': 'speakers';
+				default: null;
+			}
+			if (folder != null)
+			{
+				addTo(dialogueClasses, '$folder/${info.superId != null ? info.superId : info.name}', info);
+				loadedPlay.push('diálogo ${info.superId != null ? info.superId : info.name} [${info.mod}]');
+				continue;
+			}
 			#if FLUX_DAVE_SCRIPTS
 			// personajes, escenarios y módulos de Dave Engine (se crean cuando la canción los usa)
 			if (flux.dave.DaveScripts.register(info.name, info.superName, info.superId, info.file, info.mod, daveMods.exists(info.mod)))
@@ -351,6 +375,7 @@ class FluxVSliceModules
 		songScripts = new Map<String, Array<VSSong>>();
 		stageClasses = new Map<String, Array<VSliceClassInfo>>();
 		characterClasses = new Map<String, Array<VSliceClassInfo>>();
+		dialogueClasses = new Map<String, Array<VSliceClassInfo>>();
 		playScripts = false;
 		classes = new Map<String, VSliceClassInfo>();
 		classOrder = [];
@@ -624,6 +649,74 @@ class FluxVSliceModules
 		});
 	}
 
+	// ----- Conversaciones -----
+
+	/** La conversación que está corriendo, o null. */
+	public static var conversation:VSConversation = null;
+
+	/** La clase del script de una conversación ("conversations"), una caja ("boxes") o un personaje ("speakers"). */
+	public static function dialogueClass(folder:String, id:String):VSliceClassInfo
+		return pick(dialogueClasses.get('$folder/$id'), info -> info.mod);
+
+	/** Crea un objeto con script usando los assets de su mod; null (y el error en pantalla) si falla. */
+	public static function createFrom<T>(info:VSliceClassInfo, create:Void->T):T
+	{
+		var result:T = null;
+		inMod(info.mod, function() {
+			try
+			{
+				result = create();
+			}
+			catch (e:Dynamic)
+			{
+				reportError('${info.name} (${info.file})', 'no se pudo crear: ' + errorText(e));
+			}
+		});
+		return result;
+	}
+
+	/** `PlayState.instance.startConversation('id')`: al terminar sigue la cuenta regresiva, si la canción no había empezado. */
+	public static function startConversation(game:PlayState, id:String):Void
+	{
+		if (conversation != null)
+			endConversation(game);
+		var next:VSConversation = VSDialogues.conversation(id);
+		if (next == null)
+		{
+			reportError('startConversation', 'no está la conversación "$id" (data/dialogue/conversations/$id.json)');
+			continueSong(game);
+			return;
+		}
+		game.inCutscene = true;
+		if (!next.alive)
+			next.revive();
+		conversation = next;
+		next.completeCallback = function() {
+			if (conversation == next)
+				endConversation(game);
+			game.inCutscene = false;
+			continueSong(game);
+		};
+		next.cameras = [game.camOther];
+		VSliceAdapter.setZIndex(next, 1000);
+		game.add(next);
+		dispatchTo(next, new ScriptEvent(ScriptEventType.CREATE));
+	}
+
+	static function endConversation(game:PlayState):Void
+	{
+		var last:VSConversation = conversation;
+		conversation = null;
+		game.remove(last, true);
+		last.kill();
+	}
+
+	static function continueSong(game:PlayState):Void
+	{
+		if (game.startingSong && !@:privateAccess game.startedCountdown)
+			game.startCountdown();
+	}
+
 	/** Hace algo con los assets del mod de un script. */
 	static function inMod(mod:String, run:Void->Void):Void
 	{
@@ -757,6 +850,11 @@ class FluxVSliceModules
 			(cast superInstance : VSBaseCharacter).scriptInfo = info;
 			(cast superInstance : VSBaseCharacter).scriptInterp = interp;
 		}
+		else if (Std.isOfType(superInstance, IVSliceScripted))
+		{
+			(cast superInstance : IVSliceScripted).scriptInfo = info;
+			(cast superInstance : IVSliceScripted).scriptInterp = interp;
+		}
 		#if FLUX_DAVE_SCRIPTS
 		if (flux.dave.DaveScripts.isDaveClass(typeName))
 			interp.enableDave(); // los imports por defecto de Dave Engine (PlayState, BGSprite, Paths...)
@@ -846,15 +944,18 @@ class FluxVSliceModules
 		}
 		if (noteKindCount > 0)
 			callNoteKinds(event);
-		if (!playScripts || !event.shouldPropagate)
+		if (!event.shouldPropagate)
 			return;
-		var stage:VSStage = VSliceAdapter.currentStageOf(game);
-		if (stage == null)
-			return;
-		if (stage.scriptInterp != null)
-			dispatchTo(stage, event);
-		if (event.shouldPropagate)
-			stage.dispatchToCharacters(event);
+		var stage:VSStage = playScripts ? VSliceAdapter.currentStageOf(game) : null;
+		if (stage != null)
+		{
+			if (stage.scriptInterp != null)
+				dispatchTo(stage, event);
+			if (event.shouldPropagate)
+				stage.dispatchToCharacters(event);
+		}
+		if (conversation != null && event.shouldPropagate)
+			dispatchTo(conversation, event);
 	}
 
 	/**
@@ -944,6 +1045,8 @@ class FluxVSliceModules
 			return (cast target : VSScripted).scriptInfo;
 		if (Std.isOfType(target, VSBaseCharacter))
 			return (cast target : VSBaseCharacter).scriptInfo;
+		if (Std.isOfType(target, IVSliceScripted))
+			return (cast target : IVSliceScripted).scriptInfo;
 		return null;
 	}
 
@@ -1052,6 +1155,8 @@ class FluxVSliceModules
 
 		reload();
 		VSliceAdapter.clear();
+		VSDialogues.clear();
+		conversation = null;
 		activeEvents = [];
 		playScripts = false;
 		if (hasModules())
@@ -1175,7 +1280,12 @@ class FluxVSliceModules
 		}
 		var event:CountdownScriptEvent = new CountdownScriptEvent(ScriptEventType.COUNTDOWN_START, CountdownStep.BEFORE, true);
 		callEvent(event);
-		return !event.eventCanceled;
+		if (event.eventCanceled)
+			return false;
+		// V-Slice muestra el HUD al empezar: los scripts lo esconden para una escena y no lo vuelven a mostrar
+		if (flux.vslice.FluxVSlice.info(PlayState.SONG) != null)
+			game.camHUD.visible = true;
+		return true;
 	}
 
 	public static function onCountdownStep(game:PlayState, counter:Int):Void

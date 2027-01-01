@@ -29,10 +29,10 @@ class FluxVSliceMerge
 			return null;
 		for (mod in FluxVSliceAssets.modsToCheck())
 		{
-			var patch:Dynamic = readPatch('$mod/_merge/$key');
+			var patch:Dynamic = readPatch(mod, '_merge', key);
 			if (Std.isOfType(patch, Array))
 				data = loose ? applyLoose(data, patch) : FluxJsonPatch.apply(data, patch, error -> trace('[Flux V-Slice] $mod/_merge/$key: $error'));
-			var extra:Dynamic = readPatch('$mod/_append/$key');
+			var extra:Dynamic = readPatch(mod, '_append', key);
 			if (extra != null && Type.typeof(extra) == TObject)
 			{
 				data = FluxJsonPatch.clone(data);
@@ -48,10 +48,17 @@ class FluxVSliceMerge
 	public static function read(path:String, key:String):Dynamic
 		return apply(key, FluxVSliceAssets.readJson(path));
 
-	static function readPatch(path:String):Dynamic
+	static function readPatch(mod:String, folder:String, key:String):Dynamic
 	{
 		#if MODS_ALLOWED
-		var file:String = Paths.mods(path);
+		var file:String = Paths.mods('$mod/$folder/$key');
+		if (!FileSystem.exists(file) && FluxVSliceLayout.isNew(Paths.mods(mod)))
+			for (name in FluxVSliceLayout.names(key)) // el mismo archivo en las carpetas de la 0.9
+				if (FileSystem.exists(Paths.mods('$mod/$folder/$name')))
+				{
+					file = Paths.mods('$mod/$folder/$name');
+					break;
+				}
 		return FileSystem.exists(file) ? FluxVSliceAssets.readJson(file) : null;
 		#else
 		return null;

@@ -1297,7 +1297,9 @@ class VSDataFiles
 			folders.push(dir);
 		#if MODS_ALLOWED
 		for (mod in FluxVSliceModules.enabledMods)
-			folders.push(Paths.mods('$mod/$sub'));
+			for (id in flux.vslice.FluxVSliceLayout.listIds(Paths.mods('$mod/'), sub))
+				if (!ids.contains(id))
+					ids.push(id);
 		#end
 		for (dir in folders)
 		{

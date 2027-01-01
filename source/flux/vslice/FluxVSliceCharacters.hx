@@ -24,7 +24,19 @@ class FluxVSliceCharacters
 		// un personaje de V-Slice tiene "assetPath" y animaciones con "prefix"
 		if (data == null || data.assetPath == null || !Std.isOfType(data.animations, Array))
 			return null;
+		data.assetPath = assetOf(data.assetPath, id);
+		for (animation in (data.animations : Array<Dynamic>))
+			if (animation != null && animation.assetPath != null)
+				animation.assetPath = assetOf(animation.assetPath, id);
 		return data;
+	}
+
+	/** La imagen de un personaje: en la 0.9 también puede ser desde su carpeta, o una del juego con su nombre nuevo. */
+	static function assetOf(path:Dynamic, id:String):String
+	{
+		var asset:String = FluxVSliceLayout.relative(Std.string(path), 'gameplay/characters/$id');
+		var before:String = FluxVSliceNames.old(asset);
+		return before != null && !FluxVSliceAssets.hasImage(asset) ? FluxVSliceAssets.imageKey(asset) : asset;
 	}
 
 	public static inline function isVSlice(id:String):Bool

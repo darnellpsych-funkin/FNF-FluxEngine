@@ -45,21 +45,16 @@ class FluxVSliceWeeks
 			#end
 			if (isStoryMode != true && FileSystem.exists(directory + '_polymod_meta.json')) addVariations(directory, modFolder, isStoryMode);
 
-			var levelsDir:String = directory + 'data/levels/';
-			if (!FileSystem.exists(levelsDir) || !FileSystem.isDirectory(levelsDir)) continue;
-
-			var files:Array<String> = FileSystem.readDirectory(levelsDir);
-			files.sort((a, b) -> a < b ? -1 : (a > b ? 1 : 0));
-			for (file in files)
+			for (level in FluxVSliceLayout.listIds(directory, 'data/levels/'))
 			{
-				if (!file.endsWith('.json')) continue;
+				var file:String = FluxVSliceLayout.path(directory, 'data/levels/$level.json');
 				try
 				{
-					addLevel(directory, modFolder, file.substr(0, file.length - 5), Json.parse(File.getContent(levelsDir + file)), isStoryMode);
+					addLevel(directory, modFolder, level, Json.parse(File.getContent(file)), isStoryMode);
 				}
 				catch (e:Dynamic)
 				{
-					trace('[Flux V-Slice] Error en el level $levelsDir$file: $e');
+					trace('[Flux V-Slice] Error en el level $file: $e');
 				}
 			}
 		}
@@ -78,7 +73,7 @@ class FluxVSliceWeeks
 
 		for (songId in songIds)
 		{
-			var meta:Dynamic = readJson(directory + 'data/songs/$songId/$songId-metadata.json');
+			var meta:Dynamic = readJson(FluxVSliceLayout.path(directory, 'data/songs/$songId/$songId-metadata.json'));
 			if (meta == null) continue;
 
 			var baseDiffs:Array<String> = meta.playData.difficulties != null ? meta.playData.difficulties : [];
@@ -88,7 +83,7 @@ class FluxVSliceWeeks
 			var variations:Array<String> = meta.playData.songVariations != null ? meta.playData.songVariations : [];
 			for (variation in variations)
 			{
-				var vmeta:Dynamic = readJson(directory + 'data/songs/$songId/$songId-metadata-$variation.json');
+				var vmeta:Dynamic = readJson(FluxVSliceLayout.path(directory, 'data/songs/$songId/$songId-metadata-$variation.json'));
 				if (vmeta == null) continue;
 				var vdiffs:Array<String> = vmeta.playData.difficulties != null ? vmeta.playData.difficulties : [];
 
@@ -135,19 +130,15 @@ class FluxVSliceWeeks
 	/** Las canciones de las que el mod solo trae variaciones: la canción es del juego o de otro mod. */
 	static function addVariations(directory:String, modFolder:String, isStoryMode:Null<Bool>)
 	{
-		var songsDir:String = directory + 'data/songs/';
-		if (!FileSystem.exists(songsDir) || !FileSystem.isDirectory(songsDir)) return;
-		var ids:Array<String> = FileSystem.readDirectory(songsDir);
-		ids.sort((a, b) -> a < b ? -1 : (a > b ? 1 : 0));
-
 		// una semana de Psych tiene las mismas dificultades en todas sus canciones: va una por cada lista de dificultades
 		var weeks:Array<{diffs:Array<String>, songs:Array<Dynamic>}> = [];
-		for (id in ids)
+		for (id in FluxVSliceLayout.listFolders(directory, 'data/songs/'))
 		{
-			if (FileSystem.exists('$songsDir$id/$id-metadata.json')) continue;
-			for (variation in FluxVSlice.variationsIn('$songsDir$id', id))
+			var folder:String = FluxVSliceLayout.path(directory, 'data/songs/$id');
+			if (FileSystem.exists('$folder/$id-metadata.json')) continue;
+			for (variation in FluxVSlice.variationsIn(folder, id))
 			{
-				var meta:Dynamic = readJson('$songsDir$id/$id-metadata-$variation.json');
+				var meta:Dynamic = readJson('$folder/$id-metadata-$variation.json');
 				if (meta == null || meta.playData == null) continue;
 				var diffs:Array<String> = meta.playData.difficulties != null ? [for (diff in (meta.playData.difficulties : Array<Dynamic>)) Std.string(diff)] : [];
 				if (diffs.length == 0) continue;
@@ -217,7 +208,7 @@ class FluxVSliceWeeks
 	{
 		var chars:Dynamic = meta.playData != null ? meta.playData.characters : null;
 		var opponent:String = chars != null && chars.opponent != null ? Std.string(chars.opponent) : 'face';
-		var charData:Dynamic = readJson(directory + 'data/characters/$opponent.json');
+		var charData:Dynamic = readJson(FluxVSliceLayout.path(directory, 'data/characters/$opponent.json'));
 		if (charData != null && charData.healthIcon != null && charData.healthIcon.id != null)
 			return Std.string(charData.healthIcon.id);
 		return opponent;
