@@ -40,6 +40,11 @@ class VSliceAdapter
 
 	static var zIndexes:ObjectMap<FlxBasic, Int> = new ObjectMap<FlxBasic, Int>();
 
+	/** Lo que mueve la barra entera; lo demás de healthBarBG es solo del marco. */
+	static final BAR_BG_FIELDS:Array<String> = ['x', 'y', 'sprite', 'setPosition', 'screenCenter'];
+
+	static var healthBarBG:VSHealthBarBG;
+
 	static var cachedGame:PlayState;
 	static var playerStrumline:VSStrumline;
 	static var opponentStrumline:VSStrumline;
@@ -107,6 +112,8 @@ class VSliceAdapter
 			return (o : VSTallies).getValue(f);
 		if (Std.isOfType(o, objects.HealthIcon))
 			return iconGet(cast o, f);
+		if (Std.isOfType(o, VSHealthBarBG) && !BAR_BG_FIELDS.contains(f))
+			return Reflect.getProperty((o : VSHealthBarBG).sprite, f);
 		if (Std.isOfType(o, substates.GameOverSubstate))
 			return gameOverGet(cast o, f);
 		return UNHANDLED;
@@ -224,6 +231,11 @@ class VSliceAdapter
 		}
 		if (Std.isOfType(o, objects.HealthIcon))
 			return iconSet(cast o, f, value);
+		if (Std.isOfType(o, VSHealthBarBG) && !BAR_BG_FIELDS.contains(f))
+		{
+			Reflect.setProperty((o : VSHealthBarBG).sprite, f, value);
+			return true;
+		}
 		return false;
 	}
 
@@ -234,6 +246,7 @@ class VSliceAdapter
 		if (cachedGame == game)
 			return;
 		cachedGame = game;
+		healthBarBG = null;
 		playerStrumline = new VSStrumline(game, true);
 		opponentStrumline = new VSStrumline(game, false);
 		stage = VSStage.forGame(game);
@@ -509,10 +522,55 @@ class VSliceAdapter
 				});
 
 			// ----- lo que Psych no tiene -----
-			case 'togglePauseButton' | 'tweenScrollSpeed' | 'cancelScrollSpeedTweens':
+			case 'togglePauseButton':
 				return Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic return null);
-			case 'pauseButton' | 'pauseCircle' | 'hitbox' | 'subtitles' | 'camCutouts' | 'camSubtitles' | 'justUnpaused':
+			case 'pauseButton' | 'pauseCircle' | 'hitbox' | 'subtitles' | 'camCutouts' | 'camSubtitles' | 'justUnpaused' | 'cameraFollowTween' | 'cameraZoomTween':
 				return null;
+			case 'debugUnbindCameraZoom' | 'isExitingViaPauseMenu' | 'isPlaytestResults' | 'mirrorSongData' | 'criticalFailure':
+				return false;
+			case 'inputPressQueue' | 'inputReleaseQueue' | 'scrollSpeedTweens':
+				return [];
+			case 'camPause' | 'camTransition':
+				return game.camOther;
+
+			// ----- el HUD -----
+			case 'healthBarBG':
+				checkGame(game);
+				if (healthBarBG == null && game.healthBar != null)
+					healthBarBG = new VSHealthBarBG(game.healthBar);
+				return healthBarBG;
+			case 'scoreText':
+				return game.scoreTxt;
+			case 'healthLerp':
+				return game.health;
+			case 'noteStyle':
+				return VSNoteStyleInfo.ofSong();
+			case 'currentSongLengthMs':
+				return game.songLength;
+			case 'isSongEnd':
+				return game.endingSong;
+			case 'previousDifficulty':
+				return Paths.formatToSongPath(Difficulty.getString());
+
+			// ----- velocidad de las notas -----
+			case 'tweenScrollSpeed':
+				return Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic {
+					var ease:Dynamic = args.length > 2 ? args[2] : null;
+					var rows:Array<Dynamic> = args.length > 3 && Std.isOfType(args[3], Array) ? args[3] : ['playerStrumline', 'opponentStrumline'];
+					for (row in rows)
+						FluxVSliceScroll.tween(game, row != 'opponentStrumline', num(args, 0, 1), num(args, 1) / game.playbackRate, ease);
+					return null;
+				});
+			case 'cancelScrollSpeedTweens':
+				return function() {
+					FluxVSliceScroll.cancel(game, true);
+					FluxVSliceScroll.cancel(game, false);
+				};
+			case 'ghostNoteMiss':
+				return Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic {
+					game.noteMissPress(Std.int(num(args, 0)));
+					return null;
+				});
 			case 'startConversation':
 				return function(id:String) FluxVSliceModules.startConversation(game, id);
 			case 'currentConversation':
@@ -652,7 +710,11 @@ class VSliceAdapter
 					FluxVSliceModules.startWithoutCountdown(game);
 				return true;
 			case 'isMinimalMode' | 'needsReset' | 'disableKeys' | 'shouldSubstatePause' | 'justUnpaused' | 'cameraBopMultiplier'
-				| 'defaultHUDCameraZoom' | 'cameraZoomRateOffset':
+				| 'defaultHUDCameraZoom' | 'cameraZoomRateOffset' | 'debugUnbindCameraZoom' | 'healthLerp' | 'noteStyle' | 'cameraFollowTween'
+				| 'cameraZoomTween' | 'scrollSpeedTweens':
+				return true;
+			case 'scoreText':
+				game.scoreTxt = value;
 				return true;
 			case 'mayPauseGame':
 				game.canPause = value == true;
@@ -908,12 +970,14 @@ class VSliceAdapter
 				};
 			case 'playComboDropAnimation':
 				return function(combo:Int) {
-					if (character.hasAnimation('sad'))
+					if (!flux.vslice.FluxVSliceCharacters.onComboBreak(character, combo) && character.hasAnimation('sad'))
 					{
 						character.playAnim('sad', true);
 						character.specialAnim = true;
 					}
 				};
+			case 'comboNoteCounts' | 'dropNoteCounts':
+				return flux.vslice.FluxVSliceCharacters.comboCounts(character, f == 'comboNoteCounts' ? 'combo' : 'drop');
 			case 'isAnimationFinished':
 				return function() return character.isAnimationFinished();
 			case '_data':
@@ -968,8 +1032,50 @@ class VSliceAdapter
 				return !character.skipDance;
 			case 'danceEvery':
 				return character.danceEveryNumBeats;
-			case 'getDeathCameraOffsets':
-				return function() return [0.0, 0.0];
+			case 'getHealthIconId':
+				return function() return character.healthIcon;
+			case 'getDeathCameraOffsets' | 'getDeathCameraZoom' | 'getDeathPreTransitionDelay' | 'getDeathQuote':
+				var death:Dynamic = character.vsliceData != null ? character.vsliceData.death : null;
+				var value:Dynamic = switch (f)
+				{
+					case 'getDeathCameraOffsets': death != null && death.cameraOffsets != null ? death.cameraOffsets : [0.0, 0.0];
+					case 'getDeathCameraZoom': death != null && death.cameraZoom != null ? death.cameraZoom : 1.0;
+					case 'getDeathPreTransitionDelay': death != null && death.preTransitionDelay != null ? death.preTransitionDelay : 0.0;
+					default: null;
+				}
+				return function() return value;
+			case 'isDead':
+				return PlayState.instance != null && PlayState.instance.isDead;
+			case 'currentStage':
+				return PlayState.instance != null ? currentStageOf(PlayState.instance) : null;
+			case 'isPixel':
+				return !character.antialiasing;
+			case 'cornerPosition':
+				return new flixel.math.FlxPoint(character.x, character.y);
+			case 'resetPosition':
+				return function() {
+					var original:Dynamic = extraOf(character).originalPosition;
+					if (original != null)
+						character.setPosition(original.x, original.y);
+				};
+			case 'resetCameraFocusPoint':
+				return function() focusPoints.remove(character);
+			case 'isHoldingNote' | 'justPressedNote':
+				return Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic {
+					var controls = backend.Controls.instance;
+					return f == 'isHoldingNote' ? controls.NOTE_LEFT || controls.NOTE_DOWN || controls.NOTE_UP || controls.NOTE_RIGHT
+						: controls.NOTE_LEFT_P || controls.NOTE_DOWN_P || controls.NOTE_UP_P || controls.NOTE_RIGHT_P;
+				});
+			case 'setAnimationOffsets':
+				return function(name:String, xOffset:Float, yOffset:Float) character.addOffset(name, xOffset, yOffset);
+			case 'animationOffsets':
+				return character.animOffsets;
+			case 'forceAnimationForDuration':
+				return function(name:String, duration:Float) {
+					character.playAnim(name, true);
+					character.specialAnim = true;
+					new flixel.util.FlxTimer().start(duration, function(_) if (character.getAnimationName() == name) character.specialAnim = false);
+				};
 			case 'setScale':
 				return function(scale:Float) {
 					#if FLUX_VSLICE

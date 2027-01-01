@@ -79,6 +79,7 @@ class GameOverSubstate extends MusicBeatSubstate
 		add(boyfriend);
 
 		FlxG.sound.play(Paths.sound(deathSoundName));
+		#if FLUX_VSLICE if (!flux.vslice.FluxVSliceCharacters.diesInPlace(boyfriend)) #end // Flux Engine: en V-Slice la cámara sigue desde donde estaba
 		FlxG.camera.scroll.set();
 		FlxG.camera.target = null;
 
@@ -88,7 +89,16 @@ class GameOverSubstate extends MusicBeatSubstate
 		camFollow.setPosition(boyfriend.getGraphicMidpoint().x + boyfriend.cameraPosition[0], boyfriend.getGraphicMidpoint().y + boyfriend.cameraPosition[1]);
 		FlxG.camera.focusOn(new FlxPoint(FlxG.camera.scroll.x + (FlxG.camera.width / 2), FlxG.camera.scroll.y + (FlxG.camera.height / 2)));
 		FlxG.camera.follow(camFollow, LOCKON, 0.01);
+		#if FLUX_VSLICE
+		if (boyfriend.vsliceData != null)
+		{
+			// Flux Engine: en V-Slice la cámara busca el centro del personaje ya agrandado, y va al doble
+			camFollow.setPosition(boyfriend.x + boyfriend.width * 0.5 + boyfriend.cameraPosition[0], boyfriend.y + boyfriend.height * 0.5 + boyfriend.cameraPosition[1]);
+			FlxG.camera.followLerp = 0.02;
+		}
+		#end
 		add(camFollow);
+		#if FLUX_VSLICE vsliceZoom = flux.vslice.FluxVSliceCharacters.deathZoom(boyfriend); #end // Flux Engine
 		
 		PlayState.instance.setOnScripts('inGameOver', true);
 		PlayState.instance.callOnScripts('onGameOverStart', []);
@@ -140,9 +150,17 @@ class GameOverSubstate extends MusicBeatSubstate
 		super.create();
 	}
 
+	#if FLUX_VSLICE
+	var vsliceZoom:Float = 0; // Flux Engine: el acercamiento del game over de V-Slice (en medio segundo)
+	#end
+
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
+		#if FLUX_VSLICE
+		if (vsliceZoom > 0)
+			FlxG.camera.zoom = vsliceZoom + (FlxG.camera.zoom - vsliceZoom) * Math.pow(0.01, elapsed / 0.5);
+		#end
 
 		PlayState.instance.callOnScripts('onUpdate', [elapsed]);
 

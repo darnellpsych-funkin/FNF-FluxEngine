@@ -8,6 +8,8 @@ import flixel.FlxBasic;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.group.FlxSpriteGroup;
 import flixel.math.FlxPoint;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
 import flux.vslice.api.ScriptEvent;
 import flux.vslice.api.VSBaseCharacter;
 import flux.vslice.api.VSScripted;
@@ -26,10 +28,25 @@ using StringTools;
  * `state.playerStrumline`, `state.currentStage`, `state.vocals`, etc.
  */
 
-/** Strumline de V-Slice (las flechas de un jugador). */
+/**
+ * Strumline de V-Slice (las flechas de un jugador).
+ *
+ * En V-Slice es un grupo: mover `strumline.x` o cambiar su alpha mueve o cambia las flechas. En Psych las flechas están
+ * sueltas, así que acá se hace con todas a la vez. Las posiciones son las de V-Slice: su fila empieza 44 px a la izquierda
+ * y 26 más arriba que la primera flecha de Psych (x = 48 o 688, y = 24, o 544 con downscroll).
+ */
 @:keep
 class VSStrumline
 {
+	public static inline var KEY_COUNT:Int = 4;
+	public static inline var STRUMLINE_SIZE:Int = 104;
+	public static inline var NOTE_SPACING:Int = 112;
+	public static var DIRECTIONS(default, null):Array<Int> = [0, 1, 2, 3];
+
+	static inline var PAD_X:Float = 44;
+	static inline var PAD_Y:Float = 26;
+	static inline var HEIGHT:Float = 152;
+
 	public var game(default, null):PlayState;
 
 	/** true = flechas del jugador, false = del oponente (no cambia). */
@@ -43,6 +60,15 @@ class VSStrumline
 
 	/** En Psych los "holds" son notas normales (isSustainNote), así que aquí no hay nada. */
 	public var holdNotes(default, null):VSEmptyGroup = new VSEmptyGroup();
+
+	public var noteHoldCovers(default, null):VSEmptyGroup = new VSEmptyGroup();
+	public var showNotesplash:Bool = true;
+	public var customPositionData:Bool = false;
+	public var useCustomRenderDistance:Bool = false;
+	public var customRenderDistanceMs:Float = 0;
+	public var zIndex:Int = 0;
+	public var active:Bool = true;
+	public var exists:Bool = true;
 
 	var heldKeys:Array<Bool> = [false, false, false, false];
 
@@ -64,6 +90,120 @@ class VSStrumline
 
 	function get_notes():VSNoteList
 		return new VSNoteList(getNotesOnScreen());
+
+	// ----- Posición -----
+
+	public var x(get, set):Float;
+
+	function get_x():Float
+	{
+		var strum:StrumNote = strumAt(0);
+		return strum != null ? strum.x - PAD_X : (playerSide ? FlxG.width / 2 : 0) + 48;
+	}
+
+	function set_x(value:Float):Float
+	{
+		shift(value - x, 0);
+		return value;
+	}
+
+	public var y(get, set):Float;
+
+	function get_y():Float
+	{
+		var strum:StrumNote = strumAt(0);
+		return strum != null ? strum.y - PAD_Y : (ClientPrefs.data.downScroll ? FlxG.height - HEIGHT - 24 : 24);
+	}
+
+	function set_y(value:Float):Float
+	{
+		shift(0, value - y);
+		return value;
+	}
+
+	function shift(dx:Float, dy:Float):Void
+		forEachStrum(function(strum:StrumNote) {
+			strum.x += dx;
+			strum.y += dy;
+		});
+
+	function forEachStrum(fn:StrumNote->Void):Void
+	{
+		var group = strumlineNotes;
+		if (group != null)
+			for (strum in group.members)
+				if (strum != null)
+					fn(strum);
+	}
+
+	public function setPosition(x:Float = 0, y:Float = 0):Void
+	{
+		this.x = x;
+		this.y = y;
+	}
+
+	public var width(get, never):Float;
+
+	function get_width():Float
+	{
+		var group = strumlineNotes;
+		var count:Int = group != null ? group.length : 0;
+		if (count == 0)
+			return KEY_COUNT * NOTE_SPACING + PAD_X * 2;
+		return group.members[count - 1].x - group.members[0].x + Note.swagWidth + PAD_X * 2;
+	}
+
+	public var height(get, never):Float;
+
+	function get_height():Float
+		return HEIGHT;
+
+	/** Para qué lado bajan las notas de esta fila. */
+	public var isDownscroll(get, set):Bool;
+
+	function get_isDownscroll():Bool
+	{
+		var strum:StrumNote = strumAt(0);
+		return strum != null ? strum.downScroll : ClientPrefs.data.downScroll;
+	}
+
+	function set_isDownscroll(value:Bool):Bool
+	{
+		forEachStrum(strum -> strum.downScroll = value);
+		// el dibujo de las notas largas se da vuelta
+		forEachNote(note -> if (note.isSustainNote) note.flipY = value);
+		return value;
+	}
+
+	// ----- Velocidad de las notas (cada fila la suya) -----
+
+	public var scrollSpeed(get, set):Float;
+
+	function get_scrollSpeed():Float
+		return FluxVSliceScroll.get(game, playerSide);
+
+	function set_scrollSpeed(value:Float):Float
+	{
+		FluxVSliceScroll.set(game, playerSide, value);
+		return value;
+	}
+
+	public function resetScrollSpeed(?newScrollSpeed:Float):Void
+		scrollSpeed = newScrollSpeed != null ? newScrollSpeed : game.songSpeed;
+
+	/** Las notas de este lado: las que están en pantalla y las que faltan. */
+	function forEachNote(fn:Note->Void):Void
+	{
+		if (game == null)
+			return;
+		if (game.notes != null)
+			for (note in game.notes.members)
+				if (note != null && note.mustPress == playerSide)
+					fn(note);
+		for (note in game.unspawnNotes)
+			if (note != null && note.mustPress == playerSide)
+				fn(note);
+	}
 
 	public var visible(get, set):Bool;
 
@@ -100,6 +240,69 @@ class VSStrumline
 					strum.alpha = value;
 		return value;
 	}
+
+	/** La entrada de las flechas de V-Slice: bajan un poco mientras aparecen. */
+	public function fadeInArrows():Void
+	{
+		var index:Int = 0;
+		forEachStrum(strum -> fadeInArrow(index++, strum));
+	}
+
+	public function fadeInArrow(index:Int, arrow:StrumNote):Void
+	{
+		if (arrow == null)
+			return;
+		var target:Float = playerSide ? 1 : (!ClientPrefs.data.opponentStrums ? 0 : (ClientPrefs.data.middleScroll ? 0.35 : 1));
+		arrow.y -= 10;
+		arrow.alpha = 0;
+		FlxTween.tween(arrow, {y: arrow.y + 10, alpha: target}, 1, {ease: FlxEase.circOut, startDelay: 0.5 + 0.2 * index});
+	}
+
+	public function fadeOutArrows():Void
+		forEachStrum(strum -> FlxTween.tween(strum, {alpha: 0}, 0.5, {ease: FlxEase.expoIn}));
+
+	public function fadeOutArrow(index:Int, arrow:StrumNote):Void
+		if (arrow != null)
+			FlxTween.tween(arrow, {alpha: 0}, 0.5, {ease: FlxEase.expoIn});
+
+	/** La cámara de las flechas y las notas de este lado. */
+	public var cameras(get, set):Array<flixel.FlxCamera>;
+
+	function get_cameras():Array<flixel.FlxCamera>
+	{
+		var strum:StrumNote = strumAt(0);
+		return strum != null ? strum.cameras : [game.camHUD];
+	}
+
+	function set_cameras(value:Array<flixel.FlxCamera>):Array<flixel.FlxCamera>
+	{
+		forEachStrum(strum -> strum.cameras = value);
+		forEachNote(note -> note.cameras = value);
+		return value;
+	}
+
+	public function getByIndex(index:Int):StrumNote
+		return strumAt(index);
+
+	public function getByDirection(direction:Int):StrumNote
+		return strumAt(direction);
+
+	/** Si apretar sin nota no cuesta nada ahora: cuando no hay notas cerca (o con Ghost Tapping). */
+	public function mayGhostTap():Bool
+		return ClientPrefs.data.ghostTapping || getNotesMayHit().length == 0;
+
+	/** Saca una nota sin contarla. */
+	public function killNote(note:Dynamic):Void
+		if (game != null && Std.isOfType(note, Note))
+			@:privateAccess game.invalidateNote(note);
+
+	public function refresh():Void {}
+
+	public function handleSkippedNotes():Void {}
+
+	public function vwooshNotes():Void {}
+
+	public function vwooshInNotes():Void {}
 
 	/**
 	 * Notas que se pueden pegar ahora. Como el botplay de Psych, no incluye las
@@ -216,6 +419,82 @@ class VSStrumline
 
 	public function toString():String
 		return 'Strumline(${playerSide ? 'player' : 'opponent'})';
+}
+
+/**
+ * healthBarBG de V-Slice: el marco de la barra de vida, aparte de la barra. En Psych va adentro de la barra: moverlo
+ * mueve todo; esconderlo o cambiarle el color es solo del marco.
+ */
+@:keep
+class VSHealthBarBG
+{
+	var bar:objects.Bar;
+
+	/** El dibujo del marco (lo que no está acá se le pide a él). */
+	public var sprite(get, never):FlxSprite;
+
+	function get_sprite():FlxSprite
+		return bar.bg;
+
+	public function new(bar:objects.Bar)
+		this.bar = bar;
+
+	public var x(get, set):Float;
+
+	function get_x():Float
+		return bar.x;
+
+	function set_x(value:Float):Float
+		return bar.x = value;
+
+	public var y(get, set):Float;
+
+	function get_y():Float
+		return bar.y;
+
+	function set_y(value:Float):Float
+		return bar.y = value;
+
+	public function setPosition(x:Float = 0, y:Float = 0):Void
+		bar.setPosition(x, y);
+
+	public function screenCenter(axes:flixel.util.FlxAxes = XY):VSHealthBarBG
+	{
+		bar.screenCenter(axes);
+		return this;
+	}
+}
+
+/** PlayState.noteStyle de V-Slice: en Flux la skin la pone FluxVSliceNoteStyle; acá solo lo que los scripts preguntan. */
+@:keep
+class VSNoteStyleInfo
+{
+	public var id(default, null):String;
+
+	public function new(id:String)
+		this.id = id;
+
+	/** El estilo de la canción de ahora. */
+	public static function ofSong():VSNoteStyleInfo
+	{
+		#if FLUX_VSLICE
+		if (flux.vslice.FluxVSliceNoteStyle.current != null)
+			return new VSNoteStyleInfo(flux.vslice.FluxVSliceNoteStyle.current.id);
+		#end
+		return new VSNoteStyleInfo(PlayState.isPixelStage ? 'pixel' : 'funkin');
+	}
+
+	public function getName():String
+		return id;
+
+	public function getStrumlineOffsets():Array<Float>
+		return [0, 0];
+
+	public function getStrumlineScale():Float
+		return 1;
+
+	public function isNotePixel():Bool
+		return PlayState.isPixelStage;
 }
 
 /** noteVibrations de V-Slice (vibración en celulares): aquí no hace nada. */

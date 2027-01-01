@@ -35,6 +35,20 @@ class VSBopper extends flux.vslice.VSliceProp
 	}
 }
 
+/**
+ * CreditsDataHandler de V-Slice: un módulo puede sumar gente a los créditos del juego (CREDITS_DATA.entries). En Flux los
+ * créditos de un mod de V-Slice salen de sus "contributors" (_polymod_meta.json, ver states.CreditsState); esto está para
+ * que esos módulos no fallen.
+ */
+@:keep
+class VSCreditsDataHandler
+{
+	public static var CREDITS_DATA:Dynamic = {entries: []};
+
+	public static function fetchBackerEntries():Array<String>
+		return [];
+}
+
 /** SortUtil: `grupo.sort(SortUtil.byZIndex, FlxSort.ASCENDING)`. */
 @:keep
 class VSSortUtil

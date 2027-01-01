@@ -86,6 +86,13 @@ class CreditsState extends MusicBeatState
 				if(credit[5] != null)
 					Mods.currentModDirectory = credit[5];
 
+				if(credit[1] == '-') // Flux Engine: sin ícono (los créditos de los mods de V-Slice)
+				{
+					Mods.currentModDirectory = '';
+					if(curSelected == -1) curSelected = i;
+					continue;
+				}
+
 				var str:String = 'credits/missing_icon';
 				if(credit[1] != null && credit[1].length > 0)
 				{
@@ -106,7 +113,11 @@ class CreditsState extends MusicBeatState
 
 				if(curSelected == -1) curSelected = i;
 			}
-			else optionText.alignment = CENTERED;
+			else
+			{
+				optionText.alignment = CENTERED;
+				if (optionText.width > FlxG.width - 60) optionText.setScale((FlxG.width - 60) / optionText.width); // Flux Engine: los nombres largos entran enteros
+			}
 		}
 		
 		descBox = new AttachedSprite();
@@ -270,6 +281,7 @@ class CreditsState extends MusicBeatState
 			}
 			creditsStuff.push(['']);
 		}
+		else for (entry in flux.vslice.FluxPolymodPack.credits(folder)) creditsStuff.push(entry); // Flux Engine: los "contributors" de un mod de V-Slice
 	}
 	#end
 

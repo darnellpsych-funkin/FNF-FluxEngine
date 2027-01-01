@@ -43,6 +43,10 @@ class StoryMenuState extends MusicBeatState
 
 	var loadedWeeks:Array<WeekData> = [];
 
+	#if FLUX_VSLICE
+	var vsliceStory:flux.vslice.FluxVSliceStory; // Flux Engine
+	#end
+
 	override function create()
 	{
 		Paths.clearStoredMemory();
@@ -168,6 +172,10 @@ class StoryMenuState extends MusicBeatState
 		add(bgYellow);
 		add(bgSprite);
 		add(grpWeekCharacters);
+		#if FLUX_VSLICE
+		vsliceStory = new flux.vslice.FluxVSliceStory(grpWeekCharacters, bgSprite); // Flux Engine: el fondo y los props de las semanas de V-Slice
+		add(vsliceStory);
+		#end
 
 		var tracksSprite:FlxSprite = new FlxSprite(FlxG.width * 0.07 + 100, bgSprite.y + 425).loadGraphic(Paths.image('Menu_Tracks'));
 		tracksSprite.antialiasing = ClientPrefs.data.antialiasing;
@@ -343,6 +351,7 @@ class StoryMenuState extends MusicBeatState
 						char.animation.play('confirm');
 					}
 				}
+				#if FLUX_VSLICE vsliceStory.confirm(); #end // Flux Engine
 				stopspamming = true;
 			}
 
@@ -383,7 +392,7 @@ class StoryMenuState extends MusicBeatState
 		WeekData.setDirectoryFromWeek(loadedWeeks[curWeek]);
 
 		var diff:String = Difficulty.getString(curDifficulty, false);
-		var newImage:FlxGraphic = Paths.image('menudifficulties/' + Paths.formatToSongPath(diff));
+		var newImage:FlxGraphic = Paths.image(#if FLUX_VSLICE flux.vslice.FluxVSliceStory.difficultyImage(Paths.formatToSongPath(diff)) #else 'menudifficulties/' + Paths.formatToSongPath(diff) #end); // Flux Engine
 		//trace(Mods.currentModDirectory + ', menudifficulties/' + Paths.formatToSongPath(diff));
 
 		if(sprDifficulty.graphic != newImage)
@@ -398,6 +407,7 @@ class StoryMenuState extends MusicBeatState
 			FlxTween.tween(sprDifficulty, {y: sprDifficulty.y + 30, alpha: 1}, 0.07);
 		}
 		lastDifficultyName = diff;
+		#if FLUX_VSLICE if (flux.vslice.FluxVSliceStory.levels.exists(loadedWeeks[curWeek].fileName)) updateText(); #end // Flux Engine: en V-Slice los nombres pueden cambiar con la dificultad
 
 		#if !switch
 		intendedScore = Highscore.getWeekScore(loadedWeeks[curWeek].fileName, curDifficulty);
@@ -439,6 +449,7 @@ class StoryMenuState extends MusicBeatState
 			bgSprite.loadGraphic(Paths.image('menubackgrounds/menu_' + assetName));
 		}
 		PlayState.storyWeek = curWeek;
+		#if FLUX_VSLICE vsliceStory.show(leWeek); #end // Flux Engine
 
 		Difficulty.loadFromWeek();
 		difficultySelectors.visible = unlocked;
@@ -459,6 +470,7 @@ class StoryMenuState extends MusicBeatState
 
 	function weekIsLocked(name:String):Bool {
 		var leWeek:WeekData = WeekData.weeksLoaded.get(name);
+		#if FLUX_VSLICE if (!flux.vslice.FluxVSliceStory.isUnlocked(name)) return true; #end // Flux Engine: el script de una semana de V-Slice
 		return (!leWeek.startUnlocked && leWeek.weekBefore.length > 0 && (!weekCompleted.exists(leWeek.weekBefore) || !weekCompleted.get(leWeek.weekBefore)));
 	}
 
@@ -474,6 +486,11 @@ class StoryMenuState extends MusicBeatState
 		for (i in 0...leWeek.songs.length) {
 			stringThing.push(leWeek.songs[i][0]);
 		}
+		#if FLUX_VSLICE
+		// Flux Engine: los nombres de las semanas de V-Slice
+		var vsliceNames:Array<String> = flux.vslice.FluxVSliceStory.trackNames(leWeek, Difficulty.getString(curDifficulty, false));
+		if (vsliceNames != null) stringThing = vsliceNames;
+		#end
 
 		txtTracklist.text = '';
 		for (i in 0...stringThing.length)

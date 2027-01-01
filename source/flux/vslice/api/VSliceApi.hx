@@ -221,12 +221,33 @@ class VSSave
 	function get_modOptions():Map<String, Dynamic>
 		return save.data.modOptions;
 
+	/** Las opciones del juego: las que Psych también tiene se leen y se cambian en las de Flux (sin guardarlas). */
+	public var options(default, null):VSSaveOptions = new VSSaveOptions();
+
+	public var mobileOptions(default, null):Dynamic = {screenTimeout: false, controlsScheme: 'Arrows', noAds: true};
+
 	/** Si la canción tiene puntaje en alguna de esas dificultades (o en cualquiera). Psych los guarda por canción y dificultad. */
 	public function hasBeatenSong(songId:String, ?difficulties:Array<String>, ?variation:String):Bool
-		return hasScore(backend.Highscore.songScores, songId, difficulties);
+	{
+		if (songId == null)
+			return false;
+		for (name in flux.vslice.FluxVSlice.scoreNames(songId))
+			if (hasScore(backend.Highscore.songScores, name, difficulties))
+				return true;
+		return false;
+	}
 
 	public function hasBeatenLevel(levelId:String, ?difficulties:Array<String>):Bool
-		return hasScore(backend.Highscore.weekScores, levelId, difficulties) || states.StoryMenuState.weekCompleted.get(levelId) == true;
+	{
+		var weeks:Array<String> = [levelId];
+		for (week => level in flux.vslice.FluxVSliceStory.levels)
+			if (level.id == levelId)
+				weeks.push(week);
+		for (week in weeks)
+			if (hasScore(backend.Highscore.weekScores, week, difficulties) || states.StoryMenuState.weekCompleted.get(week) == true)
+				return true;
+		return false;
+	}
 
 	static function hasScore(scores:Map<String, Int>, id:String, difficulties:Array<String>):Bool
 	{
@@ -259,6 +280,74 @@ class VSSave
 			trace('[V-Slice] No se pudo guardar: $e');
 		}
 	}
+}
+
+/** Save.instance.options de V-Slice. Lo que Psych no tiene queda en memoria hasta cerrar el juego. */
+@:keep
+class VSSaveOptions
+{
+	public function new() {}
+
+	public var framerate(get, set):Int;
+
+	function get_framerate():Int
+		return VSPreferences.framerate;
+
+	function set_framerate(value:Int):Int
+		return VSPreferences.framerate = value;
+
+	public var downscroll(get, set):Bool;
+
+	function get_downscroll():Bool
+		return VSPreferences.downscroll;
+
+	function set_downscroll(value:Bool):Bool
+		return VSPreferences.downscroll = value;
+
+	public var flashingLights(get, set):Bool;
+
+	function get_flashingLights():Bool
+		return VSPreferences.flashingLights;
+
+	function set_flashingLights(value:Bool):Bool
+		return VSPreferences.flashingLights = value;
+
+	public var zoomCamera(get, set):Bool;
+
+	function get_zoomCamera():Bool
+		return VSPreferences.zoomCamera;
+
+	function set_zoomCamera(value:Bool):Bool
+		return VSPreferences.zoomCamera = value;
+
+	public var autoPause(get, set):Bool;
+
+	function get_autoPause():Bool
+		return VSPreferences.autoPause;
+
+	function set_autoPause(value:Bool):Bool
+		return VSPreferences.autoPause = value;
+
+	public var globalOffset(get, set):Int;
+
+	function get_globalOffset():Int
+		return VSPreferences.globalOffset;
+
+	function set_globalOffset(value:Int):Int
+		return VSPreferences.globalOffset = value;
+
+	public var naughtyness:Bool = true;
+	public var debugDisplay:String = 'Off';
+	public var debugDisplayBGOpacity:Int = 50;
+	public var subtitles:Bool = true;
+	public var hapticsMode:String = 'All';
+	public var hapticsIntensityMultiplier:Float = 1;
+	public var vsyncMode:String = 'Off';
+	public var strumlineBackgroundOpacity:Int = 0;
+	public var autoFullscreen:Bool = false;
+	public var audioVisualOffset:Int = 0;
+	public var unlockedFramerate:Bool = false;
+	public var screenshot:Dynamic = {shouldHideMouse: true, fancyPreview: true, previewOnSave: true};
 }
 
 /** Datos compartidos entre módulos durante la sesión (V-Slice: ModStore). */
@@ -939,50 +1028,74 @@ class VSDataType
 @:keep
 class VSPreferences
 {
-	public static var downscroll(get, never):Bool;
+	public static var downscroll(get, set):Bool;
 
 	static function get_downscroll():Bool
 		return ClientPrefs.data.downScroll;
 
-	public static var middlescroll(get, never):Bool;
+	static function set_downscroll(value:Bool):Bool
+		return ClientPrefs.data.downScroll = value;
+
+	public static var middlescroll(get, set):Bool;
 
 	static function get_middlescroll():Bool
 		return ClientPrefs.data.middleScroll;
 
-	public static var flashingLights(get, never):Bool;
+	static function set_middlescroll(value:Bool):Bool
+		return ClientPrefs.data.middleScroll = value;
+
+	public static var flashingLights(get, set):Bool;
 
 	static function get_flashingLights():Bool
 		return ClientPrefs.data.flashing;
 
-	public static var zoomCamera(get, never):Bool;
+	static function set_flashingLights(value:Bool):Bool
+		return ClientPrefs.data.flashing = value;
+
+	public static var zoomCamera(get, set):Bool;
 
 	static function get_zoomCamera():Bool
 		return ClientPrefs.data.camZooms;
 
-	public static var ghostTapping(get, never):Bool;
+	static function set_zoomCamera(value:Bool):Bool
+		return ClientPrefs.data.camZooms = value;
+
+	public static var ghostTapping(get, set):Bool;
 
 	static function get_ghostTapping():Bool
 		return ClientPrefs.data.ghostTapping;
 
-	public static var debugDisplay(get, never):Bool;
+	static function set_ghostTapping(value:Bool):Bool
+		return ClientPrefs.data.ghostTapping = value;
+
+	public static var debugDisplay(get, set):Bool;
 
 	static function get_debugDisplay():Bool
 		return ClientPrefs.data.showFPS;
 
-	public static var framerate(get, never):Int;
+	static function set_debugDisplay(value:Bool):Bool
+		return ClientPrefs.data.showFPS = value;
+
+	public static var framerate(get, set):Int;
 
 	static function get_framerate():Int
 		return ClientPrefs.data.framerate;
+
+	static function set_framerate(value:Int):Int
+		return ClientPrefs.data.framerate = value;
 
 	public static var naughtyness(get, never):Bool;
 
 	static function get_naughtyness():Bool
 		return true;
 
-	public static var globalOffset(get, never):Int;
+	public static var globalOffset(get, set):Int;
 
 	static function get_globalOffset():Int
 		return ClientPrefs.data.noteOffset;
+
+	static function set_globalOffset(value:Int):Int
+		return ClientPrefs.data.noteOffset = value;
 
 	/** Flux muestra los subtítulos de V-Slice siempre. */
 	public static var subtitles(get, never):Bool;
@@ -990,10 +1103,13 @@ class VSPreferences
 	static function get_subtitles():Bool
 		return true;
 
-	public static var autoPause(get, never):Bool;
+	public static var autoPause(get, set):Bool;
 
 	static function get_autoPause():Bool
 		return ClientPrefs.data.autoPause;
+
+	static function set_autoPause(value:Bool):Bool
+		return ClientPrefs.data.autoPause = value;
 
 	public static var strumlineBackgroundOpacity(get, never):Float;
 
@@ -1055,8 +1171,14 @@ class VSAssets
 		return file != null ? file : path;
 	}
 
-	public static function exists(path:String, ?type:openfl.utils.AssetType):Bool
+	/** Paths.image(), sound() y music() dan el dibujo o el sonido ya cargado, no la ruta: si llega uno, es que existe. */
+	static inline function isLoaded(asset:Dynamic):Bool
+		return asset != null && !(asset is String);
+
+	public static function exists(path:Dynamic, ?type:openfl.utils.AssetType):Bool
 	{
+		if (isLoaded(path))
+			return true;
 		if (findFile(path) != null)
 			return true;
 		if (path != null && openfl.utils.Assets.exists(path, type))
@@ -1081,8 +1203,10 @@ class VSAssets
 		return (path != null && openfl.utils.Assets.exists(path)) ? openfl.utils.Assets.getBytes(path) : null;
 	}
 
-	public static function getBitmapData(path:String, useCache:Bool = true):openfl.display.BitmapData
+	public static function getBitmapData(path:Dynamic, useCache:Bool = true):openfl.display.BitmapData
 	{
+		if (isLoaded(path))
+			return (path is flixel.graphics.FlxGraphic) ? cast(path, flixel.graphics.FlxGraphic).bitmap : null;
 		var file:String = findFile(path);
 		if (file != null)
 		{
@@ -1099,16 +1223,20 @@ class VSAssets
 		return graphic != null ? graphic.bitmap : flux.graphics.FluxAstc.load(flux.graphics.FluxAstc.read(astc), astc);
 	}
 
-	public static function getSound(path:String):openfl.media.Sound
+	public static function getSound(path:Dynamic):openfl.media.Sound
 	{
+		if (isLoaded(path))
+			return (path is openfl.media.Sound) ? path : null;
 		var file:String = findFile(path);
 		if (file != null)
 			return #if FLUX_AUDIO flux.audio.FluxAudio.load(file) #else openfl.media.Sound.fromFile(file) #end;
 		return (path != null && openfl.utils.Assets.exists(path, SOUND)) ? openfl.utils.Assets.getSound(path) : null;
 	}
 
-	public static function getMusic(path:String):openfl.media.Sound
+	public static function getMusic(path:Dynamic):openfl.media.Sound
 	{
+		if (isLoaded(path))
+			return (path is openfl.media.Sound) ? path : null;
 		var file:String = findFile(path);
 		if (file != null)
 			return #if FLUX_AUDIO flux.audio.FluxAudio.load(file) #else openfl.media.Sound.fromFile(file) #end;
@@ -1121,13 +1249,13 @@ class VSAssets
 	public static function loadBytes(path:String):lime.app.Future<haxe.io.Bytes>
 		return lime.app.Future.withValue(getBytes(path));
 
-	public static function loadBitmapData(path:String):lime.app.Future<openfl.display.BitmapData>
+	public static function loadBitmapData(path:Dynamic):lime.app.Future<openfl.display.BitmapData>
 		return lime.app.Future.withValue(getBitmapData(path));
 
-	public static function loadSound(path:String):lime.app.Future<openfl.media.Sound>
+	public static function loadSound(path:Dynamic):lime.app.Future<openfl.media.Sound>
 		return lime.app.Future.withValue(getSound(path));
 
-	public static function loadMusic(path:String):lime.app.Future<openfl.media.Sound>
+	public static function loadMusic(path:Dynamic):lime.app.Future<openfl.media.Sound>
 		return lime.app.Future.withValue(getMusic(path));
 
 	public static function hasLibrary(name:String):Bool
