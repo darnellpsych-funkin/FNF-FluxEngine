@@ -20,22 +20,63 @@ class FluxVSliceAssets
 		if (key == null || key.length == 0)
 			return null;
 
-		var libraries:Array<String> = [];
 		var level:String = Paths.currentLevel;
-		if (level != null && level.length > 0 && level != 'shared')
-			libraries.push(level);
-		libraries.push('shared');
-
 		for (mod in modsToCheck())
+		{
+			var moved:String = FluxVSliceLayout.find(Paths.mods(mod), key); // las carpetas de la 0.9 (gameplay/, ui/)
+			if (moved != null)
+				return moved;
+			var libraries:Array<String> = librariesOf(mod);
+			if (level != null && libraries.contains(level))
+			{
+				var path:String = Paths.mods('$mod/$level/$key');
+				if (FileSystem.exists(path))
+					return path;
+			}
 			for (library in libraries)
 			{
+				if (library == level)
+					continue;
 				var path:String = Paths.mods('$mod/$library/$key');
 				if (FileSystem.exists(path))
 					return path;
 			}
+		}
 		#end
 		return null;
 	}
+
+	#if MODS_ALLOWED
+	static var libraries:Map<String, Array<String>> = new Map();
+
+	/** Las bibliotecas de un mod de V-Slice: `shared/` y las de los niveles (`week6/`, `weekend1/`...) que tenga. */
+	static function librariesOf(mod:String):Array<String>
+	{
+		if (libraries.exists(mod))
+			return libraries.get(mod);
+		var list:Array<String> = [];
+		var root:String = Paths.mods(mod);
+		if (FileSystem.exists(root) && FileSystem.isDirectory(root))
+		{
+			for (folder in FileSystem.readDirectory(root))
+				if (folder != 'shared' && !folder.startsWith('_') && FileSystem.isDirectory('$root/$folder')
+					&& (FileSystem.exists('$root/$folder/images') || FileSystem.exists('$root/$folder/sounds') || FileSystem.exists('$root/$folder/music')))
+					list.push(folder);
+			list.sort(Reflect.compare);
+			if (FileSystem.exists('$root/shared'))
+				list.unshift('shared');
+		}
+		libraries.set(mod, list);
+		return list;
+	}
+
+	/** Los mods pueden haber cambiado. */
+	public static function reset():Void
+	{
+		libraries.clear();
+		FluxVSliceLayout.reset();
+	}
+	#end
 
 	/** Imágenes del juego base que en Psych tienen otro nombre: los mods de V-Slice las piden con el suyo. */
 	static var IMAGE_FOLDERS:Array<Array<String>> = [
@@ -67,6 +108,9 @@ class FluxVSliceAssets
 		var colon:Int = key.indexOf(':');
 		if (colon >= 0)
 			key = key.substr(colon + 1); // "shared:characters/bf"
+		var before:String = FluxVSliceNames.old(key); // una del juego con su nombre de la 0.9
+		if (before != null && !hasImage(key))
+			key = before;
 
 		var other:String = IMAGE_NAMES.get(key);
 		if (other == null)
@@ -83,7 +127,19 @@ class FluxVSliceAssets
 		return other;
 	}
 
-	static function hasImage(key:String):Bool
+	/** El nombre con el que Flux encuentra un sonido o una música: el mismo, o el de antes si es uno del juego con su nombre de la 0.9. */
+	public static function soundKey(key:String):String
+	{
+		if (key == null)
+			return null;
+		key = key.substr(key.indexOf(':') + 1);
+		var before:String = FluxVSliceNames.old(key);
+		if (before == null || Paths.fileExists('sounds/$key.${Paths.SOUND_EXT}', SOUND) || Paths.fileExists('music/$key.${Paths.SOUND_EXT}', SOUND))
+			return key;
+		return before;
+	}
+
+	public static function hasImage(key:String):Bool
 	{
 		for (file in ['$key.png', '$key.astc', '$key.dds', '$key.ktx', '$key/Animation.json'])
 			if (Paths.fileExists('images/$file', file.endsWith('.png') ? IMAGE : TEXT))

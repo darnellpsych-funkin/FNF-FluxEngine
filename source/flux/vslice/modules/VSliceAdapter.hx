@@ -206,9 +206,7 @@ class VSliceAdapter
 
 		if (f == 'zIndex' && Std.isOfType(o, FlxBasic))
 		{
-			zIndexes.set(cast o, Std.int(value));
-			if (flux.vslice.FluxVSliceStage.current != null) // escenario de V-Slice: también para su refresh()
-				flux.vslice.FluxVSliceStage.current.setZIndex(cast o, Std.int(value));
+			setZIndex(cast o, Std.int(value));
 			return true;
 		}
 		if (Std.isOfType(o, PlayState))
@@ -440,8 +438,8 @@ class VSliceAdapter
 				return game.practiceMode;
 			case 'isPlayerDying':
 				return game.isDead;
-			case 'isInCountdown':
-				return game.startingSong;
+			case 'isInCountdown': // desde que empieza la cuenta regresiva (antes, durante una escena o una conversación, no)
+				return @:privateAccess game.startedCountdown;
 			case 'isMinimalMode' | 'needsReset' | 'disableKeys' | 'isSubState' | 'shouldSubstatePause' | 'isGameOverState':
 				return false;
 			case 'isChartingMode':
@@ -511,14 +509,14 @@ class VSliceAdapter
 				});
 
 			// ----- lo que Psych no tiene -----
-			case 'togglePauseButton' | 'startConversation' | 'tweenScrollSpeed' | 'cancelScrollSpeedTweens':
-				return Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic {
-					if (f == 'startConversation')
-						game.startCountdown(); // Flux no tiene los diálogos de V-Slice: la canción sigue
-					return null;
-				});
-			case 'pauseButton' | 'pauseCircle' | 'hitbox' | 'subtitles' | 'currentConversation' | 'camCutouts' | 'camSubtitles' | 'justUnpaused':
+			case 'togglePauseButton' | 'tweenScrollSpeed' | 'cancelScrollSpeedTweens':
+				return Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic return null);
+			case 'pauseButton' | 'pauseCircle' | 'hitbox' | 'subtitles' | 'camCutouts' | 'camSubtitles' | 'justUnpaused':
 				return null;
+			case 'startConversation':
+				return function(id:String) FluxVSliceModules.startConversation(game, id);
+			case 'currentConversation':
+				return FluxVSliceModules.conversation;
 			case 'currentDifficulty':
 				checkGame(game);
 				return song.getDifficulty().difficulty;
@@ -629,6 +627,9 @@ class VSliceAdapter
 				return true;
 			case 'isPracticeMode':
 				game.practiceMode = value == true;
+				return true;
+			case 'currentConversation':
+				FluxVSliceModules.conversation = value;
 				return true;
 			case 'isInCutscene':
 				game.inCutscene = value == true;
@@ -1056,6 +1057,13 @@ class VSliceAdapter
 
 	// ----- zIndex -----
 
+	public static function setZIndex(object:FlxBasic, value:Int):Void
+	{
+		zIndexes.set(object, value);
+		if (flux.vslice.FluxVSliceStage.current != null) // escenario de V-Slice: también para su refresh()
+			flux.vslice.FluxVSliceStage.current.setZIndex(object, value);
+	}
+
 	public static function getZIndex(object:FlxBasic):Int
 	{
 		var stage = flux.vslice.FluxVSliceStage.current;
@@ -1077,6 +1085,8 @@ class VSliceAdapter
 	/** V-Slice ordena los objetos por zIndex con refresh(); el orden entre iguales se mantiene. */
 	public static function sortByZIndex(group:Dynamic):Void
 	{
+		if (Std.isOfType(group, flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup))
+			group = (cast group : flixel.group.FlxSpriteGroup).group;
 		if (group == null || !Std.isOfType(group, FlxTypedGroup))
 			return;
 		if (Std.isOfType(group, PlayState))

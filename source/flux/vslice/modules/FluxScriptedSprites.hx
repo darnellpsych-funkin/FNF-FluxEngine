@@ -10,6 +10,7 @@ class FluxScriptedSprite extends flux.vslice.api.VSFunkinSprite implements rules
 
 class FluxScriptedBopper extends flux.vslice.api.VSliceExtras.VSBopper implements rulescript.scriptedClass.RuleScriptedClass {}
 
+@:ignoreFields([transformChildren, multiTransformChildren]) // (genéricas: no se pueden repetir)
 class FluxScriptedSpriteGroup extends flixel.group.FlxSpriteGroup implements rulescript.scriptedClass.RuleScriptedClass {}
 
 class FluxScriptedShader extends flixel.addons.display.FlxRuntimeShader implements rulescript.scriptedClass.RuleScriptedClass {}

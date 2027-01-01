@@ -39,6 +39,7 @@ class Mods
 
 	inline public static function pushGlobalMods() // prob a better way to do this but idc
 	{
+		#if (FLUX_VSLICE && MODS_ALLOWED) flux.vslice.FluxVSliceAssets.reset(); #end // Flux Engine
 		globalMods = [];
 		for(mod in parseList().enabled)
 		{

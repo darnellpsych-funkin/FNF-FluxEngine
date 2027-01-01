@@ -493,7 +493,7 @@ class FluxVSliceStage
 	{
 		var assetPath:String = propData.assetPath != null ? Std.string(propData.assetPath) : '';
 		if (!assetPath.startsWith('#'))
-			assetPath = FluxVSliceAssets.imageKey(assetPath);
+			assetPath = FluxVSliceAssets.imageKey(FluxVSliceLayout.relative(assetPath, 'gameplay/stages/$id'));
 		var animations:Array<Dynamic> = Std.isOfType(propData.animations, Array) ? propData.animations : [];
 		var animType:String = propData.animType != null ? Std.string(propData.animType) : 'sparrow';
 		var isSolidColor:Bool = assetPath.startsWith('#');

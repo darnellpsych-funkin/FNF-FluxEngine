@@ -128,6 +128,10 @@ class Note extends FlxSprite
 	public var ratingDisabled:Bool = false;
 
 	public var texture(default, set):String = null;
+	#if FLUX_VSLICE
+	public var vsliceStyle:flux.vslice.FluxVSliceNoteStyle = null; // Flux Engine: la skin de notas de V-Slice que tiene puesta
+	public var vslicePlain:Bool = false; // Flux Engine: con las notas de Psych aunque la canción tenga otra skin (Hurt Note)
+	#end
 
 	public var noAnimation:Bool = false;
 	public var noMissAnimation:Bool = false;
@@ -229,6 +233,7 @@ class Note extends FlxSprite
 			if (value != null && value.length > 1) NoteTypesConfig.applyNoteTypeData(this, value);
 			if (hitsound != 'hitsound' && hitsoundVolume > 0) Paths.sound(hitsound); //precache new sound for being idiot-proof
 			noteType = value;
+			#if FLUX_VSLICE flux.vslice.FluxVSliceNoteStyle.onType(this); #end
 		}
 		return value;
 	}
@@ -316,6 +321,9 @@ class Note extends FlxSprite
 				scale.y *= PlayState.daPixelZoom;
 				updateHitbox();
 			}
+			#if FLUX_VSLICE
+			flux.vslice.FluxVSliceNoteStyle.placeHold(this, prevNote, createdFrom != null && createdFrom.songSpeed != null ? createdFrom.songSpeed : 1);
+			#end
 			earlyHitMult = 0;
 		}
 		else if(!isSustainNote)
@@ -359,6 +367,10 @@ class Note extends FlxSprite
 	public function reloadNote(texture:String = '', postfix:String = '') {
 		if(texture == null) texture = '';
 		if(postfix == null) postfix = '';
+
+		#if FLUX_VSLICE
+		if (flux.vslice.FluxVSliceNoteStyle.note(this, texture)) return; // Flux Engine: la skin de notas de V-Slice (noteStyle)
+		#end
 
 		var skin:String = texture + postfix;
 		if(texture.length < 1)

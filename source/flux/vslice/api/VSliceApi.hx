@@ -12,6 +12,7 @@ import flixel.sound.FlxSound;
 import flixel.util.FlxColor;
 import flixel.util.FlxSave;
 import flux.vslice.api.ScriptEvent;
+import flux.vslice.api.VSDialogue.VSFonts;
 import flux.vslice.modules.FluxVSliceModules;
 import states.PlayState;
 import backend.Mods;
@@ -675,16 +676,16 @@ class VSPaths
 		return FluxVSliceModules.withModFallback(() -> Paths.image(flux.vslice.FluxVSliceAssets.imageKey(key)));
 
 	public static function sound(key:String, ?library:String):Dynamic
-		return FluxVSliceModules.withModFallback(() -> Paths.sound(key));
+		return FluxVSliceModules.withModFallback(() -> Paths.sound(flux.vslice.FluxVSliceAssets.soundKey(key)));
 
 	public static function soundRandom(key:String, min:Int, max:Int, ?library:String):Dynamic
 		return sound(key + FlxG.random.int(min, max), library);
 
 	public static function music(key:String, ?library:String):Dynamic
-		return FluxVSliceModules.withModFallback(() -> Paths.music(key));
+		return FluxVSliceModules.withModFallback(() -> Paths.music(flux.vslice.FluxVSliceAssets.soundKey(key)));
 
-	public static function font(key:String):String
-		return Paths.font(key);
+	public static function font(key:String, ?ext:String, ?validate:Bool):String
+		return VSFonts.find(key);
 
 	public static function getSparrowAtlas(key:String, ?library:String):Dynamic
 		return FluxVSliceModules.withModFallback(() -> Paths.getSparrowAtlas(flux.vslice.FluxVSliceAssets.imageKey(key)));
@@ -1040,7 +1041,7 @@ class VSAssets
 {
 	/** Carpetas de contenido: lo que no es una de estas después de "assets/" es una biblioteca de V-Slice (shared, week1...). */
 	static var CONTENT_FOLDERS:Array<String> = [
-		'data', 'images', 'sounds', 'music', 'songs', 'shaders', 'fonts', 'videos', 'characters', 'stages', 'weeks', 'scripts'
+		'data', 'images', 'sounds', 'music', 'songs', 'shaders', 'fonts', 'videos', 'characters', 'stages', 'weeks', 'scripts', 'gameplay', 'ui'
 	];
 
 	public static var cache(get, never):openfl.utils.IAssetCache;
@@ -1325,7 +1326,10 @@ class VSCharacterDataParser
 		#if MODS_ALLOWED
 		for (mod in FluxVSliceModules.enabledMods)
 			for (sub in ['characters/', 'data/characters/'])
-				folders.push(Paths.mods('$mod/$sub'));
+				for (id in flux.vslice.FluxVSliceLayout.listIds(Paths.mods('$mod/'), sub))
+					for (name in [id, id.toLowerCase()])
+						if (!ids.contains(name))
+							ids.push(name);
 		#end
 		for (dir in folders)
 		{

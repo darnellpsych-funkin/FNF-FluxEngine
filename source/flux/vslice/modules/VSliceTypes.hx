@@ -3,6 +3,7 @@ package flux.vslice.modules;
 #if FLUX_VSLICE_SCRIPTS
 import flux.vslice.api.Module;
 import flux.vslice.api.ScriptEvent;
+import flux.vslice.api.VSDialogue;
 import flux.vslice.api.VSFunkinSprite;
 import flux.vslice.api.VSliceApi;
 import flux.vslice.api.VSliceExtras;
@@ -188,6 +189,15 @@ class VSliceTypes
 		add(['funkin.modding.events.PauseScriptEvent'], PauseScriptEvent);
 		add(['funkin.modding.events.SongRetryEvent'], SongRetryEvent);
 		add(['funkin.play.Countdown.CountdownStep', 'funkin.play.CountdownStep'], CountdownStep);
+		add(['funkin.modding.events.DialogueScriptEvent'], DialogueScriptEvent);
+
+		// --- conversaciones ---
+		add(['funkin.play.cutscene.dialogue.Conversation', 'funkin.play.cutscene.dialogue.ScriptedConversation'], VSConversation);
+		add(['funkin.play.cutscene.dialogue.DialogueBox', 'funkin.play.cutscene.dialogue.ScriptedDialogueBox'], VSDialogueBox);
+		add(['funkin.play.cutscene.dialogue.Speaker', 'funkin.play.cutscene.dialogue.ScriptedSpeaker'], VSSpeaker);
+		add(['funkin.data.dialogue.ConversationRegistry', 'funkin.data.dialogue.conversation.ConversationRegistry'], VSConversationRegistry);
+		add(['funkin.data.dialogue.DialogueBoxRegistry', 'funkin.data.dialogue.dialoguebox.DialogueBoxRegistry'], VSDialogueBoxRegistry);
+		add(['funkin.data.dialogue.SpeakerRegistry', 'funkin.data.dialogue.speaker.SpeakerRegistry'], VSSpeakerRegistry);
 
 		// --- juego (Psych) ---
 		add(['funkin.play.PlayState'], states.PlayState);

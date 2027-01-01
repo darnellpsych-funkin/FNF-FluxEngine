@@ -47,6 +47,9 @@ class FluxVMBridgeMacro
 				}
 				if (field.isFinal || field.params.length > 0 || ~/^([gs]et)?_/.match(field.name) || field.name.startsWith('__'))
 					continue;
+				// las copias que Haxe hace de las funciones @:generic de FlxSpriteGroup (multiTransformChildren_Float...)
+				if (~/^(multiT|t)ransformChildren/.match(field.name))
+					continue;
 				var made = override_(field, type, params, pos);
 				if (made == null)
 					continue;

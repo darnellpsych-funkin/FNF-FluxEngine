@@ -24,6 +24,10 @@ class StrumNote extends FlxSprite
 		return value;
 	}
 
+	// Flux Engine: cuánto corre su imagen la skin de notas de V-Slice (noteStyle)
+	public var styleX:Float = 0;
+	public var styleY:Float = 0;
+
 	public var useRGBShader:Bool = true;
 	public function new(x:Float, y:Float, leData:Int, player:Int) {
 		animation = new PsychAnimationController(this);
@@ -68,6 +72,14 @@ class StrumNote extends FlxSprite
 	{
 		var lastAnim:String = null;
 		if(animation.curAnim != null) lastAnim = animation.curAnim.name;
+
+		#if FLUX_VSLICE
+		if (flux.vslice.FluxVSliceNoteStyle.strum(this, noteData)) // Flux Engine: la skin de notas de V-Slice
+		{
+			playAnim(lastAnim != null ? lastAnim : 'static', true);
+			return;
+		}
+		#end
 
 		if(PlayState.isPixelStage)
 		{
@@ -177,6 +189,11 @@ class StrumNote extends FlxSprite
 		{
 			centerOffsets();
 			centerOrigin();
+			if (styleX != 0 || styleY != 0)
+			{
+				offset.x -= styleX;
+				offset.y -= styleY;
+			}
 		}
 		if(useRGBShader) rgbShader.enabled = (animation.curAnim != null && animation.curAnim.name != 'static');
 	}

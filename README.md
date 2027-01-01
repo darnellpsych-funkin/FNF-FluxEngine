@@ -787,6 +787,13 @@ Si un personaje o un escenario no existe en Psych, Flux usa el de V-Slice:
 
 Los atlas de Adobe Animate se dibujan con [flixel-animate](https://github.com/MaybeMaru/flixel-animate) de **MaybeMaru** (licencia MIT, incluido en `source/flux/vendor/flixelanimate`), el mismo que usa V-Slice.
 
+### Skins de notas, diálogos y las carpetas de la 0.9
+
+- **Skins de notas** (`data/notestyles/<id>.json`, el `noteStyle` de la canción): las notas, las largas, los receptores, los splashes, el "ready, set, go", las calificaciones y los números del combo. Lo que el estilo no dice sale de su `fallback`. Un tipo de nota puede usar otro estilo (`super('mi-nota', 'Mi nota', 'otro-estilo')`).
+- **Mods que solo cambian las notas del juego** (`shared/images/notes.png`, `noteStrumline.png`...): funcionan en todas las canciones, también en las de Psych que no tengan su propia skin. Las Hurt Note se siguen viendo como siempre, para que no se confundan.
+- **Diálogos** (`data/dialogue/conversations`, `boxes` y `speakers`): un script los empieza con `PlayState.instance.startConversation('id')`. Enter, espacio o un clic pasan la línea, y Esc salta todo. Las clases `extends Conversation`, `DialogueBox` y `Speaker` reciben `onDialogueStart`, `onDialogueLine`, `onDialogueCompleteLine`, `onDialogueSkip` y `onDialogueEnd`.
+- **Las carpetas nuevas de V-Slice 0.9**: `gameplay/songs/`, `gameplay/characters/`, `gameplay/stages/`, `gameplay/notestyles/`, `gameplay/dialogue/`, `ui/story-mode/levels/` y `ui/shaders/`. También las rutas enteras (`Paths.image('gameplay/characters/mi-pj/mi-pj')`), las que van desde la carpeta de cada cosa (`"assetPath": "mi-pj"`), los parches en `_merge/gameplay/...` y los archivos del juego con su nombre nuevo.
+
 ### Scripts de canciones, escenarios y personajes (`.hxc`)
 
 Flux también corre las clases que hacen `extends Song`, `extends Stage` y `extends SparrowCharacter` (o `MultiSparrowCharacter`, `PackerCharacter`, `AnimateAtlasCharacter`, `MultiAnimateAtlasCharacter` y `BaseCharacter`):
@@ -812,9 +819,9 @@ Muchos mods de V-Slice no traen canciones: cambian las del juego. Flux los usa a
 
 Lo que un módulo agrega al menú de opciones de V-Slice (`OptionsState`, `PreferencesMenu`: casillas, números, porcentajes, listas y páginas) sale en **Opciones > V-Slice Mods**.
 
-Todavía no: las skins de notas (`noteStyle`), los diálogos (`Conversation`, `DialogueBox`), los scripts de semanas (`extends Level`) y del Freeplay o la selección de personaje, y las carpetas nuevas del 0.9.0 (`gameplay/...`). Para desactivar todo lo de V-Slice, comenta `FLUX_VSLICE` en `Project.xml` (el ícono y el nombre en el menú de mods se siguen viendo).
+Todavía no: los brillos de las notas largas (`holdNoteCover`), los scripts de semanas (`extends Level`) y del Freeplay o la selección de personaje, y las escenas nuevas de la 0.9 (`Cutscene`, `CutsceneQueue`). Para desactivar todo lo de V-Slice, comenta `FLUX_VSLICE` en `Project.xml` (el ícono y el nombre en el menú de mods se siguen viendo).
 
-Probado con Reimaginated (Guilherme, Felix y Fan De FNF), Configurable Animations (Fan De FNF), el botplay de snezhok174 y Kai0903, Bambi Covers, los Girlfriend Mixes, VS AGOTI Old, EVIL B01-K1LL3R y 2hot Erect.
+Probado con Reimaginated (Guilherme, Felix y Fan De FNF), Configurable Animations (Fan De FNF), el botplay de snezhok174 y Kai0903, Bambi Covers, los Girlfriend Mixes, VS AGOTI Old (con sus diálogos), EVIL B01-K1LL3R, 2hot Erect y una plantilla de la 0.9.
 
 El detector es de Flux. La idea de leer así los mods de V-Slice viene de [Vortex Engine](https://github.com/VeritonR/Vortex-Engine), de **VeritonR**: ¡gracias!
 
@@ -840,7 +847,7 @@ Probado con el botplay de snezhok174 y Kai0903: la opción "Enable Botplay" apar
 También con Specter Client (V-Slice 0.8.7): "Specter Client" aparece en la pausa y abre su menú, y funcionan el bot (probado en los modos GOOD y MAXIMUM), el timeBar, los colores de las notas, los atajos de teclado (Binds), Health Drain y All Notes SICK.
 
 Límites por ahora:
-- Se usan los módulos, los tipos de nota, los eventos, las canciones, los escenarios y los personajes (y los de Dave Engine, ver abajo). Las demás clases (`extends DialogueBox`, `Conversation`, `Level`...) se ignoran con un aviso en la consola.
+- Se usan los módulos, los tipos de nota, los eventos, las canciones, los escenarios y los personajes (y los de Dave Engine, ver abajo). Las demás clases (`extends Level`, `NoteStyle`, `Cutscene`...) se ignoran con un aviso en la consola.
 - Lo que Flux todavía no tiene no rompe el módulo: el `.hxc` carga igual, la consola dice qué falta y esas partes no hacen nada.
 - Los errores de un módulo salen en la consola y, si estás jugando, en pantalla, con el archivo y la línea. El mismo error se muestra 3 veces como máximo.
 
