@@ -170,6 +170,7 @@ class HScript extends Iris
 		#if FEATURE_FOXLITE
 		flux.foxlite.Flux3DHooks.apply(function(name:String, value:Dynamic) set(name, value)); // Flux Engine: 3D (make3DScene, make3DModel...)
 		#end
+		#if FLUX_PSLICE flux.pslice.PSliceMobile.presetFor(function(name:String, value:Dynamic) set(name, value)); #end // Flux Engine: las funciones de celular de P-Slice
 		set('Paths', Paths);
 		set('Conductor', Conductor);
 		set('ClientPrefs', ClientPrefs);

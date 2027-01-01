@@ -1548,7 +1548,7 @@ class PlayState extends MusicBeatState
 			if (flux.vslice.FluxVSlice.isVSlice(songData)) inst.loadEmbedded(flux.vslice.FluxVSlice.inst(songData));
 			else
 			#end
-			inst.loadEmbedded(Paths.inst(songData.song));
+			inst.loadEmbedded(Paths.inst(#if FLUX_PSLICE flux.pslice.PSliceMeta.instOf(songData.song) #else songData.song #end)); // Flux Engine: los otros instrumentales de P-Slice
 		}
 		catch (e:Dynamic) {}
 		FlxG.sound.list.add(inst);

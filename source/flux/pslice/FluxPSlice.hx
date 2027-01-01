@@ -2,15 +2,24 @@ package flux.pslice;
 
 #if FLUX_PSLICE
 import flixel.FlxState;
+import flux.pslice.PSliceClasses;
+#if FLUX_VSLICE_SCRIPTS
+import flux.vslice.api.VSFunkinSprite;
+import flux.vslice.api.VSliceApi;
+import flux.vslice.api.VSliceExtras;
+import flux.vslice.api.VSliceGraphics;
+#end
 
 /**
  * Compatibilidad con los mods hechos para P-Slice
  * (https://github.com/Psych-Slice/P-Slice, de Mikolka9144, licencia Apache 2.0).
  *
  * - API de Lua de P-Slice (`mikolka/stages/EventLoader.hx`): versionPS, markAsPicoCapable,
- *   changeTransStickers, getFreeplayCharacter y setFreeplayCharacter.
+ *   changeTransStickers, getFreeplayCharacter y setFreeplayCharacter, y las de celular (PSliceMobile).
  * - Las clases que los mods usan por nombre (`mikolka.vslice.StickerSubState` en
- *   setPropertyFromClass o en un import de HScript).
+ *   setPropertyFromClass o en un import de HScript): ver CLASSES y PSliceClasses.
+ * - El `metadata.json` de las canciones: Erect y Nightmare aparte, instrumentales... (PSliceMeta).
+ * - Los escenarios y personajes que P-Slice trae y Flux no: va el más parecido (`fixSong`).
  * - La transición con stickers al salir de una canción, si el mod la usa.
  * - Los eventos de chart de P-Slice (PSliceEvents) y la Nene con ABot (PicoCapableStage).
  */
@@ -23,6 +32,27 @@ class FluxPSlice
 	public static final CLASSES:Map<String, Dynamic> = [
 		'mikolka.vslice.StickerSubState' => StickerSubState,
 		'mikolka.stages.scripts.PicoCapableStage' => PicoCapableStage,
+		'mikolka.stages.objects.ABotPixel' => ABotPixel,
+		'mikolka.vslice.freeplay.FreeplayState' => states.FreeplayState,
+		'mikolka.vslice.ui.StoryMenuState' => states.StoryMenuState,
+		'mikolka.vslice.ui.MainMenuState' => states.MainMenuState,
+		'mikolka.stages.cutscenes.dialogueBox.DialogueBoxPsych' => cutscenes.DialogueBoxPsych,
+		'mikolka.stages.cutscenes.VideoCutscene' => PSliceVideo,
+		'mikolka.vslice.components.crash.UserErrorSubstate' => PSliceError,
+		'mikolka.funkin.custom.NativeFileSystem' => PSliceFiles,
+		'mikolka.compatibility.ModsHelper' => PSliceMods,
+		'mikolka.compatibility.VsliceOptions' => PSliceOptions,
+		'mobile.backend.TouchUtil' => PSliceTouch,
+		'mobile.backend.StorageUtil' => PSliceStorage,
+		#if FLUX_VSLICE_SCRIPTS
+		// P-Slice las trae de V-Slice: van las que Flux tiene para los módulos .hxc
+		'mikolka.funkin.FlxAtlasSprite' => VSFlxAtlasSprite,
+		'mikolka.funkin.FunkinSprite' => VSFunkinSprite,
+		'mikolka.funkin.IntervalShake' => VSIntervalShake,
+		'mikolka.funkin.FunkinSound' => VSFunkinSound,
+		'mikolka.funkin.Constants' => VSConstants,
+		'mikolka.funkin.utils.MathUtil' => VSMathUtil,
+		#end
 	];
 
 	public static function init():Void
@@ -57,8 +87,27 @@ class FluxPSlice
 		llua.Lua.Lua_helper.add_callback(lua, 'setFreeplayCharacter', function(character:String, ?modded:Bool = false) {
 			setFreeplayCharacter(character, modded == true ? Mods.currentModDirectory : '');
 		});
+		PSliceMobile.implement(funk);
 	}
 	#end
+
+	/**
+	 * Los escenarios Erect y los personajes del juego base que P-Slice trae y Flux no: si el mod tampoco los incluye, va el que
+	 * más se parece (`limoRideErect` -> `limo`, `pico-player` -> `pico-playable`).
+	 */
+	public static function fixSong(song:backend.Song.SwagSong):Void
+	{
+		#if FLUX_VSLICE
+		if (song == null)
+			return;
+		if (song.stage == 'schoolPico' && !Paths.fileExists('stages/schoolPico.json', TEXT))
+			song.stage = 'school';
+		song.stage = flux.vslice.FluxVSliceStage.available(song.stage);
+		song.player1 = flux.vslice.FluxVSliceCharacters.available(song.player1);
+		song.player2 = flux.vslice.FluxVSliceCharacters.available(song.player2);
+		song.gfVersion = flux.vslice.FluxVSliceCharacters.available(song.gfVersion);
+		#end
+	}
 
 	/** El personaje de Freeplay elegido (como en P-Slice; el Freeplay de V-Slice lo va a usar). */
 	public static var freeplayCharacter(get, never):String;

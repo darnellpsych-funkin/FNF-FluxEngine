@@ -60,6 +60,7 @@ class FreeplayState extends MusicBeatState
 		persistentUpdate = true;
 		PlayState.isStoryMode = false;
 		WeekData.reloadWeekFiles(false);
+		#if FLUX_PSLICE flux.pslice.PSliceMeta.clear(); #end // Flux Engine: los metadata.json de P-Slice
 
 		#if DISCORD_ALLOWED
 		// Updating Discord Rich Presence
@@ -98,6 +99,7 @@ class FreeplayState extends MusicBeatState
 				{
 					colors = [146, 113, 253];
 				}
+				#if FLUX_PSLICE if(flux.pslice.PSliceMeta.isVariant(song[0])) continue; #end // Flux Engine: en P-Slice, la versión Erect sale con la otra
 				addSong(song[0], i, song[1], FlxColor.fromRGB(colors[0], colors[1], colors[2]));
 			}
 		}
@@ -197,6 +199,26 @@ class FreeplayState extends MusicBeatState
 		persistentUpdate = true;
 		super.closeSubState();
 	}
+
+	/** Flux Engine: la canción que se carga con la dificultad elegida (en P-Slice, Erect y Nightmare pueden ser otra). */
+	function selectedSong():String
+	{
+		#if FLUX_PSLICE
+		return flux.pslice.PSliceMeta.songFor(songs[curSelected].songName, Difficulty.getString(curDifficulty, false));
+		#else
+		return songs[curSelected].songName;
+		#end
+	}
+
+	#if FLUX_PSLICE
+	/** Flux Engine: el texto de abajo dice qué instrumental va, si la canción tiene otros (P-Slice). */
+	function updateInstrumental()
+	{
+		var text:String = flux.pslice.PSliceMeta.instrumentalText(songs[curSelected].songName);
+		bottomString = text != null ? text : Language.getPhrase("freeplay_tip", "Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy.");
+		bottomText.text = bottomString;
+	}
+	#end
 
 	public function addSong(songName:String, weekNum:Int, songCharacter:String, color:Int)
 	{
@@ -336,8 +358,8 @@ class FreeplayState extends MusicBeatState
 				FlxG.sound.music.volume = 0;
 
 				Mods.currentModDirectory = songs[curSelected].folder;
-				var poop:String = Highscore.formatSong(songs[curSelected].songName.toLowerCase(), curDifficulty);
-				Song.loadFromJson(poop, songs[curSelected].songName.toLowerCase());
+				var poop:String = Highscore.formatSong(selectedSong().toLowerCase(), curDifficulty);
+				Song.loadFromJson(poop, selectedSong().toLowerCase());
 				if (PlayState.SONG.needsVoices)
 				{
 					vocals = new FlxSound();
@@ -406,6 +428,15 @@ class FreeplayState extends MusicBeatState
 				player.playingMusic = true;
 				player.curTime = 0;
 				player.switchPlayMusic();
+				#if FLUX_PSLICE
+				// Flux Engine: el metadata.json de P-Slice dice desde dónde se escucha
+				var meta = flux.pslice.PSliceMeta.of(selectedSong());
+				if(meta != null && meta.previewStart > 0 && meta.previewStart * 1000 < FlxG.sound.music.length)
+				{
+					player.curTime = FlxG.sound.music.time = meta.previewStart * 1000;
+					@:privateAccess player.setVocalsTime(player.curTime);
+				}
+				#end
 				player.pauseOrResume(true);
 			}
 			else if (instPlaying == curSelected && player.playingMusic)
@@ -416,7 +447,8 @@ class FreeplayState extends MusicBeatState
 		else if (controls.ACCEPT && !player.playingMusic)
 		{
 			persistentUpdate = false;
-			var songLowercase:String = Paths.formatToSongPath(songs[curSelected].songName);
+			var songLowercase:String = Paths.formatToSongPath(selectedSong());
+			#if FLUX_PSLICE flux.pslice.PSliceMeta.useInstrumentalOf(songs[curSelected].songName); #end
 			var poop:String = Highscore.formatSong(songLowercase, curDifficulty);
 
 			try
@@ -465,9 +497,16 @@ class FreeplayState extends MusicBeatState
 		else if(controls.RESET && !player.playingMusic)
 		{
 			persistentUpdate = false;
-			openSubState(new ResetScoreSubState(songs[curSelected].songName, curDifficulty, songs[curSelected].songCharacter));
+			openSubState(new ResetScoreSubState(selectedSong(), curDifficulty, songs[curSelected].songCharacter));
 			FlxG.sound.play(Paths.sound('scrollMenu'));
 		}
+		#if FLUX_PSLICE
+		else if(FlxG.keys.justPressed.TAB && !player.playingMusic && flux.pslice.PSliceMeta.nextInstrumental(songs[curSelected].songName))
+		{
+			FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+			updateInstrumental();
+		}
+		#end
 
 		updateTexts(elapsed);
 		super.update(elapsed);
@@ -504,8 +543,8 @@ class FreeplayState extends MusicBeatState
 
 		curDifficulty = FlxMath.wrap(curDifficulty + change, 0, Difficulty.list.length-1);
 		#if !switch
-		intendedScore = Highscore.getScore(songs[curSelected].songName, curDifficulty);
-		intendedRating = Highscore.getRating(songs[curSelected].songName, curDifficulty);
+		intendedScore = Highscore.getScore(selectedSong(), curDifficulty);
+		intendedRating = Highscore.getRating(selectedSong(), curDifficulty);
 		#end
 
 		lastDifficultyName = Difficulty.getString(curDifficulty, false);
@@ -514,6 +553,10 @@ class FreeplayState extends MusicBeatState
 			diffText.text = '< ' + displayDiff.toUpperCase() + ' >';
 		else
 			diffText.text = displayDiff.toUpperCase();
+		#if FLUX_PSLICE
+		var meta = flux.pslice.PSliceMeta.of(selectedSong()); // Flux Engine: la dificultad en número de P-Slice
+		if (meta != null && meta.rating > -1) diffText.text += ' ' + Language.getPhrase('freeplay_rating', 'LV {1}', [meta.rating]);
+		#end
 
 		positionHighscore();
 		missingText.visible = false;
@@ -552,6 +595,10 @@ class FreeplayState extends MusicBeatState
 		Mods.currentModDirectory = songs[curSelected].folder;
 		PlayState.storyWeek = songs[curSelected].week;
 		Difficulty.loadFromWeek();
+		#if FLUX_PSLICE
+		flux.pslice.PSliceMeta.fixDifficulties(songs[curSelected].songName); // Flux Engine: las que tiene la canción
+		if(bottomText != null) updateInstrumental();
+		#end
 		
 		var savedDiff:String = songs[curSelected].lastDifficulty;
 		var lastDiff:Int = Difficulty.list.indexOf(lastDifficultyName);

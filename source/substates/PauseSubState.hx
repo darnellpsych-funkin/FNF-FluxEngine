@@ -280,13 +280,14 @@ class PauseSubState extends MusicBeatSubstate
 			#end
 			if (menuItems == difficultyChoices)
 			{
-				var songLowercase:String = Paths.formatToSongPath(PlayState.SONG.song);
+				var songLowercase:String = Paths.formatToSongPath(#if FLUX_PSLICE flux.pslice.PSliceMeta.switchDifficulty(PlayState.SONG.song, Difficulty.getString(curSelected, false)) #else PlayState.SONG.song #end); // Flux Engine: en P-Slice, Erect y Nightmare son otra canción
 				var poop:String = Highscore.formatSong(songLowercase, curSelected);
 				try
 				{
 					if(menuItems.length - 1 != curSelected && difficultyChoices.contains(daSelected))
 					{
 						Song.loadFromJson(poop, songLowercase);
+						LoadingState.loadNextDirectory(); // Flux Engine: si la otra dificultad tiene otro escenario, sus imágenes
 						PlayState.storyDifficulty = curSelected;
 						MusicBeatState.resetState();
 						FlxG.sound.music.volume = 0;

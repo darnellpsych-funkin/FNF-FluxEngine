@@ -249,6 +249,21 @@ class Character extends #if FLUX_ANIMATE animate.FlxAnimate #else FlxSprite #end
 	}
 	#end
 
+	#if flxanimate
+	/** Flux Engine: si el nombre de la animación es una etiqueta de la línea de tiempo y no un símbolo del atlas. */
+	function isFrameLabel(name:String):Bool
+	{
+		for (symbol in atlas.anim.symbolDictionary.keys())
+			if (symbol.startsWith(name)) return false; // como addBySymbol
+		try
+		{
+			return atlas.anim.getFrameLabel(name) != null;
+		}
+		catch (e:Dynamic) {}
+		return false;
+	}
+	#end
+
 	public function loadCharacterFile(json:Dynamic)
 	{
 		isAnimateAtlas = false;
@@ -329,6 +344,8 @@ class Character extends #if FLUX_ANIMATE animate.FlxAnimate #else FlxSprite #end
 				{
 					if(animIndices != null && animIndices.length > 0)
 						atlas.anim.addBySymbolIndices(animAnim, animName, animIndices, animFps, animLoop);
+					else if(isFrameLabel(animName)) // Flux Engine: las animaciones por etiqueta de los personajes de P-Slice
+						atlas.anim.addByFrameLabel(animAnim, animName, animFps, animLoop);
 					else
 						atlas.anim.addBySymbol(animAnim, animName, animFps, animLoop);
 				}
