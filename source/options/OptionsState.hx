@@ -13,6 +13,7 @@ class OptionsState extends MusicBeatState
 		'Visuals',
 		'Gameplay',
 		'Flux Options' // Flux Engine: optimización, accesibilidad y pantalla, con subcategorías (source/flux/options)
+		#if FLUX_SCRIPTS_ALLOWED , 'Custom Scripts' #end // Flux Engine: los scripts de los jugadores (source/flux/scripting/custom)
 		#if TRANSLATIONS_ALLOWED , 'Language' #end
 	];
 	private var grpOptions:FlxTypedGroup<Alphabet>;
@@ -52,6 +53,10 @@ class OptionsState extends MusicBeatState
 				openSubState(new options.LanguageSubState());
 			case 'Flux Options': // Flux Engine
 				openSubState(new flux.options.FluxOptionsMenu());
+			#if FLUX_SCRIPTS_ALLOWED
+			case 'Custom Scripts': // Flux Engine
+				openSubState(new flux.scripting.custom.FluxCustomMenu());
+			#end
 			default: // Flux Engine: páginas de opciones de los scripts de LuaSlice y de los módulos de V-Slice
 				#if FLUX_LUASLICE
 				if (flux.luaslice.FluxLuaSliceOptions.open(this, label)) return;

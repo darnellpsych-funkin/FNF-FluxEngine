@@ -195,6 +195,9 @@
 		<assets path='example_mods' rename='mods' embed='false' type='template' unless="mac"/>
 		<assets path='example_mods' rename='mods' embed='false' if="mac"/>
 		<assets path='list.txt' rename='modsList.txt' />
+		<!-- Flux Engine: los scripts de los jugadores (source/flux/scripting/custom) -->
+		<assets path='custom_scripts' embed='false' type='template' unless="mac"/>
+		<assets path='custom_scripts' embed='false' if="mac"/>
 	</section>
 	<assets path='art/readme.txt' rename='do NOT readme.txt' />
 

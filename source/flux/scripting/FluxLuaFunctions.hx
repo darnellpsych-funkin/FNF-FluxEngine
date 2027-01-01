@@ -48,6 +48,8 @@ class FluxLuaFunctions
 
 	public static function implement(funk:FunkinLua)
 	{
+		flux.scripting.custom.FluxCustomAddon.connect(funk); // si es la parte de Lua de un add-on de custom_scripts/
+
 		// ---------------- Las palancas y los gatillos del control (flux/input/FluxGamepadSticks) ----------------
 		// los mismos nombres que en MultiSlice: getStick devuelve {x, y} (de -1 a 1, abajo y derecha positivos)
 		funk.addLocalCallback("getStick", function(?side:Dynamic = true, ?gamepad:Dynamic = null) {

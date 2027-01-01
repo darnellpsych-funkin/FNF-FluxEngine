@@ -1,0 +1,41 @@
+// ejemplo.trio: un add-on de HScript, LuaJ y Python. Va en custom_scripts/trio/ al lado de la carpeta mods.
+// Empieza en HScript. Una línea con @ y el nombre de otro lenguaje cambia a ese, y @fin vuelve a HScript.
+
+var texto = null;
+
+funcion onCreatePost() {
+	texto = new FlxText(20, 150, 0, 'Notas: 0', 28);
+	texto.setFormat(Paths.font('vcr.ttf'), 28, 0xFFFFFFFF);
+	texto.cameras = [game.camHUD];
+	add(texto);
+	saludar(game.boyfriend.curCharacter); // está en la parte de LuaJ
+}
+
+funcion mostrar(cantidad) {
+	texto.text = 'Notas: ' + cantidad + ' (' + calificar(cantidad) + ')'; // calificar está en la de Python
+}
+
+@luaj
+-- Desde acá es LuaJ: las funciones de Psych y sus llamadas con los datos de Lua
+local notas = 0
+
+funcion saludar(quien)
+	decir('Hola ' .. quien .. ', soy LuaJ')
+end
+
+funcion goodNoteHit(id, direccion, tipo, larga)
+	if larga then return end
+	notas = notas + 1
+	mostrar(notas) -- está en la parte de HScript
+end
+
+@python
+# Desde acá es Python
+definir calificar(cantidad):
+    if cantidad < 20:
+        return "calentando"
+    return "en racha" if cantidad < 100 else "imparable"
+
+definir onBeatHit():
+    if curBeat % 16 == 0:
+        curar(0.05)

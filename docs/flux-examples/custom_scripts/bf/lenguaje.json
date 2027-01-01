@@ -1,0 +1,28 @@
+{
+	"nombre": "BF",
+	"autor": "Flux Engine",
+	"extension": "bf",
+	"tipo": "nuevo",
+
+	// Tus palabras: a la izquierda la tuya y a la derecha la de siempre.
+	"palabras": {
+		"listo": "fin",
+		"pregunta": "si"
+	},
+
+	// Tus comandos: el nombre y el código (en HScript). $1, $2... son los datos que le pasas.
+	"comandos": {
+		"curar": {"codigo": "game.health += $1", "valores": [0.25]},
+		"saltar": "FlxTween.tween(game.boyfriend, {y: game.boyfriend.y - 60}, 0.12, {type: 4, ease: FlxEase.quadOut, onComplete: function(t) if (t.executions == 2) t.cancel()})"
+	},
+
+	// Tus eventos ("cuando mitad").
+	"eventos": {
+		"mitad": {"funcion": "onBeatHit", "si": "curBeat == 64"}
+	},
+
+	// Tus atajos.
+	"variables": {
+		"enemigo": "game.dad"
+	}
+}

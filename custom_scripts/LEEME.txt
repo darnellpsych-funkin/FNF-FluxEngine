@@ -1,0 +1,25 @@
+CUSTOM SCRIPTS
+============================================================
+
+Los scripts de esta carpeta corren en todas las canciones, sin hacer un mod. Se prenden y se apagan en
+Opciones > Custom Scripts, y ahí mismo el botón "Crear" hace uno nuevo con un ejemplo que ya funciona:
+
+  Un add-on
+      Junta de 1 a 3 lenguajes que Flux ya tiene (HScript, LuaJ, Python, JavaScript...) en un solo archivo, con
+      tu propia extensión, tus palabras y tus comandos.
+
+  Un script desde cero
+      Un lenguaje tuyo, en español, con tu extensión, tus palabras, tus eventos y tus comandos:
+
+          cuando golpe 32
+              decir "¡Ahora!"
+              mover bf 700 300 0.5
+          fin
+
+Cada tipo queda en su carpeta, con un LEEME.txt que explica todo lo que se puede escribir.
+
+También puedes copiar acá los scripts que ya tengas (.lua, .hx, .hxs, .luaj, .js, .py...). Los que terminan con una
+"g" (.luag, .hxsg...) corren también en los menús.
+
+Los cambios de un script se ven al empezar o reiniciar una canción. Si algo está mal escrito, el juego dice en la
+pantalla en qué línea.

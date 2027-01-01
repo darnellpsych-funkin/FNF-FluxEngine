@@ -568,6 +568,7 @@ class PlayState extends MusicBeatState
 				#end
 			}
 		#if FLUX_LUASLICE flux.luaslice.FluxLuaSliceMods.startPsychGlobal(this); #end // Flux Engine: .luapg y scripts/*.luap de LuaSlice (Lua de Psych)
+		#if FLUX_SCRIPTS_ALLOWED flux.scripting.custom.FluxCustomScripts.startInSong(this); #end // Flux Engine: los scripts de los jugadores (custom_scripts/)
 		#end
 			
 		var camPos:FlxPoint = FlxPoint.get(girlfriendCameraOffset[0], girlfriendCameraOffset[1]);
