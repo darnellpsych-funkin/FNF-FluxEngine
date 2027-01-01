@@ -71,7 +71,7 @@ class TsLib
 			d.set('day', 28);
 			d.set('month', 11);
 			d.set('year', 2026);
-			d.set('full', 'TScript para Flux Engine 1.0');
+			d.set('full', 'TScript para SKEngine 1.0');
 			return d;
 		});
 		native(b, 'wait', function(args) {

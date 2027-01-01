@@ -320,7 +320,7 @@ class FluxVSliceStory extends FlxTypedGroup<FlxSprite>
 		}
 		if (prop.frames == null || prop.frames.numFrames == 0)
 		{
-			trace('[Flux V-Slice] modo historia: no se encontró el dibujo "$asset"');
+			trace('[SK V-Slice] modo historia: no se encontró el dibujo "$asset"');
 			return null;
 		}
 

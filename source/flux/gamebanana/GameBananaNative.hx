@@ -238,7 +238,7 @@ class GameBananaNative
 			case 1: 'El .7z está dañado.';
 			case 2: 'No hay memoria suficiente para descomprimir el .7z.';
 			case 3: 'El .7z está dañado: un archivo no pasó la revisión (CRC).';
-			case 4: 'El .7z usa una compresión que Flux no lee, o tiene contraseña (sirven LZMA, LZMA2, PPMd y sus filtros).';
+			case 4: 'El .7z usa una compresión que SKEngine no lee, o tiene contraseña (sirven LZMA, LZMA2, PPMd y sus filtros).';
 			case 6 | 8: 'El .7z está incompleto o no se pudo leer.';
 			case 16 | 17: 'El archivo no es un .7z que se pueda leer.';
 			case 200: 'No se pudo abrir el .7z.';

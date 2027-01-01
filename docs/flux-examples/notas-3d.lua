@@ -1,6 +1,6 @@
 -- Las notas en 3D (Flux3DRTXEngine).
 -- Se guarda como mods/MiMod/data/<canción>/notas-3d.lua y no necesita ninguna imagen.
--- Para tenerlas en todas las canciones sin ningún script: Opciones > Flux Options > Pantalla > Notas en 3D.
+-- Para tenerlas en todas las canciones sin ningún script: Opciones > SK Options > Pantalla > Notas en 3D.
 
 function onCreatePost()
 	-- 'arrows': flechas en 3D. 'skin': tus notas de siempre, recortadas en 3D.

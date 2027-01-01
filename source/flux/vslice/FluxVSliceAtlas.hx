@@ -121,7 +121,7 @@ class FluxVSliceAtlas
 		}
 		if (spritemaps.length == 0)
 		{
-			trace('[Flux V-Slice] El atlas "$path" no tiene su spritemap1.png (o su .json).');
+			trace('[SK V-Slice] El atlas "$path" no tiene su spritemap1.png (o su .json).');
 			return null;
 		}
 
@@ -150,7 +150,7 @@ class FluxVSliceAtlas
 		}
 		catch (e:Dynamic)
 		{
-			trace('[Flux V-Slice] No se pudo leer el atlas "$path": $e');
+			trace('[SK V-Slice] No se pudo leer el atlas "$path": $e');
 		}
 		if (frames != null)
 			frames.parent.persist = true; // las imágenes las libera Psych

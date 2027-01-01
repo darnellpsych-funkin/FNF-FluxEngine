@@ -1,4 +1,4 @@
--- Flux Engine: ejemplo de multi-keys
+-- SKEngine: ejemplo de multi-keys
 -- keyCount es la cantidad de teclas con la que se juega la canción (4 a 17).
 
 function onCreatePost()

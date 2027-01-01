@@ -168,7 +168,7 @@ class FluxVSliceAssets
 		}
 		catch (e:Dynamic)
 		{
-			trace('[Flux V-Slice] JSON inválido: $path ($e)');
+			trace('[SK V-Slice] JSON inválido: $path ($e)');
 			return null;
 		}
 	}

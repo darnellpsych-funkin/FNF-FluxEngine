@@ -4,7 +4,7 @@
 local texto
 
 function onCreatePost()
-	texto = makeText(10, FlxG.height - 60, 0, 'Flux Engine + Luau', 18)
+	texto = makeText(10, FlxG.height - 60, 0, 'SKEngine + Luau', 18)
 	game:add(texto)
 
 	-- un bucle que parpadea para siempre sin trabar el menú

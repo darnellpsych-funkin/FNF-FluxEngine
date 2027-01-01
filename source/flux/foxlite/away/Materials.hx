@@ -87,7 +87,7 @@ class MaterialBase
    * Los efectos de Away3D (`FogMethod`, `EnvMapMethod`...) no están.
    */
   public function addMethod(method:Dynamic):Void
-    Flux3D.onError('addMethod: los efectos de los materiales de Away3D no están en Flux.');
+    Flux3D.onError('addMethod: los efectos de los materiales de Away3D no están en SKEngine.');
 
   public function removeMethod(method:Dynamic):Void {}
 

@@ -54,7 +54,7 @@ class FluxVSliceWeeks
 				}
 				catch (e:Dynamic)
 				{
-					trace('[Flux V-Slice] Error en el level $file: $e');
+					trace('[SK V-Slice] Error en el level $file: $e');
 				}
 			}
 		}
@@ -262,7 +262,7 @@ class FluxVSliceWeeks
 		}
 		catch (e:Dynamic)
 		{
-			trace('[Flux V-Slice] JSON inválido: $path');
+			trace('[SK V-Slice] JSON inválido: $path');
 			return null;
 		}
 	}

@@ -1,9 +1,9 @@
 /*
- * FluxModChart: la tabla de modificadores de Modcharting Tools.
+ * SKModChart: la tabla de modificadores de Modcharting Tools.
  *
  * De FNF Modcharting Tools (TheZoroForce240, forks de EdwhakKB y Glowsoony), licencia Apache 2.0
  * (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: los tweens usan ModTweenManager, onModifierComplete se llama con
+ * Cambios de SKModChart: los tweens usan ModTweenManager, onModifierComplete se llama con
  * callOnScripts de Psych y se agregó update() del fork de Glowsoony.
  */
 package modcharting;
@@ -243,7 +243,7 @@ class ModTable
         }
     }
 
-    /** FluxModChart: la lista de modificadores que se aplican en un playfield y carril. */
+    /** SKModChart: la lista de modificadores que se aplican en un playfield y carril. */
     public function getTable(pf:Int, lane:Int):Array<Modifier>
     {
         if (table[pf] != null && table[pf][lane] != null)

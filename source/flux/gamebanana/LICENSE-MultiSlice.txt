@@ -1,4 +1,4 @@
-El navegador de mods de GameBanana de Flux Engine (source/flux/gamebanana), la lectura de las
+El navegador de mods de GameBanana de SKEngine (source/flux/gamebanana), la lectura de las
 palancas del control (source/flux/input) y la de las texturas .astc (source/flux/graphics y
 source/flux/vendor/astc) están adaptados de MultiSlice, el fork de Friday Night Funkin' (V-Slice)
 de MultiSliceCrew:
@@ -6,20 +6,20 @@ https://github.com/MultiSliceCrew/MultiSlice (commit 502e63e, 11 de diciembre de
 del commit 616f1b1, y las texturas .astc, del commit 30f0decb1, 12 de diciembre de 2026)
 
 Desarrolladores de MultiSlice: BrenoCooler98 (programador principal) y StefanDeluxe93.
-MultiSlice usa la licencia de Friday Night Funkin': Apache License 2.0, la misma de Flux Engine
-(el texto completo está en el archivo LICENSE de la raíz de Flux).
+MultiSlice usa la licencia de Friday Night Funkin': Apache License 2.0, la misma de SKEngine
+(el texto completo está en el archivo LICENSE de la raíz de SKEngine).
 Friday Night Funkin' Copyright 2020-2024 The Funkin' Crew Inc.
 
 Qué se tomó de MultiSlice y qué cambió (cada archivo lo dice también en su encabezado):
 - GameBananaAPI.hx: su cliente de la API de GameBanana (ui/gamebanana/GameBananaAPI.hx). Cambia:
-  mensajes en español, las categorías de las carpetas de mods que carga Flux (Psych primero, después
+  mensajes en español, las categorías de las carpetas de mods que carga SKEngine (Psych primero, después
   V-Slice, Codename y otras, cada una con sus subcategorías) y que los .rar y .7z solo se instalan
-  si Flux se compila con unrar y 7-Zip (FLUX_RAR_7Z).
+  si SKEngine se compila con unrar y 7-Zip (FLUX_RAR_7Z).
 - GameBananaLibrary.hx: su lista de instalados y favoritos (ui/gamebanana/GameBananaLibrary.hx).
-  Cambia: se guarda con la ruta de guardado de Flux y olvida los mods cuyas carpetas se borraron.
+  Cambia: se guarda con la ruta de guardado de SKEngine y olvida los mods cuyas carpetas se borraron.
 - GameBananaArchive.hx: la lectura del .zip, la búsqueda de dónde está cada mod y la extracción
   segura de su ModInstaller (modding/install/ModInstaller.hx). Cambia: busca a la vez mods de
-  V-Slice/Polymod y de Psych/Codename, cuida los nombres de carpeta que Flux no acepta, rechaza
+  V-Slice/Polymod y de Psych/Codename, cuida los nombres de carpeta que SKEngine no acepta, rechaza
   archivos con más de 8 GB adentro y también lee .rar y .7z (con GameBananaNative); el formato se
   ve por los primeros bytes.
 - GameBananaDownloader.hx: la descarga y su verificación (tamaño y MD5) de su ModInstaller. Cambia:
@@ -37,14 +37,14 @@ Qué se tomó de MultiSlice y qué cambió (cada archivo lo dice también en su 
   sabe qué archivos son enlaces; sin el límite de bloque de 7z para celulares. unrar (7.13, de
   RARLAB) y el decodificador de 7-Zip (26.06, de ip7z/7zip) se tomaron de sus fuentes originales,
   no de MultiSlice.
-- GameBananaInstaller.hx y GameBananaState.hx: escritos de nuevo para Flux, siguiendo su
+- GameBananaInstaller.hx y GameBananaState.hx: escritos de nuevo para SKEngine, siguiendo su
   ModInstallQueue y su GameBananaState (las pestañas, la grilla, los filtros, la página del mod y
   los atajos de teclado).
 - source/flux/input/FluxAnalogStick.hx: su AnalogStick.hx (funkin/input/AnalogStick.hx), con la
   misma lógica (zona muerta redonda, ocho o cuatro sectores y los márgenes); sin setX ni setY.
 - source/flux/input/FluxGamepadSticks.hx: su GamepadAnalog.hx, la lectura de las palancas de su
   PreciseInputManager.hx y sus funciones de Lua getStick, getStickStrength, getStickAngle y
-  getTrigger (MultiSliceLuaFunctions.hx). Cambia: en vez de su PreciseInputManager, Flux aprieta los
+  getTrigger (MultiSliceLuaFunctions.hx). Cambia: en vez de su PreciseInputManager, SKEngine aprieta los
   botones digitales de las palancas de Flixel antes de cada cuadro, así los ven los menús y los
   Controls de Psych; las palancas tocan las notas aunque no estén en los controles configurados; en
   los menús, la pausa y el game over no hay diagonales; las opciones están en ClientPrefs.
@@ -54,7 +54,7 @@ Qué se tomó de MultiSlice y qué cambió (cada archivo lo dice también en su 
 - source/flux/graphics/FluxAstcNative.hx: su AstcDecoder.hx. Cambia: el decodificador corre en una
   zona libre del GC de hxcpp y dice por qué no se pudo leer un archivo.
 - source/flux/graphics/FluxAstc.hx: la idea de su Paths.hx (si no hay .png, el .astc con el mismo
-  nombre), hecha de nuevo para Paths, la pantalla de carga y la API de V-Slice de Flux. Flux lo
+  nombre), hecha de nuevo para Paths, la pantalla de carga y la API de V-Slice de SKEngine. SKEngine lo
   decodifica siempre en la CPU (MultiSlice usa la placa de video cuando puede, con su OpenFL).
   El decodificador de bloques (android_astc_decomp.cpp) no es de MultiSlice: es el de basis_universal
   (Binomial LLC, Apache 2.0), con su LICENSE y su NOTICE en source/flux/vendor/astc.

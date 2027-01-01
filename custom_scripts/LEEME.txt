@@ -5,7 +5,7 @@ Los scripts de esta carpeta corren en todas las canciones, sin hacer un mod. Se 
 Opciones > Custom Scripts, y ahí mismo el botón "Crear" hace uno nuevo con un ejemplo que ya funciona:
 
   Un add-on
-      Junta de 1 a 3 lenguajes que Flux ya tiene (HScript, LuaJ, Python, JavaScript...) en un solo archivo, con
+      Junta de 1 a 3 lenguajes que SKEngine ya tiene (HScript, LuaJ, Python, JavaScript...) en un solo archivo, con
       tu propia extensión, tus palabras y tus comandos.
 
   Un script desde cero

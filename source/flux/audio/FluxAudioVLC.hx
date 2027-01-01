@@ -88,7 +88,7 @@ class FluxAudioVLC
 			Handle.init();
 		if (Handle.instance == null)
 		{
-			trace('[Flux Audio] VLC no está listo: no se puede leer $path');
+			trace('[SK Audio] VLC no está listo: no se puede leer $path');
 			return null;
 		}
 
@@ -108,7 +108,7 @@ class FluxAudioVLC
 
 		if (pcm == null)
 		{
-			trace('[Flux Audio] VLC no pudo sacar el audio de $path (código $result)');
+			trace('[SK Audio] VLC no pudo sacar el audio de $path (código $result)');
 			return null;
 		}
 

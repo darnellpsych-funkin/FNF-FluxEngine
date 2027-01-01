@@ -41,7 +41,7 @@ class FluxAway3D
     var name:String = path.substr(path.lastIndexOf('.') + 1);
     if (!~/^(flixel\.)?(flx3d|away3d)\./i.match(path) && !name.startsWith('Flx3D') && name != 'FlxView3D') return null;
     var found:Dynamic = NAMES.get(name);
-    if (found == null) Flux3D.onError('"$path" no está en Flux: el 3D de Flx3D y Away3D anda encima de FoxLite, y esa parte falta.');
+    if (found == null) Flux3D.onError('"$path" no está en SKEngine: el 3D de Flx3D y Away3D anda encima de FoxLite, y esa parte falta.');
     return found;
   }
 

@@ -81,7 +81,7 @@ class StickerSubState extends MusicBeatSubstate
 		}
 		catch (e:Dynamic)
 		{
-			trace('[Flux P-Slice] stickers.json de "$STICKER_SET" inválido: $e');
+			trace('[SK P-Slice] stickers.json de "$STICKER_SET" inválido: $e');
 			return null;
 		}
 	}

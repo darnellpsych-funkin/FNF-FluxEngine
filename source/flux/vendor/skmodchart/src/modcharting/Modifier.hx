@@ -1,10 +1,10 @@
 /*
- * FluxModChart: modificadores de Modcharting Tools.
+ * SKModChart: modificadores de Modcharting Tools.
  *
  * Basado en FNF Modcharting Tools (https://github.com/TheZoroForce240/FNF-Modcharting-Tools)
  * de TheZoroForce240 y el fork de EdwhakKB (https://github.com/EdwhakKB/FNF-Modcharting-Tools),
  * con licencia Apache 2.0 (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: imports de Psych Engine 0.7/1.0, TimeVector sin lime,
+ * Cambios de SKModChart: imports de Psych Engine 0.7/1.0, TimeVector sin lime,
  * los campos y funciones extra del fork de Glowsoony en la clase base y ArrowPath con
  * las rutas de Psych. Las cuentas de los modificadores no cambian.
  */
@@ -773,7 +773,7 @@ class ShrinkModifier extends Modifier
 
 
 
-// FluxModChart: BeatX/Y/Z del fork de Glowsoony (agrega speed y mult; con 1 y 1 dan lo mismo que el original)
+// SKModChart: BeatX/Y/Z del fork de Glowsoony (agrega speed y mult; con 1 y 1 dan lo mismo que el original)
 class BeatXModifier extends Modifier
 {
     override function setupInformation()
@@ -1951,7 +1951,7 @@ class ArrowPath extends Modifier {
     public var _path: List<TimeVector> = null;
     public var _pathDistance: Float = 0;
 
-    // FluxModChart: se fija una sola vez si la canción tiene customMods/path.txt (Modcharting Tools lo buscaba en cada nota)
+    // SKModChart: se fija una sola vez si la canción tiene customMods/path.txt (Modcharting Tools lo buscaba en cada nota)
     var _hasPathFile:Null<Bool> = null;
 
     override public function noteMath(noteData: NotePositionData, lane: Int, curPos: Float, pf: Int) {
@@ -1981,7 +1981,7 @@ class ArrowPath extends Modifier {
             currentValue = 1.0; //the code that stop the mod from running gets confused when it resets in the editor i guess??
         }
     public function loadPath() {
-        // FluxModChart: data/<canción>/customMods/path.txt, en la carpeta del mod o en assets
+        // SKModChart: data/<canción>/customMods/path.txt, en la carpeta del mod o en assets
         var filePath = ModchartUtil.readSongTextFile('customMods/path.txt');
         if (filePath == null)
             return;

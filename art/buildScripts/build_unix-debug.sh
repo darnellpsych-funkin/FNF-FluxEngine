@@ -1,7 +1,7 @@
 #!/bin/sh
 cd "$(dirname "$0")/../.." || exit 1
 if [ ! -d ".haxelib" ]; then
-	echo "Falta la carpeta de librerias de Flux: primero abre setup/unix.sh"
+	echo "Falta la carpeta de librerias de SKEngine: primero abre setup/unix.sh"
 	exit 1
 fi
 # hxcpp busca las librerias desde la carpeta de Haxe (HAXEPATH, si existe) y ahi no ve la carpeta .haxelib

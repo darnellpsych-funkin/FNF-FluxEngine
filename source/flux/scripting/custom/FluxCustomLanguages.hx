@@ -109,7 +109,7 @@ class FluxCustomLanguages
 		var taken:Array<String> = RESERVED.concat(FluxScriptHandler.getBuiltinExtensions());
 		for (known in FluxScriptHandler.getBuiltinExtensions())
 			taken.push(FluxScriptHandler.globalExtensionOf(known));
-		return taken.contains(extension) ? 'la extensión "$extension" ya la usa Flux: elige otra' : null;
+		return taken.contains(extension) ? 'la extensión "$extension" ya la usa SKEngine: elige otra' : null;
 	}
 
 	/** Todos los que hay, también los que tienen un problema. */

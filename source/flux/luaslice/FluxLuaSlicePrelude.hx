@@ -30,7 +30,7 @@ function __fluxTraceback(message) return __traceback(tostring(message), 2) end
 
 LuaSlice = LuaSlice or {}
 LuaSlice.version = '" + VERSION + "'
-LuaSlice.engine = 'Flux Engine'
+LuaSlice.engine = 'SKEngine'
 luaslice = LuaSlice
 local function v(value, fallback) if value == nil then return fallback end return value end
 local function tbl(value) return type(value) == 'table' end

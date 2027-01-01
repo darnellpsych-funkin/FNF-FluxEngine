@@ -1020,7 +1020,7 @@ class FsLib
 		def('Task.fromResult', 1, a -> new FsTask(a[0]));
 		def('Task.delay', 1, a -> {
 			asInt(a[0]);
-			interp.warnOnce('Task.delay', 'Task.delay no espera en Flux (lo trabaría): para esperar usa timer o los callbacks del juego');
+			interp.warnOnce('Task.delay', 'Task.delay no espera en SKEngine (lo trabaría): para esperar usa timer o los callbacks del juego');
 			new FsTask(UNIT);
 		});
 		def('Task.continueWith', 2, a -> new FsTask(call(a[0], task(a[1]).value)));

@@ -1,9 +1,9 @@
 /*
- * FluxModChart: carga el modchart.json de Modcharting Tools y los modificadores de customMods/.
+ * SKModChart: carga el modchart.json de Modcharting Tools y los modificadores de customMods/.
  *
  * De FNF Modcharting Tools (TheZoroForce240, fork de EdwhakKB), licencia Apache 2.0
  * (ver LICENSE-Apache-2.0.txt y NOTICE.md).
- * Cambios de FluxModChart: busca data/<canción>/modchart-<dificultad>.json y después
+ * Cambios de SKModChart: busca data/<canción>/modchart-<dificultad>.json y después
  * modchart.json (como el fork de EdwhakKB) en los mods y en assets, acepta números o textos
  * en el json, lee "mtVersion" (para elegir la versión de Modcharting Tools) y los
  * customMods/*.hx corren con el HScript de Psych.
@@ -48,7 +48,7 @@ class ModchartFile
     public var scriptListen:Bool = false;
     public var customModifiers:Map<String, CustomModifierScript> = new Map<String, CustomModifierScript>();
     public var hasDifficultyModchart:Bool = false;
-    /** FluxModChart: el archivo que se cargó (null si la canción no tiene modchart.json). */
+    /** SKModChart: el archivo que se cargó (null si la canción no tiene modchart.json). */
     public var path:String = null;
 
     public function new(renderer:PlayfieldRenderer)
@@ -107,10 +107,10 @@ class ModchartFile
 
         if (json != null)
         {
-            // FluxModChart: "mtVersion" elige la versión de Modcharting Tools (original, edwhak o glow)
+            // SKModChart: "mtVersion" elige la versión de Modcharting Tools (original, edwhak o glow)
             var version:Dynamic = Reflect.field(json, 'mtVersion');
             if (version != null)
-                fluxmodchart.FluxModChart.setMTVersion(Std.string(version));
+                skmodchart.SKModChart.setMTVersion(Std.string(version));
 
             if (json.modifiers == null) json.modifiers = [];
             if (json.events == null) json.events = [];
@@ -222,7 +222,7 @@ class ModchartFile
         scriptListen = true;
     }
 
-    /** FluxModChart: true si la canción tiene modchart.json. */
+    /** SKModChart: true si la canción tiene modchart.json. */
     public var loaded(get, never):Bool;
     function get_loaded()
         return path != null;

@@ -1,9 +1,9 @@
 @echo off
 color 0a
-rem la carpeta de Flux, aunque se abra desde otro lado
+rem la carpeta de SKEngine, aunque se abra desde otro lado
 cd /d "%~dp0..\.."
 if not exist ".haxelib\" (
-	echo Falta la carpeta de librerias de Flux: primero abre setup\windows.bat
+	echo Falta la carpeta de librerias de SKEngine: primero abre setup\windows.bat
 	echo.
 	pause
 	exit /b 1

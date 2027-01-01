@@ -1,12 +1,14 @@
-# Flux Engine
+# SKEngine
 
-Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas, y hasta 1000 con botplay), **modcharts** (FunkinModchart y los de Modcharting Tools con FluxModChart), **3D** (FoxLite) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
+Antes se llamaba **Flux Engine**. Es el mismo engine: los mods, los `.flux` y los demás formatos siguen igual, y las opciones y los puntajes que tenías se copian solos la primera vez. Por dentro, su código sigue en `source/flux/`, y los cambios a los archivos de Psych están marcados con `// Flux Engine:`, el nombre de antes.
 
-**F11** pone o saca la pantalla completa en cualquier menú o canción, y el juego la recuerda para la próxima vez. También se puede con **Alt+Enter** o en **Opciones > Flux Options > Pantalla** (en algunas laptops F11 solo funciona con Fn).
+Fork de **Psych Engine 1.0.4** con más lenguajes de scripting, compatibilidad con mods de **V-Slice**, **LuaSlice**, **Codename Engine** y **Dave Engine**, **multi-keys** (4 a 17 teclas, y hasta 1000 con botplay), **modcharts** (FunkinModchart y los de Modcharting Tools con SKModChart), **3D** (FoxLite) y charts de **osu!mania, StepMania, Quaver y Codename** (Moonchart).
 
-Los mods de Lua hechos para **Psych 0.6** que usan los nombres viejos, como `getPropertyFromClass('ClientPrefs', 'globalAntialiasing')` o `'PlayState'` sin el paquete, también funcionan: Flux busca la clase en los paquetes de Psych 1.0 (`backend.ClientPrefs`, `states.PlayState`...) y las opciones en `ClientPrefs.data`.
+**F11** pone o saca la pantalla completa en cualquier menú o canción, y el juego la recuerda para la próxima vez. También se puede con **Alt+Enter** o en **Opciones > SK Options > Pantalla** (en algunas laptops F11 solo funciona con Fn).
 
-## Scripting de Flux Engine
+Los mods de Lua hechos para **Psych 0.6** que usan los nombres viejos, como `getPropertyFromClass('ClientPrefs', 'globalAntialiasing')` o `'PlayState'` sin el paquete, también funcionan: SKEngine busca la clase en los paquetes de Psych 1.0 (`backend.ClientPrefs`, `states.PlayState`...) y las opciones en `ClientPrefs.data`.
+
+## Scripting de SKEngine
 
 | Lenguaje | Extensión | Librería |
 |---|---|---|
@@ -18,17 +20,17 @@ Los mods de Lua hechos para **Psych 0.6** que usan los nombres viejos, como `get
 | HScript expandido | `.hxs` | [hscript-improved](https://github.com/CodenameCrew/hscript-improved) de Codename Engine (incluido en `source/flux/vendor/hsimproved`) |
 | Luau | `.luau` | [Luau](https://github.com/luau-lang/luau), el Lua de Roblox (incluido en `source/flux/vendor/luau`, se compila con el juego) |
 | Luau clásico | `.luauc` | Los `.lua` de Psych (`getProperty`, `makeLuaSprite`...) corriendo en Luau |
-| LuaJ | `.luaj` | [LuaJ](https://github.com/darnellpsych-funkin/luaj), el addon de Lua de Flux (incluido en `source/flux/vendor/luaj`, se compila con el juego): los `.lua` de Psych con sintaxis más corta, esperas y los objetos del juego directo |
+| LuaJ | `.luaj` | [LuaJ](https://github.com/darnellpsych-funkin/luaj), el addon de Lua de SKEngine (incluido en `source/flux/vendor/luaj`, se compila con el juego): los `.lua` de Psych con sintaxis más corta, esperas y los objetos del juego directo |
 | LuaJ X | `.luajx`, `.luajxx` | LuaJ expandido: `class`, `switch`, `try`/`catch`... `.luajxx` además trae los modcharts y los charts listos |
 | SScript | `.ss` | [SScript 24.0.0](https://github.com/ThomasDarkson/SScript) (incluido en `source/flux/vendor/sscript`, se compila con el juego) |
-| FluxScript | `.flux` | [FluxScript](https://github.com/darnellpsych-funkin/FluxScript), el addon de HScript de Flux (incluido en `source/flux/vendor/fluxscript`) |
+| FluxScript | `.flux` | [FluxScript](https://github.com/darnellpsych-funkin/FluxScript), el addon de HScript de SKEngine (incluido en `source/flux/vendor/fluxscript`) |
 | FluxScript X | `.fluxx` | FluxScript expandido: clases en el script (también de `FlxSprite`), propiedades, `is`, `cast`... lo de RuleScript y SScript |
-| TScript | `.tscript` | [TScript](https://github.com/TGlas/tscript) de Tobias Glasmachers, hecho de cero en Haxe para Flux (`source/flux/langs/tscript`) |
-| TScript clásico | `.tss` | El TScript tipo C de Kevery (2004, [tscripta.sourceforge.net](http://tscripta.sourceforge.net)), hecho de cero en Haxe para Flux (`source/flux/langs/tsclassic`) |
-| FScript | `.fss` | [FScript](https://github.com/FScriptLang/FScript) de Magnus Opera, el lenguaje tipo F#/ML, hecho de cero en Haxe para Flux (`source/flux/langs/fscript`) |
-| EScript | `.escript` | [EScript](https://github.com/EScript/EScript) de Claudius Jähn, hecho de cero en Haxe para Flux (`source/flux/langs/escript`) |
-| MScript | `.mscript` | [mscript](https://github.com/chrisrink10/mscript) de Chris Rink, completado y hecho de cero en Haxe para Flux (`source/flux/langs/mscript`) |
-| GDScript | `.gd` | El lenguaje de [Godot Engine](https://godotengine.org), hecho de cero en Haxe para Flux (`source/flux/langs/gdscript`), con sus señales, `await` y nodos hechos con los de Flixel |
+| TScript | `.tscript` | [TScript](https://github.com/TGlas/tscript) de Tobias Glasmachers, hecho de cero en Haxe para SKEngine (`source/flux/langs/tscript`) |
+| TScript clásico | `.tss` | El TScript tipo C de Kevery (2004, [tscripta.sourceforge.net](http://tscripta.sourceforge.net)), hecho de cero en Haxe para SKEngine (`source/flux/langs/tsclassic`) |
+| FScript | `.fss` | [FScript](https://github.com/FScriptLang/FScript) de Magnus Opera, el lenguaje tipo F#/ML, hecho de cero en Haxe para SKEngine (`source/flux/langs/fscript`) |
+| EScript | `.escript` | [EScript](https://github.com/EScript/EScript) de Claudius Jähn, hecho de cero en Haxe para SKEngine (`source/flux/langs/escript`) |
+| MScript | `.mscript` | [mscript](https://github.com/chrisrink10/mscript) de Chris Rink, completado y hecho de cero en Haxe para SKEngine (`source/flux/langs/mscript`) |
+| GDScript | `.gd` | El lenguaje de [Godot Engine](https://godotengine.org), hecho de cero en Haxe para SKEngine (`source/flux/langs/gdscript`), con sus señales, `await` y nodos hechos con los de Flixel |
 | ALE-HScript | `.ale` | [ALE-HScript](https://github.com/ALE-Foundation/ALE-HScript) de AlejoGDOfficial, el HScript de ALE Psych (incluido en `source/flux/vendor/alehscript`) |
 | hxScript | `.hxscript` | [hxScript](https://github.com/MeguminBOT/hxscript) de MeguminBOT, el de Infinite Engine y Super Plus Engine (incluido en `source/flux/vendor/hxscript`) |
 | JavaScript | `.js` | JavaScript de verdad, con [QuickJS-ng](https://github.com/quickjs-ng/quickjs) (incluido en `source/flux/vendor/quickjs`, se compila con el juego) |
@@ -41,13 +43,13 @@ También puedes inventar tu propio tipo de script, con tu extensión y tus palab
 
 Los scripts nuevos se cargan en los mismos lugares que los `.hx`: `scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`. Reciben los mismos callbacks (`onCreate`, `onCreatePost`, `onUpdate`, `onBeatHit`, `goodNoteHit`, ...) y las mismas variables (`game`, `FlxG`, `FlxSprite`, `FlxTween`, `PlayState`, `setVar`, `debugPrint`, `Function_Stop`, ...). Corren después de HScript y respetan `Function_StopHScript` / `Function_StopAll`. Para cambiar valores del juego usa `game.` (`game.health`, `game.combo`...).
 
-Si falla una función que el juego llama solo (el `onComplete` de un `FlxTween`, un `FlxTimer`, una señal...), el error se avisa en pantalla con el archivo y la línea, y el juego sigue: también en los `.hx` y en los `.hxc` de V-Slice (en Psych, ahí se cierra). Los lenguajes propios de Flux (TScript, TScript clásico, FScript, EScript, MScript y GDScript) y los `.ale`, `.hxscript`, `.js` y `.py` reciben además el número en `onStepHit(step)`, `onBeatHit(beat)` y `onSectionHit(sección)`.
+Si falla una función que el juego llama solo (el `onComplete` de un `FlxTween`, un `FlxTimer`, una señal...), el error se avisa en pantalla con el archivo y la línea, y el juego sigue: también en los `.hx` y en los `.hxc` de V-Slice (en Psych, ahí se cierra). Los lenguajes propios de SKEngine (TScript, TScript clásico, FScript, EScript, MScript y GDScript) y los `.ale`, `.hxscript`, `.js` y `.py` reciben además el número en `onStepHit(step)`, `onBeatHit(beat)` y `onSectionHit(sección)`.
 
 En los `.hx`, `contador++` y `contador--` cambian la variable: con el HScript de Psych 1.0.4 quedaba igual, y un `while (i < 5) i++;` no terminaba nunca. Y un shader puede tener acentos o ñ (en el juego compilado no andaba, aunque estuvieran en un comentario).
 
 - **NXScript**: sus diccionarios `{...}` y funciones se convierten a `null` al pasarlos a Haxe; usa `toHaxe(valor)` para pasarlos (ej. `FlxTween.tween(spr, toHaxe({"alpha": 0}), 1)`). Las funciones del preset (`setVar`, `debugPrint`...) ya lo hacen solas.
 - **RuleScript**: los campos del PlayState (`boyfriend`, `camGame`, `add(...)`...) se pueden leer directo. Soporta `import ... as`, `using`, propiedades, interpolación `'${x}'`, `??=` y clases en script.
-- **hscript-plus**: agrega clases con herencia (`class Jefe extends Enemigo`). Es una versión vieja de hscript (2017): no tiene `() -> {}`, `?.` ni `??`. Dentro de una clase usa `campo = campo + 1` en vez de `+=`. Flux corrige dos bugs del original: evaluaba dos veces el lado derecho de `a = b`, y llamaba dos veces a las funciones que no devuelven nada.
+- **hscript-plus**: agrega clases con herencia (`class Jefe extends Enemigo`). Es una versión vieja de hscript (2017): no tiene `() -> {}`, `?.` ni `??`. Dentro de una clase usa `campo = campo + 1` en vez de `+=`. SKEngine corrige dos bugs del original: evaluaba dos veces el lado derecho de `a = b`, y llamaba dos veces a las funciones que no devuelven nada.
 - **HScript expandido (`.hxs`)**: el más completo, ver la sección de abajo.
 - **Luau (`.luau`)**: Lua con los objetos del juego directo (`game.boyfriend.alpha = 0.5`), ver la sección de abajo.
 - **Luau clásico (`.luauc`)**: un `.lua` de Psych que corre en Luau, ver la sección de Luau.
@@ -156,7 +158,7 @@ Ejemplos: [`ejemplo.luau`](docs/flux-examples/ejemplo.luau) (usa [`utilidades.lu
 
 ### LuaJ (`.luaj`)
 
-LuaJ es el Lua de Flux: Lua 5.5 con una sintaxis más corta, las funciones de Lua de Psych y los objetos del juego directo. Para pasar un `.lua` a LuaJ alcanza con cambiarle la extensión. Se carga en los mismos lugares que un `.lua` (`scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/`, `custom_events/` y `addLuaScript('scripts/x.luaj')`), y también en los menús.
+LuaJ es el Lua de SKEngine: Lua 5.5 con una sintaxis más corta, las funciones de Lua de Psych y los objetos del juego directo. Para pasar un `.lua` a LuaJ alcanza con cambiarle la extensión. Se carga en los mismos lugares que un `.lua` (`scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/`, `custom_events/` y `addLuaScript('scripts/x.luaj')`), y también en los menús.
 
 ```lua
 function onCreate()
@@ -190,7 +192,7 @@ end
 - **Sintaxis**: `+=`, `++`, `!=`, `!`, `&&`, `||`, `continue`, `` `textos con {variables}` ``, `x -> x * 2`, valores por defecto, `a ? b : c`, `a ?? b`, `a?.b`, `for i in 0...4`, `new`, `import`... y los nombres pueden tener ñ y acentos.
 - **Esperas** en cualquier función: `esperar(segundos)`, `esperarBeat(n)`, `hastaBeat(n)`, `esperarEvento('onSongStart')`, `cada(segundos, función)`, `despues(segundos, función)` y `task.wait` como en Luau.
 - **Los campos del juego** se usan directo (`health`, `bf`, `camHUD`), igual que los objetos por su nombre, las clases (`FlxSprite`, `FlxColor`...) y todo lo que tienen los `.flux` y los `.hxs` (`makeSprite`, `make3DScene`...). Una variable del script que se llama como un campo del juego no lo cambia: para eso se usa `game.` (`game.health = 2`).
-- **`require('utiles')`** carga `.luajx`, `.luaj`, `.lua`, `.luau`, `.luauc`, `.tss` y los demás lenguajes de Flux.
+- **`require('utiles')`** carga `.luajx`, `.luaj`, `.lua`, `.luau`, `.luauc`, `.tss` y los demás lenguajes de SKEngine.
 - **Los errores** salen en rojo en la pantalla, una vez cada uno, en español y con la línea: `la función 'setPropery' no existe (¿quisiste decir 'setProperty'?)`. Un bucle que no termina se corta a los 10 segundos en vez de colgar el juego.
 
 En un `.luajxx` los modcharts se escriben sueltos, sin `onCreatePost`:
@@ -214,7 +216,7 @@ Ejemplos: [`cancion.luaj`](docs/flux-examples/cancion.luaj), [`clases.luajx`](do
 - **Mismo preset que los `.hxs`**: `game`, `FlxG`, `Paths`, casi todo Flixel/OpenFL/Psych y las funciones (`makeText`, `tween`, `timer`, `playSound`, `getVar`/`setVar`, `debugPrint`, `switchState`...). Los campos del estado se usan directo (`boyfriend`, `camHUD`, `add(...)`).
 - **Lenguaje**: `import`, funciones con tipos (`function f(x:Int):Int`), `?.`, `??`, `'${interpolación}'`, `switch`, `try/catch`, mapas (`['a' => 1]`) y `for (k => v in mapa)`.
 - Si el script usa un nombre que todavía no existe cuando se carga (por ejemplo una variable que otro script pone después), SScript usa su intérprete en vez de la máquina virtual. Funciona igual, pero más lento.
-- Flux corrige tres fallas del SScript original:
+- SKEngine corrige tres fallas del SScript original:
   - `null` y las variables que valen `null` daban error en el intérprete.
   - Una función sin argumentos no servía de callback (`onComplete: function() ...`).
   - Un error dentro de un tween o un timer cerraba el juego. Ahora sale como un error del script, y el juego sigue.
@@ -238,13 +240,13 @@ Ejemplo: [`ejemplo.ss`](docs/flux-examples/ejemplo.ss).
 - **`require('modules/algo')`**: carga otro `.flux` una sola vez y devuelve sus funciones (o lo que devuelva con `return`). También `importScript`, `loadstring`, `print`, `warn`, `typeof`, `tonumber`, `pcall`, `xpcall`, `error`, `assert`, `math` (`clamp`, `round`, `lerp`, `random`...), `os` y `tick()`.
 - **La API de Lua de Psych completa**, con los mismos nombres y argumentos: `makeLuaSprite`, `setProperty`, `doTweenX`, `runTimer`, `playSound`, shaders (`setSpriteShader`, `setShaderFloat`...), datos guardados (`initSaveData`...), archivos, grupos, mando, `startVideo`, `startDialogue`, `addLuaScript`, `callOnScripts`... Donde va un tag también se puede pasar el objeto, y `onTweenCompleted`/`onTimerCompleted` llegan al script que los creó. Los tags son los mismos que usan los `.lua`.
 - **Todo el preset de los `.hxs`** (`makeText`, `tween`, `timer`, `switchState`, `importScript`...), también en los módulos de `require`.
-- **Las palancas y los gatillos del control**: `getStick()` (da `{x, y}`), `getStickStrength()`, `getStickAngle()` y `getTrigger('right')`, como en Lua y con la zona muerta de **Flux Options > Control** (ver [Palancas del control](#palancas-del-control)).
+- **Las palancas y los gatillos del control**: `getStick()` (da `{x, y}`), `getStickStrength()`, `getStickAngle()` y `getTrigger('right')`, como en Lua y con la zona muerta de **SK Options > Control** (ver [Palancas del control](#palancas-del-control)).
 - Arregla dos cosas del HScript de Psych: `i++` sobre una variable local no la cambiaba (un `while` con `i++` no terminaba nunca), y un error atrapado con `pcall` le rompía las variables a la función.
 - También sirve para menús (`states/<Menú>.flux`) y como script global (`.fluxg`). `#if FLUXSCRIPT` y `#if FLUX_ENGINE` funcionan.
 
 Desde Lua: `runFluxScript(código, ?función, ?argumentos)` y `runFluxFunction('fluxscript', función, argumentos)`.
 
-La lista completa está en el [README de FluxScript](https://github.com/darnellpsych-funkin/FluxScript) (Flux trae la versión 1.3). Ejemplos: [`ejemplo.flux`](docs/flux-examples/ejemplo.flux), [`estilo-lua.flux`](docs/flux-examples/estilo-lua.flux), [`estilo-luau.flux`](docs/flux-examples/estilo-luau.flux) (con el módulo [`modules/cuenta.flux`](docs/flux-examples/modules/cuenta.flux)), [`palancas.flux`](docs/flux-examples/palancas.flux), [`states/MainMenuState.flux`](docs/flux-examples/states/MainMenuState.flux) y [`scripts/global/contador.flux`](docs/flux-examples/scripts/global/contador.flux).
+La lista completa está en el [README de FluxScript](https://github.com/darnellpsych-funkin/FluxScript) (SKEngine trae la versión 1.3). Ejemplos: [`ejemplo.flux`](docs/flux-examples/ejemplo.flux), [`estilo-lua.flux`](docs/flux-examples/estilo-lua.flux), [`estilo-luau.flux`](docs/flux-examples/estilo-luau.flux) (con el módulo [`modules/cuenta.flux`](docs/flux-examples/modules/cuenta.flux)), [`palancas.flux`](docs/flux-examples/palancas.flux), [`states/MainMenuState.flux`](docs/flux-examples/states/MainMenuState.flux) y [`scripts/global/contador.flux`](docs/flux-examples/scripts/global/contador.flux).
 
 ### FluxScript X (`.fluxx` y `.fluxgx`)
 
@@ -261,14 +263,14 @@ Ejemplos: [`clases.fluxx`](docs/flux-examples/clases.fluxx) (con la clase de [`m
 
 ### TScript (`.tscript`)
 
-[TScript](https://github.com/TGlas/tscript) es el lenguaje de Tobias Glasmachers para aprender a programar. Flux lo trae hecho de cero en Haxe (`source/flux/langs/tscript`), siguiendo su documentación:
+[TScript](https://github.com/TGlas/tscript) es el lenguaje de Tobias Glasmachers para aprender a programar. SKEngine lo trae hecho de cero en Haxe (`source/flux/langs/tscript`), siguiendo su documentación:
 
 - **Variables y funciones**: `var a = 1;`, `function f(a, b = 2) { ... }`, argumentos con nombre `f(1, b = 5)`, funciones anónimas con clausura `function [x] (y) { return x + y; }` (adentro, `this` es la función misma).
 - **Clases**: `class Jefe : Enemigo { ... }`, con `public:`/`protected:`/`private:`, `static`, `constructor(x) : super(x) { ... }`, `super.metodo()` y `Clase(...)` para crear un objeto.
 - **Namespaces**: `namespace N { ... }`, `use namespace N;`, `from N use a as b;`.
 - **Control**: `if x then ... else ...`, `for var i in 0:10 do ...` (los Range `0:10` no incluyen el 10), `while ... do`, `do ... while ...;`, `try ... catch var e do ...` y `throw`.
 - **Tipos**: Integer (de 32 bits), Real, String, Array, Dictionary `{a: 1}`, Range, Function, Type, y sus métodos (`size`, `push`, `split`, `keys`, `sort`...). `//` es la división entera y `^` la potencia. `and`/`or`/`not` sirven para Boolean y para los bits de un Integer.
-- **La biblioteca**: `print`, `assert`, `error`, `deepcopy`, `time`, `math` (`math.sqrt`, `math.random`...), `save`/`load` (se guardan en el archivo de Flux) y `setEventHandler`.
+- **La biblioteca**: `print`, `assert`, `error`, `deepcopy`, `time`, `math` (`math.sqrt`, `math.random`...), `save`/`load` (se guardan en el archivo de SKEngine) y `setEventHandler`.
 
 Para el juego:
 - **Objetos de Haxe**: se usan con `.` (`game.boyfriend.x = 100;`), y las clases de Haxe se llaman como funciones (`FlxSprite(10, 20)`). Los campos del estado también se usan directo (`health += 0.1;`).
@@ -281,7 +283,7 @@ Desde Lua: `runTScript(código, ?función, ?argumentos)`. Ejemplo: [`ejemplo.tsc
 
 ### TScript clásico (`.tss`)
 
-El TScript de Kevery (2004-2005) es otro lenguaje con el mismo nombre, parecido a C. Flux lo trae hecho de cero en Haxe (`source/flux/langs/tsclassic`), siguiendo su compilador y sus demos (su batería de pruebas `test.tss` pasa entera):
+El TScript de Kevery (2004-2005) es otro lenguaje con el mismo nombre, parecido a C. SKEngine lo trae hecho de cero en Haxe (`source/flux/langs/tsclassic`), siguiendo su compilador y sus demos (su batería de pruebas `test.tss` pasa entera):
 
 - **Tipos**: `int`, `float`, `bool`, `char`, `string`, `array` y `object` (para los objetos del juego). `long` es `int` y `double` es `float`.
 - **Funciones**: `int sumar(int a, int b = 1) { ... }`, parámetros por referencia `void f(string& s)`, declararlas antes (`int f(int x);`) y `::nombre` para usar la global aunque haya una local que se llame igual.
@@ -293,7 +295,7 @@ El TScript de Kevery (2004-2005) es otro lenguaje con el mismo nombre, parecido 
 Para el juego:
 - **Objetos de Haxe**: en variables `object`, con `.` (`game.boyfriend.x = 100;`). Las clases de Haxe y las funciones del preset se llaman como funciones (`FlxText(20, 120, 0, "", 24)`, `tween(...)`, `debugPrint(...)`), y los campos del estado se usan directo (`add(texto);`).
 - **Callbacks**: las funciones de siempre (`void onCreate()`, `void goodNoteHit(object note)`...). Los argumentos de más se ignoran.
-- **`NewObject()`** (de Flux): como no hay diccionarios, da un objeto vacío para llenarlo (`o.alpha = 0;`) y pasárselo al juego, por ejemplo a `tween(sprite, o, 1)`.
+- **`NewObject()`** (de SKEngine): como no hay diccionarios, da un objeto vacío para llenarlo (`o.alpha = 0;`) y pasárselo al juego, por ejemplo a `tween(sprite, o, 1)`.
 - **Funciones del script como callbacks**: se pasan por su nombre (`timer(1, cadaSegundo, 0);`).
 - **Strings**: como en el original, `\` no es un escape dentro de `"..."`. Los archivos viejos en GBK (chino) también se leen.
 - **Lo que no se puede en el juego**: `GetChar()` no espera una tecla (avisa y devuelve -1).
@@ -302,12 +304,12 @@ Desde Lua: `runTScriptClassic(código, ?función, ?argumentos)`. Ejemplo: [`ejem
 
 ### FScript (`.fss`)
 
-[FScript](https://github.com/FScriptLang/FScript) de Magnus Opera es un lenguaje tipo F#/ML. Flux lo trae hecho de cero en Haxe (`source/flux/langs/fscript`), siguiendo su parser y su evaluador (corren sus ejemplos y pasan las pruebas de su repo):
+[FScript](https://github.com/FScriptLang/FScript) de Magnus Opera es un lenguaje tipo F#/ML. SKEngine lo trae hecho de cero en Haxe (`source/flux/langs/fscript`), siguiendo su parser y su evaluador (corren sus ejemplos y pasan las pruebas de su repo):
 
 - **El lenguaje**: `let`, `let rec ... and ...`, funciones con currying (`let suma a b = a + b`, `suma 1`), `fun x -> ...`, `if/elif/else`, `for x in lista do`, `match` con `when`, `|>`, strings interpolados `$"Hola {nombre}"`, `typeof`, `nameof` e `import "otro.fss" as Otro`. Los bloques van por sangría, como en F#.
 - **Datos**: listas `[1; 2; 3]` (con `::`, `@`, `[1..10]` y `xs[0]`, que da un option), tuplas, records `{ Nombre = "bf"; Vida = 2 }` (y `{ r with Vida = 1 }`), maps `{ ["a"] = 1 }`, `Some`/`None` y uniones (`type Forma = | Punto | Circulo of int`). Los patrones del `match` sirven para todo eso.
 - **La biblioteca**: `List`, `Option`, `Map`, `String`, `Int`, `Float`, `Bool`, `Ref`, `Console.writeLine`, `Json`, `Regex`, `Hash`, `Path`, `Glob`, `SemVer`, `Encoding`, `Task` y `Mailbox`.
-- **Los tipos**: Flux no hace la inferencia de tipos de FScript, así que los errores de tipo salen al correr (con la línea).
+- **Los tipos**: SKEngine no hace la inferencia de tipos de FScript, así que los errores de tipo salen al correr (con la línea).
 - **Recursión**: las llamadas de cola no gastan pila (`let rec loop acc xs = ...` sirve para listas largas). Una recursión muy profunda que no es de cola da un error en vez de cerrar el juego.
 
 Para el juego (como en F#):
@@ -315,7 +317,7 @@ Para el juego (como en F#):
 - **Funciones y clases de Haxe**: se llaman con una tupla: `FlxSprite(100.0, 200.0)`, `game.boyfriend.playAnim("hey", true)`. Con un argumento también sirve `add texto`. Pegado al nombre, `f(x).campo` sigue con el resultado.
 - **Callbacks**: `let onCreate () = ...`, `let onBeatHit beat = ...`, `let goodNoteHit note = ...`. Si el juego manda argumentos de más, se ignoran.
 - **Al pasar valores a Haxe**: los records van como objetos (`tween(texto, { alpha = 0.0 }, 1.0)`), las listas y tuplas como Array, `None` como null y las funciones como funciones de Haxe (para los callbacks de `timer`, tweens, etc.).
-- **Extras de Flux**: `let mutable x = 0` con `x <- x + 1`, `not`, `<>`, `-x`, `string`, `int`, `float` y parámetros con patrón (`fun (a, b) -> a + b`).
+- **Extras de SKEngine**: `let mutable x = 0` con `x <- x + 1`, `not`, `<>`, `-x`, `string`, `int`, `float` y parámetros con patrón (`fun (a, b) -> a + b`).
 - **Ojo con los números**: los int son de 32 bits. Un float del juego puede llegar como int si no tiene decimales, así que para dividir usa un float (`game.health / 2.0`). Un número negativo como argumento va entre paréntesis: `f (-1)`.
 - **Lo que no se puede en el juego**: `Task` y `Mailbox` corren en el momento (sin hilos), `Console.readLine` no espera, y no están `Fs`, `Xml` ni `Process`.
 
@@ -323,7 +325,7 @@ Desde Lua: `runFScript(código, ?función, ?argumentos)`. Ejemplo: [`ejemplo.fss
 
 ### EScript (`.escript`)
 
-[EScript](https://github.com/EScript/EScript) de Claudius Jähn es un lenguaje donde todo es un objeto, hasta los números y los operadores. Flux lo trae hecho de cero en Haxe (`source/flux/langs/escript`), siguiendo EScript 0.7.2: el mismo parser, el compilador a instrucciones y la máquina, con su librería. Pasa las pruebas de su repo (`Testcases_Core`, `StdLib`, `MathLib` y `Runtime`) y corre su librería `Std` (módulos, `Set`, `PriorityQueue`, traits...):
+[EScript](https://github.com/EScript/EScript) de Claudius Jähn es un lenguaje donde todo es un objeto, hasta los números y los operadores. SKEngine lo trae hecho de cero en Haxe (`source/flux/langs/escript`), siguiendo EScript 0.7.2: el mismo parser, el compilador a instrucciones y la máquina, con su librería. Pasa las pruebas de su repo (`Testcases_Core`, `StdLib`, `MathLib` y `Runtime`) y corre su librería `Std` (módulos, `Set`, `PriorityQueue`, traits...):
 
 - **El lenguaje**: `var`, `static`, funciones `fn(a, b = 2, Number c, rest...){ }`, `if/else`, `for`, `while`, `do-while`, `foreach(lista as var clave, var valor)` (los bucles tienen `else`), `switch/case`, `try/catch/throw`, `yield` (generadores), `@(once)`, `exit` y `thisFn`.
 - **Objetos**: tipos propios con `new Type(Base)`, `_constructor`, `@(super(...))`, atributos de objeto `:=` y de tipo `::=`, `@(const)`, `@(private)`, `@(init)`, `@(override)`, `obj -> fn` (FnBinder), `_call` para objetos que se llaman como funciones y operadores propios (`Vector."+" ::= fn(otro){ ... }`).
@@ -344,7 +346,7 @@ Desde Lua: `runEScript(código, ?función, ?argumentos)`. Ejemplo: [`ejemplo.esc
 
 ### MScript (`.mscript`)
 
-[mscript](https://github.com/chrisrink10/mscript) de Chris Rink es un lenguaje parecido a Go, JavaScript y Python, con variables `@` que se guardan, como en M/MUMPS (de ahí la M). El original quedó a medias (su máquina virtual no podía llamar funciones), así que Flux lo trae hecho de cero en Haxe (`source/flux/langs/mscript`): sigue su lexer, su parser y sus reglas, lee todos los ejemplos de sus pruebas y completa lo que faltaba:
+[mscript](https://github.com/chrisrink10/mscript) de Chris Rink es un lenguaje parecido a Go, JavaScript y Python, con variables `@` que se guardan, como en M/MUMPS (de ahí la M). El original quedó a medias (su máquina virtual no podía llamar funciones), así que SKEngine lo trae hecho de cero en Haxe (`source/flux/langs/mscript`): sigue su lexer, su parser y sus reglas, lee todos los ejemplos de sus pruebas y completa lo que faltaba:
 
 - **El lenguaje**: `var x := 1;` declara, `x := 2;` cambia, y también `x += 1;` (`-=`, `*=`, `/=`, `\=`, `%=`, `&=`...) y `a, b := b, a;`. Las sentencias terminan en `;`.
 - **Funciones**: `func suma(a, b) { return a + b; }` y anónimas `func(x) { ... }`, con closures.
@@ -360,7 +362,7 @@ Para el juego:
 - **Objetos de Haxe**: `game.boyfriend.x := 100;`, `game.camGame.zoom += 0.03;`, `game.boyfriend.playAnim("hey", true);`. Los campos del estado se usan directo (`health`, `add(texto)`), y las clases se crean llamándolas: `FlxText(0, 0, 0, "hola", 24)`.
 - **Al pasar valores a Haxe**: los objetos van como estructuras (`tween(texto, {alpha: 0}, 1)`) y las funciones como funciones de Haxe (para `timer`, los tweens, etc.). Un error adentro de un callback se avisa y no cierra el juego.
 
-Lo que Flux cambia del original:
+Lo que SKEngine cambia del original:
 - **`/` siempre da float** (`7 / 2` es `3.5`, como en Python 3): los valores del juego como `zoom` llegan como enteros y `1 / 2` daría 0. Para dividir enteros está `\` (`7 \ 2` es `3`).
 - **Los números**: los int son de 32 bits y una cuenta que no entra pasa a float. Los floats se muestran con `.0` (`6 / 2` es `3.0`).
 - **Las claves de los objetos**: un nombre suelto es texto (`{x: 1}` es `{"x": 1}`); para usar el valor de una variable va entre paréntesis: `{(clave): 1}`.
@@ -371,7 +373,7 @@ Desde Lua: `runMScript(código, ?función, ?argumentos)`. Ejemplo: [`ejemplo.msc
 
 ### GDScript (`.gd`)
 
-[GDScript](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/index.html) es el lenguaje de [Godot Engine](https://godotengine.org), parecido a Python. Flux lo trae hecho de cero en Haxe (`source/flux/langs/gdscript`) siguiendo Godot 4, y también entiende lo más usado de Godot 3 (`onready var`, `export var`, `setget`, `yield`). **No es Godot adentro del juego**: corre scripts para FNF, no juegos ni escenas del editor (`.tscn`).
+[GDScript](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/index.html) es el lenguaje de [Godot Engine](https://godotengine.org), parecido a Python. SKEngine lo trae hecho de cero en Haxe (`source/flux/langs/gdscript`) siguiendo Godot 4, y también entiende lo más usado de Godot 3 (`onready var`, `export var`, `setget`, `yield`). **No es Godot adentro del juego**: corre scripts para FNF, no juegos ni escenas del editor (`.tscn`).
 
 ```gdscript
 extends Node
@@ -405,7 +407,7 @@ Los demás eventos del juego van con su nombre (`func onBeatHit(beat)`) o al est
 
 **El juego**: todo lo del estado se usa directo (`boyfriend`, `camGame`, `health = 1`, `curBeat`, `score`...), con las funciones de Psych (`makeLuaSprite("fondo", ...)`, `doTweenX`, `triggerEvent`, `setVar`...) y las clases de Flixel (`FlxTween.tween(boyfriend, {"alpha": 0}, 1)`, `FlxSprite.new(10, 20)`). También con guion bajo: `boyfriend.play_anim("hey", true)`. `$boyfriend` o `$fondo` busca un objeto por su nombre.
 
-**Esperar con `await`** (no traba el juego): `await wait(1.5)`, `await get_tree().create_timer(1.5).timeout`, `await until_beat(32)`, `await wait_beats(4)` (y `until_step`, `wait_steps`), `await beat_hit`, `await tween.finished`, un `FlxTween`, un `FlxTimer` o cualquier función que también espere. `wait`, `wait_beats`, `until_beat` y las de steps son de Flux.
+**Esperar con `await`** (no traba el juego): `await wait(1.5)`, `await get_tree().create_timer(1.5).timeout`, `await until_beat(32)`, `await wait_beats(4)` (y `until_step`, `wait_steps`), `await beat_hit`, `await tween.finished`, un `FlxTween`, un `FlxTimer` o cualquier función que también espere. `wait`, `wait_beats`, `until_beat` y las de steps son de SKEngine.
 
 **Nodos**, hechos con los objetos de Flixel:
 
@@ -470,7 +472,7 @@ Desde Lua: `runALEHScript(código, ?función, ?argumentos)`. Ejemplo: [`ejemplo.
 
 ### hxScript (`.hxscript`)
 
-[hxScript](https://github.com/MeguminBOT/hxscript) es el intérprete de Haxe de MeguminBOT, el que usan Infinite Engine y Super Plus Engine. De todos los HScript de Flux es el que más se parece a Haxe: `class`, `interface`, `enum`, `abstract` con `@:op`, `typedef`, propiedades, `static`, `final`, `switch` con patrones y condiciones, `using`, `import ... as`, comprensiones (`[for (i in 0...5) if (i % 2 == 0) i]`), `cast`, `is`, `?.`, `??`...
+[hxScript](https://github.com/MeguminBOT/hxscript) es el intérprete de Haxe de MeguminBOT, el que usan Infinite Engine y Super Plus Engine. De todos los HScript de SKEngine es el que más se parece a Haxe: `class`, `interface`, `enum`, `abstract` con `@:op`, `typedef`, propiedades, `static`, `final`, `switch` con patrones y condiciones, `using`, `import ... as`, comprensiones (`[for (i in 0...5) if (i % 2 == 0) i]`), `cast`, `is`, `?.`, `??`...
 
 ```haxe
 enum Humor { Tranquilo; Enojado(cuanto:Int); }
@@ -494,7 +496,7 @@ Desde Lua: `runHxScript(código, ?función, ?argumentos)`. Ejemplos: [`ejemplo.h
 
 ### JavaScript (`.js`)
 
-JavaScript de verdad, con [QuickJS-ng](https://github.com/quickjs-ng/quickjs): clases con campos privados, funciones flecha, `async`/`await`, generadores, `import`/`export`, `Map`, `Set`, `JSON`, expresiones regulares... La idea de tener JavaScript en un engine de FNF es de [MultiSlice](https://github.com/MultiSliceCrew). El puente con el juego es de Flux.
+JavaScript de verdad, con [QuickJS-ng](https://github.com/quickjs-ng/quickjs): clases con campos privados, funciones flecha, `async`/`await`, generadores, `import`/`export`, `Map`, `Set`, `JSON`, expresiones regulares... La idea de tener JavaScript en un engine de FNF es de [MultiSlice](https://github.com/MultiSliceCrew). El puente con el juego es de SKEngine.
 
 ```js
 class Globo extends FlxSprite {
@@ -531,7 +533,7 @@ Desde Lua: `runJavaScript(código, ?función, ?argumentos)`. Ejemplos: [`ejemplo
 
 ### Python (`.py`)
 
-Python 3 con [pocketpy](https://github.com/pocketpy/pocketpy), un Python chico hecho en C. También es una idea de MultiSlice, con un puente propio de Flux.
+Python 3 con [pocketpy](https://github.com/pocketpy/pocketpy), un Python chico hecho en C. También es una idea de MultiSlice, con un puente propio de SKEngine.
 
 ```python
 from flixel import FlxSprite
@@ -572,7 +574,7 @@ Desde Lua: `runPython(código, ?función, ?argumentos)`. Ejemplos: [`ejemplo.py`
 
 ### Visual Script (`.vscript`)
 
-Scripts sin escribir código: se arman conectando nodos en un editor dentro del juego. Está basado en [VisualScriptEngine](https://github.com/kovacsv/VisualScriptEngine) de Viktor Kovacs (MIT): Flux no usa su código C++, sino que trae su motor de nodos, sus nodos y su editor hechos de cero en Haxe (`source/flux/visualscript`).
+Scripts sin escribir código: se arman conectando nodos en un editor dentro del juego. Está basado en [VisualScriptEngine](https://github.com/kovacsv/VisualScriptEngine) de Viktor Kovacs (MIT): SKEngine no usa su código C++, sino que trae su motor de nodos, sus nodos y su editor hechos de cero en Haxe (`source/flux/visualscript`).
 
 **El editor**: menú de editores (tecla 7) > **Visual Script Editor**. Mientras se edita, el gráfico corre con una canción de prueba a 120 BPM, así los visores y las acciones muestran lo que harían.
 - **Agregar nodos**: clic derecho en un lugar vacío (los nodos están por categoría). Clic derecho en un nodo: borrar, duplicar, apagar/encender y cómo combinar listas.
@@ -596,11 +598,11 @@ Las acciones con **Disparador** (Golpe de zoom, Animación, Sumar vida y Evento 
 
 **El archivo**: el `.vscript` es un JSON (`{"flux": "visualscript", "version": 1, "nodes": [...], "connections": [...]}`) y se carga en los mismos lugares que los otros scripts (`scripts/`, `data/<canción>/`, `stages/`...). Con `.vscriptg` corre en todas las canciones. Los nodos del juego y las acciones son de las canciones: en un menú, un `.vscript` no hace nada. Si el archivo tiene un nodo que no existe, se avisa y se salta.
 
-Lo que Flux cambia del original: todo está en Haxe (no hay código C++ de VisualScriptEngine), los gráficos se guardan en JSON en vez de su formato binario, los nombres están en español y agrega los nodos de lógica, del juego y las acciones. Ejemplo: [`ejemplo.vscript`](docs/flux-examples/ejemplo.vscript) (un golpe de zoom cada 4 beats, el combo en pantalla y BF dice "hey" cada 50 notas).
+Lo que SKEngine cambia del original: todo está en Haxe (no hay código C++ de VisualScriptEngine), los gráficos se guardan en JSON en vez de su formato binario, los nombres están en español y agrega los nodos de lógica, del juego y las acciones. Ejemplo: [`ejemplo.vscript`](docs/flux-examples/ejemplo.vscript) (un golpe de zoom cada 4 beats, el combo en pantalla y BF dice "hey" cada 50 notas).
 
 ### ZS Script (`.zs`)
 
-Los scripts de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (por SuperHero2010) funcionan como en ese engine: su transpilador convierte el `.zs` en Lua y Flux lo corre como un script de Lua de Psych. Tienen las mismas funciones y callbacks que los `.lua` y se cargan en los mismos lugares (`scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`). `addLuaScript('scripts/x.zs')`, `isRunning`, `callScript` y `removeLuaScript` también los aceptan.
+Los scripts de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (por SuperHero2010) funcionan como en ese engine: su transpilador convierte el `.zs` en Lua y SKEngine lo corre como un script de Lua de Psych. Tienen las mismas funciones y callbacks que los `.lua` y se cargan en los mismos lugares (`scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`). `addLuaScript('scripts/x.zs')`, `isRunning`, `callScript` y `removeLuaScript` también los aceptan.
 
 ```
 ! ZS-LUA
@@ -620,13 +622,13 @@ Las reglas son las de ZS: comillas curvas (`‘ ’` o `“ ”`), los nombres p
 
 ### Scripts de menús y scripts globales
 
-Funcionan con todos los lenguajes de Flux:
+Funcionan con todos los lenguajes de SKEngine:
 
 - **Menús**: `mods/TuMod/states/<Menú>.hxs` (o `.luau`, `.luaj`, `.ss`...), por ejemplo `states/MainMenuState.hxs`, `states/FreeplayState.hxs`, `states/TitleState.hxs` o `states/OptionsState.hxs`. Corre mientras ese menú está abierto, y `game` es el menú. Funciones: `onCreate`, `onCreatePost`, `onUpdate(elapsed)`, `onUpdatePost(elapsed)`, `onBeatHit(beat)`, `onStepHit(step)`, `onDestroy`, `onFocusLost` y `onFocus`.
 - **Menús nuevos**: `switchState('MiMenu')` abre `states/MiMenu.hxs` como un menú propio, aunque no exista en el código del engine.
 - **Globales**: corren siempre, en todos los menús y canciones, y no se reinician al cambiar de menú (las variables se mantienen). Hay dos formas de hacerlos:
   - Con la extensión del lenguaje más una `g`, en `mods/TuMod/scripts/`: `.hxsg`, `.luaug`, `.luajg`, `.ssg`, `.fluxg`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.gdg`, `.aleg`, `.hxscriptg`, `.jsg`, `.pyg`, `.vscriptg`, `.rhxg`, `.nxg`, `.nxsg` y `.hspg`. FluxScript X usa `.fluxgx`, LuaJ X usa `.luajgx` y Lua usa `.luag` (ver abajo).
-  - Con cualquier script de Flux en `mods/TuMod/scripts/global/`.
+  - Con cualquier script de SKEngine en `mods/TuMod/scripts/global/`.
 
   Funciones: `onCreate`, `onStateCreate(menú)`, `onStateCreatePost(menú)`, `onStateSwitch(menú)`, `onUpdate(elapsed)`, `onBeatHit`, `onStepHit`, `onFocusLost` y `onFocus`. En las canciones también reciben todos los callbacks de la canción (`goodNoteHit`, `noteMiss`, `onSongStart`, `onEvent`, `onPause`, `onUpdatePost`...), con los mismos argumentos que un script normal, y pueden devolver `Function_Stop`.
 
@@ -685,15 +687,15 @@ Experimental: para que las clases de un `.hxs` puedan heredar de clases de Flixe
 | `isFluxScriptRunning(archivo)` / `getRunningFluxScripts()` | Saber qué scripts están corriendo |
 | `callFluxScript(archivo, función, ?argumentos)` | Llama una función de un script de archivo |
 | `getFluxScriptVar(archivo, variable)` / `setFluxScriptVar(archivo, variable, valor)` | Lee o cambia una variable de un script |
-| `callOnFluxScripts(función, ?argumentos)` / `setOnFluxScripts(variable, valor)` | Llama una función o pone una variable en todos los scripts de Flux |
+| `callOnFluxScripts(función, ?argumentos)` / `setOnFluxScripts(variable, valor)` | Llama una función o pone una variable en todos los scripts de SKEngine |
 
-`callOnHScript` y `setOnHScript` de Psych también llegan a los scripts de Flux.
+`callOnHScript` y `setOnHScript` de Psych también llegan a los scripts de SKEngine.
 
 ### Custom scripts (`custom_scripts/`)
 
-La carpeta `custom_scripts/`, al lado de `mods/`, es de los jugadores: sus scripts corren en **todas las canciones** sin hacer un mod. Valen los de cualquier lenguaje de Flux y los de los tipos que inventa cada uno. En **Opciones > Custom Scripts** se prenden y se apagan, y el botón **Crear** arma uno nuevo con su `lenguaje.json`, un ejemplo que ya funciona y un `LEEME.txt` que explica todo lo que se puede escribir. Hay dos clases:
+La carpeta `custom_scripts/`, al lado de `mods/`, es de los jugadores: sus scripts corren en **todas las canciones** sin hacer un mod. Valen los de cualquier lenguaje de SKEngine y los de los tipos que inventa cada uno. En **Opciones > Custom Scripts** se prenden y se apagan, y el botón **Crear** arma uno nuevo con su `lenguaje.json`, un ejemplo que ya funciona y un `LEEME.txt` que explica todo lo que se puede escribir. Hay dos clases:
 
-**Un add-on** junta de **1 a 3** lenguajes que Flux ya tiene en un solo archivo, con tu propia extensión. Empieza en el primero, y una línea con `@` y el nombre de otro cambia a ese (`@fin` vuelve al primero). Las funciones de una parte se pueden usar en las otras:
+**Un add-on** junta de **1 a 3** lenguajes que SKEngine ya tiene en un solo archivo, con tu propia extensión. Empieza en el primero, y una línea con `@` y el nombre de otro cambia a ese (`@fin` vuelve al primero). Las funciones de una parte se pueden usar en las otras:
 
 ```js
 // ejemplo.trio: HScript + LuaJ + Python
@@ -744,7 +746,7 @@ En los dos, el `lenguaje.json` cambia lo que quieras:
 
 | En `lenguaje.json` | Qué es |
 |---|---|
-| `"extension": "bf"` | Con qué terminan los archivos (los que ya usa Flux no se pueden) |
+| `"extension": "bf"` | Con qué terminan los archivos (los que ya usa SKEngine no se pueden) |
 | `"tipo": "add-on"` o `"nuevo"` | Las dos clases de arriba |
 | `"lenguajes": ["hscript", "luaj", "python"]` | De un add-on: de 1 a 3, el primero es el principal |
 | `"palabras": {"listo": "fin"}` | Cómo la escribes tú y cómo es de verdad. En un add-on pueden ser de un solo lenguaje: `"lua": {"fin": "end"}` |
@@ -764,7 +766,7 @@ Ejemplos: [`custom_scripts/bf`](docs/flux-examples/custom_scripts/bf) (desde cer
 
 ## Mods de V-Slice (fases 1 y 2: canciones, personajes y escenarios)
 
-Pon la carpeta del mod de V-Slice dentro de `mods/` (la que tiene `_polymod_meta.json`). Flux lee:
+Pon la carpeta del mod de V-Slice dentro de `mods/` (la que tiene `_polymod_meta.json`). SKEngine lee:
 
 - **Ícono, nombre y descripción** en el menú de mods: si el mod no trae `pack.png` ni `pack.json` de Psych, usa `_polymod_icon.png` (de cualquier tamaño: se ajusta solo a 150x150, sin deformarse) y el `title` y la `description` de `_polymod_meta.json`. Si tiene `pack.png`, gana ese.
 - **Semanas** (`data/levels/*.json`): salen en Story Mode y Freeplay, con el título y el color del level. En Story Mode se ven como en V-Slice: con su fondo (un color o un dibujo), sus props bailando, los nombres de las canciones de cada dificultad y los dibujos de las dificultades propias (`storymenu/difficulties/<dificultad>.png`). Solo se eligen las dificultades que están en todas las canciones de la semana; en Freeplay, cada canción muestra las suyas.
@@ -774,11 +776,11 @@ Pon la carpeta del mod de V-Slice dentro de `mods/` (la que tiene `_polymod_meta
 - **Variaciones de una canción del juego**: si el mod solo trae, por ejemplo, un Erect o un Pico Mix de 2hot, cada una sale en Freeplay con su nombre. Los escenarios Erect y los personajes del juego que Psych no tiene (`bf-dark`, `nene-christmas`...) se cambian por el más parecido.
 - **Audio** con los nombres de V-Slice: `Inst.ogg`, `Inst-erect.ogg`, `Voices-bf.ogg`, `Voices-dad-erect.ogg`, `Voices-pico-pico.ogg`...
 - **Eventos**: `PlayAnimation`, `ScrollSpeed` (también de un lado solo, con `strumline`, y con curvas), `ZoomCamera` (también con `easeDir`), `SetCameraBop`, `SetHealthIcon`, `SetTargetBopSpeed` y `Subtitles` (la letra abajo de la pantalla). Los demás llegan a `onEvent` de los scripts con el valor en JSON.
-- **Cambios de personaje**: V-Slice no trae un evento para eso y cada mod usa el suyo, casi siempre el `ChangeCharacter` de NebulaStellaNova (`{"character": "dad", "newchar": "finn-sword"}`). Flux lo convierte al "Change Character" de Psych: los personajes se cargan al empezar y cambian en su lugar del escenario, con su ícono. También entiende nombres parecidos (`SetCharacter`, `SwitchCharacter`, `Change Character`...) con `character`/`char`/`target` y `newchar`/`id`/`to`.
+- **Cambios de personaje**: V-Slice no trae un evento para eso y cada mod usa el suyo, casi siempre el `ChangeCharacter` de NebulaStellaNova (`{"character": "dad", "newchar": "finn-sword"}`). SKEngine lo convierte al "Change Character" de Psych: los personajes se cargan al empezar y cambian en su lugar del escenario, con su ícono. También entiende nombres parecidos (`SetCharacter`, `SwitchCharacter`, `Change Character`...) con `character`/`char`/`target` y `newchar`/`id`/`to`.
 
 ### Personajes y escenarios de V-Slice (fase 2)
 
-Si un personaje o un escenario no existe en Psych, Flux usa el de V-Slice:
+Si un personaje o un escenario no existe en Psych, SKEngine usa el de V-Slice:
 
 - **Personajes** (`data/characters/<id>.json`): `sparrow`, `multisparrow`, `packer`, `animateatlas` y `multianimateatlas` (los atlas de Adobe Animate, también mezclados con sparrow). Las animaciones, sus offsets (que en V-Slice crecen con la escala), `flipX`, `scale`, `singTime`, `danceEvery`, el ícono, el color de la barra de vida y los offsets de cámara funcionan como en V-Slice.
 - **Escenarios** (`data/stages/<id>.json`): los props (imagen, color sólido, `sparrow`, `packer` o `animateatlas`) con su posición, escala, scroll, alpha, ángulo, color, blend, `flipX`/`flipY` y animaciones. Los que tienen `danceEvery` bailan con la canción. Los personajes quedan parados en su lugar (el centro de abajo, como en V-Slice), con la escala, el scroll, el alpha y los offsets de cámara del escenario, y todo se ordena por `zIndex`. También el zoom (`cameraZoom`).
@@ -798,7 +800,7 @@ Los atlas de Adobe Animate se dibujan con [flixel-animate](https://github.com/Ma
 
 ### Scripts de canciones, escenarios y personajes (`.hxc`)
 
-Flux también corre las clases que hacen `extends Song`, `extends Stage` y `extends SparrowCharacter` (o `MultiSparrowCharacter`, `PackerCharacter`, `AnimateAtlasCharacter`, `MultiAnimateAtlasCharacter` y `BaseCharacter`):
+SKEngine también corre las clases que hacen `extends Song`, `extends Stage` y `extends SparrowCharacter` (o `MultiSparrowCharacter`, `PackerCharacter`, `AnimateAtlasCharacter`, `MultiAnimateAtlasCharacter` y `BaseCharacter`):
 
 - Reciben los eventos en el orden de V-Slice: módulos, canción, eventos del chart, tipos de nota, escenario y personajes.
 - **Canciones**: `onSongLoaded`, `onCountdownStart` (se puede cancelar para mostrar un video, y la canción empieza cuando el script pone `isInCountdown = true`), `onSongEnd`, `onSongRetry`...
@@ -811,11 +813,11 @@ Flux también corre las clases que hacen `extends Song`, `extends Stage` y `exte
 
 ### Mods que cambian el juego base (`_merge` y `_append`)
 
-Muchos mods de V-Slice no traen canciones: cambian las del juego. Flux los usa así:
+Muchos mods de V-Slice no traen canciones: cambian las del juego. SKEngine los usa así:
 
 - **Un mod de V-Slice sin canciones propias funciona en todas las canciones** (un botplay, una skin...). Uno con canciones solo se usa en las suyas, como los de Psych.
 - **`_merge/data/.../<archivo>.json`**: los cambios de JSON Patch (`add`, `replace`, `remove`, `move`, `copy`, `test`, también con rutas JSONPath) sobre el archivo del juego o de otro mod. **`_append/data/.../<archivo>.json`**: los campos que reemplaza o suma.
-- Funciona también con las canciones y personajes de Psych: si el mod cambia a los personajes de una canción del juego (`playData/characters/player`), Flux los pone; y si solo cambia los dibujos de un personaje (`shared/images/characters/bf/...`), Flux arma el personaje con las animaciones de ese atlas.
+- Funciona también con las canciones y personajes de Psych: si el mod cambia a los personajes de una canción del juego (`playData/characters/player`), SKEngine los pone; y si solo cambia los dibujos de un personaje (`shared/images/characters/bf/...`), SKEngine arma el personaje con las animaciones de ese atlas.
 - **`_merge/scripts/...hxc`**: `@:merge_combine`, `@:merge_insert(n)`, `@:merge_add` y `@:merge_override` cambian las clases de otro mod. Si la clase es del juego base (que no es de código abierto), corre sola con lo que trae el mod.
 
 ### Opciones de los mods de V-Slice
@@ -826,18 +828,18 @@ Todavía no: los brillos de las notas largas (`holdNoteCover`), los scripts del 
 
 Probado con Reimaginated (Guilherme, Felix y Fan De FNF), Configurable Animations (Fan De FNF), el botplay de snezhok174 y Kai0903, Bambi Covers, los Girlfriend Mixes, VS AGOTI Old (con sus diálogos), EVIL B01-K1LL3R, 2hot Erect, el port de VS Herobrine (sus corazones, el chat, los modcharts, el esquive, las semanas y los créditos) y una plantilla de la 0.9.
 
-El detector es de Flux. La idea de leer así los mods de V-Slice viene de [Vortex Engine](https://github.com/VeritonR/Vortex-Engine), de **VeritonR**: ¡gracias!
+El detector es de SKEngine. La idea de leer así los mods de V-Slice viene de [Vortex Engine](https://github.com/VeritonR/Vortex-Engine), de **VeritonR**: ¡gracias!
 
 ## Módulos de V-Slice (`.hxc`, fase 5)
 
-Flux carga las clases de los `.hxc` que hacen `extends Module`, igual que el `ModuleHandler` de V-Slice, los tipos de nota (`extends NoteKind` o `ScriptedNoteKind`) y los eventos del chart con script (`extends SongEvent` o `ScriptedSongEvent`). Los menús propios (`extends MusicBeatSubState`) los crea otro script con `new MiMenu(...)` y los abre con `openSubState`, como en V-Slice. Busca en todos los mods activos al abrir el juego, y otra vez si cambias los mods activos. Esas clases funcionan en cualquier menú y en las canciones, y reciben los mismos eventos que en V-Slice:
+SKEngine carga las clases de los `.hxc` que hacen `extends Module`, igual que el `ModuleHandler` de V-Slice, los tipos de nota (`extends NoteKind` o `ScriptedNoteKind`) y los eventos del chart con script (`extends SongEvent` o `ScriptedSongEvent`). Los menús propios (`extends MusicBeatSubState`) los crea otro script con `new MiMenu(...)` y los abre con `openSubState`, como en V-Slice. Busca en todos los mods activos al abrir el juego, y otra vez si cambias los mods activos. Esas clases funcionan en cualquier menú y en las canciones, y reciben los mismos eventos que en V-Slice:
 
 - En todo el juego: `onCreate`, `onDestroy`, `onUpdate`, `onStateChangeBegin`/`End`, `onSubStateOpenEnd`/`CloseEnd` y `onFocusLost`/`Gained`.
 - En las canciones: `onSongLoaded`, `onCountdownStart`/`Step`/`End`, `onSongStart`, `onSongEnd`, `onNoteIncoming`, `onNoteHit`, `onNoteMiss`, `onNoteGhostMiss`, `onSongEvent`, `onBeatHit`, `onStepHit`, `onPause`, `onResume` y `onGameOver`.
 
 Un tipo de nota recibe los eventos de las notas de su tipo (`onNoteHit`, `onNoteMiss`, `onNoteIncoming`...) y los demás de la canción. Lo que pone en `super(...)` también funciona: con `noanim` el personaje no canta esas notas (por ejemplo, para que las cante otro desde el script), el sufijo va a la animación y `scoreable = false` hace que no den puntaje. Así funcionan las notas de Morty de Schwifty (Rick and Morty).
 
-Un evento con script hace `super('IdDelEvento')` y cuando la canción llega a un evento con ese id, Flux llama a su `handleEvent(data)` (`data.getFloat('duration')`, `data.getString('target')`, `data.value`...). Mientras la canción tenga eventos de ese tipo, también recibe los eventos de la canción (`onSongLoaded`, `onPause`...), como en V-Slice. Si el evento es uno que Flux ya hace solo (`ZoomCamera`, `SetCameraBop`, `Subtitles`, `SetHealthIcon`, `SetTargetBopSpeed`, `PlayAnimation`), se usa el de Flux. Probado con los eventos de VS Nonsense (`BlackSquare`, `FlashCam`, `ShakeCam`, `SkillCheck`) y de Applecore (`ChangeStage`, `ChangeCharacters`, `ShowImageEvent` y el flash de cámara).
+Un evento con script hace `super('IdDelEvento')` y cuando la canción llega a un evento con ese id, SKEngine llama a su `handleEvent(data)` (`data.getFloat('duration')`, `data.getString('target')`, `data.value`...). Mientras la canción tenga eventos de ese tipo, también recibe los eventos de la canción (`onSongLoaded`, `onPause`...), como en V-Slice. Si el evento es uno que SKEngine ya hace solo (`ZoomCamera`, `SetCameraBop`, `Subtitles`, `SetHealthIcon`, `SetTargetBopSpeed`, `PlayAnimation`), se usa el de SKEngine. Probado con los eventos de VS Nonsense (`BlackSquare`, `FlashCam`, `ShakeCam`, `SkillCheck`) y de Applecore (`ChangeStage`, `ChangeCharacters`, `ShowImageEvent` y el flash de cámara).
 
 **Cambiar de escenario a mitad de canción** funciona como en V-Slice: `PlayState.instance.remove(currentStage)`, `PlayState.instance.currentStage = StageRegistry.instance.fetchEntry('otro')`, `currentStage.buildStage()`, `PlayState.instance.add(currentStage)` y `currentStage.addCharacter(personaje, CharacterType.BF)`. Los props del escenario viejo se van, los del nuevo quedan en el mismo lugar del juego ordenados por `zIndex` con los personajes, y la cámara toma el zoom (`resetCameraZoom()`) y los offsets del escenario nuevo. Por ahora entre escenarios de V-Slice (`data/stages/<id>.json`).
 
@@ -851,14 +853,14 @@ También con Specter Client (V-Slice 0.8.7): "Specter Client" aparece en la paus
 
 Límites por ahora:
 - Se usan los módulos, los tipos de nota, los eventos, las canciones, los escenarios y los personajes (y los de Dave Engine, ver abajo). Las demás clases (`extends Level`, `NoteStyle`, `Cutscene`...) se ignoran con un aviso en la consola.
-- Lo que Flux todavía no tiene no rompe el módulo: el `.hxc` carga igual, la consola dice qué falta y esas partes no hacen nada.
+- Lo que SKEngine todavía no tiene no rompe el módulo: el `.hxc` carga igual, la consola dice qué falta y esas partes no hacen nada.
 - Los errores de un módulo salen en la consola y, si estás jugando, en pantalla, con el archivo y la línea. El mismo error se muestra 3 veces como máximo.
 
 Necesita RuleScript (`RULESCRIPT_ALLOWED`). Para desactivar los módulos, comenta `FLUX_VSLICE_SCRIPTS` en `Project.xml`.
 
 ## Mods de LuaSlice (`.lua` y `.luag`)
 
-[LuaSlice](https://github.com/Fla-man-Max/LuaSlice) es el fork de V-Slice con Lua de **Fla-man-Max**. Flux corre los scripts de Lua de sus mods con la API de LuaSlice: pon el mod (la carpeta con `_polymod_meta.json`) en `mods/` y actívalo. La API de Lua y sus ayudantes están adaptados del código de LuaSlice (licencia Apache 2.0); gracias a Fla-man-Max.
+[LuaSlice](https://github.com/Fla-man-Max/LuaSlice) es el fork de V-Slice con Lua de **Fla-man-Max**. SKEngine corre los scripts de Lua de sus mods con la API de LuaSlice: pon el mod (la carpeta con `_polymod_meta.json`) en `mods/` y actívalo. La API de Lua y sus ayudantes están adaptados del código de LuaSlice (licencia Apache 2.0); gracias a Fla-man-Max.
 
 - **`.lua`**: cada script tiene sus propias variables (las globales se leen por detrás). **`.luag`**: comparten las variables globales.
 - **En las canciones**: `global.lua(g)` (en el mod o en `scripts/`), `scripts/*.lua(g)`, `scripts/lua/`, `scripts/luag/`, `scripts/pause/`, los de la canción (`scripts/<canción>.lua(g)`, `scripts/song-<canción>.lua(g)`, `songs/<canción>/`, `data/songs/<canción>/`, `gameplay/songs/<canción>/`, `scripts/songs/<canción>/`), los del escenario (`scripts/stage-<id>`, `scripts/stages/<id>`, `stages/<id>`) y los de los personajes (`scripts/characters/<id>`). Se cargan de todos los mods de LuaSlice activos.
@@ -868,13 +870,13 @@ Necesita RuleScript (`RULESCRIPT_ALLOWED`). Para desactivar los módulos, coment
 - **Opciones**: las páginas de `scripts/options` (`options.page`, `addLuaCheckbox`, `addLuaNumber`, `addLuaEnum`) aparecen en el menú de opciones con su título; al cambiar algo se llama a `onLuaOptionChanged(página, clave, valor)`.
 - **`.luap` y `.luapg`**: Lua de Psych (la API de siempre) en las carpetas de LuaSlice: `*.luapg` en el mod o en `scripts/` y `scripts/*.luap` (todas las canciones), `data/<canción>/`, `data/songs/<canción>/` y `songs/<canción>/` (esa canción), `stages/<id>.luap`, `characters/<id>.luap`, `custom_notetypes/<tipo>.luap` y `custom_events/<evento>.luap`.
 
-En un mod de LuaSlice, Psych y los `.luag` de Flux no cargan sus `.lua`/`.luag`. Si tu mod tiene `_polymod_meta.json` pero sus `.lua` son de Psych, pon `"luaslice": false` en el `_polymod_meta.json`. Los menús propios de LuaSlice (`createLuaMenu`, el menú de pausa con Lua) y `changeStage` todavía no están: avisan una vez y devuelven `false`.
+En un mod de LuaSlice, Psych y los `.luag` de SKEngine no cargan sus `.lua`/`.luag`. Si tu mod tiene `_polymod_meta.json` pero sus `.lua` son de Psych, pon `"luaslice": false` en el `_polymod_meta.json`. Los menús propios de LuaSlice (`createLuaMenu`, el menú de pausa con Lua) y `changeStage` todavía no están: avisan una vez y devuelven `false`.
 
 Necesita Lua (`LUA_ALLOWED`) y los módulos de V-Slice (`FLUX_VSLICE_SCRIPTS`). Para desactivarlo, comenta `FLUX_LUASLICE` en `Project.xml`.
 
 ## Modcharts (FunkinModchart)
 
-Flux trae [FunkinModchart 1.2.5](https://github.com/TheoDevelops/FunkinModchart) (de TheoDevelops, licencia Apache 2.0, incluido en `source/flux/vendor/funkinmodchart`): efectos como los de NotITG en las flechas (`drunk`, `tipsy`, `reverse`, `rotate`, `beat`, `bounce`, `stealth`...), que cambian en el beat que quieras y con eases.
+SKEngine trae [FunkinModchart 1.2.5](https://github.com/TheoDevelops/FunkinModchart) (de TheoDevelops, licencia Apache 2.0, incluido en `source/flux/vendor/funkinmodchart`): efectos como los de NotITG en las flechas (`drunk`, `tipsy`, `reverse`, `rotate`, `beat`, `bounce`, `stealth`...), que cambian en el beat que quieras y con eases.
 
 Usa el modchart en `onCreatePost` (o en `onCountdownStarted` si la canción empieza con un diálogo), porque necesita que las flechas ya existan. Ejemplo: [`docs/flux-examples/modchart.lua`](docs/flux-examples/modchart.lua).
 
@@ -908,12 +910,12 @@ function onCreatePost() {
 
 Las opciones de `modchart.Config` (en los `.hxs` también como `ModchartConfig`) son globales: si cambias una, vuelve a ponerla como estaba en `onDestroy`. Para desactivar los modcharts, comenta `MODCHARTS_ALLOWED` en `Project.xml`.
 
-### Modcharts de Modcharting Tools (FluxModChart)
+### Modcharts de Modcharting Tools (SKModChart)
 
-Flux también juega los modcharts hechos con [Modcharting Tools](https://github.com/TheZoroForce240/FNF-Modcharting-Tools) (el de los mods de Psych 0.6.3 y 0.7) gracias a [FluxModChart](https://github.com/darnellpsych-funkin/FluxModChart), el add-on de modcharts de Flux (incluido en `source/flux/vendor/fluxmodchart`). Hace las mismas cuentas que Modcharting Tools y FunkinModchart dibuja las flechas y las notas con esas posiciones (las notas largas, curvas). No hay que cambiar nada del mod:
+SKEngine también juega los modcharts hechos con [Modcharting Tools](https://github.com/TheZoroForce240/FNF-Modcharting-Tools) (el de los mods de Psych 0.6.3 y 0.7) gracias a [SKModChart](https://github.com/darnellpsych-funkin/FluxModChart), el add-on de modcharts de SKEngine (incluido en `source/flux/vendor/skmodchart`). Hace las mismas cuentas que Modcharting Tools y FunkinModchart dibuja las flechas y las notas con esas posiciones (las notas largas, curvas). No hay que cambiar nada del mod:
 
 - **`modchart.json`** en `data/<canción>/` (o `modchart-<dificultad>.json`): se carga solo, con sus modificadores, eventos `set`/`ease` (y sus repeticiones), playfields y los modificadores propios de `customMods/*.hx`.
-- **Lua**: `startMod`, `setMod`, `setSubMod`, `setModTargetLane`, `setModPlayfield`, `addPlayfield(x, y, z)`, `removePlayfield`, `set`, `ease`, `tweenModifier`, `tweenModifierSubValue`, `setModEaseFunc` y la función `onModifierComplete(tag)`. Extras de Flux: `getMod(nombre)`, `getSubMod(nombre, sub)` y `setModchartingToolsVersion(versión)`.
+- **Lua**: `startMod`, `setMod`, `setSubMod`, `setModTargetLane`, `setModPlayfield`, `addPlayfield(x, y, z)`, `removePlayfield`, `set`, `ease`, `tweenModifier`, `tweenModifierSubValue`, `setModEaseFunc` y la función `onModifierComplete(tag)`. Extras de SKEngine: `getMod(nombre)`, `getSubMod(nombre, sub)` y `setModchartingToolsVersion(versión)`.
 - **HScript y los otros lenguajes**: lo mismo, con `set` y `ease` llamados `setModValue` y `easeModValue` (como en Psych 0.7), las clases (`PlayfieldRenderer`, `Modifier`, `NotePositionData`...) y `game.playfieldRenderer.modifiers.get('nombre').noteMath = function(...)`.
 - **Más de 240 modificadores**: los de Modcharting Tools y los de los forks de EdwhakKB y Glowsoony. Como algunos forks cambiaron las cuentas, `setModchartingToolsVersion('original')` (Modcharting Tools 1.0.1, Psych 0.6.3), `'edwhak'` (la de siempre, Psych 0.7) o `'glow'` (el de Glowsoony) elige cuáles usar; también `"mtVersion"` en el json.
 
@@ -929,11 +931,11 @@ function onCreatePost()
 end
 ```
 
-Ejemplo completo: [`docs/flux-examples/modcharting-tools/`](docs/flux-examples/modcharting-tools) (un `modchart.json`, un modificador propio y lo mismo en Lua). Todos los detalles en el [README de FluxModChart](https://github.com/darnellpsych-funkin/FluxModChart). Para desactivarlo, comenta `FLUXMODCHART_ALLOWED` en `Project.xml`.
+Ejemplo completo: [`docs/flux-examples/modcharting-tools/`](docs/flux-examples/modcharting-tools) (un `modchart.json`, un modificador propio y lo mismo en Lua). Todos los detalles en el [README de SKModChart](https://github.com/darnellpsych-funkin/FluxModChart). Para desactivarlo, comenta `SKMODCHART_ALLOWED` en `Project.xml`.
 
 ## 3D (FoxLite)
 
-Flux trae [FoxLite 0.3.0](https://github.com/dwdvIl/foxlite) (el motor 3D para HaxeFlixel de dwdvIl, licencia MIT, incluido en `source/flux/vendor/foxlite`): modelos `.glb`, `.gltf` y `.obj`, animaciones, luces, sombras, cielo y niebla.
+SKEngine trae [FoxLite 0.3.0](https://github.com/dwdvIl/foxlite) (el motor 3D para HaxeFlixel de dwdvIl, licencia MIT, incluido en `source/flux/vendor/foxlite`): modelos `.glb`, `.gltf` y `.obj`, animaciones, luces, sombras, cielo y niebla.
 
 En Lua (y con los mismos nombres en los demás lenguajes, donde además devuelven el objeto):
 
@@ -969,7 +971,7 @@ end
 
 **Formas**: `make3DShape(nombre, escena, forma, ancho, alto, color o imagen, repetir, lados)`, con `'sphere'`, `'cylinder'`, `'cone'`, `'torus'` o `'capsule'`.
 
-**Física**: gravedad, un piso, y cajas y pelotas que chocan y rebotan. Es propia de Flux y anda también en el celular.
+**Física**: gravedad, un piso, y cajas y pelotas que chocan y rebotan. Es propia de SKEngine y anda también en el celular.
 
 ```lua
 add3DPhysics('escena', 9.8, 0)                    -- cuánto cae todo, y la altura del piso (false: sin piso)
@@ -1012,11 +1014,11 @@ Está explicado en [el README de LuaJ](https://github.com/darnellpsych-funkin/lu
 - No están las sombras de Away3D, los efectos de los materiales (`addMethod`), los `Segment` ni los animadores. Si un script usa algo que falta, sale en la pantalla.
 - Ejemplo: [`flx3d.hx`](docs/flux-examples/flx3d.hx).
 
-Los cambios que Flux le hace a FoxLite están en `source/flux/vendor/foxlite/README.md`: si algo del 3D falla en Flux, el aviso es para Flux y no para FoxLite. Para desactivarlo, comenta `FEATURE_FOXLITE` en `Project.xml`.
+Los cambios que SKEngine le hace a FoxLite están en `source/flux/vendor/foxlite/README.md`: si algo del 3D falla en SKEngine, el aviso es para SKEngine y no para FoxLite. Para desactivarlo, comenta `FEATURE_FOXLITE` en `Project.xml`.
 
 ## 3D con luces, reflejos y rayos (Flux3DRTXEngine)
 
-[Flux3DRTXEngine](https://github.com/darnellpsych-funkin/Flux3DRTXEngine) es el motor 3D propio de Flux (de joaquinalonso, incluido en `source/flux/vendor/flux3drtx`): escenas con sombras, reflejos, niebla y resplandor, y un modo que calcula la luz con rayos en un shader común, sin una placa RTX. Los personajes del juego pueden hacer sombra y reflejarse en el piso.
+[Flux3DRTXEngine](https://github.com/darnellpsych-funkin/Flux3DRTXEngine) es el motor 3D propio de SKEngine (de joaquinalonso, incluido en `source/flux/vendor/flux3drtx`): escenas con sombras, reflejos, niebla y resplandor, y un modo que calcula la luz con rayos en un shader común, sin una placa RTX. Los personajes del juego pueden hacer sombra y reflejarse en el piso.
 
 ```lua
 function onCreatePost()
@@ -1033,14 +1035,14 @@ end
 ```
 
 - **Ejemplo completo**, sin ninguna imagen: [`escenario-rtx.lua`](docs/flux-examples/escenario-rtx.lua). Todas las funciones están en [el README del motor](https://github.com/darnellpsych-funkin/Flux3DRTXEngine#en-un-script), y se llaman igual en los demás lenguajes, donde devuelven el objeto.
-- **La calidad** la elige el jugador en Opciones > Flux Options > Pantalla: Automática, Baja, Media, Alta, RTX o RTX Ultra. RTX necesita OpenGL 3.3 y una placa potente; si la placa no puede, la escena se ve sin los rayos.
+- **La calidad** la elige el jugador en Opciones > SK Options > Pantalla: Automática, Baja, Media, Alta, RTX o RTX Ultra. RTX necesita OpenGL 3.3 y una placa potente; si la placa no puede, la escena se ve sin los rayos.
 - **Modelos**: `.glb`, `.gltf`, `.obj`, `.stl`, `.ply` y `.md2` en la carpeta `models/` del mod. **Imágenes**: las de siempre y también `.astc`, `.dds`, `.ktx`, `.ktx2`, `.pvr`, `.tga`, `.psd`, `.hdr`...
 - **Con sus clases** (`import flux3drtx.flixel.RtxScene;`, `import flux3drtx.model.RtxMaterial;`...) en los HScript.
 - FoxLite sigue estando: tiene física, `tilt3D` y las clases de Away3D. Las dos se pueden usar a la vez, cada una con sus escenas.
 
 ### Las notas en 3D
 
-En **Opciones > Flux Options > Pantalla > Notas en 3D** se eligen para todas las canciones: *Flechas 3D* o *Mis notas en 3D*, que recorta en 3D los dibujos de tu Note Skin (o la del mod). Funcionan con cualquier cantidad de teclas, para arriba y para abajo, y los modcharts de FunkinModchart, FluxModChart y Modcharting Tools las mueven con profundidad de verdad.
+En **Opciones > SK Options > Pantalla > Notas en 3D** se eligen para todas las canciones: *Flechas 3D* o *Mis notas en 3D*, que recorta en 3D los dibujos de tu Note Skin (o la del mod). Funcionan con cualquier cantidad de teclas, para arriba y para abajo, y los modcharts de FunkinModchart, SKModChart y Modcharting Tools las mueven con profundidad de verdad.
 
 Un mod también puede poner las suyas, y esas ganan:
 
@@ -1056,7 +1058,7 @@ Para desactivar todo el motor, comenta `FLUX3DRTX_ALLOWED` en `Project.xml`.
 
 ## Charts de otros juegos (Moonchart)
 
-Con [Moonchart 0.5.1](https://github.com/MaybeMaru/moonchart) (de MaybeMaru, licencia MIT, incluido en `source/flux/vendor/moonchart`), Flux juega charts de otros juegos sin convertirlos antes. Si una canción no tiene chart de Psych (ni de V-Slice), Flux busca en `data/<canción>/` y en `songs/<canción>/`:
+Con [Moonchart 0.5.1](https://github.com/MaybeMaru/moonchart) (de MaybeMaru, licencia MIT, incluido en `source/flux/vendor/moonchart`), SKEngine juega charts de otros juegos sin convertirlos antes. Si una canción no tiene chart de Psych (ni de V-Slice), SKEngine busca en `data/<canción>/` y en `songs/<canción>/`:
 
 | Formato | Archivos | Dificultades |
 |---|---|---|
@@ -1069,20 +1071,20 @@ Cómo agregar una canción:
 
 1. Copia los archivos del chart a `mods/<tu mod>/data/<canción>/`. Para Codename, copia la carpeta de la canción completa a `mods/<tu mod>/songs/<canción>/`.
 2. Agrega la canción a una semana (`weeks/*.json`) con esas dificultades en `"difficulties"`, por ejemplo `"Easy, Hard, Insane"`. Si el chart trae una sola dificultad, sirve para todas. Si falta una, Freeplay muestra cuáles trae el chart.
-3. Audio: Flux usa el que pide el chart (`AudioFilename` de osu!, `AudioFile` de Quaver, `#MUSIC` de StepMania) o `Inst.ogg`, en `.ogg`, `.mp3`, `.wav`, `.flac` o `.mp4` (ver [Audio y videos](#audio-y-videos-de-los-mods)); si no está, prueba el mismo nombre en los otros formatos. En Codename se usan `song/Inst.ogg` y `song/Voices.ogg`.
+3. Audio: SKEngine usa el que pide el chart (`AudioFilename` de osu!, `AudioFile` de Quaver, `#MUSIC` de StepMania) o `Inst.ogg`, en `.ogg`, `.mp3`, `.wav`, `.flac` o `.mp4` (ver [Audio y videos](#audio-y-videos-de-los-mods)); si no está, prueba el mismo nombre en los otros formatos. En Codename se usan `song/Inst.ogg` y `song/Voices.ogg`.
 
 - En osu!mania, Quaver y StepMania todas las notas son del jugador (esos juegos no tienen oponente). En Codename, las notas de cada personaje van a su lado y la cámara sigue los eventos `Camera Movement`.
 - Las minas de StepMania y las `Hurt Note` son notas de daño. Los otros tipos de nota de Codename pasan con su nombre: para que hagan algo, crea en `custom_notetypes/` un script con ese nombre.
-- Para tenerlo como chart de Psych, abre la canción en el editor de charts (tecla 7) y guarda con Ctrl+S: se guarda al lado del original (`<canción>-<dificultad>.json`). Si estaba en `data/<canción>/`, la próxima vez Flux carga ese.
-- Flux arregla dos cosas de Moonchart 0.5.1: el `AudioLeadIn` de osu! (adelantaba las notas) y los `.ssc` con varias dificultades (salían todas iguales).
+- Para tenerlo como chart de Psych, abre la canción en el editor de charts (tecla 7) y guarda con Ctrl+S: se guarda al lado del original (`<canción>-<dificultad>.json`). Si estaba en `data/<canción>/`, la próxima vez SKEngine carga ese.
+- SKEngine arregla dos cosas de Moonchart 0.5.1: el `AudioLeadIn` de osu! (adelantaba las notas) y los `.ssc` con varias dificultades (salían todas iguales).
 
 Para desactivarlo, comenta `MOONCHART_ALLOWED` en `Project.xml`.
 
 ## Mods de Codename Engine (fase 1)
 
-Flux carga mods hechos para [Codename Engine](https://github.com/CodenameCrew/CodenameEngine): copia la carpeta del mod a `mods/` tal cual.
+SKEngine carga mods hechos para [Codename Engine](https://github.com/CodenameCrew/CodenameEngine): copia la carpeta del mod a `mods/` tal cual.
 
-| De Codename | En Flux |
+| De Codename | En SKEngine |
 |---|---|
 | `songs/<canción>/charts/*.json`, `meta.json`, `song/Inst.ogg` y `Voices.ogg` | Charts y audio (con Moonchart, ver arriba) |
 | `songs/<canción>/events.json` y los eventos del chart | Eventos de la canción (ver abajo) |
@@ -1092,16 +1094,16 @@ Flux carga mods hechos para [Codename Engine](https://github.com/CodenameCrew/Co
 
 - **Personajes**: animaciones con `indices` (`"2..12,0,1"`), offsets, escala, `x`/`y`, `camx`/`camy`, `holdTime`, `flipX`, `icon`, `color`, `antialiasing`, `interval` y `gameOverChar`. Si un personaje se usa del otro lado (un oponente como jugador), se cambian izquierda y derecha como en Codename.
 - **Escenarios**: `sprite`, `box`/`solid`, `boyfriend`/`girlfriend`/`dad` (con `camxoffset`, `camyoffset`, `scroll` y `alpha`), `high-memory`/`low-memory` (con "Low Quality"), `type="beat"` (baila en el beat, con `beatInterval` y `beatOffset`), `type="loop"`, `<property>`, `zoom` y `startCamPosX`/`startCamPosY`. Cada sprite queda en las variables del juego con su nombre (`getProperty('bg')` en Lua).
-- **Eventos**: `Add Camera Zoom`, `Camera Bop`, `Play Animation`, `Character Change`, `Scroll Speed Change` y `Camera Position` pasan a los de Psych; `Camera Zoom`, `Camera Flash`, `Camera Modulo Change`, `HScript Call` (llama la función en todos los scripts) y `Alt Animation Toggle` los hace Flux. `Camera Movement` y `BPM Change` ya van en las secciones. Los eventos de scripts llegan a `onEvent` con sus dos primeros parámetros.
+- **Eventos**: `Add Camera Zoom`, `Camera Bop`, `Play Animation`, `Character Change`, `Scroll Speed Change` y `Camera Position` pasan a los de Psych; `Camera Zoom`, `Camera Flash`, `Camera Modulo Change`, `HScript Call` (llama la función en todos los scripts) y `Alt Animation Toggle` los hace SKEngine. `Camera Movement` y `BPM Change` ya van en las secciones. Los eventos de scripts llegan a `onEvent` con sus dos primeros parámetros.
 - Los scripts `.hx` de Codename (de canción, escenario, personaje y globales) todavía no se cargan: es la fase 2. Tampoco los personajes del menú del Story Mode en XML (se usan los de Psych con el mismo nombre o BF y GF).
 
 Para desactivarlo, comenta `FLUX_CODENAME` en `Project.xml`.
 
 ## Mods de Dave Engine (VS Dave and Bambi Volume 1)
 
-Flux carga mods hechos para [Dave Engine](https://github.com/T5mpler/VsDnB-Volume1) (Polymod): copia la carpeta del mod a `mods/` (lo que el mod tiene en `shared/` también se encuentra).
+SKEngine carga mods hechos para [Dave Engine](https://github.com/T5mpler/VsDnB-Volume1) (Polymod): copia la carpeta del mod a `mods/` (lo que el mod tiene en `shared/` también se encuentra).
 
-Los mods de fans usan los personajes y escenarios de VsDnB (`bf`, `gf`, `dave`...), así que también hace falta **VsDnB Volume 1 como mod**: copia lo que hay en `assets/preload/` del juego a `mods/VsDnB/`, `assets/shared/` a `mods/VsDnB/shared/` y `assets/songs/` a `mods/VsDnB/songs/`. Como Polymod, Flux busca los personajes, offsets, escenarios e imágenes de los scripts de Dave en todos los mods activos, así que el mod de fans encuentra el `bf` de VsDnB aunque estén en carpetas distintas. Para que también aparezcan los íconos de VsDnB en las canciones de otros mods, pon `"runsGlobally": true` en el `pack.json` de `mods/VsDnB/`. Probado con el mod de fans **3D Power** (WuffGaming).
+Los mods de fans usan los personajes y escenarios de VsDnB (`bf`, `gf`, `dave`...), así que también hace falta **VsDnB Volume 1 como mod**: copia lo que hay en `assets/preload/` del juego a `mods/VsDnB/`, `assets/shared/` a `mods/VsDnB/shared/` y `assets/songs/` a `mods/VsDnB/songs/`. Como Polymod, SKEngine busca los personajes, offsets, escenarios e imágenes de los scripts de Dave en todos los mods activos, así que el mod de fans encuentra el `bf` de VsDnB aunque estén en carpetas distintas. Para que también aparezcan los íconos de VsDnB en las canciones de otros mods, pon `"runsGlobally": true` en el `pack.json` de `mods/VsDnB/`. Probado con el mod de fans **3D Power** (WuffGaming).
 
 - **Canciones**: `data/songs/<id>/<id>-metadata.json` y `<id>-chart.json`, con el audio en `songs/<id>/Inst.ogg` y `Voices.ogg`. Las notas de dirección 4-7 van del otro lado, como en Dave Engine, y los cambios de BPM (`timeChanges`) también pasan.
 - **Variaciones**: cada `<id>-chart-<variación>.json` es una dificultad más (la normal es el chart por defecto).
@@ -1111,7 +1113,7 @@ Los mods de fans usan los personajes y escenarios de VsDnB (`bf`, `gf`, `dave`..
 - **Módulos** (`scripts/modules/`):
   - `class X extends SongModule` con `super('id', prioridad, 'cancion')` (o `'cancion', 'variacion'`) corre solo en esa canción. Se crea uno nuevo cada vez que empieza, antes del escenario y los personajes, como en Dave.
   - `class X extends Module` es global: recibe `onUpdate`, `onStateChange` y `onStateChangePost` en todos los menús, y los eventos de las canciones de Dave.
-  - Los eventos van en el orden de Dave: los módulos globales, los de la canción (por prioridad), el escenario y los personajes. Cancelar `onSongEnd` o `onGameOver` hace que Flux no siga (el script se encarga).
+  - Los eventos van en el orden de Dave: los módulos globales, los de la canción (por prioridad), el escenario y los personajes. Cancelar `onSongEnd` o `onGameOver` hace que SKEngine no siga (el script se encarga).
 - **Lo del PlayState de Dave** para los scripts:
   - Personajes: `game.switchDad` / `switchBF` / `switchGF` (con `reposition`), `Preloader.cacheCharacter` (los deja listos y ocultos, aunque se llame en `onCreate`), y `dadOverride` / `bfOverride`.
   - Juego: `ghostTapping` (forzarlo solo en esa canción) y `startCallback` / `endCallback`.
@@ -1119,7 +1121,7 @@ Los mods de fans usan los personajes y escenarios de VsDnB (`bf`, `gf`, `dave`..
   - Interfaz: `iconP1.char` / `iconP2.char`, `healthBar.updateColors(...)` y `healthBar.bar.createFilledBar(...)`, `timer` (la barra de tiempo de Psych), `dadStrums` / `playerStrums` (`strums`, `forEachStrum`, `forEachNote`) y `makeInvisibleNotes`. `scoreDisplay`, `missesDisplay` y `accuracyDisplay` son el texto del puntaje de Psych (allí va todo junto).
   - Utilidades: `SoundController`, `RuntimeShader`, `PlayStatePlaylist`, `Preferences`, `Cursor`, `SongModuleHandler` y `ModuleHandler`.
 - **Textos** (`LanguageManager.getTextString('clave')`): las líneas `clave==texto` de `locale/<idioma>/textList.txt` de todos los mods activos, más los `_append/locale/...` (así un mod de fans agrega sus créditos). El idioma es el de las opciones de Psych (si el mod no lo tiene, uno del mismo idioma, como `es-US` para `es-ES`), y lo que falta sale del inglés.
-- **VoidBGSprite**: el fondo que se ondula de las canciones 3D, con el shader `shaders/glitchEffect.frag` del mod o uno igual de Flux si el mod no lo trae. Con los shaders apagados en las opciones queda la imagen sola.
+- **VoidBGSprite**: el fondo que se ondula de las canciones 3D, con el shader `shaders/glitchEffect.frag` del mod o uno igual de SKEngine si el mod no lo trae. Con los shaders apagados en las opciones queda la imagen sola.
 - **Game over**: el personaje de muerte del jugador y, con `GameOverSubstate.deathSuffix` / `musicSuffix`, el sonido (`sounds/death/fnf_loss_sfx-<sufijo>`) y la música (`music/gameOver/gameOver-<sufijo>`).
 - **Íconos**: los de Dave (`images/iconGrid/<ícono>.png`) se usan si no hay uno de Psych con ese nombre.
 - En las canciones de Dave sus personajes y escenarios van antes que los del juego base de Psych con el mismo nombre (`bf`, `gf`, `stage`, `school`...), porque se ubican distinto. Un personaje o escenario de Psych que esté en un mod sigue ganando.
@@ -1134,8 +1136,8 @@ Para desactivarlo, comenta `FLUX_DAVE` en `Project.xml` (o `FLUX_DAVE_SCRIPTS` p
 
 Los mods hechos para [P-Slice](https://github.com/Psych-Slice/P-Slice) (el Psych con cosas de V-Slice, de Mikolka9144) que usan su API:
 
-- **Lua**: `versionPS` (la versión de P-Slice que imita Flux, `3.4.2`), `markAsPicoCapable(forzar)`, `changeTransStickers(set, pack)`, `getFreeplayCharacter()` y `setFreeplayCharacter(personaje, delMod)`.
-- **Stickers al salir de la canción** (con la pausa o al terminarla): salen si el mod los pide con `changeTransStickers`, con `setPropertyFromClass('mikolka.vslice.StickerSubState', 'STICKER_SET', ...)` o con un `import mikolka.vslice.StickerSubState;` en HScript, o si el mod trae `images/transitionSwag/`. Si no, la transición es la de siempre. Los sets son como los de P-Slice: `images/transitionSwag/<set>/stickers.json` con las imágenes; Flux trae `stickers-set-1` y `stickers-set-2` y los sonidos de `sounds/stickersounds/`.
+- **Lua**: `versionPS` (la versión de P-Slice que imita SKEngine, `3.4.2`), `markAsPicoCapable(forzar)`, `changeTransStickers(set, pack)`, `getFreeplayCharacter()` y `setFreeplayCharacter(personaje, delMod)`.
+- **Stickers al salir de la canción** (con la pausa o al terminarla): salen si el mod los pide con `changeTransStickers`, con `setPropertyFromClass('mikolka.vslice.StickerSubState', 'STICKER_SET', ...)` o con un `import mikolka.vslice.StickerSubState;` en HScript, o si el mod trae `images/transitionSwag/`. Si no, la transición es la de siempre. Los sets son como los de P-Slice: `images/transitionSwag/<set>/stickers.json` con las imágenes; SKEngine trae `stickers-set-1` y `stickers-set-2` y los sonidos de `sounds/stickersounds/`.
 - **Eventos de chart**: `Vslice Scroll Speed`, `Set Camera Bopping`, `Target Camera` y `Zoom Camera`, también en el editor de charts. En Lua están `camZoomingFrequency` (el "bop" cada tantos beats; 0 = en cada sección, como Psych) y `defaultStageZoom`.
 - **Nene con su ABot** (`markAsPicoCapable`): el ABot detrás de Nene (el pixelado en escenarios pixel), Nene saca el cuchillo cuando la vida baja de la mitad y la muerte usa los sonidos de Pico si existen. En los escenarios del juego base sale solo cuando la GF es Nene, como en P-Slice.
 - `data/LoadingScreen.hx` (la pantalla de carga del mod) ya funcionaba igual que en P-Slice.
@@ -1144,9 +1146,9 @@ Los mods hechos para [P-Slice](https://github.com/Psych-Slice/P-Slice) (el Psych
   - Si la semana no dice qué dificultades hay, salen las que la canción tiene en su carpeta.
   - `altInstrumentalSongs`: con **TAB** en Freeplay se elige otro instrumental.
   - `songRating` sale al lado de la dificultad (`LV 14`), y `freeplayPrevStart` dice desde dónde suena con ESPACIO.
-- **Escenarios y personajes que P-Slice trae y Flux no** (`limoRideErect`, `mainStageErect`, `schoolPico`, `pico-player`, `nene-dark`...): si el mod no los incluye, va el que más se parece en vez de un fondo negro.
+- **Escenarios y personajes que P-Slice trae y SKEngine no** (`limoRideErect`, `mainStageErect`, `schoolPico`, `pico-player`, `nene-dark`...): si el mod no los incluye, va el que más se parece en vez de un fondo negro.
 - **Personajes de Adobe Animate con etiquetas**: la animación puede ser una etiqueta de la línea de tiempo y no solo un símbolo.
-- **Scripts**: los `import` de P-Slice (`mikolka.funkin.FlxAtlasSprite`, `mikolka.compatibility.VsliceOptions`, `ModsHelper`, `NativeFileSystem`, `IntervalShake`, `VideoCutscene`, `UserErrorSubstate`, `mobile.backend.TouchUtil`...) van a los de Flux, `exitSong()` también usa los stickers, y `removeFromGroup(grupo, número, true)` funciona como antes.
+- **Scripts**: los `import` de P-Slice (`mikolka.funkin.FlxAtlasSprite`, `mikolka.compatibility.VsliceOptions`, `ModsHelper`, `NativeFileSystem`, `IntervalShake`, `VideoCutscene`, `UserErrorSubstate`, `mobile.backend.TouchUtil`...) van a los de SKEngine, `exitSong()` también usa los stickers, y `removeFromGroup(grupo, número, true)` funciona como antes.
 - **Funciones de celular**: `touchJustPressed`, `touchPressedObject`... usan el mouse, y los botones de pantalla (`addTouchPad`, `touchPadPressed`, `extraHintPressed`, `vibrate`) existen pero no hacen nada, así el mod sigue con el teclado.
 
 Falta el Freeplay de V-Slice con el DJ y lo que usa (`freeplayCharacter`, `registry/players`, estilos, álbumes y `registry/cards`): va con el nuevo Freeplay.
@@ -1155,7 +1157,7 @@ Al día con P-Slice 3.4.2. Portado de P-Slice (Mikolka9144, licencia Apache 2.0)
 
 ## Mods de NightmareVision
 
-Los mods de [NightmareVision](https://github.com/NMVTeam/NightmareVision) (un fork de Psych del NMV Team) se ponen en `mods/` como cualquier mod. Sus charts, personajes, escenarios y semanas tienen el formato de Psych, pero en otras carpetas, que cambiaron con las versiones. Flux las busca ahí cuando no encuentra el archivo donde lo pone Psych:
+Los mods de [NightmareVision](https://github.com/NMVTeam/NightmareVision) (un fork de Psych del NMV Team) se ponen en `mods/` como cualquier mod. Sus charts, personajes, escenarios y semanas tienen el formato de Psych, pero en otras carpetas, que cambiaron con las versiones. SKEngine las busca ahí cuando no encuentra el archivo donde lo pone Psych:
 
 | Psych | NightmareVision |
 |---|---|
@@ -1171,7 +1173,7 @@ Los mods de [NightmareVision](https://github.com/NMVTeam/NightmareVision) (un fo
 
 Esto solo pasa en los mods que son de NightmareVision (tienen `data/stages/<x>/data.json`, `meta.json` con personajes o semanas en `data/`, o charts de Psych dentro de `songs/<canción>/`), así no se mezclan con los mods de V-Slice o Codename, que usan algunas de esas carpetas con otro formato.
 
-**Scripts** (`.hx`): tienen lo que NightmareVision pone en los suyos sin `import` (`Conductor` con `stepCrotchet` y `crotchet`, `ClientPrefs.downScroll`, `BlendMode`, `FlxBackdrop`, `songName`...), y los `import` de sus clases (`funkin.states.PlayState`, `funkin.backend.Conductor`, `funkin.objects.Character`, los de la versión de 2025 como `funkin.data.Conductor` y los de antes como `meta.data.Conductor`) van a las de Flux. Además:
+**Scripts** (`.hx`): tienen lo que NightmareVision pone en los suyos sin `import` (`Conductor` con `stepCrotchet` y `crotchet`, `ClientPrefs.downScroll`, `BlendMode`, `FlxBackdrop`, `songName`...), y los `import` de sus clases (`funkin.states.PlayState`, `funkin.backend.Conductor`, `funkin.objects.Character`, los de la versión de 2025 como `funkin.data.Conductor` y los de antes como `meta.data.Conductor`) van a las de SKEngine. Además:
 
 - Se llama `onLoad()` apenas carga el script, como en NightmareVision.
 - Escenarios: lo que se agrega con `add()` o `stage.add()` mientras se arma la canción queda atrás de los personajes (allá el escenario se arma antes que ellos).
@@ -1223,14 +1225,14 @@ La conversión respeta la dirección de cada flecha (una izquierda sigue siendo 
 
 ## Mayúsculas en los nombres de los archivos
 
-En Linux importan las mayúsculas de los nombres de archivo y en Windows no. Por eso un mod hecho en Windows con `data/Bopeebo/Bopeebo-Hard.json` o `songs/Bopeebo/inst.ogg` no cargaba en Linux: Psych busca `data/bopeebo/bopeebo-hard.json` y `songs/bopeebo/Inst.ogg`. Ahora, si un archivo no está tal cual, Flux lo busca sin importar las mayúsculas en el mod cargado, en los mods globales y en `mods/` (charts, audio, imágenes, personajes, scripts de las canciones, todo lo que busca Psych). Las carpetas de las canciones también se reconocen aunque tengan espacios o signos: `Cool Song!` sirve para `cool-song`. La idea es de MultiSlice; el código está en `source/flux/mods/FluxModFiles.hx`.
+En Linux importan las mayúsculas de los nombres de archivo y en Windows no. Por eso un mod hecho en Windows con `data/Bopeebo/Bopeebo-Hard.json` o `songs/Bopeebo/inst.ogg` no cargaba en Linux: Psych busca `data/bopeebo/bopeebo-hard.json` y `songs/bopeebo/Inst.ogg`. Ahora, si un archivo no está tal cual, SKEngine lo busca sin importar las mayúsculas en el mod cargado, en los mods globales y en `mods/` (charts, audio, imágenes, personajes, scripts de las canciones, todo lo que busca Psych). Las carpetas de las canciones también se reconocen aunque tengan espacios o signos: `Cool Song!` sirve para `cool-song`. La idea es de MultiSlice; el código está en `source/flux/mods/FluxModFiles.hx`.
 
 ## Texturas .astc
 
-Los mods hechos para celular (V-Slice y P-Slice) a veces traen sus imágenes como `.astc` (comprimidas para la placa de video del celular) en vez de `.png`. Ahora, si no está el `.png`, Flux busca el `.astc` con el mismo nombre (`BOYFRIEND.astc` para `BOYFRIEND.png`), y funciona igual que un `.png`: personajes, escenarios, atlas de Adobe Animate, `Paths.image`, `makeLuaSprite`, la pantalla de carga y los scripts de V-Slice. Si están los dos, se usa el `.png`.
+Los mods hechos para celular (V-Slice y P-Slice) a veces traen sus imágenes como `.astc` (comprimidas para la placa de video del celular) en vez de `.png`. Ahora, si no está el `.png`, SKEngine busca el `.astc` con el mismo nombre (`BOYFRIEND.astc` para `BOYFRIEND.png`), y funciona igual que un `.png`: personajes, escenarios, atlas de Adobe Animate, `Paths.image`, `makeLuaSprite`, la pantalla de carga y los scripts de V-Slice. Si están los dos, se usa el `.png`.
 
 - Sirven los `.astc` 2D de LDR (los normales), con cualquier tamaño de bloque, de 4x4 a 12x12. No sirven los ASTC HDR ni las texturas 3D: sale en la consola por qué no se pudo leer.
-- **También ahorran memoria en la PC**: las placas de video de PC no leen ASTC, así que Flux los pasa a DXT mientras carga. En la memoria ocupan 4 veces menos que un `.png` (8 si no tienen transparencia). Lo hace en varios hilos: una imagen de 3540x3888 tarda unos 0,2 segundos con dos.
+- **También ahorran memoria en la PC**: las placas de video de PC no leen ASTC, así que SKEngine los pasa a DXT mientras carga. En la memoria ocupan 4 veces menos que un `.png` (8 si no tienen transparencia). Lo hace en varios hilos: una imagen de 3540x3888 tarda unos 0,2 segundos con dos.
 - Los scripts no les pueden leer los puntos (`getPixelColor`), como en un celular. Con `Paths.image(imagen, null, false)` el `.astc` se decodifica como un `.png`, con sus puntos. También se decodifica si la placa de video no lee DXT.
 - Para compilar sin esto, comenta `FLUX_ASTC` en `Project.xml`. Código: `source/flux/graphics/`, `source/flux/vendor/texture2ddecoder/` y `stb_dxt/` (el paso a DXT) y `source/flux/vendor/astc/` (el decodificador de [basis_universal](https://github.com/BinomialLLC/basis_universal), que es el de dEQP del Android Open Source Project). La idea es de MultiSlice.
 
@@ -1256,28 +1258,28 @@ En el menú de mods está el botón **GAMEBANANA**. Si todavía no tienes mods, 
 - **Explorar**: abre en las carpetas de mods de Psych. Arriba se busca (`/` o Ctrl+F), se cambia el orden (Tab: destacados, más nuevos, actualizados, más descargados, más likes, más vistos o de la A a la Z) y la categoría (T: Psych y sus subcategorías, V-Slice, Codename, otras carpetas de mods o todo FNF). Los mods +18 están ocultos (M los muestra). `[` y `]` cambian de página, y la rueda del mouse también.
 - **La página del mod** (Enter o clic): las capturas (izquierda y derecha), la descripción (rueda o RePág/AvPág), los créditos y los archivos (Tab elige otro). Las acciones son Instalar, Agregar a favoritos (F), Abrir la página, Más de este autor y Ver el video.
 - **Instalar**: el archivo se baja en segundo plano. La descarga sigue aunque salgas del navegador y se ve en la pestaña Descargas. Al terminar, se revisa con el tamaño y el MD5 que da GameBanana.
-- **Dónde queda**: Flux busca dónde está el mod adentro del `.zip`, `.rar` o `.7z` (la carpeta con `pack.json`, la de un mod de V-Slice con `_polymod_meta.json`, la de un mod de Codename o los mods de una carpeta `mods/`) y lo pone en `mods/`, activado. Si el archivo trae varios mods, se instalan todos.
+- **Dónde queda**: SKEngine busca dónde está el mod adentro del `.zip`, `.rar` o `.7z` (la carpeta con `pack.json`, la de un mod de V-Slice con `_polymod_meta.json`, la de un mod de Codename o los mods de una carpeta `mods/`) y lo pone en `mods/`, activado. Si el archivo trae varios mods, se instalan todos.
 - **Nombres repetidos**: si ya hay una carpeta con ese nombre, el mod nuevo va a `Nombre (2)`. Si es el mismo mod (instalar de nuevo o actualizar), reemplaza al anterior, recién cuando el nuevo ya está extraído; si algo falla a mitad de camino, `mods/` queda como estaba.
-- **Actualizaciones**: Flux recuerda qué carpeta vino de qué mod. Si el mod sube un archivo nuevo, aparece en Actualizaciones y con la etiqueta ACTUALIZAR.
+- **Actualizaciones**: SKEngine recuerda qué carpeta vino de qué mod. Si el mod sube un archivo nuevo, aparece en Actualizaciones y con la etiqueta ACTUALIZAR.
 - **.rar y .7z**: se instalan igual que los `.zip`, con unrar y el decodificador de 7-Zip compilados dentro del juego (`source/flux/vendor/archives`). Sirven los `.rar` de RAR 4 y RAR 5, y los `.7z` con LZMA, LZMA2 o PPMd (lo normal de 7-Zip). No se pueden instalar los que tienen contraseña, los `.rar` divididos en partes ni los `.7z` con Deflate, BZip2 o Zstandard: para esos sale un aviso con el motivo y "Abrir la página". Para compilar sin unrar ni 7-Zip, comenta `FLUX_RAR_7Z` en `Project.xml` (quedan solo los `.zip`).
 - **Seguridad**: solo se baja de gamebanana.com. Ningún archivo de adentro puede escribirse fuera de la carpeta de su mod, los enlaces simbólicos no se extraen, y un archivo que dice tener más de 8 GB adentro (o uno de más de 2 GB) se rechaza. En la versión web del juego no se pueden instalar mods.
 
 ## 2hot (BF Mix)
 
-El cover de Flux de **2hot** (Weekend 1): BF contra Darnell en Philly Streets, con GF arriba de su parlante. La voz de BF es la de Pico una octava más aguda, con el mismo tiempo, así que el chart es el original. Está en Freeplay con Easy, Normal y Hard.
+El cover de SKEngine de **2hot** (Weekend 1): BF contra Darnell en Philly Streets, con GF arriba de su parlante. La voz de BF es la de Pico una octava más aguda, con el mismo tiempo, así que el chart es el original. Está en Freeplay con Easy, Normal y Hard.
 
 - Viene como mod en `example_mods/2hot-bf-mix` (en el juego, `mods/2hot-bf-mix`), así que se puede apagar en el menú de Mods. Necesita los archivos del juego base (el Weekend 1), que vienen en los builds oficiales (`-D officialBuild`).
 - **Philly Streets con otros personajes**: si el jugador no tiene pistola (no tiene la animación `shoot`), se prepara con `pre-attack`, le pega a la lata con `attack` y, si falla la nota, la lata lo golpea con `hurt`, sin la muerte explotando de Pico. El ABot sale solo si la chica es Nene, y el cuchillo solo si la chica tiene `raiseKnife`. Un mix con la canción original en el nombre (como `2hot (BF Mix)`, carpeta `2hot-(bf-mix)`) usa la lluvia de la original.
 - La GF del cover es la `gf` del juego (con su propia escala, así que sirve con cualquier hoja de GF). Sin ABot, Philly Streets baja a la chica 200 píxeles, como a Nene, para que su parlante quede en la calle.
 - Ojo al editar mods de `example_mods`: al compilar, Lime procesa sus `.txt` y `.json` como plantillas, y un `::palabra::` se vuelve `null`. Por eso en el `data/credits.txt` del cover los íconos empiezan con `@` y cada descripción lleva una coma.
 
-Créditos: 2hot es de **Kawai Sprite** (Friday Night Funkin', The Funkin' Crew) y el chart original de **Jenny Crowe, Spazkid y ninjamuffin99**. El cover (la versión de BF con la voz aguda) es de Flux Engine.
+Créditos: 2hot es de **Kawai Sprite** (Friday Night Funkin', The Funkin' Crew) y el chart original de **Jenny Crowe, Spazkid y ninjamuffin99**. El cover (la versión de BF con la voz aguda) es de SKEngine.
 
-## Flux Options
+## SK Options
 
-**Opciones > Flux Options** tiene las opciones propias de Flux, ordenadas en categorías y subcategorías: cada fila con `>` abre otra página, que puede tener más subcategorías adentro.
+**Opciones > SK Options** tiene las opciones propias de SKEngine, ordenadas en categorías y subcategorías: cada fila con `>` abre otra página, que puede tener más subcategorías adentro.
 
-- **Optimización**, para que Flux corra más rápido en computadoras y celulares lentos. Las opciones vienen de las de [JS Engine](https://github.com/JordanSantiagoYT/FNF-JS-Engine), con los mismos nombres de variable en `ClientPrefs.data`:
+- **Optimización**, para que SKEngine corra más rápido en computadoras y celulares lentos. Las opciones vienen de las de [JS Engine](https://github.com/JordanSantiagoYT/FNF-JS-Engine), con los mismos nombres de variable en `ClientPrefs.data`:
   - **Gráficos**: *Personajes y escenario* (apagado, en las canciones solo se ve el HUD), *Mostrar calificaciones*, *Mostrar números de combo* y la luz de las flechas (*del oponente*, *tuyas* y *con botplay*). Si no se va a ver la calificación, el combo ni los números, ni siquiera se crean sus sprites.
   - **Notas**: *Máximo de notas en pantalla* (0 = sin límite; las que sobran aparecen cuando hay lugar) y *Menos lag con botplay* (con botplay no salen calificaciones, combo ni splashes; el puntaje se cuenta igual).
   - **Scripts**: *Sin onSpawnNote en los scripts* y *Sin eventos de notas en los scripts* (sin `goodNoteHit`, `opponentNoteHit` ni sus `Pre`). Muchos mods los usan: van apagadas.
@@ -1290,7 +1292,7 @@ Para sumar una opción o una subcategoría: un `case` en `fill` de `source/flux/
 
 ## Accesibilidad
 
-En **Opciones > Flux Options > Accesibilidad**:
+En **Opciones > SK Options > Accesibilidad**:
 
 - **Daltonismo**: `Protanopia`, `Deuteranopia` o `Tritanopia` corrigen los colores de todo el juego (menús y canciones) para que se distingan mejor, y **Intensidad del filtro** dice cuánto (de 10% a 100%). Es un filtro de color sobre la pantalla (`ColorMatrixFilter` en `FlxG.game`), así que no tapa los filtros que los escenarios y los mods ponen en las cámaras, y se ve en el momento al cambiarlo. Las correcciones dejan los grises igual y están ajustadas para que los colores de las flechas y de las barras de vida del juego base se distingan mejor con cada tipo (medido con la simulación de Machado et al., 2009). Un filtro no puede arreglar todos los colores a la vez: los de las flechas también se eligen en **Note Colors**.
 - **Letra para dislexia**: los textos (el puntaje, las descripciones de las opciones, los créditos, los textos de los mods...) usan [OpenDyslexic](https://github.com/antijingoist/opendyslexic). Sirve para todo lo que pide su letra con `Paths.font`, también `setTextFont` en Lua. Las letras grandes de los menús (el alfabeto de FNF) son dibujos y no cambian. OpenDyslexic es más ancha y más alta que la VCR, así que algunos textos ocupan más lugar.
@@ -1300,7 +1302,7 @@ Para los scripts, las opciones están en `ClientPrefs.data` (`colorblindMode`, `
 
 ## Palancas del control
 
-Flixel convertía cada eje de una palanca en una flecha por separado y con un umbral fijo: una palanca un poco torcida apretaba dos flechas, y una quieta cerca del borde se prendía y apagaba sola. Ahora Flux lee las dos palancas con una zona muerta redonda, ocho sectores y un margen (para soltar hay que volver más cerca del centro, y para cambiar de dirección hay que pasar 8° el borde), y aprieta los botones de las palancas que ven los menús y los controles. En **Opciones > Flux Options > Control**:
+Flixel convertía cada eje de una palanca en una flecha por separado y con un umbral fijo: una palanca un poco torcida apretaba dos flechas, y una quieta cerca del borde se prendía y apagaba sola. Ahora SKEngine lee las dos palancas con una zona muerta redonda, ocho sectores y un margen (para soltar hay que volver más cerca del centro, y para cambiar de dirección hay que pasar 8° el borde), y aprieta los botones de las palancas que ven los menús y los controles. En **Opciones > SK Options > Control**:
 
 - **Zona muerta de las palancas** (de 5% a 60%, 25% de entrada): cuánto hay que mover una palanca para que cuente. Súbela si el control está gastado y las flechas se aprietan solas.
 - **Diagonales con las palancas**: en las canciones, una diagonal aprieta dos flechas a la vez. En los menús, la pausa y el game over nunca cuentan, para no moverse en dos direcciones a la vez.
@@ -1322,12 +1324,12 @@ En FluxScript (`.flux` y `.fluxx`) son las mismas funciones, pero `getStick()` d
 
 Necesitas [Haxe 4.3](https://haxe.org/download) y [Git](https://git-scm.com). Si los acabas de instalar, reinicia la PC antes de seguir.
 
-Si no quieres compilar: cada vez que cambia el código, GitHub compila Flux para Windows, Linux y Mac. Entra con tu cuenta a [Actions](https://github.com/darnellpsych-funkin/FNF-FluxEngine/actions), abre el último **Build** que terminó bien y baja `windowsBuild` (abajo, en *Artifacts*).
+Si no quieres compilar: cada vez que cambia el código, GitHub compila SKEngine para Windows, Linux y Mac. Entra con tu cuenta a [Actions](https://github.com/darnellpsych-funkin/FNF-SKEngine/actions), abre el último **Build** que terminó bien y baja `windowsBuild` (abajo, en *Artifacts*).
 
 En Windows:
 
 1. Abre `setup\windows-msvc.bat` (solo la primera vez): instala las herramientas de C++ de Visual Studio 2022, que hacen falta para compilar (unos 5 GB). Si ya las tienes, no hace nada.
-2. Abre `setup\windows.bat`. La primera vez crea la carpeta `.haxelib` con las librerías de Flux, separadas de las de otros engines, e instala todo (ver la lista de abajo). Al final revisa que esté Visual Studio y, si falta, te ofrece instalarlo.
+2. Abre `setup\windows.bat`. La primera vez crea la carpeta `.haxelib` con las librerías de SKEngine, separadas de las de otros engines, e instala todo (ver la lista de abajo). Al final revisa que esté Visual Studio y, si falta, te ofrece instalarlo.
 3. Abre `art\buildScripts\build_x64.bat`.
 
 Si no compila, abre `setup/read_this_if_you_cant_compile.html`: explica los errores más comunes y qué hacer.
@@ -1365,25 +1367,25 @@ Los setups instalan estas librerías, con las mismas versiones que pide `Project
 | funkin.vis | git `22b1ce0` | El visualizador de audio del juego base (solo en los builds con `-D officialBuild`) |
 | grig.audio | git `cbf91e2` | Lo usa funkin.vis |
 
-Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: Flux3DRTXEngine 0.3.0 (joaquinalonso, EPL 2.0), FluxScript, SScript, Luau, ALE-HScript (AlejoGDOfficial, MIT), hxScript 2.1.0 (MeguminBOT, MIT), QuickJS-ng 0.18.0 (MIT), pocketpy 2.2.1 (blueloveTH, MIT), los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, FluxModChart, Moonchart, FoxLite (dwdvIl, MIT), el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana, el decodificador de ASTC de basis_universal (Binomial LLC, Apache 2.0), texture2ddecoder 1.0.6 (K0lb3, MIT) y stb_dxt 1.13 (Fabian Giesen y Sean Barrett, dominio público o MIT), estos tres para las texturas `.astc`. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de Flux (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
+Estas vienen incluidas en `source/flux/vendor/` y no hay que instalarlas: Flux3DRTXEngine 0.3.0 (joaquinalonso, EPL 2.0), FluxScript, SScript, Luau, ALE-HScript (AlejoGDOfficial, MIT), hxScript 2.1.0 (MeguminBOT, MIT), QuickJS-ng 0.18.0 (MIT), pocketpy 2.2.1 (blueloveTH, MIT), los tipos de Roblox de luau-roblox (Scythe Technology, MIT), dr_libs (dr_mp3, dr_flac y dr_wav de David Reid, dominio público o MIT-0), hscript-improved, hscript-plus, FunkinModchart, SKModChart, Moonchart, FoxLite (dwdvIl, MIT), el transpilador de ZS, unrar 7.13 (de Alexander Roshal, con su propia licencia) y el decodificador de `.7z` de 7-Zip 26.06 (de Igor Pavlov, dominio público), estos dos para instalar mods `.rar` y `.7z` desde GameBanana, el decodificador de ASTC de basis_universal (Binomial LLC, Apache 2.0), texture2ddecoder 1.0.6 (K0lb3, MIT) y stb_dxt 1.13 (Fabian Giesen y Sean Barrett, dominio público o MIT), estos tres para las texturas `.astc`. TScript, TScript clásico, FScript, EScript y MScript están hechos en Haxe dentro de SKEngine (`source/flux/langs/`), y Visual Script también (`source/flux/visualscript/`).
 
-Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de Flux y ejecuta `haxelib list`.
+Antes de compilar, los scripts de `art/buildScripts` revisan las librerías y dicen cuál falta. Si falta alguna (por ejemplo "Library lime is not installed"), es que el setup no la pudo bajar o se cerró antes de tiempo: abre otra vez `setup\windows.bat` y espera a que diga **Listo** (las que ya están no se vuelven a bajar). Si en una línea sale `Error`, casi siempre es el internet; Lime es la más pesada. Para ver lo que hay, escribe `cmd` en la barra de direcciones de la carpeta de SKEngine y ejecuta `haxelib list`.
 
 Si aparece "Could not load lime.ndll", se estaban usando las librerías de otro engine (por ejemplo el Lime de Git de V-Slice, que no trae `lime.ndll`): falta el paso 2. Si compilas a mano en tu carpeta de librerías de siempre, usa `haxelib set hscript 2.6.0` (RuleScript 0.2.0 no compila con hscript 2.7 o más nuevo).
 
-Si compilas a mano con `haxelib run lime build windows` en vez de los `.bat`, escribe antes `set HAXELIB_PATH=%CD%\.haxelib` en la carpeta de Flux (en Linux y Mac, `export HAXELIB_PATH="$PWD/.haxelib"`). hxcpp 4.3.2 busca las librerías desde la carpeta de Haxe, donde no se ve `.haxelib`, y sin eso dice `Could not find haxelib "hxdiscord_rpc", does it need to be installed?` aunque esté instalada. Los scripts de `art/buildScripts` ya lo hacen.
+Si compilas a mano con `haxelib run lime build windows` en vez de los `.bat`, escribe antes `set HAXELIB_PATH=%CD%\.haxelib` en la carpeta de SKEngine (en Linux y Mac, `export HAXELIB_PATH="$PWD/.haxelib"`). hxcpp 4.3.2 busca las librerías desde la carpeta de Haxe, donde no se ve `.haxelib`, y sin eso dice `Could not find haxelib "hxdiscord_rpc", does it need to be installed?` aunque esté instalada. Los scripts de `art/buildScripts` ya lo hacen.
 
 Si no usas Discord, puedes compilar sin él: borra la línea `<define name="DISCORD_ALLOWED" />` de `Project.xml`.
 
 Los scripts de debug (`build_x64-debug.bat` y `test_x64-debug.bat`) también necesitan `hxcpp-debug-server` (la instala el setup). Para jugar normal alcanza con `build_x64.bat`.
 
-Las librerías quedan en la carpeta `.haxelib` dentro de Flux. Si bajas una versión nueva, copia esa carpeta a la carpeta nueva para no instalar todo otra vez.
+Las librerías quedan en la carpeta `.haxelib` dentro de SKEngine. Si bajas una versión nueva, copia esa carpeta a la carpeta nueva para no instalar todo otra vez.
 
 Luau se compila junto con el juego desde `source/flux/vendor/luau` (necesita C++17; en Windows sirve el Visual Studio que instala `setup/windows-msvc.bat`). La máquina virtual de SScript también se compila con el juego (`source/flux/vendor/sscript/ssvm`, C++11), la de LuaJ (`source/flux/vendor/luaj`, C), QuickJS-ng y pocketpy (`source/flux/vendor/quickjs` y `pocketpy`, C11), unrar y 7-Zip (`source/flux/vendor/archives`) , el decodificador de ASTC (`source/flux/vendor/astc`) y el paso a DXT (`source/flux/vendor/texture2ddecoder` y `stb_dxt`). Por eso la primera compilación tarda un poco más.
 
 Ejemplos: [`docs/flux-examples/`](docs/flux-examples). Para desactivar un lenguaje, comenta `NXSCRIPT_ALLOWED`, `RULESCRIPT_ALLOWED`, `HSCRIPT_PLUS_ALLOWED`, `HSCRIPT_IMPROVED_ALLOWED`, `LUAU_ALLOWED`, `LUAU_CLASSIC` (los `.luauc`), `LUAJ_ALLOWED`, `SSCRIPT_ALLOWED`, `TSCRIPT_ALLOWED` (los dos TScript), `FSCRIPT_ALLOWED`, `GDSCRIPT_ALLOWED`, `ALE_HSCRIPT_ALLOWED`, `HXSCRIPT_ALLOWED`, `JAVASCRIPT_ALLOWED` o `PYTHON_ALLOWED` en `Project.xml`. Para desactivar los `.luag`, comenta `LUA_GLOBAL_ALLOWED`.
 
-Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para Flux: TScript, TScript clásico, FScript, EScript, MScript y GDScript), `source/flux/vm/` (el puente con las máquinas virtuales de JavaScript y Python), `source/flux/visualscript/` (Visual Script y su editor), `source/flux/gamebanana/` (el navegador de mods de GameBanana), `source/flux/vendor/archives/` (unrar y 7-Zip, para instalar `.rar` y `.7z`), `source/flux/graphics/`, `source/flux/vendor/astc/`, `texture2ddecoder/` y `stb_dxt/` (las texturas `.astc`), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vendor/luaj/` (LuaJ, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts), `source/flux/vendor/fluxmodchart/` (FluxModChart, copia de su repo) y `source/flux/moonchart/` (charts de otros juegos).
+Código: `source/flux/scripting/` (lenguajes y funciones de Lua), `source/flux/langs/` (los lenguajes hechos en Haxe para SKEngine: TScript, TScript clásico, FScript, EScript, MScript y GDScript), `source/flux/vm/` (el puente con las máquinas virtuales de JavaScript y Python), `source/flux/visualscript/` (Visual Script y su editor), `source/flux/gamebanana/` (el navegador de mods de GameBanana), `source/flux/vendor/archives/` (unrar y 7-Zip, para instalar `.rar` y `.7z`), `source/flux/graphics/`, `source/flux/vendor/astc/`, `texture2ddecoder/` y `stb_dxt/` (las texturas `.astc`), `source/flux/vendor/fluxscript/` (FluxScript, copia de su repo), `source/flux/vendor/luaj/` (LuaJ, copia de su repo), `source/flux/vslice/` (mods de V-Slice), `source/flux/vslice/modules/` (módulos `.hxc`), `source/flux/codename/` (mods de Codename), `source/flux/dave/` (mods de Dave Engine), `source/flux/modchart/` (modcharts), `source/flux/vendor/skmodchart/` (SKModChart, copia de su repo) y `source/flux/moonchart/` (charts de otros juegos).
 
 ---
 
@@ -1429,38 +1431,38 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * CheemsAndFriends - Creator of FlxAnimate.
 * Ezhalt - Pessy's Easter Egg Jingle.
 * MaliciousBunny - Video for the Final Update.
-* Fla-man-Max - LuaSlice (Flux usa su API de Lua para los mods de LuaSlice).
+* Fla-man-Max - LuaSlice (SKEngine usa su API de Lua para los mods de LuaSlice).
 * [The Funkin' Crew](https://github.com/FunkinCrew/Funkin) - V-Slice (Apache 2.0; la capa de los mods de V-Slice sigue su código, y algunos efectos y sombreadores salen de ahí: `source/flux/vslice/`).
 * [MaybeMaru](https://github.com/MaybeMaru/flixel-animate) - flixel-animate (MIT; los atlas de Animate de los mods de V-Slice, en `source/flux/vendor/flixelanimate` con su licencia).
-* [VeritonR](https://github.com/VeritonR/Vortex-Engine) - Vortex Engine (la idea de que un engine de Psych corra los scripts de canciones, escenarios y personajes de V-Slice; el código es de Flux).
+* [VeritonR](https://github.com/VeritonR/Vortex-Engine) - Vortex Engine (la idea de que un engine de Psych corra los scripts de canciones, escenarios y personajes de V-Slice; el código es de SKEngine).
 * Roberto Ierusalimschy, Waldemar Celes y Luiz Henrique de Figueiredo (PUC-Rio) - [Lua](https://www.lua.org) (MIT; LuaJ es un fork de Lua 5.5, en `source/flux/vendor/luaj` con su licencia).
-* Tobias Glasmachers - TScript (Flux trae un intérprete hecho en Haxe que sigue su documentación).
-* Kevery - TScript clásico, el TScriptVM y TSCompiler (Flux trae un intérprete hecho en Haxe que sigue su compilador y sus demos).
-* Magnus Opera (FScriptLang) - FScript (Flux trae un intérprete hecho en Haxe que sigue su parser, su evaluador y su documentación).
-* Claudius Jähn (y Benjamin Eikel) - EScript (MIT; Flux trae su parser, compilador y máquina rehechos en Haxe, siguiendo EScript 0.7.2).
-* Chris Rink - mscript (Apache 2.0; Flux trae su lexer y su parser rehechos en Haxe y completa lo que su máquina virtual no tenía; ver `source/flux/langs/mscript/LICENSE-mscript.txt`).
-* Juan Linietsky, Ariel Manzur y los colaboradores de [Godot Engine](https://godotengine.org) - GDScript (MIT; Flux trae un intérprete propio, hecho en Haxe siguiendo su documentación, sin código de Godot. Flux no es parte de Godot).
+* Tobias Glasmachers - TScript (SKEngine trae un intérprete hecho en Haxe que sigue su documentación).
+* Kevery - TScript clásico, el TScriptVM y TSCompiler (SKEngine trae un intérprete hecho en Haxe que sigue su compilador y sus demos).
+* Magnus Opera (FScriptLang) - FScript (SKEngine trae un intérprete hecho en Haxe que sigue su parser, su evaluador y su documentación).
+* Claudius Jähn (y Benjamin Eikel) - EScript (MIT; SKEngine trae su parser, compilador y máquina rehechos en Haxe, siguiendo EScript 0.7.2).
+* Chris Rink - mscript (Apache 2.0; SKEngine trae su lexer y su parser rehechos en Haxe y completa lo que su máquina virtual no tenía; ver `source/flux/langs/mscript/LICENSE-mscript.txt`).
+* Juan Linietsky, Ariel Manzur y los colaboradores de [Godot Engine](https://godotengine.org) - GDScript (MIT; SKEngine trae un intérprete propio, hecho en Haxe siguiendo su documentación, sin código de Godot. SKEngine no es parte de Godot).
 * [AlejoGDOfficial](https://github.com/ALE-Foundation/ALE-HScript) - ALE-HScript y ALE Psych (MIT; en `source/flux/vendor/alehscript`). Parte de sus macros son de RuleScript, de Kriptel.
 * [MeguminBOT](https://github.com/MeguminBOT/hxscript) - hxScript (MIT; en `source/flux/vendor/hxscript` con su licencia).
 * Fabrice Bellard, Charlie Gordon, Ben Noordhuis y Saúl Ibarra Corretgé - [QuickJS-ng](https://github.com/quickjs-ng/quickjs) (MIT; en `source/flux/vendor/quickjs` con su licencia).
 * [blueloveTH](https://github.com/pocketpy/pocketpy) y colaboradores - pocketpy (MIT; en `source/flux/vendor/pocketpy` con su licencia).
-* Viktor Kovacs - VisualScriptEngine (MIT; Visual Script de Flux sigue su motor de nodos, sus nodos y su editor, rehechos en Haxe; ver `source/flux/visualscript/LICENSE-VisualScriptEngine.txt`).
-* BrenoCooler98 y StefanDeluxe93 (MultiSliceCrew) - MultiSlice (Apache 2.0; el navegador de mods de GameBanana de Flux está adaptado de su navegador, su cliente de la API, su instalador y su lectura de `.rar` y `.7z`, la idea de buscar los archivos de los mods sin importar mayúsculas, la lectura de las palancas del control y sus funciones de Lua, y la lectura de las texturas `.astc` en la CPU; ver `source/flux/gamebanana/LICENSE-MultiSlice.txt`). También de ellos: la idea de los scripts en JavaScript y Python, y las copias de QuickJS-ng y pocketpy, que salen de su extension-javascript y su extension-python (MIT).
+* Viktor Kovacs - VisualScriptEngine (MIT; Visual Script de SKEngine sigue su motor de nodos, sus nodos y su editor, rehechos en Haxe; ver `source/flux/visualscript/LICENSE-VisualScriptEngine.txt`).
+* BrenoCooler98 y StefanDeluxe93 (MultiSliceCrew) - MultiSlice (Apache 2.0; el navegador de mods de GameBanana de SKEngine está adaptado de su navegador, su cliente de la API, su instalador y su lectura de `.rar` y `.7z`, la idea de buscar los archivos de los mods sin importar mayúsculas, la lectura de las palancas del control y sus funciones de Lua, y la lectura de las texturas `.astc` en la CPU; ver `source/flux/gamebanana/LICENSE-MultiSlice.txt`). También de ellos: la idea de los scripts en JavaScript y Python, y las copias de QuickJS-ng y pocketpy, que salen de su extension-javascript y su extension-python (MIT).
 * Alexander Roshal - unrar (licencia de unRAR, ver `source/flux/vendor/archives/unrar/license.txt`; para instalar mods `.rar`).
 * Igor Pavlov - 7-Zip (dominio público; su decodificador de `.7z`, para instalar mods `.7z`).
 * Binomial LLC (Rich Geldreich) y el Android Open Source Project - el decodificador de ASTC de basis_universal, que es el de dEQP (Apache 2.0; ver `source/flux/vendor/astc/LICENSE` y `NOTICE`; para las texturas `.astc`).
 * [K0lb3](https://github.com/K0lb3/texture2ddecoder) - texture2ddecoder (MIT; con código de [Ishotihadus](https://github.com/Ishotihadus/mikunyan), [Perfare](https://github.com/Perfare/AssetStudio) y [Maratyszcza](https://github.com/Maratyszcza/FP16)). [Fabian Giesen y Sean Barrett](https://github.com/nothings/stb) - stb_dxt (dominio público o MIT). Con los dos, los `.astc` pasan a DXT en la PC (en `source/flux/vendor/texture2ddecoder` y `stb_dxt`).
-* TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; FluxModChart trae sus modificadores).
-* [Mikolka9144](https://github.com/Psych-Slice/P-Slice) - P-Slice (Apache 2.0; Flux trae su API de Lua, los stickers, sus eventos y la Nene con ABot, en `source/flux/pslice/`).
-* [NMV Team](https://github.com/NMVTeam/NightmareVision) - NightmareVision (Apache 2.0; Flux lee los mods de NightmareVision siguiendo sus carpetas, sus clases, sus callbacks de scripts y sus eventos, en `source/flux/nightmarevision/`; la idea de mostrarlos en las rutas de Psych es de MultiSlice).
+* TheZoroForce240, UncertainProd, EdwhakKB, Vortex2Oblivion y Glowsoony - Modcharting Tools y sus forks (Apache 2.0; SKModChart trae sus modificadores).
+* [Mikolka9144](https://github.com/Psych-Slice/P-Slice) - P-Slice (Apache 2.0; SKEngine trae su API de Lua, los stickers, sus eventos y la Nene con ABot, en `source/flux/pslice/`).
+* [NMV Team](https://github.com/NMVTeam/NightmareVision) - NightmareVision (Apache 2.0; SKEngine lee los mods de NightmareVision siguiendo sus carpetas, sus clases, sus callbacks de scripts y sus eventos, en `source/flux/nightmarevision/`; la idea de mostrarlos en las rutas de Psych es de MultiSlice).
 * dwdvIl (con ayuda de Kuru-Bot) - FoxLite (MIT; el motor 3D, en `source/flux/vendor/foxlite` con su licencia).
 * [It'z Miles](https://github.com/GO-Miles/parallaxLT) - parallaxLT (Apache 2.0; los pisos y paredes de `makeParallaxSprite`, en `source/flux/vendor/parallaxlt` con su licencia).
 * [Blossomical](https://github.com/Blossomical/flixel-perspective) - flixel-perspective, y [TheZoroForce240](https://github.com/TheZoroForce240/FlxPerspective) - FlxPerspective (MIT; de ahí sale la idea de `tilt3D`).
 * [ZSolarDev](https://github.com/ZSolarDev/FoxPhysX) - FoxPhysX (MIT; de ahí sale la idea de ponerle física a FoxLite).
-* [lunarcleint](https://github.com/lunarcleint/3D-HaxeFlixel) y Ne_Eo - Flx3D (MIT), y los autores de [Away3D](https://github.com/openfl/away3d) (Apache 2.0). Flux tiene sus clases más usadas hechas de nuevo encima de FoxLite, con sus mismos nombres y medidas (`source/flux/foxlite/away/`).
+* [lunarcleint](https://github.com/lunarcleint/3D-HaxeFlixel) y Ne_Eo - Flx3D (MIT), y los autores de [Away3D](https://github.com/openfl/away3d) (Apache 2.0). SKEngine tiene sus clases más usadas hechas de nuevo encima de FoxLite, con sus mismos nombres y medidas (`source/flux/foxlite/away/`).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
 * Abbie Gonzalez - OpenDyslexic (SIL Open Font License 1.1; la letra para dislexia, en `assets/fonts` con su licencia).
-* [JordanSantiago](https://github.com/JordanSantiagoYT/FNF-JS-Engine) - JS Engine (Apache 2.0; las opciones de Flux Options > Optimización vienen de las suyas, hechas de nuevo para Psych 1.0).
+* [JordanSantiago](https://github.com/JordanSantiagoYT/FNF-JS-Engine) - JS Engine (Apache 2.0; las opciones de SK Options > Optimización vienen de las suyas, hechas de nuevo para Psych 1.0).
 
 ***
 

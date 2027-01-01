@@ -12,7 +12,7 @@ class OptionsState extends MusicBeatState
 		'Graphics',
 		'Visuals',
 		'Gameplay',
-		'Flux Options' // Flux Engine: optimización, accesibilidad y pantalla, con subcategorías (source/flux/options)
+		'SK Options' // Flux Engine: optimización, accesibilidad y pantalla, con subcategorías (source/flux/options)
 		#if FLUX_SCRIPTS_ALLOWED , 'Custom Scripts' #end // Flux Engine: los scripts de los jugadores (source/flux/scripting/custom)
 		#if TRANSLATIONS_ALLOWED , 'Language' #end
 	];
@@ -51,7 +51,7 @@ class OptionsState extends MusicBeatState
 				MusicBeatState.switchState(new options.NoteOffsetState());
 			case 'Language':
 				openSubState(new options.LanguageSubState());
-			case 'Flux Options': // Flux Engine
+			case 'SK Options': // Flux Engine
 				openSubState(new flux.options.FluxOptionsMenu());
 			#if FLUX_SCRIPTS_ALLOWED
 			case 'Custom Scripts': // Flux Engine

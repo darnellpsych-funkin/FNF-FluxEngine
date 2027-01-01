@@ -190,7 +190,7 @@ class DaveAdapter
 				return function():Void g.endSong();
 			case 'loadStage' | 'removeStage':
 				return Reflect.makeVarArgs(function(args:Array<Dynamic>):Dynamic {
-					warnOnce(f, 'PlayState.$f de Dave Engine todavía no está en Flux (cambiar de escenario en la canción)');
+					warnOnce(f, 'PlayState.$f de Dave Engine todavía no está en SKEngine (cambiar de escenario en la canción)');
 					return null;
 				});
 			default:
@@ -248,7 +248,7 @@ class DaveAdapter
 		if (warned.contains(key))
 			return;
 		warned.push(key);
-		trace('[Flux Dave Engine] $message');
+		trace('[SK Dave Engine] $message');
 	}
 
 	/** makeInvisibleNotes de Dave: las flechas de los dos lados aparecen o desaparecen. */

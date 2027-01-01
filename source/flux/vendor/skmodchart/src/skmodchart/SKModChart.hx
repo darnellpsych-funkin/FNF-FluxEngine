@@ -1,4 +1,4 @@
-package fluxmodchart;
+package skmodchart;
 
 import modchart.Manager;
 import modchart.engine.PlayField;
@@ -6,19 +6,19 @@ import modcharting.PlayfieldRenderer;
 import modcharting.Playfield;
 
 /**
- * FluxModChart: modcharts para Flux Engine encima de FunkinModchart.
+ * SKModChart: modcharts para SKEngine encima de FunkinModchart.
  *
  * Esta versión agrega la compatibilidad con Modcharting Tools (el de TheZoroForce240 y sus
  * forks): el modchart.json de las canciones, sus funciones de Lua y HScript y sus
  * modificadores con las mismas cuentas. FunkinModchart dibuja las flechas, las notas y las
- * notas largas con las posiciones de Modcharting Tools (ver FluxMTBridge).
+ * notas largas con las posiciones de Modcharting Tools (ver SKMTBridge).
  *
  * El engine solo tiene que llamar onStrumsCreated(game) cuando se crean las flechas
  * (startCountdown) y tener `playfieldRenderer` en el PlayState (modcharting.PlayfieldRenderer.get()).
  */
-class FluxModChart
+class SKModChart
 {
-	public static inline var VERSION:String = '1.0.0';
+	public static inline var VERSION:String = '1.1.0';
 
 	/** Las versiones de Modcharting Tools que se pueden elegir. */
 	public static final MT_VERSIONS:Array<String> = ['original', 'edwhak', 'glow'];
@@ -76,7 +76,7 @@ class FluxModChart
 		return fluxKeys;
 	}
 
-	/** Cuántas teclas tiene cada lado (las de Flux Engine si hay multi-keys, o 4). */
+	/** Cuántas teclas tiene cada lado (las de SKEngine si hay multi-keys, o 4). */
 	public static function keyCount():Int
 	{
 		var keys = getFluxKeys();
@@ -201,7 +201,7 @@ class FluxModChart
 		syncPlayfields(renderer);
 	}
 
-	/** Un PlayField de FunkinModchart (con su FluxMTBridge) por cada playfield de Modcharting Tools. */
+	/** Un PlayField de FunkinModchart (con su SKMTBridge) por cada playfield de Modcharting Tools. */
 	public static function syncPlayfields(renderer:PlayfieldRenderer)
 	{
 		if (renderer == null || !renderer.drawing)
@@ -254,7 +254,7 @@ class FluxModChart
 		}
 
 		for (playfield in renderer.playfields)
-			FluxMTBridge.attach(cast playfield.field, renderer, playfield);
+			SKMTBridge.attach(cast playfield.field, renderer, playfield);
 		// como en Modcharting Tools, addPlayfield no rearma la tabla (lo hace el próximo startMod);
 		// solo los playfields que se agregan acá la necesitan
 		if (added)

@@ -140,7 +140,7 @@ class FluxAudio
 		{
 			if (ext == 'wav')
 				return Sound.fromFile(file); // por si Lime lo entiende
-			trace('[Flux Audio] No se pudo leer $file');
+			trace('[SK Audio] No se pudo leer $file');
 			return null;
 		}
 		return toSound(pcm);

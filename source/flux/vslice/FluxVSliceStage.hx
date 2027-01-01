@@ -519,7 +519,7 @@ class FluxVSliceStage
 					if (atlas != null)
 						prop.frames = atlas;
 					#else
-					trace('[Flux V-Slice] escenario $id: el prop "${prop.name}" usa animateatlas, que no está en esta versión de Flux');
+					trace('[SK V-Slice] escenario $id: el prop "${prop.name}" usa animateatlas, que no está en esta versión de SKEngine');
 					return null;
 					#end
 				default:
@@ -536,7 +536,7 @@ class FluxVSliceStage
 			var graphic = Paths.image(assetPath);
 			if (graphic == null)
 			{
-				trace('[Flux V-Slice] escenario $id: no se encontró la imagen "$assetPath"');
+				trace('[SK V-Slice] escenario $id: no se encontró la imagen "$assetPath"');
 				return null;
 			}
 			prop.loadGraphic(graphic);
@@ -544,7 +544,7 @@ class FluxVSliceStage
 		}
 		if (prop.frames == null || prop.frames.numFrames == 0)
 		{
-			trace('[Flux V-Slice] escenario $id: no se pudo cargar "$assetPath"');
+			trace('[SK V-Slice] escenario $id: no se pudo cargar "$assetPath"');
 			return null;
 		}
 
@@ -587,7 +587,7 @@ class FluxVSliceStage
 			else if (animType == 'animateatlas')
 			{
 				if (anim.prefix != null && !FluxVSliceAtlas.addAnimation(prop, anim))
-					trace('[Flux V-Slice] escenario $id: el atlas de "${prop.name}" no tiene "${anim.prefix}"');
+					trace('[SK V-Slice] escenario $id: el atlas de "${prop.name}" no tiene "${anim.prefix}"');
 			}
 			#end
 			else if (anim.prefix != null)

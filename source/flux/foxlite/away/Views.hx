@@ -296,7 +296,7 @@ class View3D
 
   function set_background(value:Null<BitmapTexture>):Null<BitmapTexture>
   {
-    if (value != null) Flux3D.onError('View3D.background: no está en Flux. Pon un sprite con la imagen atrás del Flx3DView.');
+    if (value != null) Flux3D.onError('View3D.background: no está en SKEngine. Pon un sprite con la imagen atrás del Flx3DView.');
     return background = value;
   }
 

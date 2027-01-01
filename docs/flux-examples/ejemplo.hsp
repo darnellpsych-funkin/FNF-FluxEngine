@@ -1,4 +1,4 @@
-// Flux Engine - ejemplo de hscript-plus
+// SKEngine - ejemplo de hscript-plus
 // Ponlo en: mods/TuMod/scripts/ejemplo.hsp  (o data/<cancion>/, stages/, characters/...)
 //
 // hscript-plus es una versión vieja de hscript que agrega clases con herencia.

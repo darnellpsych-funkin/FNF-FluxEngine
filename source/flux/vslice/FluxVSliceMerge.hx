@@ -31,7 +31,7 @@ class FluxVSliceMerge
 		{
 			var patch:Dynamic = readPatch(mod, '_merge', key);
 			if (Std.isOfType(patch, Array))
-				data = loose ? applyLoose(data, patch) : FluxJsonPatch.apply(data, patch, error -> trace('[Flux V-Slice] $mod/_merge/$key: $error'));
+				data = loose ? applyLoose(data, patch) : FluxJsonPatch.apply(data, patch, error -> trace('[SK V-Slice] $mod/_merge/$key: $error'));
 			var extra:Dynamic = readPatch(mod, '_append', key);
 			if (extra != null && Type.typeof(extra) == TObject)
 			{

@@ -95,7 +95,7 @@ class GameBananaArchive
 	}
 
 	static function notSupported(format:Null<String>):String
-		return format == null ? 'No se reconoce el tipo de archivo (sirven .zip, .rar y .7z).' : 'Esta versión de Flux no instala .$format.';
+		return format == null ? 'No se reconoce el tipo de archivo (sirven .zip, .rar y .7z).' : 'Esta versión de SKEngine no instala .$format.';
 
 	/** Los nombres de los archivos que hay adentro de un .zip, .rar o .7z. */
 	public static function listNames(path:String):Array<String>

@@ -60,7 +60,7 @@ class PSliceEvents
 				var values:Array<String> = (value2 == null ? '' : value2).split(',');
 				if (values.length != 4)
 				{
-					trace('[Flux P-Slice] Target Camera: el valor 2 tiene que ser "x,y,duración,ease" ($value2)');
+					trace('[SK P-Slice] Target Camera: el valor 2 tiene que ser "x,y,duración,ease" ($value2)');
 					return;
 				}
 				var ease:String = StringTools.trim(values.pop()).toLowerCase();
@@ -68,7 +68,7 @@ class PSliceEvents
 				for (n in numbers)
 					if (Math.isNaN(n))
 					{
-						trace('[Flux P-Slice] Target Camera: números inválidos ($value2)');
+						trace('[SK P-Slice] Target Camera: números inválidos ($value2)');
 						return;
 					}
 
@@ -112,7 +112,7 @@ class PSliceEvents
 				var numbers:Array<Float> = [for (v in values) Std.parseFloat(v)];
 				if (numbers.length != 2 || Math.isNaN(numbers[0]) || Math.isNaN(numbers[1]))
 				{
-					trace('[Flux P-Slice] Zoom Camera: el valor 1 tiene que ser "duración,zoom" ($value1)');
+					trace('[SK P-Slice] Zoom Camera: el valor 1 tiene que ser "duración,zoom" ($value1)');
 					return;
 				}
 				var target:Float = numbers[1] * game.defaultStageZoom;

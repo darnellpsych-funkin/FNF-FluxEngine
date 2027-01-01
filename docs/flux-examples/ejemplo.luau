@@ -1,4 +1,4 @@
--- Luau (el Lua de Roblox) en Flux Engine.
+-- Luau (el Lua de Roblox) en SKEngine.
 -- Ponelo en mods/TuMod/scripts/ (o en data/<canción>/) junto con utilidades.luau.
 -- Los objetos del juego se usan directo: game.boyfriend.alpha = 0.5, FlxSprite.new(0, 0)...
 

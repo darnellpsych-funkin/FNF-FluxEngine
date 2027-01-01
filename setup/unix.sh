@@ -1,5 +1,5 @@
 #!/bin/sh
-# Flux Engine: instala las librerias en Linux y Mac.
+# SKEngine: instala las librerias en Linux y Mac.
 # Antes necesitas Haxe 4.3 (https://haxe.org/download). En Linux tambien g++ y VLC para los videos:
 #   sudo apt install build-essential libvlc-dev libvlccore-dev vlc-bin
 cd "$(dirname "$0")/.." || exit 1
@@ -9,14 +9,14 @@ for programa in haxelib git; do
 		exit 1
 	fi
 done
-echo "Flux Engine: instalando las librerias..."
+echo "SKEngine: instalando las librerias..."
 echo "Puede tardar unos minutos segun tu internet."
 echo
 
-# Flux guarda sus librerias en su propia carpeta (.haxelib), separadas de las de otros
+# SKEngine guarda sus librerias en su propia carpeta (.haxelib), separadas de las de otros
 # engines. Asi no se mezcla con, por ejemplo, el Lime de Git de V-Slice.
 if [ ! -d ".haxelib" ]; then
-	echo "Creando la carpeta de librerias de Flux: .haxelib"
+	echo "Creando la carpeta de librerias de SKEngine: .haxelib"
 	haxelib newrepo
 fi
 

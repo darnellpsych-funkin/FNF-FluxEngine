@@ -40,7 +40,7 @@ class CodenameStage extends BaseStage
 		stage.id = id;
 		stage.data = data;
 		stage.stageFile = stage.makeStageFile();
-		trace('[Flux Codename] escenario $id');
+		trace('[SK Codename] escenario $id');
 		return current = stage;
 	}
 
@@ -118,7 +118,7 @@ class CodenameStage extends BaseStage
 			var graphic = Paths.image(path);
 			if (graphic == null)
 			{
-				trace('[Flux Codename] falta la imagen $path del escenario $id');
+				trace('[SK Codename] falta la imagen $path del escenario $id');
 				return null;
 			}
 			spr.loadGraphic(graphic);
@@ -212,7 +212,7 @@ class CodenameStage extends BaseStage
 				}
 				catch (e:Dynamic)
 				{
-					trace('[Flux Codename] no se pudo poner ${prop.name} en ${node.name}: $e');
+					trace('[SK Codename] no se pudo poner ${prop.name} en ${node.name}: $e');
 				}
 			}
 	}

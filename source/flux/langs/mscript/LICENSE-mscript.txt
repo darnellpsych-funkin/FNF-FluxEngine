@@ -5,17 +5,17 @@ Licencia Apache 2.0 (el texto completo está abajo).
 NOTICE del original:
   mscript
   Copyright 2016 Chris Rink
-  (Lo que el NOTICE dice de munit y linenoise no aplica: Flux no trae esas librerías.)
+  (Lo que el NOTICE dice de munit y linenoise no aplica: SKEngine no trae esas librerías.)
 
 MsLexer, MsParser, MsAst, MsValues, MsInterp, MsStore y MsLib son una versión hecha de
-cero en Haxe para Flux Engine (2026). Siguen el lexer, el parser, el verifier, el
+cero en Haxe para SKEngine (2026). Siguen el lexer, el parser, el verifier, el
 generador de código y la máquina virtual de mscript (lexer.c, parser.c, verifier.c,
 bytecode.c, vm.c y obj.c) y leen los ejemplos de sus pruebas.
 
-Lo que cambió Flux (también está en la cabecera de cada archivo):
+Lo que cambió SKEngine (también está en la cabecera de cada archivo):
 - Completa lo que la máquina virtual original dejaba "not implemented": llamar funciones
-  y return, closures, listas, objetos, for in, import, del, las @globales (que Flux
-  guarda por mod) y las $funciones (que son de Flux: el original no traía ninguna).
+  y return, closures, listas, objetos, for in, import, del, las @globales (que SKEngine
+  guarda por mod) y las $funciones (que son de SKEngine: el original no traía ninguna).
 - "/" siempre da float (en el original, int / int daba int); la división entera es "".
 - "&&" y "||" no evalúan el lado derecho si no hace falta.
 - "continue" en un for con ":" suma el paso, y el paso puede ser negativo.

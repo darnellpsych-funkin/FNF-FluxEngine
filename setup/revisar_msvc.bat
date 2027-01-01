@@ -1,5 +1,5 @@
 @echo off
-rem Flux Engine: revisa que esten las herramientas de C++ de Visual Studio (el compilador MSVC),
+rem SKEngine: revisa que esten las herramientas de C++ de Visual Studio (el compilador MSVC),
 rem que hxcpp usa para compilar en Windows. Las busca con vswhere, igual que hxcpp.
 rem Devuelve 0 si estan y 1 si no. Con "mostrar" dice donde estan.
 setlocal

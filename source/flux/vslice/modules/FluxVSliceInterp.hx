@@ -166,7 +166,7 @@ class FluxVSliceInterp extends FluxRuleScriptInterp
 		if (o != null && o != this && VSliceAdapter.setField(o, f, v))
 			return v;
 		if (o == VSMissing)
-			error(ECustom('No se puede cambiar "$f": ese tipo de V-Slice todavía no existe en Flux'));
+			error(ECustom('No se puede cambiar "$f": ese tipo de V-Slice todavía no existe en SKEngine'));
 		return super.set(o, f, v);
 	}
 
@@ -177,7 +177,7 @@ class FluxVSliceInterp extends FluxRuleScriptInterp
 		if (o == null)
 			error(EInvalidAccess(f));
 		if (o == VSMissing)
-			error(ECustom('No se puede usar "$f": ese tipo de V-Slice todavía no existe en Flux'));
+			error(ECustom('No se puede usar "$f": ese tipo de V-Slice todavía no existe en SKEngine'));
 
 		var fn:Dynamic = get(o, f);
 		if (fn == null || !Reflect.isFunction(fn))
@@ -260,7 +260,7 @@ class FluxVSliceInterp extends FluxRuleScriptInterp
 		if (type == null && (cl == 'Map' || cl == 'StringMap'))
 			return new haxe.ds.StringMap<Dynamic>();
 		if (type == VSMissing)
-			error(ECustom('No se puede crear "$cl": ese tipo de V-Slice todavía no existe en Flux'));
+			error(ECustom('No se puede crear "$cl": ese tipo de V-Slice todavía no existe en SKEngine'));
 		// new SparrowCharacter('bf') / new BaseCharacter('bf', 'sparrow') de V-Slice -> personaje de Flux
 		if (type == objects.Character && args.length > 0 && Std.isOfType(args[0], String))
 			return flux.vslice.api.VSliceApi.VSCharacterDataParser.fetchCharacter(args[0]);

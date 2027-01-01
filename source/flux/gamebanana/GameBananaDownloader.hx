@@ -22,7 +22,7 @@ class GameBananaDownloader
 	/** Solo para las pruebas: deja bajar de http:// (siempre de los dominios de arriba). */
 	public static var allowHttp:Bool = false;
 
-	public static var USER_AGENT:String = 'FluxEngine';
+	public static var USER_AGENT:String = 'SKEngine';
 
 	public static inline final MAX_SIZE:Float = 2000.0 * 1024 * 1024;
 

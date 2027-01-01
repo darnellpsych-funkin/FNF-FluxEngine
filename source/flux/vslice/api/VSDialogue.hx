@@ -859,7 +859,7 @@ class VSDialogues
 		{
 			if (read(folder, id) == null)
 			{
-				trace('[Flux V-Slice] No está data/dialogue/$folder/$id.json');
+				trace('[SK V-Slice] No está data/dialogue/$folder/$id.json');
 				return null;
 			}
 			result = plain();
