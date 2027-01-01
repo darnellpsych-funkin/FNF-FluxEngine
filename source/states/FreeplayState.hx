@@ -599,6 +599,7 @@ class FreeplayState extends MusicBeatState
 		flux.pslice.PSliceMeta.fixDifficulties(songs[curSelected].songName); // Flux Engine: las que tiene la canción
 		if(bottomText != null) updateInstrumental();
 		#end
+		#if FLUX_VSLICE flux.vslice.FluxVSlice.fixDifficulties(songs[curSelected].songName); #end // Flux Engine: y en V-Slice también
 		
 		var savedDiff:String = songs[curSelected].lastDifficulty;
 		var lastDiff:Int = Difficulty.list.indexOf(lastDifficultyName);

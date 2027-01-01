@@ -40,6 +40,27 @@ class FluxVSlice
 	public static function registerSong(displayName:String, ref:VSliceSongRef)
 		songLookup.set(Paths.formatToSongPath(displayName), ref);
 
+	/** Freeplay: una semana de V-Slice junta las dificultades de todas sus canciones; quedan solo las que tiene esta. */
+	public static function fixDifficulties(songName:String):Void
+	{
+		var ref:VSliceSongRef = songLookup.get(Paths.formatToSongPath(songName));
+		if (ref == null)
+			return;
+		var own:Array<String> = backend.Difficulty.list.filter(diff -> ref.variations.exists(Paths.formatToSongPath(diff)));
+		if (own.length > 0 && own.length < backend.Difficulty.list.length)
+			backend.Difficulty.list = own;
+	}
+
+	/** Los nombres con los que Flux guarda el puntaje de una canción de V-Slice (en V-Slice va por su carpeta). */
+	public static function scoreNames(id:String):Array<String>
+	{
+		var names:Array<String> = [Paths.formatToSongPath(id)];
+		for (name => ref in songLookup)
+			if (ref.id == id && !names.contains(name))
+				names.push(name);
+		return names;
+	}
+
 	public static inline function info(song:SwagSong):Dynamic
 		return song != null ? Reflect.field(song, 'fluxVSlice') : null;
 
@@ -290,6 +311,7 @@ class FluxVSlice
 		// ordenar una lista de arrays Dynamic puede convertirlos a arrays de números.
 		events.sort((a, b) -> Reflect.compare(a.t, b.t));
 		var out:Array<Dynamic> = [];
+		var rowSpeeds:Bool = usesRowSpeeds(events);
 		for (event in events)
 		{
 			var time:Float = event.t;
@@ -312,7 +334,7 @@ class FluxVSlice
 					else
 						out.push(psychEvent(time, name, Json.stringify(v), ''));
 
-				case 'ScrollSpeed':
+				case 'ScrollSpeed' if (!rowSpeeds):
 					var scroll:Float = (v != null && v.scroll != null) ? v.scroll : 1;
 					var absolute:Bool = v != null && v.absolute == true;
 					var steps:Float = (v != null && v.duration != null) ? v.duration : 4;
@@ -334,6 +356,22 @@ class FluxVSlice
 			}
 		}
 		return out;
+	}
+
+	/** Si la canción cambia la velocidad de un lado solo, o con una curva: eso lo hace FluxVSliceEvents (Psych tiene una sola velocidad). */
+	static function usesRowSpeeds(events:Array<Dynamic>):Bool
+	{
+		for (event in events)
+		{
+			var v:Dynamic = event.v;
+			if (event.e != 'ScrollSpeed' || v == null)
+				continue;
+			if (v.strumline != null && v.strumline != 'both')
+				return true;
+			if (v.ease != null && v.ease != 'INSTANT' && v.ease != 'linear')
+				return true;
+		}
+		return false;
 	}
 
 	/** Nombres de los eventos de cambio de personaje que usan los mods de V-Slice (sin espacios, guiones ni mayúsculas). */

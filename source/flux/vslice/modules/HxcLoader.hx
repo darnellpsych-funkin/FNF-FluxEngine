@@ -977,6 +977,92 @@ class HxcScriptParser extends HScriptParserPlus
 		opPriority.set('is', 0);
 	}
 
+	/**
+	 * Salta un bloque `#if` apagado. El parser de RuleScript deja los textos con comillas simples a medio leer, y
+	 * tomaba lo que dicen por código: un signo o un acento en una parte que ni se usa rompía el archivo entero.
+	 */
+	override function skipTokens():Void
+	{
+		var spot:Int = preprocStack.length - 1;
+		var block = preprocStack[spot];
+		var start:Int = currentPos;
+		while (true)
+		{
+			var tk:Token = token();
+			if (tk == TEof)
+				error(EInvalidPreprocessor('Unclosed'), start, start);
+			if (preprocStack[spot] != block)
+			{
+				push(tk);
+				break;
+			}
+			switch (tk)
+			{
+				case TApostr:
+					skipText();
+				default:
+			}
+		}
+	}
+
+	/** Salta hasta la comilla simple que cierra, con los `${...}` que haya en el medio. */
+	function skipText():Void
+	{
+		var start:Int = line;
+		while (true)
+		{
+			var c:Int = nextChar();
+			if (StringTools.isEof(c))
+			{
+				line = start;
+				error(EUnterminatedString, currentPos, currentPos);
+				return;
+			}
+			if (c == "'".code)
+				return;
+			if (c == '\n'.code)
+				line++;
+			else if (c == '\\'.code)
+				nextChar();
+			else if (c == '$'.code)
+			{
+				c = nextChar();
+				if (c == '{'.code)
+					skipBraces();
+				else
+					this.char = c;
+			}
+		}
+	}
+
+	function skipBraces():Void
+	{
+		var depth:Int = 1;
+		while (depth > 0)
+		{
+			var c:Int = nextChar();
+			if (StringTools.isEof(c))
+				return;
+			if (c == '{'.code)
+				depth++;
+			else if (c == '}'.code)
+				depth--;
+			else if (c == "'".code)
+				skipText();
+			else if (c == '"'.code)
+				readString(c);
+		}
+	}
+
+	inline function nextChar():Int
+	{
+		if (this.char < 0)
+			return readChar();
+		var c:Int = this.char;
+		this.char = -1;
+		return c;
+	}
+
 	/** `function f() return x;` deja un ";" suelto después de la función. */
 	override function parseField():FieldDecl
 	{

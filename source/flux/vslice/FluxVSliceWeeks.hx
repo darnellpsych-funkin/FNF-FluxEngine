@@ -62,14 +62,16 @@ class FluxVSliceWeeks
 
 	static function addLevel(directory:String, modFolder:String, levelId:String, level:Dynamic, isStoryMode:Null<Bool>)
 	{
-		var songIds:Array<String> = level.songs;
-		if (songIds == null || songIds.length == 0) return;
+		var ref:FluxVSliceStory.VSliceLevelRef = {id: levelId, mod: modFolder, data: level};
+		var songIds:Array<String> = FluxVSliceStory.songsOf(ref); // las del JSON o las de su script
+		if (songIds.length == 0) return;
 
 		var color:Array<Int> = colorFrom(level.background);
 		var mainSongs:Array<Dynamic> = [];
 		var mainDiffs:Array<String> = [];
 		var extraSongs:Array<Dynamic> = []; // variaciones tipo Pico Mix
 		var extraDiffs:Array<String> = [];
+		var commonDiffs:Array<String> = null; // las que están en todas las canciones: en el modo historia van solo esas
 
 		for (songId in songIds)
 		{
@@ -111,17 +113,27 @@ class FluxVSliceWeeks
 			FluxVSlice.registerSong(name, {id: songId, variations: variationsByDiff});
 			mainSongs.push(songEntry(name, iconFor(directory, meta), color));
 			addDiffs(mainDiffs, [for (diff in variationsByDiff.keys()) diff]);
+			commonDiffs = commonDiffs == null ? [for (diff in variationsByDiff.keys()) diff] : commonDiffs.filter(diff -> variationsByDiff.exists(diff));
+		}
+		if (isStoryMode == true)
+		{
+			commonDiffs = FluxVSliceStory.difficultiesOf(ref, commonDiffs);
+			if (commonDiffs != null && commonDiffs.length > 0) mainDiffs = commonDiffs;
 		}
 
 		var levelName:String = level.name != null ? Std.string(level.name) : levelId;
-		var hidden:Bool = level.visible == false;
+		var hidden:Bool = !FluxVSliceStory.isVisible(ref);
 		var prefix:String = 'vslice_' + (modFolder.length > 0 ? modFolder + '_' : '') + levelId;
 
 		if (mainSongs.length > 0)
 		{
 			var weekFile:WeekFile = makeWeek(mainSongs, levelName, mainDiffs, hidden, false);
-			if (pushWeek(prefix, weekFile, modFolder, isStoryMode) && level.titleAsset != null)
-				titleAssets.set(prefix, Std.string(level.titleAsset));
+			if (pushWeek(prefix, weekFile, modFolder, isStoryMode))
+			{
+				FluxVSliceStory.levels.set(prefix, ref);
+				if (level.titleAsset != null)
+					titleAssets.set(prefix, Std.string(level.titleAsset));
+			}
 		}
 		if (extraSongs.length > 0)
 			pushWeek(prefix + '_mixes', makeWeek(extraSongs, levelName + ' (Mixes)', extraDiffs, true, false), modFolder, isStoryMode);
@@ -173,7 +185,8 @@ class FluxVSliceWeeks
 
 	static function makeWeek(songs:Array<Dynamic>, name:String, diffs:Array<String>, hideStory:Bool, hideFreeplay:Bool):WeekFile
 	{
-		diffs.sort((a, b) -> orderOf(a) - orderOf(b));
+		// las de siempre primero y las demás por nombre, como en V-Slice
+		diffs.sort((a, b) -> orderOf(a) != orderOf(b) ? orderOf(a) - orderOf(b) : (a < b ? -1 : (a > b ? 1 : 0)));
 		return {
 			songs: songs,
 			weekCharacters: ['', 'bf', 'gf'],

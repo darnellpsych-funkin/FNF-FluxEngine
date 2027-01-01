@@ -228,6 +228,79 @@ class FluxVSliceCharacters
 			return;
 		if (GameOverSubstate.characterName == 'bf-dead') // la canción no eligió otro
 			GameOverSubstate.characterName = boyfriend.curCharacter;
+		var death:Dynamic = boyfriend.vsliceData.death;
+		if (death != null && death.preTransitionDelay != null && GameOverSubstate.deathDelay == 0)
+			GameOverSubstate.deathDelay = death.preTransitionDelay;
+	}
+
+	/**
+	 * Si el game over usa al mismo personaje de la canción (en V-Slice es lo normal): queda donde está, y la cámara lo
+	 * mira con los "cameraOffsets" de su muerte.
+	 */
+	public static function diesInPlace(char:Character):Bool
+	{
+		if (char == null || char.vsliceData == null || PlayState.instance == null || PlayState.instance.boyfriend != char)
+			return false;
+		var death:Dynamic = char.vsliceData.death;
+		var offsets:Array<Dynamic> = (death != null && Std.isOfType(death.cameraOffsets, Array)) ? death.cameraOffsets : [0, 0];
+		char.cameraPosition = [offsets[0], offsets[1]];
+		return true;
+	}
+
+	/** El zoom del game over de V-Slice: el del escenario por el del personaje (death.cameraZoom). 0: se queda el que había. */
+	public static function deathZoom(char:Character):Float
+	{
+		if (char == null || char.vsliceData == null || PlayState.instance == null)
+			return 0;
+		var death:Dynamic = char.vsliceData.death;
+		var stageZoom:Float = FluxVSliceStage.current != null ? FluxVSliceStage.current.cameraZoom : FluxVSliceEvents.stageZoomOf(PlayState.instance);
+		return stageZoom * (death != null && death.cameraZoom != null ? death.cameraZoom : 1);
+	}
+
+	// ----- combos (los festejos y las quejas de GF y Nene) -----
+
+	/** Los números de las animaciones "combo<N>" o "drop<N>" de un personaje, de menor a mayor. */
+	public static function comboCounts(char:Character, prefix:String):Array<Int>
+	{
+		var counts:Array<Int> = [];
+		for (name in char.animOffsets.keys())
+		{
+			var count:Null<Int> = name.startsWith(prefix) ? Std.parseInt(name.substr(prefix.length)) : null;
+			if (count != null && !counts.contains(count))
+				counts.push(count);
+		}
+		counts.sort((a, b) -> a - b);
+		return counts;
+	}
+
+	/** Al llegar a cierto combo: la animación "combo<N>", si el personaje de V-Slice la tiene. */
+	public static function onCombo(char:Character, combo:Int):Void
+	{
+		if (char == null || char.vsliceData == null || char.selfAnimated)
+			return;
+		var anim:String = 'combo$combo';
+		if (!char.hasAnimation(anim))
+			return;
+		char.playAnim(anim, true);
+		char.specialAnim = true;
+	}
+
+	/** Al perder el combo: la "drop<N>" más alta que entre en el combo que llevaba. Devuelve false si no tiene ninguna. */
+	public static function onComboBreak(char:Character, lastCombo:Int):Bool
+	{
+		if (char == null || char.vsliceData == null || char.selfAnimated)
+			return false;
+		var counts:Array<Int> = comboCounts(char, 'drop');
+		var drop:Null<Int> = null;
+		for (count in counts)
+			if (lastCombo >= count)
+				drop = count;
+		if (drop != null)
+		{
+			char.playAnim('drop$drop', true);
+			char.specialAnim = true;
+		}
+		return counts.length > 0;
 	}
 
 	/** El personaje del game over en el mismo lugar y tamaño que el jugador. */

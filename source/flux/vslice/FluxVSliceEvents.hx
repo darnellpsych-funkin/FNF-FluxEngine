@@ -18,6 +18,8 @@ import psychlua.LuaUtils;
  *   SetHealthIcon     {char: 0 | 1, id}
  *   SetTargetBopSpeed {target, rate (beats)}
  *   Subtitles         {lyrics, lyrics2, duration (beats)}: subtítulos abajo de la pantalla
+ *   ScrollSpeed       {scroll, duration (steps), ease, strumline: "both" | "player" | "opponent", absolute}: acá solo
+ *                     cuando la canción cambia un lado solo o usa una curva (si no, es "Change Scroll Speed")
  * PlayAnimation, ScrollSpeed y los cambios de personaje (ChangeCharacter...) se
  * convierten a "Play Animation", "Change Scroll Speed" y "Change Character" al
  * cargar el chart (ver FluxVSlice).
@@ -29,7 +31,7 @@ class FluxVSliceEvents
 	static var stageZoom:Float = 1;
 
 	/** Los eventos que Flux hace solo (si un mod trae un script con el mismo nombre, se usa este). */
-	public static var BUILT_IN(default, null):Array<String> = ['FocusCamera', 'ZoomCamera', 'SetCameraBop', 'Subtitles', 'SetHealthIcon', 'SetTargetBopSpeed', 'PlayAnimation'];
+	public static var BUILT_IN(default, null):Array<String> = ['FocusCamera', 'ZoomCamera', 'SetCameraBop', 'Subtitles', 'SetHealthIcon', 'SetTargetBopSpeed', 'PlayAnimation', 'ScrollSpeed'];
 
 	public static inline function handles(eventName:String):Bool
 		return BUILT_IN.contains(eventName);
@@ -94,6 +96,19 @@ class FluxVSliceEvents
 					FluxVSliceCamera.zoomTo(game, target, 0, true);
 				else
 					FluxVSliceCamera.zoomTo(game, target, steps * Conductor.stepCrochet / 1000 / game.playbackRate, LuaUtils.getTweenEaseByString(ease));
+
+			case 'ScrollSpeed':
+				var v:Dynamic = parse(value1);
+				if (v == null || game.songSpeedType == 'constant') return;
+				var scroll:Float = v.scroll != null ? v.scroll : 1;
+				var speed:Float = (v.absolute == true ? scroll : scroll * PlayState.SONG.speed) * ClientPrefs.getGameplaySetting('scrollspeed');
+				var steps:Float = v.duration != null ? v.duration : 4;
+				var ease:String = easeName(v);
+				var seconds:Float = ease.toUpperCase() == 'INSTANT' ? 0 : steps * Conductor.stepCrochet / 1000 / game.playbackRate;
+				var row:String = v.strumline != null ? Std.string(v.strumline) : 'both';
+				for (player in [true, false])
+					if (row == 'both' || row == (player ? 'player' : 'opponent'))
+						FluxVSliceScroll.tween(game, player, speed, seconds, LuaUtils.getTweenEaseByString(ease));
 
 			case 'SetCameraBop':
 				var v:Dynamic = parse(value1);

@@ -5,6 +5,7 @@ import flux.vslice.api.Module;
 import flux.vslice.api.ScriptEvent;
 import flux.vslice.api.VSDialogue;
 import flux.vslice.api.VSFunkinSprite;
+import flux.vslice.api.VSLevel;
 import flux.vslice.api.VSliceApi;
 import flux.vslice.api.VSliceExtras;
 import flux.vslice.api.VSliceGraphics;
@@ -281,6 +282,7 @@ class VSliceTypes
 			'funkin.data.stage.StageData',
 			'funkin.data.event.SongEventSchema',
 			'funkin.data.event.SongEventData',
+			'funkin.data.story.level.LevelData',
 			'funkin.data.song.SongData',
 			'funkin.data.song.SongData.SongNoteData',
 			'funkin.data.song.SongData.SongMetadata',
@@ -299,6 +301,11 @@ class VSliceTypes
 		add(['funkin.ui.mainmenu.MainMenuState'], states.MainMenuState);
 		add(['funkin.ui.story.StoryMenuState'], states.StoryMenuState);
 		add(['funkin.ui.freeplay.FreeplayState'], states.FreeplayState);
+		add(['funkin.ui.credits.CreditsState'], states.CreditsState);
+		add(['funkin.ui.credits.CreditsDataHandler'], VSCreditsDataHandler);
+		add(['funkin.ui.story.Level', 'funkin.ui.story.ScriptedLevel'], VSLevel);
+		add(['funkin.ui.story.LevelProp'], flux.vslice.VSliceProp);
+		add(['funkin.data.story.level.LevelRegistry'], VSLevelRegistry);
 		// --- el menú de opciones: lo que agregan los módulos sale en Opciones > V-Slice Mods ---
 		add(['funkin.ui.options.OptionsState'], options.OptionsState);
 		add(['funkin.ui.options.PreferencesMenu'], VSPreferencesMenu);

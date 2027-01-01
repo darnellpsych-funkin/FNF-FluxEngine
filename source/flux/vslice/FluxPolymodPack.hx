@@ -116,6 +116,44 @@ class FluxPolymodPack
 	}
 
 	/**
+	 * Las filas del mod para el menú de créditos: su título y sus "contributors" de `_polymod_meta.json` (nombre, qué hizo y
+	 * su página). Si uno trae varios nombres juntos ("Ana, Beto"), va una fila por cada uno.
+	 */
+	public static function credits(folder:String):Array<Array<String>>
+	{
+		var rows:Array<Array<String>> = [];
+		#if MODS_ALLOWED
+		var path:String = Paths.mods('$folder/_polymod_meta.json');
+		if (!FileSystem.exists(path)) return rows;
+		try
+		{
+			var meta:Dynamic = tjson.TJSON.parse(File.getContent(path));
+			var people:Dynamic = meta != null ? Reflect.field(meta, 'contributors') : null;
+			if (!Std.isOfType(people, Array)) return rows;
+			for (person in (people : Array<Dynamic>))
+			{
+				var names:String = person != null ? text(Reflect.field(person, 'name')) : null;
+				if (names == null) continue;
+				var role:String = text(Reflect.field(person, 'role'));
+				var url:String = text(Reflect.field(person, 'url'));
+				for (name in names.split(','))
+					if (name.trim().length > 0)
+						rows.push([name.trim(), '-', role != null ? role : '', url != null ? url : '', '6A5ACD', folder]);
+			}
+			if (rows.length == 0) return rows;
+			var title:String = text(Reflect.field(meta, 'title'));
+			rows.unshift([title != null ? title : folder]);
+			rows.push(['']);
+		}
+		catch (e:Dynamic)
+		{
+			trace('No se pudo leer $path: $e');
+		}
+		#end
+		return rows;
+	}
+
+	/**
 	 * Un mod de V-Slice sin canciones propias (una skin, sonidos, módulos...) es para todo el juego: en V-Slice los mods activos
 	 * siempre valen para todas las canciones.
 	 */

@@ -3259,6 +3259,7 @@ class PlayState extends MusicBeatState
 
 		var lastCombo:Int = combo;
 		combo = 0;
+		#if FLUX_VSLICE if (lastCombo > 0) flux.vslice.FluxVSliceCharacters.onComboBreak(gf, lastCombo); #end // Flux Engine: "drop70"...
 
 		health -= subtract * healthLoss;
 		songScore -= 10;
@@ -3419,6 +3420,7 @@ class PlayState extends MusicBeatState
 			{
 				combo++;
 				if(combo > 9999) combo = 9999;
+				#if FLUX_VSLICE flux.vslice.FluxVSliceCharacters.onCombo(gf, combo); #end // Flux Engine: "combo50", "combo200"...
 				popUpScore(note);
 			}
 			var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note

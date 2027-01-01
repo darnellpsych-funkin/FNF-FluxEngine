@@ -15,6 +15,7 @@ import flux.vslice.api.ScriptEvent;
 import flux.vslice.api.SongEvent;
 import flux.vslice.api.VSBaseCharacter;
 import flux.vslice.api.VSDialogue;
+import flux.vslice.api.VSLevel;
 import flux.vslice.api.VSScripted;
 import flux.vslice.api.VSliceApi.VSScoring;
 import flux.vslice.api.VSliceApi.VSSongEventData;
@@ -163,6 +164,7 @@ class FluxVSliceModules
 
 	/** Las canciones con script (id -> una por cada mod que trae un script para ella). */
 	static var songScripts:Map<String, Array<VSSong>> = new Map<String, Array<VSSong>>();
+	static var levelScripts:Map<String, Array<VSLevel>> = new Map<String, Array<VSLevel>>();
 
 	/** Los escenarios con script (id -> clase de cada mod). */
 	static var stageClasses:Map<String, Array<VSliceClassInfo>> = new Map<String, Array<VSliceClassInfo>>();
@@ -274,6 +276,23 @@ class FluxVSliceModules
 				loadedPlay.push('canción ${song.id} [${info.mod}]');
 				continue;
 			}
+			// una semana del modo historia con script (lo usa FluxVSliceStory)
+			if (info.superName == 'Level' || info.superName == 'ScriptedLevel')
+			{
+				var level:VSLevel = null;
+				try
+				{
+					level = new FluxScriptedLevel(info.name, [info.superId != null ? info.superId : info.name]);
+				}
+				catch (e:Dynamic)
+				{
+					reportError('${info.name} (${info.file})', 'no se pudo crear: ' + errorText(e));
+					continue;
+				}
+				addTo(levelScripts, level.id, level);
+				loadedPlay.push('semana ${level.id} [${info.mod}]');
+				continue;
+			}
 			// escenarios y personajes con script: se crean cuando la canción los usa
 			if (isStageClass(info))
 			{
@@ -281,7 +300,7 @@ class FluxVSliceModules
 				loadedPlay.push('escenario ${info.superId != null ? info.superId : info.name} [${info.mod}]');
 				continue;
 			}
-			if (CHARACTER_CLASSES.contains(info.superName))
+			if (CHARACTER_CLASSES.contains(info.superName) || isBaseGameCharacter(info.superName))
 			{
 				addTo(characterClasses, info.superId != null ? info.superId : info.name, info);
 				loadedPlay.push('personaje ${info.superId != null ? info.superId : info.name} [${info.mod}]');
@@ -373,6 +392,7 @@ class FluxVSliceModules
 		eventInfo = new ObjectMap<SongEvent, VSliceClassInfo>();
 		activeEvents = [];
 		songScripts = new Map<String, Array<VSSong>>();
+		levelScripts = new Map<String, Array<VSLevel>>();
 		stageClasses = new Map<String, Array<VSliceClassInfo>>();
 		characterClasses = new Map<String, Array<VSliceClassInfo>>();
 		dialogueClasses = new Map<String, Array<VSliceClassInfo>>();
@@ -517,6 +537,13 @@ class FluxVSliceModules
 		'ScriptedMultiAnimateAtlasCharacter', 'ScriptedBaseCharacter'
 	];
 
+	/**
+	 * Un personaje que sale de uno de los scripts del juego base (`extends PicoPlayerBaseCharacter`), que Flux no trae:
+	 * va como un personaje común, con lo que diga su JSON.
+	 */
+	static function isBaseGameCharacter(superName:String):Bool
+		return superName != null && superName != 'Character' && superName.endsWith('Character') && !classes.exists(superName);
+
 	/** Si es un escenario de V-Slice (los de Dave Engine también hacen `extends Stage`, pero importan el suyo). */
 	static function isStageClass(info:VSliceClassInfo):Bool
 	{
@@ -591,6 +618,23 @@ class FluxVSliceModules
 		if (song != null)
 			playScripts = true;
 		return song;
+	}
+
+	/** La semana con script para ese id (`class X extends Level`), o null si no hay. */
+	public static function levelFor(id:String):VSLevel
+		return pick(levelScripts.get(id), level -> level.scriptInfo != null ? level.scriptInfo.mod : null);
+
+	/** Llama a algo de un script desde un menú: si falla, avisa y el menú sigue. */
+	public static function safely(where:String, run:Void->Void):Void
+	{
+		try
+		{
+			run();
+		}
+		catch (e:Dynamic)
+		{
+			reportError(where, errorText(e));
+		}
 	}
 
 	/** Un escenario nuevo con su script, o null si ninguno trae uno para él. */
@@ -1205,6 +1249,9 @@ class FluxVSliceModules
 
 		if (!hasModules())
 			return;
+		// en V-Slice los receptores ya están cuando se carga la canción: los scripts los mueven desde acá
+		if (flux.vslice.FluxVSlice.info(PlayState.SONG) != null)
+			createStrums(game);
 		var song:VSSong = VSliceAdapter.currentSongOf(game);
 		var difficulty:String = Paths.formatToSongPath(Difficulty.getString());
 		if (retrying)
@@ -1265,19 +1312,22 @@ class FluxVSliceModules
 		Conductor.songPosition = Conductor.offset - Conductor.crochet * 5;
 	}
 
+	static function createStrums(game:PlayState):Void
+	{
+		if (game.strumLineNotes == null || game.strumLineNotes.length > 0)
+			return;
+		if (game.skipCountdown || PlayState.startOnTime > 0)
+			game.skipArrowStartTween = true;
+		@:privateAccess game.generateStaticArrows(0);
+		@:privateAccess game.generateStaticArrows(1);
+	}
+
 	/** Devuelve false si un módulo canceló la cuenta regresiva. */
 	public static function onCountdownStart(game:PlayState):Bool
 	{
 		if (!hasModules() || skipCountdownEvent)
 			return true;
-		if (game.strumLineNotes.length == 0)
-		{
-			// en V-Slice los receptores ya existen cuando empieza la cuenta regresiva (los módulos los usan acá)
-			if (game.skipCountdown || PlayState.startOnTime > 0)
-				game.skipArrowStartTween = true;
-			@:privateAccess game.generateStaticArrows(0);
-			@:privateAccess game.generateStaticArrows(1);
-		}
+		createStrums(game); // en V-Slice los receptores ya existen cuando empieza la cuenta regresiva (los módulos los usan acá)
 		var event:CountdownScriptEvent = new CountdownScriptEvent(ScriptEventType.COUNTDOWN_START, CountdownStep.BEFORE, true);
 		callEvent(event);
 		if (event.eventCanceled)
