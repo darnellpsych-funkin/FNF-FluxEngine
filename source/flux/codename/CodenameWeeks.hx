@@ -2,13 +2,13 @@ package flux.codename;
 
 #if FLUX_CODENAME
 import backend.WeekData;
-import haxe.Json;
 
 using StringTools;
 
 /**
  * Semanas de mods de Codename Engine (data/weeks/weeks/*.xml, en el orden de
  * data/weeks/weeks.txt): aparecen en Story Mode y Freeplay como semanas de Psych.
+ * Las canciones que no están en ninguna salen en Freeplay, como en Codename.
  * El ícono y el color de cada canción salen de songs/<canción>/meta.json.
  */
 class CodenameWeeks
@@ -28,27 +28,78 @@ class CodenameWeeks
 		{
 			if (i > 0 && i < originalLength) continue; // assets/shared no tiene mods de Codename
 			var directory:String = directories[i];
-			var weeksDir:String = directory + 'data/weeks/weeks/';
-			if (!FileSystem.exists(weeksDir) || !FileSystem.isDirectory(weeksDir)) continue;
-
 			var modFolder:String = '';
 			#if MODS_ALLOWED
 			if (i >= originalLength) modFolder = directory.substring(Paths.mods().length, directory.length - 1);
 			#end
+			#if FLUX_NIGHTMAREVISION
+			if (flux.nightmarevision.FluxNightmareVision.isMod(modFolder)) continue; // también usan songs/<canción>/charts
+			#end
 
-			for (id in weekOrder(directory, weeksDir))
-			{
-				try
+			var inWeeks:Array<String> = [];
+			var weeksDir:String = directory + 'data/weeks/weeks/';
+			if (FileSystem.exists(weeksDir) && FileSystem.isDirectory(weeksDir))
+				for (id in weekOrder(directory, weeksDir))
 				{
-					var week:Dynamic = CodenameData.week(CodenameData.parse(File.getContent('$weeksDir$id.xml')), id);
-					if (week != null) addWeek(directory, modFolder, id, week, isStoryMode);
+					try
+					{
+						var week:Dynamic = CodenameData.week(CodenameData.parse(File.getContent('$weeksDir$id.xml')), id);
+						if (week == null) continue;
+						for (song in (week.songs : Array<Dynamic>)) inWeeks.push(Paths.formatToSongPath(song.name));
+						addWeek(directory, modFolder, id, week, isStoryMode);
+					}
+					catch (e:Dynamic)
+					{
+						trace('[SK Codename] Error en la semana $weeksDir$id.xml: $e');
+					}
 				}
-				catch (e:Dynamic)
-				{
-					trace('[SK Codename] Error en la semana $weeksDir$id.xml: $e');
-				}
-			}
+			addLooseSongs(directory, modFolder, inWeeks, isStoryMode);
 		}
+	}
+
+	/**
+	 * Las canciones que no están en ninguna semana. En Codename, Freeplay muestra las de `data/config/freeplaySonglist.txt`, o
+	 * todas las de `songs/` si no está: acá van en una semana que no sale en el modo historia.
+	 */
+	static function addLooseSongs(directory:String, modFolder:String, inWeeks:Array<String>, isStoryMode:Null<Bool>):Void
+	{
+		var root:String = directory + 'songs';
+		if (!FileSystem.exists(root) || !FileSystem.isDirectory(root)) return;
+		var names:Array<String> = [];
+		for (list in ['data/config/freeplaySonglist.txt', 'data/freeplaySonglist.txt'])
+		{
+			if (names.length > 0 || !FileSystem.exists(directory + list)) continue;
+			for (line in File.getContent(directory + list).split('\n'))
+				if (line.trim().length > 0 && !line.trim().startsWith('#')) names.push(line.trim());
+		}
+		if (names.length == 0)
+		{
+			names = FileSystem.readDirectory(root);
+			names.sort((a, b) -> a.toLowerCase() < b.toLowerCase() ? -1 : 1);
+		}
+
+		var songs:Array<Dynamic> = [];
+		var diffs:Array<String> = [];
+		for (name in names)
+		{
+			var dir:String = songDir(directory, name);
+			if (dir == null || inWeeks.contains(Paths.formatToSongPath(name))) continue;
+			songs.push({name: name, hide: false});
+			for (diff in CodenameSongs.difficultiesOf(dir))
+				if (!diffs.contains(diff)) diffs.push(diff);
+		}
+		if (songs.length > 0)
+			addWeek(directory, modFolder, 'songs', {name: 'Freeplay', sprite: '', chars: [], songs: songs, difficulties: CodenameData.sortDifficulties(diffs)}, isStoryMode);
+	}
+
+	/** La carpeta de una canción de ese mod (sin importar mayúsculas ni espacios), o null si no es de Codename. */
+	static function songDir(directory:String, name:String):String
+	{
+		var root:String = directory + 'songs';
+		if (!FileSystem.exists(root) || !FileSystem.isDirectory(root)) return null;
+		for (entry in FileSystem.readDirectory(root))
+			if (Paths.formatToSongPath(entry) == Paths.formatToSongPath(name) && CodenameSongs.isSong('$root/$entry')) return '$root/$entry';
+		return null;
 	}
 
 	/** Primero las de weeks.txt (las líneas con # son comentarios) y después el resto, por nombre. */
@@ -81,8 +132,8 @@ class CodenameWeeks
 		{
 			if (song.hide == true) continue;
 			var name:String = song.name;
-			var meta:Dynamic = readJson(directory + 'songs/${name.toLowerCase()}/meta.json');
-			if (meta == null) meta = readJson(directory + 'songs/${Paths.formatToSongPath(name)}/meta.json');
+			var dir:String = songDir(directory, name);
+			var meta:Dynamic = dir != null ? CodenameSongs.readMeta(dir) : null;
 			var icon:String = (meta != null && meta.icon != null) ? Std.string(meta.icon) : 'face';
 			var color:Array<Int> = meta != null ? CodenameData.rgb(meta.color != null ? Std.string(meta.color) : null) : null;
 			songs.push(songEntry(name, icon, color != null ? color : DEFAULT_COLOR));
@@ -140,19 +191,6 @@ class CodenameWeeks
 		entry.push(icon);
 		entry.push(rgb);
 		return entry;
-	}
-
-	static function readJson(path:String):Dynamic
-	{
-		if (path == null || !FileSystem.exists(path)) return null;
-		try
-		{
-			return Json.parse(File.getContent(path));
-		}
-		catch (e:Dynamic)
-		{
-			return null;
-		}
 	}
 }
 #end

@@ -47,7 +47,7 @@ class FluxHScriptImproved extends FluxScript
 			#if mobile 'mobile', #end #if debug 'debug', #end #if LUA_ALLOWED 'LUA_ALLOWED', #end #if VIDEOS_ALLOWED 'VIDEOS_ALLOWED', #end])
 			parser.preprocessorValues.set(define, true);
 
-		interp = new Interp();
+		interp = makeInterp();
 		interp.allowStaticVariables = true;
 		interp.staticVariables = staticVariables;
 		interp.errorHandler = function(e:Error) error(Printer.errorToString(e));
@@ -56,6 +56,9 @@ class FluxHScriptImproved extends FluxScript
 		if (parentInstance != null)
 			interp.scriptObject = parentInstance;
 	}
+
+	function makeInterp():Interp
+		return new Interp();
 
 	override public function execute():Bool
 	{

@@ -177,7 +177,7 @@ class Character extends #if FLUX_ANIMATE animate.FlxAnimate #else FlxSprite #end
 		#end
 		#if FLUX_CODENAME
 		// Flux Engine: o el de Codename (data/characters/<nombre>.xml)
-		if (!FileSystem.exists(path) && (codename = flux.codename.CodenameCharacters.find(character, isPlayer)) == null)
+		if ((codename = flux.codename.CodenameCharacters.choose(character, isPlayer, path)) == null && !FileSystem.exists(path))
 		#elseif MODS_ALLOWED
 		if (!FileSystem.exists(path))
 		#else
@@ -273,12 +273,21 @@ class Character extends #if FLUX_ANIMATE animate.FlxAnimate #else FlxSprite #end
 		if (#if MODS_ALLOWED FileSystem.exists(animToFind) || #end Assets.exists(animToFind))
 			isAnimateAtlas = true;
 		#end
+		#if (FLUX_CODENAME && FLUX_ANIMATE)
+		// Flux Engine: los atlas de los personajes de Codename se leen con flixel-animate, como en su motor
+		var codenameAtlas:Bool = json.codename == true && Paths.fileExists('images/' + json.image + '/Animation.json', TEXT);
+		if (codenameAtlas) isAnimateAtlas = false;
+		#end
 
 		scale.set(1, 1);
 		updateHitbox();
 
 		if(!isAnimateAtlas)
 		{
+			#if (FLUX_CODENAME && FLUX_ANIMATE)
+			if(codenameAtlas) frames = flux.vslice.FluxVSliceAtlas.load(json.image);
+			else
+			#end
 			frames = Paths.getMultiAtlas(json.image.split(','));
 		}
 		#if flxanimate
@@ -334,6 +343,10 @@ class Character extends #if FLUX_ANIMATE animate.FlxAnimate #else FlxSprite #end
 
 				if(!isAnimateAtlas)
 				{
+					#if (FLUX_CODENAME && FLUX_ANIMATE)
+					if(codenameAtlas) flux.codename.CodenameCharacters.addAtlasAnimation(this, anim);
+					else
+					#end
 					if(animIndices != null && animIndices.length > 0)
 						animation.addByIndices(animAnim, animName, animIndices, "", animFps, animLoop);
 					else

@@ -40,7 +40,7 @@ class CustomClass implements IHScriptCustomClassBehaviour {
 	public function new(__class:CustomClassHandler, ?args:Array<Dynamic>, ?cachedFieldSet:Map<String, Dynamic>) {
 		this.__class = __class;
 
-		__interp = new Interp();
+		__interp = __class.ogInterp.fork(); // Flux: (era new Interp())
 		__interp.errorHandler = __class.__interp.errorHandler;
 		__interp.importFailedCallback = __class.__interp.importFailedCallback;
 

@@ -254,7 +254,7 @@ class GameOverSubstate extends MusicBeatSubstate
 				overlay.offset.set(overlayConfirmOffsets.x, overlayConfirmOffsets.y);
 			}
 			FlxG.sound.music.stop();
-			FlxG.sound.play(Paths.music(endSoundName));
+			FlxG.sound.play(#if FLUX_CODENAME_SCRIPTS flux.codename.CodenameGame.retrySound() #else Paths.music(endSoundName) #end); // Flux Engine: en Codename está en sounds
 			new FlxTimer().start(0.7, function(tmr:FlxTimer)
 			{
 				FlxG.camera.fade(FlxColor.BLACK, 2, false, function()

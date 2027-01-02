@@ -2,16 +2,14 @@ package flux.codename;
 
 #if FLUX_CODENAME
 import backend.BaseStage;
-import backend.Song.SwagSong;
 import haxe.Json;
 import psychlua.LuaUtils;
 
 /**
  * Eventos de los charts de Codename Engine.
  *
- * Al cargar la canción (FluxMoonchart) los eventos del chart y de songs/<canción>/events.json
- * se pasan a eventos de Psych (ver CodenameData.events). Los que Psych no tiene los hace Flux
- * aquí, con todos los parámetros en el valor 1 (JSON):
+ * En una canción de Codename los hace CodenameGame. Estos son para los charts de Codename guardados como uno de Psych con el
+ * editor (ver CodenameData.events): los que Psych no tiene, con todos los parámetros en el valor 1 (JSON):
  *   Camera Zoom, Camera Flash, Camera Modulo Change, HScript Call y Alt Animation Toggle.
  */
 class CodenameEvents
@@ -23,61 +21,6 @@ class CodenameEvents
 	static var stageZoom:Float = 1;
 	static var bopper:CodenameBopper;
 	static var bopperFor:PlayState;
-
-	/** Cambia los eventos de la canción por los de Codename (chart + events.json) y marca las notas con animación alterna. */
-	public static function applyToSong(song:SwagSong, chart:Dynamic, eventsPath:String):Void
-	{
-		if (song == null || chart == null) return;
-		var list:Array<Dynamic> = Std.isOfType(chart.events, Array) ? (chart.events : Array<Dynamic>).copy() : [];
-		if (eventsPath != null && FileSystem.exists(eventsPath))
-		{
-			try
-			{
-				var extra:Dynamic = Json.parse(File.getContent(eventsPath));
-				if (extra != null && Std.isOfType(extra.events, Array))
-					for (e in (extra.events : Array<Dynamic>)) list.push(e);
-			}
-			catch (e:Dynamic)
-			{
-				trace('[SK Codename] events.json inválido: $eventsPath ($e)');
-			}
-		}
-		var lines:Array<Dynamic> = Std.isOfType(chart.strumLines, Array) ? chart.strumLines : [];
-		var speed:Float = chart.scrollSpeed != null ? chart.scrollSpeed : song.speed;
-		var result:Dynamic = CodenameData.events(list, lines, speed, song.bpm);
-		song.events = result.events;
-		markAltNotes(song, result.alt, lines);
-	}
-
-	/** "Alt Animation Toggle": las notas de esa strumLine usan las animaciones -alt mientras está activo. */
-	static function markAltNotes(song:SwagSong, toggles:Array<Dynamic>, lines:Array<Dynamic>):Void
-	{
-		if (toggles == null || toggles.length == 0 || song.notes == null) return;
-		var keys:Int = flux.keys.FluxKeysData.chartKeys(song);
-		for (section in song.notes)
-		{
-			if (section == null || section.sectionNotes == null) continue;
-			for (raw in section.sectionNotes)
-			{
-				var note:Array<Dynamic> = raw;
-				if (note == null || note.length < 2) continue;
-				var lane:Int = Std.int(note[1]);
-				if (lane < 0) continue;
-				var role:String = lane < keys ? 'bf' : 'dad';
-				var time:Float = note[0];
-				var enabled:Bool = false;
-				for (toggle in toggles)
-				{
-					if (toggle.time > time + 1) break;
-					if (CodenameData.roleOf(lines, toggle.line) == role) enabled = toggle.enabled == true;
-				}
-				if (!enabled) continue;
-				while (note.length < 4) note.push(0);
-				var type:Dynamic = note[3];
-				if (type == null || type == '' || type == 0) note[3] = 'Alt Animation';
-			}
-		}
-	}
 
 	/** Lo llama PlayState.triggerEvent con cada evento. */
 	public static function trigger(game:PlayState, name:String, value1:String, value2:String):Void
@@ -189,7 +132,7 @@ class CodenameEvents
 		return Math.isNaN(n) ? fallback : n;
 	}
 
-	static function colorOf(value:Dynamic):FlxColor
+	public static function colorOf(value:Dynamic):FlxColor
 	{
 		if (value == null) return FlxColor.WHITE;
 		if (Std.isOfType(value, Int) || Std.isOfType(value, Float)) return FlxColor.fromInt(Std.int(value));

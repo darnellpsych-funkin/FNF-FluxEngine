@@ -152,6 +152,11 @@ class PlayState extends MusicBeatState
 	#if FLUX_CODENAME
 	/** Flux Engine: escenario de un mod de Codename (data/stages/<id>.xml), si la canción usa uno */
 	public var codenameStage:flux.codename.CodenameStage = null;
+	#if FLUX_CODENAME_SCRIPTS
+	/** Flux Engine: lo que hacen los scripts de Codename con un fallo (los pone CodenameGame: nombrarla desde noteMissCommon enreda las macros de RuleScript) */
+	public var codenameMiss:(note:Note, direction:Int)->Dynamic = null;
+	public var codenameMissDone:(event:Dynamic, lastCombo:Int)->Void = null;
+	#end
 	#end
 	#if FLUX_DAVE_SCRIPTS
 	/** Flux Engine: escenario de Dave Engine (data/stages/<id>.json + su .hxc), o el que manda los eventos a sus personajes */
@@ -405,6 +410,7 @@ class PlayState extends MusicBeatState
 		{
 			codenameStage = flux.codename.CodenameStage.load(curStage); // escenario de Codename (data/stages/<id>.xml)
 			if (codenameStage != null) stageData = codenameStage.stageFile;
+			if (flux.codename.CodenameCharts.hidesGirlfriend(SONG)) stageData.hide_girlfriend = true; // en Codename GF está solo si el chart la pone
 		}
 		#end
 		#if FLUX_DAVE_SCRIPTS
@@ -455,6 +461,7 @@ class PlayState extends MusicBeatState
 		dadGroup = new FlxSpriteGroup(DAD_X, DAD_Y);
 		gfGroup = new FlxSpriteGroup(GF_X, GF_Y);
 
+		#if FLUX_CODENAME if (codenameStage == null) #end // Flux Engine: un mod de Codename puede traer su propio 'philly', 'school'...
 		#if FLUX_DAVE_SCRIPTS if (daveStage == null) #end // Flux Engine: los props del escenario de Dave ya están
 		switch (curStage)
 		{
@@ -640,7 +647,7 @@ class PlayState extends MusicBeatState
 		noteGroup.add(grpHoldSplashes); // Flux Engine
 		noteGroup.add(grpNoteSplashes);
 
-		camFollow = new FlxObject();
+		if(camFollow == null) camFollow = new FlxObject(); // Flux Engine: en las canciones de Codename ya está
 		camFollow.setPosition(camPos.x, camPos.y);
 		camPos.put();
 
@@ -1178,11 +1185,11 @@ class PlayState extends MusicBeatState
 		seenCutscene = true;
 		inCutscene = false;
 		var ret:Dynamic = callOnScripts('onStartCountdown', null, true);
-		if(ret != LuaUtils.Function_Stop #if FLUX_VSLICE_SCRIPTS && FluxVSliceModules.onCountdownStart(this) #end) {
+		if(ret != LuaUtils.Function_Stop #if FLUX_VSLICE_SCRIPTS && FluxVSliceModules.onCountdownStart(this) #end #if FLUX_CODENAME_SCRIPTS && flux.codename.CodenameGame.allows('onStartCountdown') #end) {
 			if (skipCountdown || startOnTime > 0) skipArrowStartTween = true;
 
 			canPause = true;
-			if (strumLineNotes.length == 0) // Flux Engine: los módulos de V-Slice ya los tienen (FluxVSliceModules.onCountdownStart)
+			if (strumLineNotes.length == 0) // Flux Engine: los módulos de V-Slice ya los tienen (FluxVSliceModules.onCountdownStart), y las canciones de Codename (CodenameGame)
 			{
 				generateStaticArrows(0);
 				generateStaticArrows(1);
@@ -1233,6 +1240,11 @@ class PlayState extends MusicBeatState
 				var antialias:Bool = (ClientPrefs.data.antialiasing && !isPixelStage);
 				var tick:Countdown = THREE;
 
+				#if FLUX_CODENAME_SCRIPTS
+				if (flux.codename.CodenameGame.countdown(this, swagCounter)) // Flux Engine: en las canciones de Codename los scripts la pueden cambiar (onCountdown)
+					tick = switch (swagCounter) { case 0: THREE; case 1: TWO; case 2: ONE; case 3: GO; default: START; };
+				else
+				#end
 				switch (swagCounter)
 				{
 					case 0:
@@ -1544,6 +1556,17 @@ class PlayState extends MusicBeatState
 			}
 			else
 			#end
+			#if FLUX_CODENAME
+			if (flux.codename.CodenameCharts.infoOf(songData) != null)
+			{
+				// Flux Engine: en Codename cada lado puede tener sus voces (vocalsSuffix), o una sola para todos
+				var playerVocals = flux.codename.CodenameSongs.voices(songData, true);
+				if(playerVocals != null) vocals.loadEmbedded(playerVocals);
+				var oppVocals = flux.codename.CodenameSongs.voices(songData, false);
+				if(oppVocals != null) opponentVocals.loadEmbedded(oppVocals);
+			}
+			else
+			#end
 			if (songData.needsVoices)
 			{
 				var playerVocals = Paths.voices(songData.song, (boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? 'Player' : boyfriend.vocalsFile);
@@ -1569,6 +1592,10 @@ class PlayState extends MusicBeatState
 			if (flux.vslice.FluxVSlice.isVSlice(songData)) inst.loadEmbedded(flux.vslice.FluxVSlice.inst(songData));
 			else
 			#end
+			#if FLUX_CODENAME
+			if (flux.codename.CodenameCharts.infoOf(songData) != null) inst.loadEmbedded(flux.codename.CodenameSongs.inst(songData));
+			else
+			#end
 			inst.loadEmbedded(Paths.inst(#if FLUX_PSLICE flux.pslice.PSliceMeta.instOf(songData.song) #else songData.song #end)); // Flux Engine: los otros instrumentales de P-Slice
 		}
 		catch (e:Dynamic) {}
@@ -1576,6 +1603,7 @@ class PlayState extends MusicBeatState
 
 		notes = new FlxTypedGroup<Note>();
 		noteGroup.add(notes);
+		#if FLUX_CODENAME_SCRIPTS flux.codename.CodenameGame.start(this); #end // Flux Engine: las strumLines, los personajes de más y los scripts de una canción de Codename
 
 		try
 		{
@@ -1707,6 +1735,10 @@ class PlayState extends MusicBeatState
 			}
 		}
 		trace('["${SONG.song.toUpperCase()}" CHART INFO]: Ghost Notes Cleared: $ghostNotesCaught');
+		#if FLUX_CODENAME_SCRIPTS
+		flux.codename.CodenameNoteEvents.created(this, unspawnNotes); // Flux Engine: onNoteCreation de Codename
+		if (!flux.codename.CodenameGame.runsEvents()) // (los eventos de Codename los hace CodenameGame)
+		#end
 		for (event in songData.events) //Event Notes
 			for (i in 0...event[1].length)
 				makeEvent(event, i);
@@ -1959,7 +1991,7 @@ class PlayState extends MusicBeatState
 		if (controls.PAUSE && startedCountdown && canPause)
 		{
 			var ret:Dynamic = callOnScripts('onPause', null, true);
-			if(ret != LuaUtils.Function_Stop #if FLUX_VSLICE_SCRIPTS && FluxVSliceModules.onPause(this) #end) {
+			if(ret != LuaUtils.Function_Stop #if FLUX_VSLICE_SCRIPTS && FluxVSliceModules.onPause(this) #end #if FLUX_CODENAME_SCRIPTS && flux.codename.CodenameGame.allows('onGamePause') #end) {
 				openPauseMenu();
 			}
 		}
@@ -2012,7 +2044,7 @@ class PlayState extends MusicBeatState
 				timeTxt.text = FlxStringUtil.formatTime(secondsTotal, false);
 		}
 
-		if (camZooming)
+		if (camZooming #if FLUX_CODENAME_SCRIPTS && !flux.codename.CodenameGame.updateZoom(this) #end) // Flux Engine: el zoom y los bops de Codename
 		{
 			// Flux Engine: canWorldZoom de Dave (game.camGameZoom / camHUDZoom)
 			if (#if FLUX_DAVE_SCRIPTS flux.dave.DaveAdapter.worldZoom(this, true) #else true #end)
@@ -2118,6 +2150,7 @@ class PlayState extends MusicBeatState
 			}
 			checkEventNote();
 		}
+		#if FLUX_CODENAME_SCRIPTS flux.codename.CodenameGame.update(elapsed); #end // Flux Engine: los eventos, la cámara y los personajes de Codename
 
 		#if debug
 		if(!endingSong && !startingSong) {
@@ -2250,7 +2283,7 @@ class PlayState extends MusicBeatState
 		if (((skipHealthCheck && instakillOnMiss) || health <= 0) && !practiceMode && !isDead && gameOverTimer == null)
 		{
 			var ret:Dynamic = callOnScripts('onGameOver', null, true);
-			if(ret != LuaUtils.Function_Stop #if FLUX_VSLICE_SCRIPTS && FluxVSliceModules.onGameOver(this) #end)
+			if(ret != LuaUtils.Function_Stop #if FLUX_VSLICE_SCRIPTS && FluxVSliceModules.onGameOver(this) #end #if FLUX_CODENAME_SCRIPTS && flux.codename.CodenameGame.dies() #end)
 			{
 				FlxG.animationTimeScale = 1;
 				boyfriend.stunned = true;
@@ -2597,6 +2630,7 @@ class PlayState extends MusicBeatState
 
 		if(SONG.notes[sec] == null) return;
 		#if FLUX_VSLICE if (flux.vslice.FluxVSliceCamera.sectionMoved(this)) return; #end // Flux Engine: en V-Slice la mueven los eventos FocusCamera
+		#if FLUX_CODENAME_SCRIPTS if (flux.codename.CodenameGame.bops()) return; #end // y en Codename los "Camera Movement"
 
 		if (gf != null && SONG.notes[sec].gfSection)
 		{
@@ -2729,6 +2763,9 @@ class PlayState extends MusicBeatState
 		#if FLUX_VSLICE_SCRIPTS
 		if(ret != LuaUtils.Function_Stop && !transitioning && !FluxVSliceModules.onSongEnd(this)) ret = LuaUtils.Function_Stop;
 		if(!fluxValidScore) fluxCampaignValid = false;
+		#end
+		#if FLUX_CODENAME_SCRIPTS
+		if(ret != LuaUtils.Function_Stop && !transitioning && !flux.codename.CodenameGame.allows('onSongEnd')) ret = LuaUtils.Function_Stop; // Flux Engine
 		#end
 		if(ret != LuaUtils.Function_Stop && !transitioning)
 		{
@@ -2903,6 +2940,10 @@ class PlayState extends MusicBeatState
 			uiFolder = uiPrefix + "UI/";
 			antialias = !isPixelStage;
 		}
+		#if FLUX_CODENAME_SCRIPTS
+		var codenameFolder:String = flux.codename.CodenameGame.scoreFolder(); // Flux Engine: las calificaciones de un mod de Codename (images/game/score)
+		if (codenameFolder != null) uiFolder = codenameFolder;
+		#end
 
 		rating.loadGraphic(Paths.image(uiFolder + daRating.image + uiPostfix));
 		rating.screenCenter();
@@ -3210,6 +3251,7 @@ class PlayState extends MusicBeatState
 		#end
 
 		noteMissCommon(direction);
+		#if FLUX_CODENAME_SCRIPTS if(codenameMiss == null) #end // Flux Engine: en las canciones de Codename ya sonó (y los scripts lo pueden sacar)
 		FlxG.sound.play(Paths.soundRandom('missnote', 1, 3), FlxG.random.float(0.1, 0.2));
 		stagesFunc(function(stage:BaseStage) stage.noteMissPress(direction));
 		callOnScripts('noteMissPress', [direction]);
@@ -3259,6 +3301,15 @@ class PlayState extends MusicBeatState
 			}
 		}
 
+		#if FLUX_CODENAME_SCRIPTS
+		var codename:Dynamic = codenameMiss != null ? codenameMiss(note, direction) : null; // Flux Engine: onPlayerMiss de Codename
+		if(codename != null)
+		{
+			if(codename.cancelled == true) return;
+			subtract = -codename.healthGain;
+		}
+		#end
+
 		if(instakillOnMiss)
 		{
 			vocals.volume = 0;
@@ -3295,6 +3346,7 @@ class PlayState extends MusicBeatState
 			}
 		}
 		vocals.volume = 0;
+		#if FLUX_CODENAME_SCRIPTS if(codename != null) codenameMissDone(codename, lastCombo); #end // Flux Engine
 	}
 
 	function opponentNoteHit(note:Note):Void
@@ -3305,6 +3357,10 @@ class PlayState extends MusicBeatState
 
 		if(result == LuaUtils.Function_Stop) return;
 		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onNoteHit(this, note); #end
+		#if FLUX_CODENAME_SCRIPTS
+		var codename:Dynamic = flux.codename.CodenameNoteEvents.hit(this, note); // Flux Engine: onDadHit y onNoteHit de Codename
+		if(codename != null && codename.cancelled == true) return;
+		#end
 
 		if (songName != 'tutorial')
 			camZooming = true;
@@ -3341,7 +3397,7 @@ class PlayState extends MusicBeatState
 		}
 
 		if(opponentVocals.length <= 0) vocals.volume = 1;
-		if(ClientPrefs.data.opponentLightStrum) strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate); // Flux Engine: Flux Options > Optimización > Gráficos
+		if(ClientPrefs.data.opponentLightStrum #if FLUX_CODENAME_SCRIPTS && (codename == null || codename.strumGlowCancelled != true) #end) strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate); // Flux Engine: Flux Options > Optimización > Gráficos
 		note.hitByOpponent = true;
 		
 		stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
@@ -3349,6 +3405,14 @@ class PlayState extends MusicBeatState
 		if(!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
 
 		flux.notes.FluxHoldSplash.onHit(this, note); // Flux Engine: el brillo de las notas largas
+		#if FLUX_CODENAME_SCRIPTS
+		if(codename != null)
+		{
+			flux.codename.CodenameNoteEvents.hitDone(this, note, codename);
+			if(codename.deleteNote == true) invalidateNote(note);
+			return;
+		}
+		#end
 		if (!note.isSustainNote) invalidateNote(note);
 	}
 
@@ -3368,6 +3432,10 @@ class PlayState extends MusicBeatState
 		if(result == LuaUtils.Function_Stop) return;
 		#if FLUX_VSLICE_SCRIPTS
 		if(!FluxVSliceModules.onNoteHit(this, note)) return; // un módulo de V-Slice lo canceló
+		#end
+		#if FLUX_CODENAME_SCRIPTS
+		var codename:Dynamic = flux.codename.CodenameNoteEvents.hit(this, note); // Flux Engine: onPlayerHit y onNoteHit de Codename
+		if(codename != null && codename.cancelled == true) return;
 		#end
 
 		note.wasGoodHit = true;
@@ -3418,7 +3486,8 @@ class PlayState extends MusicBeatState
 				}
 			}
 
-			if(!cpuControlled)
+			if(#if FLUX_CODENAME_SCRIPTS codename != null && codename.strumGlowCancelled == true #else false #end) {} // Flux Engine: un script de Codename no quiere que brille
+			else if(!cpuControlled)
 			{
 				var spr = playerStrums.members[note.noteData];
 				if(spr != null && ClientPrefs.data.playerLightStrum) spr.playAnim('confirm', true); // Flux Engine: Flux Options > Optimización > Gráficos
@@ -3461,6 +3530,14 @@ class PlayState extends MusicBeatState
 		var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('goodNoteHit', [notes.members.indexOf(note), leData, leType, isSus]); // Flux Engine: noHitFuncs
 		if(!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('goodNoteHit', [note]);
 		flux.notes.FluxHoldSplash.onHit(this, note); // Flux Engine: el brillo de las notas largas
+		#if FLUX_CODENAME_SCRIPTS
+		if(codename != null)
+		{
+			flux.codename.CodenameNoteEvents.hitDone(this, note, codename);
+			if(codename.deleteNote == true) invalidateNote(note);
+			return;
+		}
+		#end
 		if(!note.isSustainNote) invalidateNote(note);
 	}
 
@@ -3539,6 +3616,7 @@ class PlayState extends MusicBeatState
 		fluxScriptArray = null;
 		#if LUA_ALLOWED flux.scripting.FluxLuaFunctions.destroyAll(); #end
 		#end
+		#if FLUX_CODENAME_SCRIPTS flux.codename.CodenameGame.finish(); #end // Flux Engine
 		stagesFunc(function(stage:BaseStage) stage.destroy());
 
 		#if VIDEOS_ALLOWED
@@ -3614,6 +3692,7 @@ class PlayState extends MusicBeatState
 	/** Flux Engine: el "bop" de la cámara (lo que hacía sectionHit; con camZoomingFrequency, cada tantos beats) */
 	public function cameraBop():Void
 	{
+		#if FLUX_CODENAME_SCRIPTS if (flux.codename.CodenameGame.bops()) return; #end
 		if (camZooming && FlxG.camera.zoom < 1.35 && ClientPrefs.data.camZooms #if FLUX_DAVE_SCRIPTS && !flux.dave.DaveAdapter.handlesZoomBop(this) #end) // Flux Engine: o el de Dave (game.camGameZoom)
 		{
 			FlxG.camera.zoom += 0.015 * camZoomingMult;
@@ -3623,6 +3702,7 @@ class PlayState extends MusicBeatState
 
 	public function characterBopper(beat:Int):Void
 	{
+		#if FLUX_CODENAME_SCRIPTS if (flux.codename.CodenameGame.bops()) return; #end // Flux Engine: en las canciones de Codename bailan con sus reglas
 		// Flux Engine: los selfAnimated bailan solos (personajes de V-Slice con script)
 		if (gf != null && !gf.selfAnimated && beat % Math.round(gfSpeed * gf.danceEveryNumBeats) == 0 && !gf.getAnimationName().startsWith('sing') && !gf.stunned)
 			gf.dance();

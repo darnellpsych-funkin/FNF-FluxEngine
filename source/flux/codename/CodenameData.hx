@@ -85,6 +85,59 @@ class CodenameData
 		return text.trim().toLowerCase() == 'true';
 	}
 
+	/** Un JSON aunque tenga la marca BOM o basura al final (como hace Psych); null si no se puede leer. */
+	public static function parseJson(text:String):Dynamic
+	{
+		if (text == null) return null;
+		text = text.trim();
+		if (text.length > 0 && text.charCodeAt(0) == 0xFEFF) text = text.substr(1);
+		try
+		{
+			return haxe.Json.parse(text);
+		}
+		catch (e:Dynamic)
+		{
+			var end:Int = text.lastIndexOf('}');
+			if (end > 0 && end < text.length - 1)
+			{
+				try
+				{
+					return haxe.Json.parse(text.substr(0, end + 1));
+				}
+				catch (e:Dynamic) {}
+			}
+			trace('[SK Codename] JSON inválido: $e');
+			return null;
+		}
+	}
+
+	/** Las de siempre primero, y las demás por nombre. */
+	public static function sortDifficulties(names:Array<String>):Array<String>
+	{
+		var known:Array<String> = ['easy', 'normal', 'hard', 'erect', 'nightmare'];
+		function order(name:String):Int
+		{
+			var index:Int = known.indexOf(name.toLowerCase());
+			return index < 0 ? known.length : index;
+		}
+		names.sort((a, b) -> order(a) != order(b) ? order(a) - order(b) : (a < b ? -1 : (a > b ? 1 : 0)));
+		return names;
+	}
+
+	public static function num(value:Dynamic, fallback:Float):Float
+		return toFloat(value, fallback);
+
+	public static function whole(value:Dynamic, fallback:Int):Int
+		return Std.int(toFloat(value, fallback));
+
+	/** Un texto, o `fallback` si no hay nada. */
+	public static function str(value:Dynamic, fallback:String):String
+	{
+		if (value == null) return fallback;
+		var text:String = Std.string(value);
+		return text.length == 0 ? fallback : text;
+	}
+
 	/** Color de Codename ("#RRGGBB", "0xAARRGGBB", "RRGGBB") a [r, g, b]; null si no se entiende. */
 	public static function rgb(text:String):Array<Int>
 	{
@@ -110,7 +163,7 @@ class CodenameData
 	 * `position`. Si el personaje se usa del otro lado (un oponente como jugador), Codename
 	 * cambia singLEFT por singRIGHT y da vuelta los offsets: se hace lo mismo.
 	 *
-	 * Devuelve {json, interval, gameOverChar, centerCam, xmlIsPlayer} o null.
+	 * Devuelve {json, interval, gameOverChar, centerCam, xmlIsPlayer, x, y, swapped} o null (x/y: los del XML).
 	 */
 	public static function character(xml:Access, name:String, isPlayer:Bool):Dynamic
 	{
@@ -139,7 +192,8 @@ class CodenameData
 				fps: Std.int(float(node, 'fps', defaultFps)),
 				loop: bool(node, 'loop', false),
 				indices: parseRange(att(node, 'indices')),
-				offsets: [ox, oy]
+				offsets: [ox, oy],
+				label: bool(node, 'label', false) // en un atlas de Animate: es una etiqueta de la línea de tiempo
 			};
 			anims.push(anim);
 		}
@@ -160,14 +214,18 @@ class CodenameData
 			no_antialiasing: bool(xml, 'antialiasing', true) == false,
 			healthbar_colors: color != null ? color : [161, 161, 161],
 			vocals_file: null,
-			_editor_isPlayer: xmlIsPlayer
+			_editor_isPlayer: xmlIsPlayer,
+			codename: true
 		};
 		return {
 			json: json,
 			interval: int(xml, 'interval'),
 			gameOverChar: att(xml, 'gameOverChar'),
 			centerCam: bool(xml, 'centercam', true),
-			xmlIsPlayer: xmlIsPlayer
+			xmlIsPlayer: xmlIsPlayer,
+			x: gx,
+			y: gy,
+			swapped: swapped
 		};
 	}
 
@@ -187,8 +245,9 @@ class CodenameData
 	// ------------------------------------------------------------------
 
 	/**
-	 * Escenario de Codename: {zoom, startCamX, startCamY, nodes}. Cada nodo:
-	 * - kind: "sprite", "box", "boyfriend", "girlfriend" o "dad"
+	 * Escenario de Codename: {zoom, startCamX, startCamY, extensions, nodes}. `extensions` son los scripts que usa además del
+	 * suyo (sin la extensión). Cada nodo:
+	 * - kind: "sprite", "box", "boyfriend", "girlfriend", "dad" o "character" (el lugar de un personaje, con su nombre)
 	 * - lo demás según el tipo (x, y, sprite, scroll, scale, anims, beat...)
 	 * Los de `high-memory`/`low-memory` traen `quality` = "high" / "low".
 	 */
@@ -199,10 +258,17 @@ class CodenameData
 		if (folder.length > 0 && !folder.endsWith('/')) folder += '/';
 
 		var nodes:Array<Dynamic> = [];
+		var extensions:Array<String> = [];
 		for (node in xml.elements)
 		{
 			switch (node.name)
 			{
+				case 'use-extension', 'extension', 'ext':
+					if (att(node, 'script') != null)
+					{
+						var place:String = att(node, 'folder') != null ? att(node, 'folder') : 'data/scripts/';
+						extensions.push((place.endsWith('/') ? place : place + '/') + att(node, 'script'));
+					}
 				case 'high-memory', 'low-memory':
 					var quality:String = node.name == 'high-memory' ? 'high' : 'low';
 					for (child in node.elements) pushStageNode(nodes, child, folder, quality);
@@ -224,6 +290,7 @@ class CodenameData
 			startCamX: float(xml, 'startCamPosX'),
 			startCamY: float(xml, 'startCamPosY'),
 			name: att(xml, 'name'),
+			extensions: extensions,
 			nodes: nodes
 		};
 	}
@@ -256,8 +323,10 @@ class CodenameData
 				charNode('girlfriend', node);
 			case 'dad', 'opponent':
 				charNode('dad', node);
+			case 'character', 'char':
+				att(node, 'name') == null ? null : charNode(att(node, 'name'), node);
 			default:
-				null; // ratings, use-extension, character extra...: más adelante
+				null; // ratings...: no cambian nada en Psych
 		}
 		if (result != null)
 		{
@@ -280,7 +349,8 @@ class CodenameData
 				indices: parseRange(att(child, 'indices')),
 				x: float(child, 'x', 0),
 				y: float(child, 'y', 0),
-				forced: bool(child, 'forced')
+				forced: bool(child, 'forced'),
+				label: bool(child, 'label', false)
 			});
 		}
 		var type:String = att(node, 'type') != null ? att(node, 'type').toLowerCase() : 'loop';
@@ -289,7 +359,7 @@ class CodenameData
 		return {
 			kind: 'sprite',
 			name: att(node, 'name'),
-			sprite: folder + att(node, 'sprite'),
+			sprite: haxe.io.Path.normalize(folder + att(node, 'sprite')), // (algunos salen de la carpeta con `../`)
 			x: float(node, 'x', 0),
 			y: float(node, 'y', 0),
 			scrollX: scrollOf(node, 'x'),
@@ -321,13 +391,17 @@ class CodenameData
 		{
 			case 'boyfriend': [770, 100, 1];
 			case 'girlfriend': [400, 130, 0.95];
-			default: [100, 100, 1];
+			case 'dad': [100, 100, 1];
+			default: [0, 0, 1];
 		}
 		var scroll:Null<Float> = float(node, 'scroll');
 		return {
-			kind: role,
+			kind: role == 'boyfriend' || role == 'girlfriend' || role == 'dad' ? role : 'character',
+			name: role,
 			x: float(node, 'x', defaults[0]),
 			y: float(node, 'y', defaults[1]),
+			spacingX: float(node, 'spacingx', 20),
+			spacingY: float(node, 'spacingy', 0),
 			scrollX: float(node, 'scrollx', scroll != null ? scroll : defaults[2]),
 			scrollY: float(node, 'scrolly', scroll != null ? scroll : defaults[2]),
 			camX: float(node, 'camxoffset', 0),
@@ -431,7 +505,8 @@ class CodenameData
 	 *   (y se suelta en el próximo "Camera Movement")
 	 * - "Camera Zoom", "Camera Flash", "Camera Modulo Change", "HScript Call" y
 	 *   "Alt Animation Toggle" quedan con su nombre y todos los parámetros en JSON (los hace Flux)
-	 * - "Camera Movement" y "BPM Change" ya los pasa Moonchart a las secciones; "Time Signature Change" no se usa
+	 * - "Camera Movement" y "BPM Change" ya los pasa CodenameCharts a las secciones; "Time Signature Change" no se usa
+	 * - los de los personajes de más (los que Psych no tiene) los hace CodenameGame
 	 * - los demás (eventos de scripts) quedan con su nombre y los dos primeros parámetros
 	 *
 	 * @param lines las strumLines del chart (para saber de quién es cada una)
@@ -470,7 +545,7 @@ class CodenameData
 						forcedCamera = false;
 					}
 				case 'BPM Change', 'Time Signature Change', 'Unknown':
-					// las secciones y los BPM ya los arma Moonchart
+					// las secciones y los BPM ya los arma CodenameCharts
 				case 'Add Camera Zoom':
 					var amount:Dynamic = params.length > 0 ? params[0] : 0.015;
 					if (params.length > 1 && params[1] == 'camHUD') push('Add Camera Zoom', 0, amount);
@@ -479,10 +554,12 @@ class CodenameData
 					var amount:Dynamic = params.length > 0 ? params[0] : 0.015;
 					push('Add Camera Zoom', amount, amount);
 				case 'Play Animation':
-					push('Play Animation', params.length > 1 ? params[1] : 'hey', roleOf(lines, params.length > 0 ? params[0] : 0));
+					var role:String = mainRole(lines, params.length > 0 ? params[0] : 0);
+					if (role != null) push('Play Animation', params.length > 1 ? params[1] : 'hey', role);
 				case 'Character Change':
-					if (params.length > 2 && toInt(params[1]) == 0) // solo el primer personaje de la strumLine
-						push('Change Character', roleOf(lines, params[0]), params[2]);
+					var role:String = mainRole(lines, params.length > 0 ? params[0] : 0);
+					if (role != null && params.length > 2 && toInt(params[1]) == 0) // solo el primer personaje de la strumLine
+						push('Change Character', role, params[2]);
 				case 'Scroll Speed Change':
 					var target:Float = params.length > 1 ? toFloat(params[1], 1) : 1;
 					var multiply:Bool = params.length > 5 && params[5] == true;
@@ -495,8 +572,9 @@ class CodenameData
 					push('Camera Follow Pos', params.length > 0 ? params[0] : 0, params.length > 1 ? params[1] : 0);
 				case 'Alt Animation Toggle':
 					alt.push({time: time, line: toInt(params.length > 2 ? params[2] : 0), enabled: params.length > 0 && params[0] == true});
-					// valor 2: de quién es la strumLine ("dad", "bf" o "gf"), para el idle -alt
-					result.push([time, [[name, haxe.Json.stringify(params), roleOf(lines, params.length > 2 ? params[2] : 0)]]]);
+					// valor 2: de quién es la strumLine ("dad", "bf", "gf" o nada si es de más), para el idle -alt
+					var role:String = mainRole(lines, params.length > 2 ? params[2] : 0);
+					result.push([time, [[name, haxe.Json.stringify(params), role != null ? role : '']]]);
 				case 'Camera Zoom', 'Camera Flash', 'Camera Modulo Change', 'HScript Call':
 					result.push([time, [[name, haxe.Json.stringify(params), '']]]);
 				default:
@@ -505,6 +583,10 @@ class CodenameData
 		}
 		return {events: result, alt: alt};
 	}
+
+	/** Quién es en Psych el primer personaje de una strumLine, o null si es de más. */
+	static inline function mainRole(lines:Array<Dynamic>, index:Dynamic):String
+		return #if FLUX_CODENAME CodenameCharts.mainRole(lines, toInt(index)) #else roleOf(lines, index) #end;
 
 	/** "dad", "bf" o "gf" según la posición de la strumLine de Codename. */
 	public static function roleOf(lines:Array<Dynamic>, index:Dynamic):String
