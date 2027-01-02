@@ -49,9 +49,9 @@ class FluxAchievementEditor extends FluxFormEditor
 
 	override function makeMore():Void
 	{
-		icon = new FlxSprite(FluxFormEditor.FIELD_X + 16, 546);
+		icon = new FlxSprite(fieldX + 16, 546);
 		add(icon);
-		iconText = makeText(FluxFormEditor.FIELD_X + 130, 556, FluxFormEditor.FIELD_WIDTH - 150, 16, '');
+		iconText = makeText(fieldX + 130, 556, fieldWidth - 150, 16, '');
 	}
 
 	override function filePath():String

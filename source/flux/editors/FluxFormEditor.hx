@@ -46,19 +46,31 @@ typedef FluxRow =
  */
 class FluxFormEditor extends MusicBeatState
 {
-	static inline var LIST_WIDTH:Int = 440;
-	static inline var LIST_ROWS:Int = 21;
-	static inline var LIST_ROW:Int = 26;
-	static inline var FIELD_X:Int = 472;
-	static inline var FIELD_WIDTH:Int = 792;
-	static inline var FIELD_ROW:Int = 42;
-	static inline var TOP:Int = 52;
+	// Dónde va cada parte: un editor lo puede cambiar antes de super.create()
+	var listX:Int = 16;
+	var listY:Int = 52;
+	var listWidth:Int = 440;
+	var listHeight:Int = 604;
+	var listRow:Int = 26;
+	/** Cuántos renglones de la lista entran. */
+	var listLines:Int = 21;
+
+	var fieldX:Int = 472;
+	var fieldY:Int = 52;
+	var fieldWidth:Int = 792;
+	var fieldHeight:Int = 604;
+	var fieldRow:Int = 42;
+	var labelWidth:Int = 290;
+	var fieldSize:Int = 20;
+	/** Cuántos renglones de lo que se cambia entran (lo de abajo queda libre para dibujar algo). */
+	var fieldRows:Int = 11;
+
+	var pickX:Int = 340;
+	var pickWidth:Int = 600;
 	static inline var PICK_ROWS:Int = 15;
 
 	/** El título de arriba. */
 	var heading:String = '';
-	/** Cuántos renglones de la derecha entran (lo de abajo queda libre para dibujar algo). */
-	var fieldRows:Int = 11;
 	/** Lo que se aprieta con la lista, además de lo de siempre. */
 	var extraHelp:Array<String> = [];
 
@@ -81,6 +93,10 @@ class FluxFormEditor extends MusicBeatState
 	var helpText:FlxText;
 	var countText:FlxText;
 	var search:PsychUIInputText;
+
+	var valueWidth(get, never):Int;
+	function get_valueWidth():Int
+		return fieldWidth - labelWidth - 40;
 
 	// escribir un texto o un número
 	var input:PsychUIInputText;
@@ -124,6 +140,9 @@ class FluxFormEditor extends MusicBeatState
 	/** Teclas propias de cada editor, cuando no se está escribiendo. */
 	function onKeys():Void {}
 
+	/** Teclas propias con Ctrl. */
+	function onControl():Void {}
+
 	/** Shift + Arriba / Abajo en la lista: cambiar el orden. */
 	function moveRow(by:Int):Void {}
 
@@ -150,27 +169,28 @@ class FluxFormEditor extends MusicBeatState
 		pathText.alignment = RIGHT;
 		pathText.color = 0xFFB8B0C4;
 
-		box(16, TOP, LIST_WIDTH, 604, FlxColor.BLACK, 0.55);
-		box(FIELD_X, TOP, FIELD_WIDTH, 604, FlxColor.BLACK, 0.55);
+		box(listX, listY, listWidth, listHeight, FlxColor.BLACK, 0.55);
+		box(fieldX, fieldY, fieldWidth, fieldHeight, FlxColor.BLACK, 0.55);
 
-		makeText(26, TOP + 8, 80, 16, 'Buscar:').color = 0xFFB8B0C4;
-		search = new PsychUIInputText(106, TOP + 7, 250, '', 14);
+		makeText(listX + 10, listY + 8, 80, 16, 'Buscar:').color = 0xFFB8B0C4;
+		search = new PsychUIInputText(listX + 90, listY + 7, listWidth - 190, '', 14);
 		search.onChange = function(_, _) refreshList(true);
 		add(search);
-		countText = makeText(366, TOP + 8, 80, 16, '');
+		countText = makeText(listX + listWidth - 90, listY + 8, 80, 16, '');
 		countText.alignment = RIGHT;
 		countText.color = 0xFFB8B0C4;
 
-		listMark = box(18, 0, LIST_WIDTH - 4, LIST_ROW, 0xFFEA71FD, 0.45);
-		for (i in 0...LIST_ROWS) listTexts.push(makeText(26, TOP + 40 + i * LIST_ROW, LIST_WIDTH - 20, 18, '', false));
+		listMark = box(listX + 2, 0, listWidth - 4, listRow, 0xFFEA71FD, 0.45);
+		for (i in 0...listLines) listTexts.push(makeText(listX + 10, listY + 36 + (listRow - 18) * 0.5 + i * listRow, listWidth - 20, 18, '', false));
 
-		fieldMark = box(FIELD_X + 2, 0, FIELD_WIDTH - 4, FIELD_ROW - 4, 0xFFEA71FD, 0.45);
+		fieldMark = box(fieldX + 2, 0, fieldWidth - 4, fieldRow - 4, 0xFFEA71FD, 0.45);
 		for (i in 0...fieldRows)
 		{
-			var label:FlxText = makeText(FIELD_X + 16, TOP + 20 + i * FIELD_ROW, 290, 18, '', false);
+			var middle:Float = fieldY + 13 + i * fieldRow + (fieldRow - 4) * 0.5;
+			var label:FlxText = makeText(fieldX + 16, middle - (fieldSize - 2) * 0.66, labelWidth, fieldSize - 2, '', false);
 			label.color = 0xFFD8D0E4;
 			labelTexts.push(label);
-			valueTexts.push(makeText(FIELD_X + 312, TOP + 18 + i * FIELD_ROW, FIELD_WIDTH - 330, 20, '', false));
+			valueTexts.push(makeText(fieldX + labelWidth + 22, middle - fieldSize * 0.66, valueWidth, fieldSize, '', false));
 		}
 
 		box(0, 664, FlxG.width, 56, FlxColor.BLACK, 0.7);
@@ -212,19 +232,19 @@ class FluxFormEditor extends MusicBeatState
 
 	function makeInput():Void
 	{
-		input = new PsychUIInputText(0, 0, 400, '', 18);
+		input = new PsychUIInputText(0, 0, 400, '', fieldSize - 2);
 		input.visible = input.active = false;
 		add(input);
 	}
 
 	function makePicker():Void
 	{
-		pickBack = box(340, 70, 600, 574, 0xFF120C18, 0.97);
-		pickTitle = makeText(360, 82, 560, 20, '');
-		pickInput = new PsychUIInputText(360, 112, 560, '', 18);
+		pickBack = box(pickX, 70, pickWidth, 574, 0xFF120C18, 0.97);
+		pickTitle = makeText(pickX + 20, 82, pickWidth - 40, 20, '');
+		pickInput = new PsychUIInputText(pickX + 20, 112, pickWidth - 40, '', 18);
 		pickInput.onChange = function(_, _) filterPicker();
 		add(pickInput);
-		for (i in 0...PICK_ROWS) pickTexts.push(makeText(364, 148 + i * 32, 552, 20, '', false));
+		for (i in 0...PICK_ROWS) pickTexts.push(makeText(pickX + 24, 148 + i * 32, pickWidth - 48, 20, '', false));
 		showPicker(false);
 	}
 
@@ -267,16 +287,16 @@ class FluxFormEditor extends MusicBeatState
 	function showList():Void
 	{
 		if (selected < listTop) listTop = selected;
-		if (selected >= listTop + LIST_ROWS) listTop = selected - LIST_ROWS + 1;
-		listTop = Std.int(Math.max(0, Math.min(listTop, rows.length - LIST_ROWS)));
+		if (selected >= listTop + listLines) listTop = selected - listLines + 1;
+		listTop = Std.int(Math.max(0, Math.min(listTop, rows.length - listLines)));
 		for (i => text in listTexts)
 		{
 			var row:FluxRow = rows[listTop + i];
-			setText(text, row != null ? row.label : '', LIST_WIDTH - 20);
+			setText(text, row != null ? row.label : '', listWidth - 20);
 			if (row != null) text.color = row.color != null ? row.color : FlxColor.WHITE;
 		}
 		listMark.visible = rows.length > 0;
-		listMark.y = TOP + 36 + (selected - listTop) * LIST_ROW;
+		listMark.y = listY + 36 + (selected - listTop) * listRow;
 		listMark.alpha = inFields ? 0.2 : 0.5;
 		countText.text = '${rows.length}';
 	}
@@ -300,7 +320,7 @@ class FluxFormEditor extends MusicBeatState
 		{
 			var item:FluxField = fields[fieldTop + i];
 			var active:Bool = inFields && fieldTop + i == field;
-			setText(label, item != null ? item.label : '', 290);
+			setText(label, item != null ? item.label : '', labelWidth);
 			var value:FlxText = valueTexts[i];
 			value.color = FlxColor.WHITE;
 			if (item == null) value.text = '';
@@ -313,11 +333,11 @@ class FluxFormEditor extends MusicBeatState
 					value.color = 0xFF8A8296;
 				}
 				if (active && (item.kind == CHOICE || item.kind == NUMBER || item.kind == BOOL)) text = '< $text >';
-				setText(value, text, FIELD_WIDTH - 330);
+				setText(value, text, valueWidth);
 			}
 		}
 		fieldMark.visible = fields.length > 0;
-		fieldMark.y = TOP + 13 + (field - fieldTop) * FIELD_ROW;
+		fieldMark.y = fieldY + 13 + (field - fieldTop) * fieldRow;
 		fieldMark.alpha = inFields ? 0.5 : 0.12;
 		listMark.alpha = inFields ? 0.2 : 0.5;
 		pathText.text = (unsaved ? '* ' : '') + filePath();
@@ -350,11 +370,14 @@ class FluxFormEditor extends MusicBeatState
 		var item:FluxField = inFields ? fields[field] : null;
 		if (item != null && item.help != null) say(item.help);
 		else if (!inFields) say('');
-		var keys:Array<String> = inFields ?
+		helpText.text = helpKeys().join('    ');
+	}
+
+	/** El último renglón: qué se puede apretar. */
+	function helpKeys():Array<String>
+		return inFields ?
 			['Arriba / Abajo: elegir', 'Izquierda / Derecha: cambiar', 'Enter: escribir o elegir', 'Esc: volver a la lista', 'Ctrl+S: guardar'] :
 			['Enter: cambiar', 'Ctrl+F: buscar'].concat(extraHelp).concat(['Ctrl+S: guardar', 'Esc: salir']);
-		helpText.text = keys.join('    ');
-	}
 
 	var asked:String = null;
 	var askedTime:Float = 0;
@@ -378,7 +401,9 @@ class FluxFormEditor extends MusicBeatState
 	/** El renglón de abajo. */
 	function say(message:String, color:FlxColor = FlxColor.WHITE):Void
 	{
+		statusText.size = 18;
 		statusText.text = message.split('\n').join(' ');
+		if (statusText.height > 30) statusText.size = 15; // lo largo entra con la letra más chica
 		statusText.color = color;
 	}
 
@@ -442,8 +467,8 @@ class FluxFormEditor extends MusicBeatState
 			case TEXT, NUMBER:
 				var row:Int = field - fieldTop;
 				editing = item;
-				input.fieldWidth = FIELD_WIDTH - 340;
-				input.setPosition(FIELD_X + 308, TOP + 16 + row * FIELD_ROW);
+				input.fieldWidth = valueWidth;
+				input.setPosition(fieldX + labelWidth + 18, valueTexts[row].y - 2);
 				input.text = display(item);
 				input.visible = input.active = true;
 				valueTexts[row].visible = false;
@@ -508,7 +533,7 @@ class FluxFormEditor extends MusicBeatState
 		for (i => text in pickTexts)
 		{
 			var option:String = pickShown[pickTop + i];
-			setText(text, option != null ? option : '', 552);
+			setText(text, option != null ? option : '', pickWidth - 48);
 			text.color = (pickTop + i == pickIndex) ? 0xFFEA71FD : FlxColor.WHITE;
 		}
 	}
@@ -603,14 +628,15 @@ class FluxFormEditor extends MusicBeatState
 		if (FlxG.keys.pressed.CONTROL)
 		{
 			if (FlxG.keys.justPressed.S) trySave();
-			if (FlxG.keys.justPressed.F) focus(search);
+			else if (FlxG.keys.justPressed.F) focus(search);
+			else onControl();
 			return;
 		}
 		if (FlxG.mouse.justPressed && click()) return;
 		if (FlxG.mouse.wheel != 0)
 		{
-			if (FlxG.mouse.screenX < FIELD_X) moveList(-FlxG.mouse.wheel * 3);
-			else moveField(-FlxG.mouse.wheel);
+			if (over(listX, listY, listWidth, listHeight)) moveList(-FlxG.mouse.wheel * 3);
+			else if (over(fieldX, fieldY, fieldWidth, fieldHeight)) moveField(-FlxG.mouse.wheel);
 		}
 
 		if (inFields) updateFields(elapsed);
@@ -622,8 +648,8 @@ class FluxFormEditor extends MusicBeatState
 		var order:Bool = FlxG.keys.pressed.SHIFT;
 		if (repeated(UP, elapsed)) order ? moveRow(-1) : moveList(-1);
 		if (repeated(DOWN, elapsed)) order ? moveRow(1) : moveList(1);
-		if (repeated(PAGEUP, elapsed)) moveList(-LIST_ROWS);
-		if (repeated(PAGEDOWN, elapsed)) moveList(LIST_ROWS);
+		if (repeated(PAGEUP, elapsed)) moveList(-listLines);
+		if (repeated(PAGEDOWN, elapsed)) moveList(listLines);
 		if (FlxG.keys.justPressed.HOME) moveList(-rows.length);
 		if (FlxG.keys.justPressed.END) moveList(rows.length);
 		if ((FlxG.keys.justPressed.ENTER || FlxG.keys.justPressed.RIGHT) && fields.length > 0)
@@ -676,24 +702,27 @@ class FluxFormEditor extends MusicBeatState
 		showFields();
 	}
 
+	static function over(x:Float, y:Float, width:Float, height:Float):Bool
+		return FlxG.mouse.screenX >= x && FlxG.mouse.screenX < x + width && FlxG.mouse.screenY >= y && FlxG.mouse.screenY < y + height;
+
 	/** Devuelve true si se tocó algo. */
 	function click():Bool
 	{
-		var x:Float = FlxG.mouse.screenX, y:Float = FlxG.mouse.screenY;
-		if (x >= 16 && x < 16 + LIST_WIDTH)
+		var y:Float = FlxG.mouse.screenY;
+		if (over(listX, listY, listWidth, listHeight))
 		{
-			var row:Int = Math.floor((y - TOP - 36) / LIST_ROW);
-			if (y < TOP + 36 || row >= LIST_ROWS || rows[listTop + row] == null) return false;
+			var row:Int = Math.floor((y - listY - 36) / listRow);
+			if (y < listY + 36 || row >= listLines || rows[listTop + row] == null) return false;
 			inFields = false;
 			selected = listTop + row;
 			showList();
 			refreshFields(true);
 			return true;
 		}
-		if (x >= FIELD_X && x < FIELD_X + FIELD_WIDTH)
+		if (over(fieldX, fieldY, fieldWidth, fieldHeight))
 		{
-			var row:Int = Math.floor((y - TOP - 13) / FIELD_ROW);
-			if (y < TOP + 13 || row >= fieldRows || fields[fieldTop + row] == null) return false;
+			var row:Int = Math.floor((y - fieldY - 13) / fieldRow);
+			if (y < fieldY + 13 || row >= fieldRows || fields[fieldTop + row] == null) return false;
 			inFields = true;
 			field = fieldTop + row;
 			showFields();
@@ -716,7 +745,7 @@ class FluxFormEditor extends MusicBeatState
 		{
 			var x:Float = FlxG.mouse.screenX, y:Float = FlxG.mouse.screenY;
 			var row:Int = Math.floor((y - 144) / 32);
-			if (x < 340 || x > 940 || y < 70 || y > 644) endPicker(false);
+			if (x < pickX || x > pickX + pickWidth || y < 70 || y > 644) endPicker(false);
 			else if (y >= 144 && row < PICK_ROWS && pickShown[pickTop + row] != null)
 			{
 				pickIndex = pickTop + row;

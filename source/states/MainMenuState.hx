@@ -38,6 +38,12 @@ class MainMenuState extends MusicBeatState
 	var magenta:FlxSprite;
 	var camFollow:FlxObject;
 
+	// Flux Engine: el menú propio de un mod (data/mainmenu.json, ver source/flux/menus); null si es el de siempre
+	var look:flux.menus.FluxMenuData = null;
+	var lookButtons:Map<String, Dynamic> = [];
+	var freeKeys:Bool = false;
+	var problemText:FlxText;
+
 	static var showOutdatedWarning:Bool = true;
 	override function create()
 	{
@@ -56,7 +62,21 @@ class MainMenuState extends MusicBeatState
 		persistentUpdate = persistentDraw = true;
 
 		var yScroll:Float = 0.25;
-		var bg:FlxSprite = new FlxSprite(-80).loadGraphic(Paths.image('menuBG'));
+		var bgImage:String = 'menuBG';
+		var flashImage:String = 'menuDesat';
+		look = flux.menus.FluxMenuLook.main; // Flux Engine
+		if (look != null)
+		{
+			Mods.currentModDirectory = look.mod;
+			optionShit = look.items();
+			leftOption = look.side('leftOption');
+			rightOption = look.side('rightOption');
+			yScroll = flux.menus.FluxMenuData.number(look.main, 'bgScrollSpeed', yScroll);
+			bgImage = look.image('bgImage', bgImage);
+			flashImage = look.image('flashImage', flashImage);
+			freeKeys = look.free();
+		}
+		var bg:FlxSprite = new FlxSprite(-80).loadGraphic(Paths.image(bgImage));
 		bg.antialiasing = ClientPrefs.data.antialiasing;
 		bg.scrollFactor.set(0, yScroll);
 		bg.setGraphicSize(Std.int(bg.width * 1.175));
@@ -67,7 +87,7 @@ class MainMenuState extends MusicBeatState
 		camFollow = new FlxObject(0, 0, 1, 1);
 		add(camFollow);
 
-		magenta = new FlxSprite(-80).loadGraphic(Paths.image('menuDesat'));
+		magenta = new FlxSprite(-80).loadGraphic(Paths.image(flashImage));
 		magenta.antialiasing = ClientPrefs.data.antialiasing;
 		magenta.scrollFactor.set(0, yScroll);
 		magenta.setGraphicSize(Std.int(magenta.width * 1.175));
@@ -75,6 +95,7 @@ class MainMenuState extends MusicBeatState
 		magenta.screenCenter();
 		magenta.visible = false;
 		magenta.color = 0xFFfd719b;
+		if (look != null) magenta.color = flux.menus.FluxMenuData.color(flux.menus.FluxMenuData.string(look.main, 'flashColor'), magenta.color);
 		add(magenta);
 
 		menuItems = new FlxTypedGroup<FlxSprite>();
@@ -85,7 +106,15 @@ class MainMenuState extends MusicBeatState
 			var item:FlxSprite = createMenuItem(option, 0, (num * 140) + 90);
 			item.y += (4 - optionShit.length) * 70; // Offsets for when you have anything other than 4 items
 			item.screenCenter(X);
+			if (look != null) flux.menus.FluxMenuLook.place(look, item, option, num, optionShit.length);
 		}
+		if (look != null)
+			for (num => button in look.buttons()) // los botones propios van después de las opciones
+			{
+				menuItems.add(flux.menus.FluxMenuButton.make(button));
+				optionShit.push('custom:$num');
+				lookButtons.set('custom:$num', button);
+			}
 
 		if (leftOption != null)
 			leftItem = createMenuItem(leftOption, 60, 490);
@@ -93,6 +122,11 @@ class MainMenuState extends MusicBeatState
 		{
 			rightItem = createMenuItem(rightOption, FlxG.width - 60, 490);
 			rightItem.x -= rightItem.width;
+		}
+		if (look != null)
+		{
+			if (leftItem != null) flux.menus.FluxMenuLook.place(look, leftItem, 'leftItem', -1, 0);
+			if (rightItem != null) flux.menus.FluxMenuLook.place(look, rightItem, 'rightItem', -1, 0);
 		}
 
 		var fluxVer:FlxText = new FlxText(12, FlxG.height - 64, 0, flux.FluxInfo.NAME + " v" + fluxEngineVersion, 12);
@@ -107,6 +141,8 @@ class MainMenuState extends MusicBeatState
 		fnfVer.scrollFactor.set();
 		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(fnfVer);
+		if (look != null) // Flux Engine
+			fluxVer.visible = psychVer.visible = fnfVer.visible = flux.menus.FluxMenuData.bool(look.main, 'showVersion', true);
 		changeItem();
 
 		#if ACHIEVEMENTS_ALLOWED
@@ -156,11 +192,15 @@ class MainMenuState extends MusicBeatState
 
 		if (!selectedSomethin)
 		{
-			if (controls.UI_UP_P)
-				changeItem(-1);
+			if (freeKeys) moveFree(); // Flux Engine: las opciones no están en una columna
+			else
+			{
+				if (controls.UI_UP_P)
+					changeItem(-1);
 
-			if (controls.UI_DOWN_P)
-				changeItem(1);
+				if (controls.UI_DOWN_P)
+					changeItem(1);
+			}
 
 			var allowMouse:Bool = allowMouse;
 			if (allowMouse && ((FlxG.mouse.deltaScreenX != 0 && FlxG.mouse.deltaScreenY != 0) || FlxG.mouse.justPressed)) //FlxG.mouse.deltaScreenX/Y checks is more accurate than FlxG.mouse.justMoved
@@ -231,7 +271,7 @@ class MainMenuState extends MusicBeatState
 				if(timeNotMoving > 2) FlxG.mouse.visible = false;
 			}
 
-			switch(curColumn)
+			if (!freeKeys) switch(curColumn)
 			{
 				case CENTER:
 					if(controls.UI_LEFT_P && leftOption != null)
@@ -268,7 +308,7 @@ class MainMenuState extends MusicBeatState
 				MusicBeatState.switchState(new TitleState());
 			}
 
-			if (controls.ACCEPT || (FlxG.mouse.justPressed && allowMouse))
+			if ((controls.ACCEPT || (FlxG.mouse.justPressed && allowMouse)) && !openPage())
 			{
 				FlxG.sound.play(Paths.sound('confirmMenu'));
 				selectedSomethin = true;
@@ -329,9 +369,10 @@ class MainMenuState extends MusicBeatState
 							selectedSomethin = false;
 							item.visible = true;
 						default:
-							trace('Menu Item ${option} doesn\'t do anything');
-							selectedSomethin = false;
-							item.visible = true;
+							var problem:String = null;
+							if (lookButtons.exists(option)) problem = flux.menus.FluxMenuButton.run(lookButtons.get(option), look.mod); // Flux Engine
+							else trace('Menu Item ${option} doesn\'t do anything');
+							if (problem != null || !lookButtons.exists(option)) stay(item, problem);
 					}
 				});
 				
@@ -356,14 +397,74 @@ class MainMenuState extends MusicBeatState
 		super.update(elapsed);
 	}
 
+	// Flux Engine: los botones propios que abren una página no salen del menú
+	function openPage():Bool
+	{
+		var data:Dynamic = curColumn == CENTER ? lookButtons.get(optionShit[curSelected]) : null;
+		if (data == null || flux.menus.FluxMenuData.string(data, 'action') != 'url') return false;
+		FlxG.sound.play(Paths.sound('confirmMenu'));
+		showProblem(flux.menus.FluxMenuButton.run(data, look.mod));
+		return true;
+	}
+
+	// la opción elegida no abrió nada: vuelven las demás
+	function stay(item:FlxSprite, problem:String)
+	{
+		selectedSomethin = false;
+		item.visible = true;
+		for (memb in menuItems)
+		{
+			FlxTween.cancelTweensOf(memb);
+			memb.alpha = 1;
+		}
+		changeItem();
+		showProblem(problem);
+	}
+
+	function showProblem(problem:String)
+	{
+		if (problem == null || problem.length < 1) return;
+		if (problemText == null)
+		{
+			problemText = new FlxText(0, 24, FlxG.width, '', 20);
+			problemText.setFormat(Paths.font("vcr.ttf"), 20, 0xFFFFB347, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			problemText.scrollFactor.set();
+			add(problemText);
+		}
+		problemText.text = problem;
+		FlxTween.cancelTweensOf(problemText);
+		problemText.alpha = 1;
+		FlxTween.tween(problemText, {alpha: 0}, 1, {startDelay: 4});
+	}
+
+	// las flechas van al botón más cercano de ese lado
+	function moveFree()
+	{
+		var x:Int = (controls.UI_RIGHT_P ? 1 : 0) - (controls.UI_LEFT_P ? 1 : 0);
+		var y:Int = (controls.UI_DOWN_P ? 1 : 0) - (controls.UI_UP_P ? 1 : 0);
+		if (x == 0 && y == 0) return;
+		var to:Int = flux.menus.FluxMenuLook.nearest(menuItems.members, curColumn == LEFT ? leftItem : curColumn == RIGHT ? rightItem : menuItems.members[curSelected], x, y);
+		if (to < 0) return;
+		var item:FlxSprite = menuItems.members[to];
+		curColumn = item == leftItem ? LEFT : item == rightItem ? RIGHT : CENTER;
+		if (curColumn == CENTER) curSelected = to;
+		changeItem();
+	}
+
 	function changeItem(change:Int = 0)
 	{
 		if(change != 0) curColumn = CENTER;
+		if((curColumn == LEFT && leftItem == null) || (curColumn == RIGHT && rightItem == null)) curColumn = CENTER; // Flux Engine: el menú de un mod puede no tenerlas
 		curSelected = FlxMath.wrap(curSelected + change, 0, optionShit.length - 1);
 		FlxG.sound.play(Paths.sound('scrollMenu'));
 
 		for (item in menuItems)
 		{
+			if (look != null) // Flux Engine: los botones de un mod pueden no tener animaciones
+			{
+				flux.menus.FluxMenuButton.select(item, false);
+				continue;
+			}
 			item.animation.play('idle');
 			item.centerOffsets();
 		}
@@ -377,6 +478,12 @@ class MainMenuState extends MusicBeatState
 				selectedItem = leftItem;
 			case RIGHT:
 				selectedItem = rightItem;
+		}
+		if (look != null) // Flux Engine
+		{
+			flux.menus.FluxMenuButton.select(selectedItem, true);
+			camFollow.y = selectedItem.getMidpoint().y;
+			return;
 		}
 		selectedItem.animation.play('selected');
 		selectedItem.centerOffsets();
