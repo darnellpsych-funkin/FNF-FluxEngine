@@ -45,6 +45,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 			case 'optimizacion/memoria': 'Optimización > Memoria';
 			case 'accesibilidad': 'Accesibilidad';
 			case 'archivos': 'Archivos de los mods';
+			case 'freeplay': 'Freeplay';
 			case 'pantalla': 'Pantalla';
 			case 'control': 'Control';
 			default: 'SK Options';
@@ -157,6 +158,9 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				option.scrollSpeed = 30;
 				addOption(option);
 
+			case 'freeplay':
+				addBool('Juntar los mixes', 'Las dificultades de la versión Erect salen con las de su canción, y los Pico Mix, BF Mix y los demás\nse eligen con TAB. Si lo apagas, cada mix sale como una canción aparte.', 'groupMixes');
+
 			case 'archivos':
 				addBool('Modo seguro', 'Los scripts de los mods solo guardan y borran adentro de la carpeta mods, leen los archivos del juego\ny no abren programas. Apágalo solo si un mod lo necesita y confías en quien lo hizo.', 'safeMode');
 				var rest:String = '\nSolo cuenta con el modo seguro apagado.';
@@ -213,6 +217,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				addCategory('Splashes y holds', 'El destello de las notas y el brillo de las notas largas: se apagan por separado.', 'splashes');
 				addCategory('Optimización', 'Opciones para que SKEngine corra más rápido en computadoras y celulares lentos.', 'optimizacion');
 				addCategory('Accesibilidad', 'Daltonismo, temblor de la cámara, y el tamaño de las letras y del HUD.', 'accesibilidad');
+				addCategory('Freeplay', 'Cómo salen las canciones en la lista.', 'freeplay');
 				addCategory('Archivos de los mods', 'El modo seguro: qué archivos de la computadora pueden tocar los scripts de los mods.', 'archivos');
 				addCategory('Pantalla', 'La pantalla completa y la calidad de las escenas en 3D.', 'pantalla');
 				addCategory('Control', 'Las palancas del control: zona muerta, diagonales y si tocan las notas.', 'control');

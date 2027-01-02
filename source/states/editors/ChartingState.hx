@@ -85,6 +85,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		['Change Scroll Speed', "Value 1: Scroll Speed Multiplier (1 is default)\nValue 2: Time it takes to change fully in seconds."],
 		['Set Property', "Value 1: Variable name\nValue 2: New value"],
 		['Play Sound', "Value 1: Sound file name\nValue 2: Volume (Default: 1), ranges from 0 to 1"]
+		#if ACHIEVEMENTS_ALLOWED , ['Unlock Achievement', "Consigue un logro.\n\nValue 1: el id del logro\n(el del Achievement Editor).\nCon botplay o en modo práctica no cuenta."] #end // Flux Engine: viene de Cheetah Engine
 	] #if FLUX_PSLICE .concat(flux.pslice.PSliceEvents.EDITOR) #end; // Flux Engine: los eventos de P-Slice
 	
 	public static var keysArray:Array<FlxKey> = [ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT]; //Used for Vortex Editor

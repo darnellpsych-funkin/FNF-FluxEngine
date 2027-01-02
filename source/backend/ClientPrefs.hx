@@ -89,6 +89,10 @@ import states.TitleState;
 	public var cameraShake:Int = 100; // cuánto tiembla la cámara (0 a 100)
 	public var menuTextScale:Int = 100; // las letras de los menús (80 a 130)
 
+	// Flux Engine: SK Options > Freeplay (source/flux/mixes)
+	public var groupMixes:Bool = true;
+	public var freeplayCharacter:String = 'bf';
+
 	// Flux Engine: SK Options > Archivos de los mods (source/flux/safety)
 	public var safeMode:Bool = true;
 	public var fileAccessData:Bool = true;

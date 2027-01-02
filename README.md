@@ -1286,6 +1286,7 @@ Créditos: 2hot es de **Kawai Sprite** (Friday Night Funkin', The Funkin' Crew) 
   - **Scripts**: *Sin onSpawnNote en los scripts* y *Sin eventos de notas en los scripts* (sin `goodNoteHit`, `opponentNoteHit` ni sus `Pre`). Muchos mods los usan: van apagadas.
   - **Memoria**: *Recolector de basura en canciones*. Apagado evita tirones pero usa más RAM; al salir de la canción se vuelve a prender.
 - **Accesibilidad**: lo de abajo.
+- **Freeplay**: *Juntar los mixes* (ver [Mixes en Freeplay](#mixes-en-freeplay)).
 - **Archivos de los mods**: el modo seguro de los scripts (ver [Archivos de los mods](#archivos-de-los-mods-modo-seguro)).
 - **Pantalla**: *Pantalla completa*. F11 ahora se escucha en el stage, así funciona aunque un estado apague el teclado de Flixel, y mantenerlo apretado no la prende y apaga varias veces. Si la ventana estaba maximizada, primero se restaura, porque en Windows la pantalla completa no tapaba toda la pantalla; al salir vuelve a maximizarse.
 - **Control**: las palancas del control (ver [Palancas del control](#palancas-del-control)).
@@ -1330,6 +1331,53 @@ Vale para todos los lenguajes: las funciones (`saveFile`, `deleteFile`, `getText
 Con el modo seguro apagado, cada tipo de archivo tiene su interruptor: datos, scripts, imágenes, audios y los demás.
 
 No es una caja fuerte: evita los problemas comunes, pero igual conviene bajar mods solo de gente conocida. Para quien hace mods: `saveFile` y `deleteFile` devuelven `false` si no se pudo, así que se puede avisar al jugador. La idea y los interruptores vienen de [Cheetah Engine](https://github.com/Cheetahbrawl291/FNFCheetahEngine). Código: `source/flux/safety/`.
+
+## Mixes en Freeplay
+
+Las versiones Erect y los mixes de otros personajes ya no llenan la lista de Freeplay: se juntan con la canción de la que salieron.
+
+- Una **Erect** ("Bopeebo Erect") aparece como una dificultad más de su canción ("Bopeebo"), después de las normales.
+- Con **TAB** se elige **con quién juegas**: BF, Pico, GF o cualquier personaje que tenga mixes ("Lit Up (Girlfriend Mix)"). Con Pico elegido, la lista muestra las canciones que tienen su mix y las que ya son suyas. Abajo a la izquierda se ve con quién estás, y al volver de una canción quedas en el mismo lugar.
+- Cada mix sigue siendo una canción normal, con su carpeta, su chart y sus puntajes: no hay que cambiar nada en los mods.
+- Para ver la lista como antes: **SK Options > Freeplay > Juntar los mixes**.
+
+Se sabe por el nombre de la canción: `Erect`, `Erect Remix`, `(Pico Mix)`, `[GF Mix]`, `Erect (BF Mix)`, `(Bambi Mix, Fansong)`... Si el nombre no alcanza, está el **Mixes Editor** (Editores): para cada canción se elige si es normal o un mix, de qué canción es, si es Erect y con quién se juega. Lo guarda en `data/mixes.json` del mod elegido (o en `mods/data/mixes.json`):
+
+```json
+{
+  "mixes": {
+    "lit-up-remastered": {"of": "lit-up", "character": "gf"},
+    "fresh-v2": {"of": "fresh", "erect": true},
+    "old-erect": "normal"
+  },
+  "characters": {"mi-cancion": "pico"}
+}
+```
+
+Las canciones van con el nombre de su carpeta. `"normal"` es para una canción que parece un mix y no lo es, y `characters` para una que es de otro personaje sin ser un mix. También se lee el `mixes.json` de Cheetah Engine, de donde viene la idea de juntar las Erect y los Pico Mix. Código: `source/flux/mixes/`.
+
+## Logros de los mods
+
+Un mod suma sus logros con `data/achievements.json`, como en Psych 1.0. En SKEngine, además, un logro puede decir cómo se consigue, sin escribir un script:
+
+```json
+[
+  {
+    "save": "impecable",
+    "name": "Impecable",
+    "description": "Termina Bopeebo en Hard sin fallar.",
+    "unlock": {"when": "song", "name": "Bopeebo", "difficulty": "Hard", "noMiss": true, "rating": 95}
+  }
+]
+```
+
+- `when`: `song` (al terminar una canción) o `week` (al terminar una semana en Story Mode; `name` es el nombre de su archivo).
+- `name`, `difficulty`, `noMiss` y `rating` (la precisión mínima, en %) son opcionales: sin `name` vale cualquier canción.
+- Si el logro tiene `maxScore`, cada vez suma 1 hasta llegar.
+- Con botplay, en modo práctica o desde el editor de charts no cuenta.
+- El evento de chart **Unlock Achievement** da un logro en un momento de la canción: en *Value 1* va su `save`.
+
+El **Achievement Editor** (Editores) crea y cambia los logros del mod elegido, los ordena, muestra cómo sale el aviso y guarda el archivo. El dibujo va en `images/achievements/<save>.png` (150 x 150). La idea del editor y del evento viene de [Cheetah Engine](https://github.com/Cheetahbrawl291/FNFCheetahEngine). Código: `source/flux/achievements/`.
 
 ## Palancas del control
 
@@ -1492,7 +1540,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * [ZSolarDev](https://github.com/ZSolarDev/FoxPhysX) - FoxPhysX (MIT; de ahí sale la idea de ponerle física a FoxLite).
 * [lunarcleint](https://github.com/lunarcleint/3D-HaxeFlixel) y Ne_Eo - Flx3D (MIT), y los autores de [Away3D](https://github.com/openfl/away3d) (Apache 2.0). SKEngine tiene sus clases más usadas hechas de nuevo encima de FoxLite, con sus mismos nombres y medidas (`source/flux/foxlite/away/`).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
-* [Cheetah e IamDanteDev](https://github.com/Cheetahbrawl291/FNFCheetahEngine) - Cheetah Engine (Apache 2.0; de ahí salen las ideas de los colores de flechas para daltónicos, del temblor de la cámara, del tamaño de las letras de los menús, del calibrador de retraso y del modo seguro de los archivos, hechas de nuevo para SKEngine).
+* [Cheetah e IamDanteDev](https://github.com/Cheetahbrawl291/FNFCheetahEngine) - Cheetah Engine (Apache 2.0; de ahí salen las ideas de los colores de flechas para daltónicos, del temblor de la cámara, del tamaño de las letras de los menús, del calibrador de retraso, del modo seguro de los archivos, de los mixes de Freeplay y del editor de logros, hechas de nuevo para SKEngine).
 * Abbie Gonzalez - OpenDyslexic (SIL Open Font License 1.1; la letra para dislexia, en `assets/fonts` con su licencia).
 * [JordanSantiago](https://github.com/JordanSantiagoYT/FNF-JS-Engine) - JS Engine (Apache 2.0; las opciones de SK Options > Optimización vienen de las suyas, hechas de nuevo para Psych 1.0).
 

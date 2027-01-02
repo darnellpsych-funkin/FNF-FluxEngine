@@ -215,12 +215,13 @@ class PSliceMeta
 	}
 
 	/** Para el texto de abajo de Freeplay, o null si la canción no tiene otros instrumentales. */
-	public static function instrumentalText(song:String):String
+	public static function instrumentalText(song:String, key:String = 'TAB'):String
 	{
 		if (choices(song).length == 0)
 			return null;
-		return Language.getPhrase('freeplay_instrumental', 'Press TAB to change the Instrumental: {1}',
+		var text:String = Language.getPhrase('freeplay_instrumental', 'Press TAB to change the Instrumental: {1}',
 			[instrumentalFor == song && instrumental != null ? instrumental : Language.getPhrase('freeplay_instrumental_default', 'Default')]);
+		return text.replace('TAB', key); // (con mixes, TAB elige con quién jugar)
 	}
 
 	/** Al empezar una canción desde Freeplay: olvida el instrumental si era de otra. */
