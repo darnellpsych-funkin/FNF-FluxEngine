@@ -293,6 +293,8 @@
 	<haxeflag name="--macro" value="addMetadata('@:build(flux.safety.FluxSafeTypeMacro.build())', 'Type')" /> <!-- Flux: las clases de archivos que ven los scripts (SK Options > Archivos de los mods) -->
 	<haxeflag name="--macro" value="addMetadata('@:build(flux.safety.FluxSafeTypeMacro.build())', 'lime.system.System')" />
 	<haxeflag name="--macro" value="addMetadata('@:build(flux.accessibility.FluxShakeMacro.build())', 'flixel.FlxCamera')" /> <!-- Flux: SK Options > Accesibilidad > Temblor de la cámara -->
+	<haxeflag name="--macro" value="addMetadata('@:build(flux.graphics.FluxRenderMacro.filters())', 'openfl.display.DisplayObjectRenderer')" /> <!-- Flux: SK Options > Optimización > Gráficos: la resolución de dibujo y la de los shaders -->
+	<haxeflag name="--macro" value="addMetadata('@:build(flux.graphics.FluxRenderMacro.stage())', 'openfl.display.OpenGLRenderer')" />
 
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />
 	<haxeflag name="--macro" value="addMetadata('@:build(flux.scripting.FluxIrisFix.build())', 'crowplexus.hscript.Interp')" if="HSCRIPT_ALLOWED" /> <!-- Flux: contador++ en los .hx -->
