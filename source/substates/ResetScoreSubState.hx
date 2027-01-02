@@ -45,8 +45,9 @@ class ResetScoreSubState extends MusicBeatSubstate
 		alphabetArray.push(text);
 		text.alpha = 0;
 		add(text);
-		var text:Alphabet = new Alphabet(0, text.y + 90, name, true);
-		text.scaleX = tooLong;
+		var text:Alphabet = new Alphabet(0, text.y + 90 * flux.accessibility.FluxAccessibility.textScale, name, true);
+		text.scaleX *= tooLong; // Flux Engine: desde el tamaño de las letras de los menús
+		flux.accessibility.FluxAccessibility.fitWidth(text, FlxG.width - 240);
 		text.screenCenter(X);
 		if(week == -1) text.x += 60 * tooLong;
 		alphabetArray.push(text);
@@ -113,6 +114,7 @@ class ResetScoreSubState extends MusicBeatSubstate
 		var confirmInt:Int = onYes ? 1 : 0;
 
 		yesText.alpha = alphas[confirmInt];
+		for(i in 0...scales.length) scales[i] *= flux.accessibility.FluxAccessibility.textScale; // Flux Engine: Letras de los menús
 		yesText.scale.set(scales[confirmInt], scales[confirmInt]);
 		noText.alpha = alphas[1 - confirmInt];
 		noText.scale.set(scales[1 - confirmInt], scales[1 - confirmInt]);

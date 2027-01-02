@@ -53,7 +53,11 @@ class NotesColorSubState extends MusicBeatSubstate
 		#if DISCORD_ALLOWED
 		DiscordClient.changePresence("Note Colors Menu", null);
 		#end
-		
+
+		// Flux Engine: con las flechas para daltónicos puestas, acá se ven igual los colores que se están cambiando
+		var hidden:Bool = flux.accessibility.FluxArrowPalettes.active;
+		flux.accessibility.FluxArrowPalettes.paused = true;
+
 		onPixel = PlayState.isPixelStage;
 		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
 		bg.color = 0xFFEA71FD;
@@ -710,6 +714,7 @@ class NotesColorSubState extends MusicBeatSubstate
 
 	override function destroy()
 	{
+		flux.accessibility.FluxArrowPalettes.paused = false; // Flux Engine: flechas para daltónicos
 		Note.globalRgbShaders = [];
 		super.destroy();
 	}

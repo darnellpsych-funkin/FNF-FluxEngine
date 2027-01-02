@@ -114,7 +114,7 @@ class OptionsState extends MusicBeatState
 		for (num => option in options)
 		{
 			var optionText:Alphabet = new Alphabet(0, 0, Language.getPhrase('options_$option', option), true);
-			if (gap < 90) optionText.setScale(gap / 92);
+			if (gap < 90) optionText.setScale(optionText.scaleX * gap / 92);
 			optionText.screenCenter();
 			optionText.y += (gap * (num - (options.length / 2))) + 45 * gap / 92;
 			grpOptions.add(optionText);

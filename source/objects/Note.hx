@@ -530,7 +530,8 @@ class Note extends FlxSprite
 		var strumAlpha:Float = myStrum.alpha;
 		var strumDirection:Float = myStrum.direction;
 
-		distance = (0.45 * (Conductor.songPosition - strumTime) * songSpeed * multSpeed);
+		// Flux Engine: el retraso del video solo adelanta el dibujo (Adjust Delay and Combo)
+		distance = (0.45 * (Conductor.songPosition + ClientPrefs.data.videoOffset - strumTime) * songSpeed * multSpeed);
 		if (!myStrum.downScroll) distance *= -1;
 
 		var angleDir = strumDirection * Math.PI / 180;

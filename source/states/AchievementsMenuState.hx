@@ -348,6 +348,7 @@ class ResetAchievementSubstate extends MusicBeatSubstate
 		var confirmInt:Int = onYes ? 1 : 0;
 
 		yesText.alpha = alphas[confirmInt];
+		for(i in 0...scales.length) scales[i] *= flux.accessibility.FluxAccessibility.textScale; // Flux Engine: Letras de los menús
 		yesText.scale.set(scales[confirmInt], scales[confirmInt]);
 		noText.alpha = alphas[1 - confirmInt];
 		noText.scale.set(scales[1 - confirmInt], scales[1 - confirmInt]);

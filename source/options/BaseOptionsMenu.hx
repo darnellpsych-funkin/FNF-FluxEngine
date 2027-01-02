@@ -101,8 +101,38 @@ class BaseOptionsMenu extends MusicBeatSubstate
 			updateTextFrom(optionsArray[i]);
 		}
 
+		fitTexts(); // Flux Engine: Letras de los menús
 		changeSelection();
 		reloadCheckboxes();
+	}
+
+	// Flux Engine: las letras de los menús pueden ir más grandes (SK Options > Accesibilidad): el nombre y el valor
+	// de cada opción entran en la pantalla, y la descripción usa el mismo tamaño
+	function fitTexts()
+	{
+		for (num in 0...grpOptions.length) fitText(num);
+		descText.size = Math.round(32 * flux.accessibility.FluxAccessibility.textScale);
+		if (curOption != null) placeDescription();
+	}
+
+	function fitText(num:Int)
+	{
+		var text:Alphabet = grpOptions.members[num];
+		if (text == null) return;
+		var value:Alphabet = optionsArray[num].child;
+		text.scaleX = text.scaleY;
+		var room:Float = FlxG.width - 20 - text.startPosition.x - (value != null ? value.width + 60 : 0);
+		flux.accessibility.FluxAccessibility.fitWidth(text, Math.max(300, room));
+		if (value != null) (cast value : AttachedText).offsetX = text.width + 60;
+	}
+
+	function placeDescription()
+	{
+		descText.screenCenter(Y);
+		descText.y = Math.min(descText.y + 270, FlxG.height - 20 - descText.height);
+		descBox.setPosition(descText.x - 10, descText.y - 10);
+		descBox.setGraphicSize(Std.int(descText.width + 20), Std.int(descText.height + 25));
+		descBox.updateHitbox();
 	}
 
 	public function addOption(option:Option) {
@@ -413,7 +443,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		attach.copyAlpha = true;
 		attach.ID = bind.ID;
 		playstationCheck(attach);
-		attach.scaleX = Math.min(1, MAX_KEYBIND_WIDTH / attach.width);
+		flux.accessibility.FluxAccessibility.fitWidth(attach, MAX_KEYBIND_WIDTH);
 		attach.x = bind.x;
 		attach.y = bind.y;
 
@@ -470,6 +500,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		if(option.type == PERCENT) val *= 100;
 		var def:Dynamic = option.defaultValue;
 		option.text = text.replace('%v', val).replace('%d', def);
+		fitText(optionsArray.indexOf(option)); // Flux Engine: con un valor largo, el nombre se achica para que entre
 	}
 	
 	function changeSelection(change:Int = 0)
@@ -477,8 +508,6 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		curSelected = FlxMath.wrap(curSelected + change, 0, optionsArray.length - 1);
 
 		descText.text = optionsArray[curSelected].description;
-		descText.screenCenter(Y);
-		descText.y += 270;
 
 		for (num => item in grpOptions.members)
 		{
@@ -492,10 +521,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 			if(text.ID == curSelected) text.alpha = 1;
 		}
 
-		descBox.setPosition(descText.x - 10, descText.y - 10);
-		descBox.setGraphicSize(Std.int(descText.width + 20), Std.int(descText.height + 25));
-		descBox.updateHitbox();
-
+		placeDescription();
 		curOption = optionsArray[curSelected]; //shorter lol
 		FlxG.sound.play(Paths.sound('scrollMenu'));
 	}

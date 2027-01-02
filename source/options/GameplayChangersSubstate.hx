@@ -109,7 +109,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 		{
 			var optionText:Alphabet = new Alphabet(150, 360, optionsArray[i].name, true);
 			optionText.isMenuItem = true;
-			optionText.setScale(0.8);
+			optionText.setScale(0.8 * Math.min(1.1, flux.accessibility.FluxAccessibility.textScale)); // Flux Engine: Letras de los menús
 			optionText.targetY = i;
 			grpOptions.add(optionText);
 
@@ -129,6 +129,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 			{
 				optionText.snapToPosition();
 				var valueText:AttachedText = new AttachedText(Std.string(optionsArray[i].getValue()), optionText.width + 40, 0, true, 0.8);
+				flux.accessibility.FluxAccessibility.limitText(valueText, optionText.scaleY);
 				valueText.sprTracker = optionText;
 				valueText.copyAlpha = true;
 				valueText.ID = i;

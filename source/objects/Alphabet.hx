@@ -38,6 +38,10 @@ class Alphabet extends FlxSpriteGroup
 		this.startPosition.y = y;
 		this.bold = bold;
 		this.text = text;
+
+		// Flux Engine: SK Options > Accesibilidad > Letras de los menús
+		var menuScale:Float = flux.accessibility.FluxAccessibility.textScale;
+		if (menuScale != 1) setScale(menuScale);
 	}
 
 	public function setAlignmentFromString(align:String)

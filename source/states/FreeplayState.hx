@@ -119,7 +119,7 @@ class FreeplayState extends MusicBeatState
 			songText.targetY = i;
 			grpSongs.add(songText);
 
-			songText.scaleX = Math.min(1, 980 / songText.width);
+			flux.accessibility.FluxAccessibility.fitWidth(songText, 980); // Flux Engine: desde el tamaño de las letras de los menús
 			songText.snapToPosition();
 
 			Mods.currentModDirectory = songs[i].folder;

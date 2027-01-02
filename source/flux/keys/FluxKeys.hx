@@ -4,6 +4,7 @@ import backend.Song.SwagSection;
 import backend.Song.SwagSong;
 import flixel.input.gamepad.FlxGamepadInputID;
 import flixel.input.keyboard.FlxKey;
+import flux.accessibility.FluxArrowPalettes;
 import objects.Note;
 import objects.StrumNote;
 
@@ -182,6 +183,8 @@ class FluxKeys
 	public static function slotColors(slot:Int, pixel:Bool):Array<FlxColor>
 	{
 		if (slot < 0) return null;
+		var accessible:Array<FlxColor> = FluxArrowPalettes.colors(slot); // SK Options > Accesibilidad
+		if (accessible != null) return accessible;
 		if (slot < 4) return pixel ? ClientPrefs.data.arrowRGBPixel[slot] : ClientPrefs.data.arrowRGB[slot];
 		if (slot >= FluxKeysData.RAINBOW_SLOT)
 		{
@@ -197,7 +200,12 @@ class FluxKeys
 	/** Colores de un carril. En 4K es `ClientPrefs.data.arrowRGB[lane]`, como en Psych. */
 	public static function laneColors(lane:Int, pixel:Bool):Array<FlxColor>
 	{
-		if (current == 4) return pixel ? ClientPrefs.data.arrowRGBPixel[lane] : ClientPrefs.data.arrowRGB[lane];
+		if (current == 4)
+		{
+			var accessible:Array<FlxColor> = (lane < 4) ? FluxArrowPalettes.colors(lane) : null;
+			if (accessible != null) return accessible;
+			return pixel ? ClientPrefs.data.arrowRGBPixel[lane] : ClientPrefs.data.arrowRGB[lane];
+		}
 		return slotColors(colorSlot(lane), pixel);
 	}
 

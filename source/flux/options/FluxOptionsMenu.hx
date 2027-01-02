@@ -1,6 +1,8 @@
 package flux.options;
 
 import flux.accessibility.FluxAccessibility;
+import flux.accessibility.FluxArrowPalettes;
+import objects.Note;
 import options.BaseOptionsMenu;
 import options.Option;
 
@@ -118,6 +120,30 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				addOption(option);
 				option.onChange = FluxAccessibility.applyColorblind;
 
+				arrowOption = new Option('Colores de flechas:',
+					'Flechas con colores para daltónicos, solos o junto con el filtro. Reemplazan a los de Note Colors.\nLas notas de los mods que traen sus propios dibujos no cambian.',
+					'arrowPalette', STRING, FluxArrowPalettes.MODES);
+				addOption(arrowOption);
+				arrowOption.onChange = FluxArrowPalettes.refresh;
+
+				var option:Option = new Option('Temblor de la cámara', 'Cuánto tiembla la pantalla en las canciones, también con los scripts de los mods.\nEn 0% no tiembla nada.', 'cameraShake', INT);
+				option.displayFormat = '%v%';
+				option.minValue = 0;
+				option.maxValue = 100;
+				option.changeValue = 10;
+				option.scrollSpeed = 60;
+				addOption(option);
+				option.onChange = onChangeShake;
+
+				var option:Option = new Option('Letras de los menús', 'El tamaño de las letras de los menús.', 'menuTextScale', INT);
+				option.displayFormat = '%v%';
+				option.minValue = 80;
+				option.maxValue = 130;
+				option.changeValue = 5;
+				option.scrollSpeed = 30;
+				addOption(option);
+				option.onChange = onChangeTextScale;
+
 				var option:Option = addBool('Letra para dislexia',
 					'Los textos usan la letra OpenDyslexic, más fácil de leer con dislexia.\nLas letras grandes de los menús son dibujos y no cambian.', 'dyslexicFont');
 				option.onChange = onChangeFont;
@@ -175,7 +201,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 			default: // Flux Options
 				addCategory('Splashes y holds', 'El destello de las notas y el brillo de las notas largas: se apagan por separado.', 'splashes');
 				addCategory('Optimización', 'Opciones para que SKEngine corra más rápido en computadoras y celulares lentos.', 'optimizacion');
-				addCategory('Accesibilidad', 'Daltonismo, letra para dislexia y tamaño del HUD.', 'accesibilidad');
+				addCategory('Accesibilidad', 'Daltonismo, temblor de la cámara, y el tamaño de las letras y del HUD.', 'accesibilidad');
 				addCategory('Pantalla', 'La pantalla completa y la calidad de las escenas en 3D.', 'pantalla');
 				addCategory('Control', 'Las palancas del control: zona muerta, diagonales y si tocan las notas.', 'control');
 		}
@@ -209,10 +235,56 @@ class FluxOptionsMenu extends BaseOptionsMenu
 	function onChangeFont()
 	{
 		descText.font = Paths.font('vcr.ttf');
-		descText.screenCenter(Y);
-		descText.y += 270;
-		descBox.setPosition(descText.x - 10, descText.y - 10);
-		descBox.setGraphicSize(Std.int(descText.width + 20), Std.int(descText.height + 25));
-		descBox.updateHitbox();
+		placeDescription();
+	}
+
+	/** El tamaño con el que están escritas las letras ahora. */
+	var shownTextScale:Float = FluxAccessibility.textScale;
+
+	function onChangeTextScale()
+	{
+		var scale:Float = FluxAccessibility.textScale;
+		FluxAccessibility.applyTextScale(shownTextScale, scale);
+		shownTextScale = scale;
+	}
+
+	/** Un temblor de prueba, igual de fuerte que el de una canción. */
+	function onChangeShake()
+		FlxG.camera.shake(0.02, 0.35);
+
+	// las cuatro notas de arriba, para ver los colores mientras se eligen
+	var arrows:FlxTypedGroup<Note> = null;
+	var arrowOption:Option = null;
+	var arrowTweens:Array<FlxTween> = [];
+
+	function showArrows(show:Bool):Void
+	{
+		if (arrows == null)
+		{
+			if (!show) return;
+			arrows = new FlxTypedGroup<Note>();
+			for (i in 0...Note.colArray.length)
+			{
+				var arrow:Note = new Note(0, i, null, false, true);
+				arrow.setPosition(370 + (560 / Note.colArray.length) * i, -200);
+				arrows.add(arrow);
+			}
+			add(arrows);
+		}
+		for (tween in arrowTweens) tween.cancel();
+		arrowTweens = [for (arrow in arrows) FlxTween.tween(arrow, {y: show ? 90 : -200}, 0.35, {ease: FlxEase.quadInOut})];
+	}
+
+	override function changeSelection(change:Int = 0)
+	{
+		super.changeSelection(change);
+		if (arrowOption != null) showArrows(curOption == arrowOption);
+	}
+
+	override function destroy()
+	{
+		for (tween in arrowTweens) tween.cancel();
+		if (arrows != null) Note.globalRgbShaders = [];
+		super.destroy();
 	}
 }

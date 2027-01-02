@@ -289,6 +289,8 @@
 	<haxeflag name="--macro" value="include('my.pack')" />
 	<haxeflag name="--macro" value="addMetadata('@:build(flux.graphics.FluxShaderText.build())', 'lime._internal.backend.native.NativeOpenGLRenderContext')" /> <!-- Flux: un shader con acentos o ñ (aunque sea en un comentario) también compila -->
 
+	<haxeflag name="--macro" value="addMetadata('@:build(flux.accessibility.FluxShakeMacro.build())', 'flixel.FlxCamera')" /> <!-- Flux: SK Options > Accesibilidad > Temblor de la cámara -->
+
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />
 	<haxeflag name="--macro" value="addMetadata('@:build(flux.scripting.FluxIrisFix.build())', 'crowplexus.hscript.Interp')" if="HSCRIPT_ALLOWED" /> <!-- Flux: contador++ en los .hx -->
 

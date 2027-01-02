@@ -114,7 +114,7 @@ class NMVConductor
 	static function get_stepCrochet():Float return Conductor.stepCrochet;
 	static function get_songPosition():Float return Conductor.songPosition;
 	static function set_songPosition(value:Float):Float return Conductor.songPosition = value;
-	static function get_visualPosition():Float return Conductor.songPosition;
+	static function get_visualPosition():Float return Conductor.songPosition + ClientPrefs.data.videoOffset;
 	static function get_lastSongPos():Float return Conductor.songPosition;
 	static function get_offset():Float return Conductor.offset;
 	static function set_offset(value:Float):Float return Conductor.offset = value;

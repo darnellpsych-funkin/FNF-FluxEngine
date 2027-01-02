@@ -2,7 +2,7 @@ package options;
 
 import backend.StageData;
 import objects.Character;
-import objects.Bar;
+import flux.options.FluxOffsetLane;
 import flixel.addons.display.shapes.FlxShapeCircle;
 
 import states.stages.StageWeek1 as BackgroundStage;
@@ -22,13 +22,10 @@ class NoteOffsetState extends MusicBeatState
 	var comboNums:FlxSpriteGroup;
 	var dumbTexts:FlxTypedGroup<FlxText>;
 
+	// Flux Engine: el retraso del audio y el del video, con su metrónomo (source/flux/options/FluxOffsetLane.hx)
+	var lane:FluxOffsetLane;
 	var barPercent:Float = 0;
-	var delayMin:Int = -500;
-	var delayMax:Int = 500;
-	var timeBar:Bar;
-	var timeTxt:FlxText;
-	var beatText:Alphabet;
-	var beatTween:FlxTween;
+	var mode:Int = 0; // 0: posición del combo, 1: retraso del audio, 2: retraso del video
 
 	var changeModeText:FlxText;
 
@@ -115,33 +112,10 @@ class NoteOffsetState extends MusicBeatState
 		repositionCombo();
 
 		// Note delay stuff
-		beatText = new Alphabet(0, 0, Language.getPhrase('delay_beat_hit', 'Beat Hit!'), true);
-		beatText.setScale(0.6, 0.6);
-		beatText.x += 260;
-		beatText.alpha = 0;
-		beatText.acceleration.y = 250;
-		beatText.visible = false;
-		add(beatText);
-		
-		timeTxt = new FlxText(0, 600, FlxG.width, "", 32);
-		timeTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		timeTxt.scrollFactor.set();
-		timeTxt.borderSize = 2;
-		timeTxt.visible = false;
-		timeTxt.cameras = [camHUD];
-
-		barPercent = ClientPrefs.data.noteOffset;
-		updateNoteDelay();
-		
-		timeBar = new Bar(0, timeTxt.y + (timeTxt.height / 3), 'healthBar', function() return barPercent, delayMin, delayMax);
-		timeBar.scrollFactor.set();
-		timeBar.screenCenter(X);
-		timeBar.visible = false;
-		timeBar.cameras = [camHUD];
-		timeBar.leftBar.color = FlxColor.LIME;
-
-		add(timeBar);
-		add(timeTxt);
+		lane = new FluxOffsetLane();
+		lane.cameras = [camHUD];
+		lane.visible = lane.active = false;
+		add(lane);
 
 		///////////////////////
 
@@ -167,8 +141,7 @@ class NoteOffsetState extends MusicBeatState
 		updateMode();
 		_lastControllerMode = true;
 
-		Conductor.bpm = 128.0;
-		FlxG.sound.playMusic(Paths.music('offsetSong'), 1, true);
+		playMusic();
 
 		super.create();
 	}
@@ -179,6 +152,15 @@ class NoteOffsetState extends MusicBeatState
 
 	var startMousePos:FlxPoint = new FlxPoint();
 	var startComboOffset:FlxPoint = new FlxPoint();
+
+	// Flux Engine: la canción de siempre para el combo; para los retrasos, el metrónomo
+	function playMusic()
+	{
+		if(zoomTween != null) zoomTween.cancel();
+		lastBeatHit = -1;
+		Conductor.bpm = onComboMenu ? 128 : FluxOffsetLane.BPM;
+		FlxG.sound.playMusic(Paths.music(onComboMenu ? 'offsetSong' : FluxOffsetLane.MUSIC), 1, true);
+	}
 
 	override public function update(elapsed:Float)
 	{
@@ -355,54 +337,44 @@ class NoteOffsetState extends MusicBeatState
 				repositionCombo();
 			}
 		}
-		else
+		else if(lane.phase == 0)
 		{
-			if(controls.UI_LEFT_P)
-			{
-				barPercent = Math.max(delayMin, Math.min(ClientPrefs.data.noteOffset - 1, delayMax));
-				updateNoteDelay();
-			}
-			else if(controls.UI_RIGHT_P)
-			{
-				barPercent = Math.max(delayMin, Math.min(ClientPrefs.data.noteOffset + 1, delayMax));
-				updateNoteDelay();
-			}
+			if(FlxG.keys.justPressed.TAB || FlxG.gamepads.anyJustPressed(RIGHT_SHOULDER)) lane.calibrate();
+			else if(controls.UI_LEFT_P || controls.UI_RIGHT_P)
+				lane.set(lane.current() + (controls.UI_LEFT_P ? -1 : 1));
 
-			var mult:Int = 1;
 			if(controls.UI_LEFT || controls.UI_RIGHT)
 			{
+				if(holdTime <= 0.5) barPercent = lane.current();
 				holdTime += elapsed;
-				if(controls.UI_LEFT) mult = -1;
 			}
-
-			if(controls.UI_LEFT_R || controls.UI_RIGHT_R) holdTime = 0;
+			else holdTime = 0;
 
 			if(holdTime > 0.5)
 			{
-				barPercent += 100 * addNum * elapsed * mult;
-				barPercent = Math.max(delayMin, Math.min(barPercent, delayMax));
-				updateNoteDelay();
+				barPercent = Math.max(FluxOffsetLane.MIN, Math.min(barPercent + 100 * addNum * elapsed * (controls.UI_LEFT ? -1 : 1), FluxOffsetLane.MAX));
+				if(Math.round(barPercent) != lane.current()) lane.set(Math.round(barPercent));
 			}
 
 			if(controls.RESET)
 			{
 				holdTime = 0;
-				barPercent = 0;
-				updateNoteDelay();
+				lane.set(0);
 			}
 		}
 
-		if((!controls.controllerMode && controls.ACCEPT) ||
-		(controls.controllerMode && FlxG.gamepads.anyJustPressed(START)))
+		// Flux Engine: mientras se calibra, las teclas son toques
+		if(lane.phase == 0 && ((!controls.controllerMode && controls.ACCEPT) ||
+		(controls.controllerMode && FlxG.gamepads.anyJustPressed(START))))
 		{
-			onComboMenu = !onComboMenu;
+			mode = (mode + 1) % 3;
 			updateMode();
 		}
 
-		if(controls.BACK)
+		if(controls.BACK && lane.phase > 0) lane.cancel();
+		else if(controls.BACK)
 		{
 			if(zoomTween != null) zoomTween.cancel();
-			if(beatTween != null) beatTween.cancel();
 
 			persistentUpdate = false;
 			MusicBeatState.switchState(new options.OptionsState());
@@ -427,7 +399,7 @@ class NoteOffsetState extends MusicBeatState
 	{
 		super.beatHit();
 
-		if(lastBeatHit == curBeat)
+		if(lastBeatHit == curBeat || lane.phase > 0) // Flux Engine: que no se muevan con el golpe mientras se calibra
 		{
 			return;
 		}
@@ -446,16 +418,6 @@ class NoteOffsetState extends MusicBeatState
 			zoomTween = FlxTween.tween(FlxG.camera, {zoom: 1}, 1, {ease: FlxEase.circOut, onComplete: function(twn:FlxTween)
 				{
 					zoomTween = null;
-				}
-			});
-
-			beatText.alpha = 1;
-			beatText.y = 320;
-			beatText.velocity.y = -150;
-			if(beatTween != null) beatTween.cancel();
-			beatTween = FlxTween.tween(beatText, {alpha: 0}, 1, {ease: FlxEase.sineIn, onComplete: function(twn:FlxTween)
-				{
-					beatTween = null;
 				}
 			});
 		}
@@ -507,21 +469,20 @@ class NoteOffsetState extends MusicBeatState
 		}
 	}
 
-	function updateNoteDelay()
-	{
-		ClientPrefs.data.noteOffset = Math.round(barPercent);
-		timeTxt.text = Language.getPhrase('delay_current_offset', 'Current offset: {1} ms', [Math.floor(barPercent)]);
-	}
-
 	function updateMode()
 	{
+		var wasCombo:Bool = onComboMenu;
+		onComboMenu = (mode == 0);
+		if(wasCombo != onComboMenu) playMusic();
+
 		rating.visible = onComboMenu;
 		comboNums.visible = onComboMenu;
 		dumbTexts.visible = onComboMenu;
 		
-		timeBar.visible = !onComboMenu;
-		timeTxt.visible = !onComboMenu;
-		beatText.visible = !onComboMenu;
+		if(!onComboMenu && wasCombo) lane.restart();
+		lane.visible = lane.active = !onComboMenu;
+		lane.video = (mode == 2);
+		holdTime = 0;
 
 		controllerPointer.visible = false;
 		FlxG.mouse.visible = false;
@@ -536,7 +497,7 @@ class NoteOffsetState extends MusicBeatState
 		if(onComboMenu)
 			str = Language.getPhrase('combo_offset', 'Combo Offset');
 		else
-			str = Language.getPhrase('note_delay', 'Note/Beat Delay');
+			str = (mode == 2) ? Language.getPhrase('video_delay', 'Retraso del video') : Language.getPhrase('audio_delay', 'Retraso del audio');
 
 		if(!controls.controllerMode)
 			str2 = Language.getPhrase('switch_on_accept', '(Press Accept to Switch)');
