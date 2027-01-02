@@ -1286,7 +1286,7 @@ Créditos: 2hot es de **Kawai Sprite** (Friday Night Funkin', The Funkin' Crew) 
   - **Scripts**: *Sin onSpawnNote en los scripts* y *Sin eventos de notas en los scripts* (sin `goodNoteHit`, `opponentNoteHit` ni sus `Pre`). Muchos mods los usan: van apagadas.
   - **Memoria**: *Recolector de basura en canciones*. Apagado evita tirones pero usa más RAM; al salir de la canción se vuelve a prender.
 - **Accesibilidad**: lo de abajo.
-- **Freeplay**: *Juntar los mixes* (ver [Mixes en Freeplay](#mixes-en-freeplay)).
+- **Freeplay y menús**: *Juntar los mixes* (ver [Mixes en Freeplay](#mixes-en-freeplay)) y *Menús de los mods* (ver [Menús de los mods](#menús-de-los-mods)).
 - **Archivos de los mods**: el modo seguro de los scripts (ver [Archivos de los mods](#archivos-de-los-mods-modo-seguro)).
 - **Pantalla**: *Pantalla completa*. F11 ahora se escucha en el stage, así funciona aunque un estado apague el teclado de Flixel, y mantenerlo apretado no la prende y apaga varias veces. Si la ventana estaba maximizada, primero se restaura, porque en Windows la pantalla completa no tapaba toda la pantalla; al salir vuelve a maximizarse.
 - **Control**: las palancas del control (ver [Palancas del control](#palancas-del-control)).
@@ -1339,7 +1339,7 @@ Las versiones Erect y los mixes de otros personajes ya no llenan la lista de Fre
 - Una **Erect** ("Bopeebo Erect") aparece como una dificultad más de su canción ("Bopeebo"), después de las normales.
 - Con **TAB** se elige **con quién juegas**: BF, Pico, GF o cualquier personaje que tenga mixes ("Lit Up (Girlfriend Mix)"). Con Pico elegido, la lista muestra las canciones que tienen su mix y las que ya son suyas. Abajo a la izquierda se ve con quién estás, y al volver de una canción quedas en el mismo lugar.
 - Cada mix sigue siendo una canción normal, con su carpeta, su chart y sus puntajes: no hay que cambiar nada en los mods.
-- Para ver la lista como antes: **SK Options > Freeplay > Juntar los mixes**.
+- Para ver la lista como antes: **SK Options > Freeplay y menús > Juntar los mixes**.
 
 Se sabe por el nombre de la canción: `Erect`, `Erect Remix`, `(Pico Mix)`, `[GF Mix]`, `Erect (BF Mix)`, `(Bambi Mix, Fansong)`... Si el nombre no alcanza, está el **Mixes Editor** (Editores): para cada canción se elige si es normal o un mix, de qué canción es, si es Erect y con quién se juega. Lo guarda en `data/mixes.json` del mod elegido (o en `mods/data/mixes.json`):
 
@@ -1355,6 +1355,20 @@ Se sabe por el nombre de la canción: `Erect`, `Erect Remix`, `(Pico Mix)`, `[GF
 ```
 
 Las canciones van con el nombre de su carpeta. `"normal"` es para una canción que parece un mix y no lo es, y `characters` para una que es de otro personaje sin ser un mix. También se lee el `mixes.json` de Cheetah Engine, de donde viene la idea de juntar las Erect y los Pico Mix. Código: `source/flux/mixes/`.
+
+## Menús de los mods
+
+Un mod puede cambiar el menú principal y decorar los demás sin escribir código, con el **Menu Editor** (Editores, tecla 7):
+
+- **Menú principal**: el fondo, el destello al elegir, qué opciones hay, su orden, dónde van y de qué tamaño. Cuando las opciones no están en una columna, las flechas van al botón más cercano de ese lado.
+- **Botones propios**: abren una página, un menú (también uno hecho con un script) o una canción, por ejemplo una secreta que no está en Freeplay. Pueden ser un dibujo con animaciones, un dibujo quieto o letras.
+- **Todos los menús** (principal, Story Mode, Freeplay, Options, Credits, Mods y Achievements): dibujos y textos, delante o detrás de las opciones, quietos, animados con su `.xml` o con movimiento (suben y bajan, giran, laten con la música, se deslizan...); los sonidos de moverse, elegir y volver; la música, y el color y la duración de la transición.
+
+Todo se ve mientras se cambia: se arrastra con el mouse, la rueda cambia el tamaño, **Ctrl+Z** deshace y **P** abre el menú de verdad para probarlo sin guardar (al salir se vuelve al editor). Guarda en el mod elegido `data/mainmenu.json` y `data/menu_custom.json`, los mismos archivos que usa Cheetah Engine, así que un menú hecho allá también se ve acá.
+
+Vale el menú del mod de arriba de la lista o, si no tiene, el de un mod global. Un jugador puede dejar los menús de siempre en **SK Options > Freeplay y menús > Menús de los mods**. Los scripts de menús (`states/MainMenuState.hxs`...) funcionan igual y corren después, así que pueden cambiar lo que puso el editor.
+
+La idea viene del Main Menu Editor de [Cheetah Engine](https://github.com/Cheetahbrawl291/FNFCheetahEngine). El formato de los archivos está explicado en `source/flux/menus/FluxMenuData.hx`. Código: `source/flux/menus/`.
 
 ## Logros de los mods
 
@@ -1540,7 +1554,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * [ZSolarDev](https://github.com/ZSolarDev/FoxPhysX) - FoxPhysX (MIT; de ahí sale la idea de ponerle física a FoxLite).
 * [lunarcleint](https://github.com/lunarcleint/3D-HaxeFlixel) y Ne_Eo - Flx3D (MIT), y los autores de [Away3D](https://github.com/openfl/away3d) (Apache 2.0). SKEngine tiene sus clases más usadas hechas de nuevo encima de FoxLite, con sus mismos nombres y medidas (`source/flux/foxlite/away/`).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
-* [Cheetah e IamDanteDev](https://github.com/Cheetahbrawl291/FNFCheetahEngine) - Cheetah Engine (Apache 2.0; de ahí salen las ideas de los colores de flechas para daltónicos, del temblor de la cámara, del tamaño de las letras de los menús, del calibrador de retraso, del modo seguro de los archivos, de los mixes de Freeplay y del editor de logros, hechas de nuevo para SKEngine).
+* [Cheetah e IamDanteDev](https://github.com/Cheetahbrawl291/FNFCheetahEngine) - Cheetah Engine (Apache 2.0; de ahí salen las ideas de los colores de flechas para daltónicos, del temblor de la cámara, del tamaño de las letras de los menús, del calibrador de retraso, del modo seguro de los archivos, de los mixes de Freeplay, del editor de menús y del editor de logros, hechas de nuevo para SKEngine).
 * Abbie Gonzalez - OpenDyslexic (SIL Open Font License 1.1; la letra para dislexia, en `assets/fonts` con su licencia).
 * [JordanSantiago](https://github.com/JordanSantiagoYT/FNF-JS-Engine) - JS Engine (Apache 2.0; las opciones de SK Options > Optimización vienen de las suyas, hechas de nuevo para Psych 1.0).
 

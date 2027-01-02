@@ -135,6 +135,7 @@ class MusicBeatState extends FlxState
 
 	public static function switchState(nextState:FlxState = null) {
 		if(nextState == null) nextState = FlxG.state;
+		nextState = flux.menus.FluxMenuEditor.backFromTest(nextState); // Flux Engine: al probar un menú, se vuelve a su editor
 		if(nextState == FlxG.state)
 		{
 			resetState();

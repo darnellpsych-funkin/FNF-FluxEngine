@@ -214,11 +214,17 @@ class Paths
 		return 'assets/videos/$key.$VIDEO_EXT';
 	}
 
-	inline static public function sound(key:String, ?modsAllowed:Bool = true):Sound
-		return returnSound('sounds/$key', modsAllowed);
+	static public function sound(key:String, ?modsAllowed:Bool = true):Sound
+	{
+		var menuSound:Sound = flux.menus.FluxMenuLook.sound(key); // Flux Engine: los sonidos propios del menú de un mod
+		return menuSound != null ? menuSound : returnSound('sounds/$key', modsAllowed);
+	}
 
-	inline static public function music(key:String, ?modsAllowed:Bool = true):Sound
-		return returnSound('music/$key', modsAllowed);
+	static public function music(key:String, ?modsAllowed:Bool = true):Sound
+	{
+		var menuMusic:Sound = flux.menus.FluxMenuLook.music(key); // Flux Engine: la música propia del menú de un mod
+		return menuMusic != null ? menuMusic : returnSound('music/$key', modsAllowed);
+	}
 
 	inline static public function inst(song:String, ?modsAllowed:Bool = true):Sound
 	{
