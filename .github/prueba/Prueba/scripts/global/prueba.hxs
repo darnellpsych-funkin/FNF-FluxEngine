@@ -19,6 +19,7 @@ function onCreate() {
 	var datos = Json.parse('{"a": [1, 2]}');
 	var mezcla = importClass('foxlite.material.FoxBlendMode');
 	decir((datos.a[1] == 2 && Json.stringify(datos).length > 5 && mezcla != null && mezcla.ADD == 2) ? 'clases bien' : 'ERROR: faltan clases para los scripts');
+	File.saveContent('afuera.txt', 'x'); // el modo seguro no lo tiene que dejar (lo mira abrir.sh)
 }
 
 function onStateCreatePost(menu) decir('menú: ' + Type.getClassName(Type.getClass(menu)));
@@ -49,17 +50,17 @@ function onUpdate(elapsed) {
 	var datos = lista[cual];
 	var enCancion = Std.isOfType(FlxG.state, PlayState);
 	var pos = enCancion ? Std.int(Conductor.songPosition) : -99999;
-	File.saveContent('estado.txt', datos.song + (pos < 0 ? '' : '_' + pos));
+	File.saveContent('mods/Prueba/estado.txt', datos.song + (pos < 0 ? '' : '_' + pos));
 	if (enCancion && pos > datos.hasta) {
 		decir('terminó ' + datos.song + ' en ' + pos + ' ms, a ' + Main.fpsVar.currentFPS + ' FPS');
 		if (cual + 1 < lista.length) empezar(cual + 1);
 		else {
 			decir('fin');
-			File.saveContent('termino', 'si');
+			File.saveContent('mods/Prueba/termino', 'si');
 		}
 	}
 	else if (reloj - desde > 100) {
 		decir('ERROR: ' + datos.song + ' no llegó a ' + datos.hasta + ' ms (va por ' + pos + ')');
-		File.saveContent('termino', 'no');
+		File.saveContent('mods/Prueba/termino', 'no');
 	}
 }
