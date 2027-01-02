@@ -1295,11 +1295,25 @@ Para sumar una opción o una subcategoría: un `case` en `fill` de `source/flux/
 
 En **Opciones > SK Options > Accesibilidad**:
 
-- **Daltonismo**: `Protanopia`, `Deuteranopia` o `Tritanopia` corrigen los colores de todo el juego (menús y canciones) para que se distingan mejor, y **Intensidad del filtro** dice cuánto (de 10% a 100%). Es un filtro de color sobre la pantalla (`ColorMatrixFilter` en `FlxG.game`), así que no tapa los filtros que los escenarios y los mods ponen en las cámaras, y se ve en el momento al cambiarlo. Las correcciones dejan los grises igual y están ajustadas para que los colores de las flechas y de las barras de vida del juego base se distingan mejor con cada tipo (medido con la simulación de Machado et al., 2009). Un filtro no puede arreglar todos los colores a la vez: los de las flechas también se eligen en **Note Colors**.
+- **Daltonismo**: `Protanopia`, `Deuteranopia` o `Tritanopia` corrigen los colores de todo el juego (menús y canciones) para que se distingan mejor, y **Intensidad del filtro** dice cuánto (de 10% a 100%). Es un filtro de color sobre la pantalla (`ColorMatrixFilter` en `FlxG.game`), así que no tapa los filtros que los escenarios y los mods ponen en las cámaras, y se ve en el momento al cambiarlo. Las correcciones dejan los grises igual y están ajustadas para que los colores de las flechas y de las barras de vida del juego base se distingan mejor con cada tipo (medido con la simulación de Machado et al., 2009). Un filtro no puede arreglar todos los colores a la vez: para las flechas está la opción de abajo.
+- **Colores de flechas** (`Protanopia`, `Deuteranopia` o `Tritanopia`): cambia los colores de **Note Colors** por otros que se distinguen con cada tipo, parecidos a los de siempre. Van solos o junto con el filtro, y arriba se ven las cuatro notas mientras eliges. Con más de 4 teclas, la otra mano lleva los mismos colores con el dibujo de adentro en negro. Las notas de los mods que traen sus propios dibujos no cambian.
+- **Temblor de la cámara** (de 0% a 100%): cuánto tiembla la pantalla en las canciones. Cuenta para todo lo que use `camera.shake`: el evento Screen Shake, los escenarios y los scripts de los mods en cualquier lenguaje.
+- **Letras de los menús** (de 80% a 130%): el tamaño de las letras grandes de los menús y de las descripciones de las opciones. Se ve en el momento, y los nombres largos se achican para entrar en la pantalla.
 - **Letra para dislexia**: los textos (el puntaje, las descripciones de las opciones, los créditos, los textos de los mods...) usan [OpenDyslexic](https://github.com/antijingoist/opendyslexic). Sirve para todo lo que pide su letra con `Paths.font`, también `setTextFont` en Lua. Las letras grandes de los menús (el alfabeto de FNF) son dibujos y no cambian. OpenDyslexic es más ancha y más alta que la VCR, así que algunos textos ocupan más lugar.
 - **Tamaño del HUD** (de 100% a 150%): agranda la barra de vida, los íconos, el puntaje, la barra de tiempo y el texto de botplay. Todo crece desde el borde de la pantalla más cercano (abajo o arriba, también con downscroll) y desde el centro a lo ancho, así que nada se sale. Las flechas y las calificaciones quedan igual.
 
-Para los scripts, las opciones están en `ClientPrefs.data` (`colorblindMode`, `colorblindIntensity`, `dyslexicFont` y `hudScale`) y `game.iconsScale` es el tamaño base de los íconos. Código: `source/flux/accessibility/`.
+Para los scripts, las opciones están en `ClientPrefs.data` (`colorblindMode`, `colorblindIntensity`, `arrowPalette`, `cameraShake`, `menuTextScale`, `dyslexicFont` y `hudScale`) y `game.iconsScale` es el tamaño base de los íconos. Código: `source/flux/accessibility/`. Las ideas de los colores de flechas, el temblor y las letras de los menús vienen de [Cheetah Engine](https://github.com/Cheetahbrawl291/FNFCheetahEngine).
+
+## Retraso del audio y del video
+
+**Opciones > Adjust Delay and Combo** tiene tres páginas (se cambia con Enter): la posición del combo, el **retraso del audio** y el **retraso del video**. Son dos cosas distintas:
+
+- **Audio** (`ClientPrefs.data.noteOffset`, el de Psych): lo que tarda en oírse la música, por ejemplo con audífonos Bluetooth. Las notas se tocan más tarde.
+- **Video** (`ClientPrefs.data.videoOffset`): lo que tarda en verse la pantalla, por ejemplo en un televisor. Solo adelanta el dibujo de las notas; cuándo cuentan no cambia. También vale con los modcharts y las notas en 3D.
+
+Suena un metrónomo y las notas caen con cada golpe, igual que en una canción, así que se pueden tocar para probar: salen los milisegundos de cada toque y el promedio de los últimos. Con **TAB** (RB en el control) se calibran los dos solos, con diez toques cada uno: primero con cada golpe que oyes, sin mirar, y después, sin sonido, cuando la nota llega a su lugar. Si los toques salen muy distintos entre sí, lo dice y deja los números como estaban.
+
+La idea del retraso del video aparte y de calibrar con toques viene de [Cheetah Engine](https://github.com/Cheetahbrawl291/FNFCheetahEngine). El metrónomo está hecho para SKEngine. Código: `source/flux/options/FluxOffsetLane.hx` y `FluxOffsetMath.hx`.
 
 ## Palancas del control
 
@@ -1462,6 +1476,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * [ZSolarDev](https://github.com/ZSolarDev/FoxPhysX) - FoxPhysX (MIT; de ahí sale la idea de ponerle física a FoxLite).
 * [lunarcleint](https://github.com/lunarcleint/3D-HaxeFlixel) y Ne_Eo - Flx3D (MIT), y los autores de [Away3D](https://github.com/openfl/away3d) (Apache 2.0). SKEngine tiene sus clases más usadas hechas de nuevo encima de FoxLite, con sus mismos nombres y medidas (`source/flux/foxlite/away/`).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
+* [Cheetah e IamDanteDev](https://github.com/Cheetahbrawl291/FNFCheetahEngine) - Cheetah Engine (Apache 2.0; de ahí salen las ideas de los colores de flechas para daltónicos, del temblor de la cámara, del tamaño de las letras de los menús y del calibrador de retraso, hechas de nuevo para SKEngine).
 * Abbie Gonzalez - OpenDyslexic (SIL Open Font License 1.1; la letra para dislexia, en `assets/fonts` con su licencia).
 * [JordanSantiago](https://github.com/JordanSantiagoYT/FNF-JS-Engine) - JS Engine (Apache 2.0; las opciones de SK Options > Optimización vienen de las suyas, hechas de nuevo para Psych 1.0).
 

@@ -116,7 +116,7 @@ class CreditsState extends MusicBeatState
 			else
 			{
 				optionText.alignment = CENTERED;
-				if (optionText.width > FlxG.width - 60) optionText.setScale((FlxG.width - 60) / optionText.width); // Flux Engine: los nombres largos entran enteros
+				if (optionText.width > FlxG.width - 60) optionText.setScale(optionText.scaleX * (FlxG.width - 60) / optionText.width); // Flux Engine: los nombres largos entran enteros
 			}
 		}
 		

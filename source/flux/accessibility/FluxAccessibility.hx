@@ -13,6 +13,9 @@ import openfl.filters.ColorMatrixFilter;
  *   (Abbie Gonzalez, SIL Open Font License 1.1, en `assets/fonts`).
  * - **Tamaño del HUD**: agranda la barra de vida, los íconos, el puntaje, la barra de tiempo y el texto de botplay,
  *   desde el borde de la pantalla más cercano para que nada se salga.
+ * - **Colores de flechas** para daltónicos (FluxArrowPalettes), **temblor de la cámara** (FluxShakeMacro) y **letras de los menús**:
+ *   las ideas vienen de Cheetah Engine (https://github.com/Cheetahbrawl291/FNFCheetahEngine, licencia Apache 2.0), de
+ *   Cheetah e IamDanteDev.
  */
 class FluxAccessibility
 {
@@ -84,6 +87,63 @@ class FluxAccessibility
 			list.push(filter);
 		}
 		FlxG.game.setFilters(list.length > 0 ? list : null);
+	}
+
+	/** Fuerza de un temblor de la cámara según las opciones (lo llama `FlxCamera.shake`, ver FluxShakeMacro). */
+	public static function shakeIntensity(intensity:Float):Float
+	{
+		if (ClientPrefs.data == null) return intensity;
+		return intensity * Math.max(0, Math.min(100, ClientPrefs.data.cameraShake)) / 100;
+	}
+
+	/** Tamaño de las letras de los menús (1 = normal). */
+	public static var textScale(get, never):Float;
+
+	static function get_textScale():Float
+	{
+		var value:Float = (ClientPrefs.data != null) ? ClientPrefs.data.menuTextScale / 100 : 1;
+		return Math.max(0.8, Math.min(1.3, value));
+	}
+
+	/** Para los menús con poco lugar: las letras no pasan de `max` veces su tamaño normal. */
+	public static function limitText(text:Alphabet, max:Float):Void
+	{
+		if (text != null && text.scaleY > max) text.setScale(max);
+	}
+
+	/** Achica a lo ancho un texto de los menús si pasa de `width`. */
+	public static function fitWidth(text:Alphabet, width:Float):Void
+	{
+		if (text != null && width > 0 && text.width > width) text.scaleX *= width / text.width;
+	}
+
+	/** Cambia el tamaño de las letras de los menús que ya están abiertos (las que un menú puso de otro tamaño no cambian). */
+	public static function applyTextScale(from:Float, to:Float):Void
+	{
+		if (from <= 0 || to <= 0 || from == to) return;
+		var state:flixel.FlxState = FlxG.state;
+		while (state != null)
+		{
+			scaleLetters(state, from, to);
+			if (Std.isOfType(state, options.OptionsState)) @:privateAccess (cast state : options.OptionsState).regenOptions();
+			if (Std.isOfType(state, options.BaseOptionsMenu)) @:privateAccess (cast state : options.BaseOptionsMenu).fitTexts();
+			state = state.subState;
+		}
+	}
+
+	static function scaleLetters(object:flixel.FlxBasic, from:Float, to:Float):Void
+	{
+		if (Std.isOfType(object, Alphabet))
+		{
+			var text:Alphabet = cast object;
+			if (Math.abs(text.scaleY - from) < 0.001) text.setScale(text.scaleX * to / from, to);
+			return;
+		}
+		if (!Std.isOfType(object, FlxTypedGroup)) return;
+		var members:Array<flixel.FlxBasic> = (cast object : FlxTypedGroup<flixel.FlxBasic>).members;
+		if (members == null) return;
+		for (member in members)
+			if (member != null) scaleLetters(member, from, to);
 	}
 
 	/** Tamaño del HUD (1 = normal). */

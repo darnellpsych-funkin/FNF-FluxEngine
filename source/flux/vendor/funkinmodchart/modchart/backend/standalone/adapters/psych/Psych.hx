@@ -49,7 +49,8 @@ class Psych implements IAdapter {
 
 	// Song related
 	public function getSongPosition():Float {
-		return Conductor.songPosition;
+		// Flux Engine: solo la usan los dibujos, así que lleva el retraso del video
+		return Conductor.songPosition + ClientPrefs.data.videoOffset;
 	}
 
 	public function getCurrentBeat():Float {

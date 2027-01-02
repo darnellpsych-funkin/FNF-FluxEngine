@@ -466,7 +466,7 @@ class TitleState extends MusicBeatState
 		{
 			var money:Alphabet = new Alphabet(0, 0, textArray[i], true);
 			money.screenCenter(X);
-			money.y += (i * 60) + 200 + offset;
+			money.y += (i * 60 * flux.accessibility.FluxAccessibility.textScale) + 200 + offset; // Flux Engine: Letras de los menús
 			if(credGroup != null && textGroup != null)
 			{
 				credGroup.add(money);
@@ -480,7 +480,7 @@ class TitleState extends MusicBeatState
 		if(textGroup != null && credGroup != null) {
 			var coolText:Alphabet = new Alphabet(0, 0, text, true);
 			coolText.screenCenter(X);
-			coolText.y += (textGroup.length * 60) + 200 + offset;
+			coolText.y += (textGroup.length * 60 * flux.accessibility.FluxAccessibility.textScale) + 200 + offset;
 			credGroup.add(coolText);
 			textGroup.add(coolText);
 		}

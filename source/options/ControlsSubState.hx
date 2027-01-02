@@ -153,6 +153,7 @@ class ControlsSubState extends MusicBeatSubstate
 					var keyStr:String = option[2];
 					if(isDefaultKey) str = Language.getPhrase(str);
 					var text:Alphabet = new Alphabet(475, 300, !isDisplayKey ? Language.getPhrase('key_$keyStr', str) : Language.getPhrase('keygroup_$str', str), !isDisplayKey);
+					flux.accessibility.FluxAccessibility.limitText(text, 1.1); // Flux Engine: las filas están muy juntas
 					text.isMenuItem = true;
 					text.changeX = false;
 					text.distancePerItem.y = 60;
@@ -216,8 +217,9 @@ class ControlsSubState extends MusicBeatSubstate
 			attach.y += FlxG.height * 2;
 			grpBinds.add(attach);
 
+			flux.accessibility.FluxAccessibility.limitText(attach, 1.1);
 			playstationCheck(attach);
-			attach.scaleX = Math.min(1, 230 / attach.width);
+			flux.accessibility.FluxAccessibility.fitWidth(attach, 230);
 			//attach.text = key;
 
 			// spawn black bars at the right of the key name
@@ -264,8 +266,9 @@ class ControlsSubState extends MusicBeatSubstate
 		attach.x = bind.x;
 		attach.y = bind.y;
 		
+		flux.accessibility.FluxAccessibility.limitText(attach, 1.1);
 		playstationCheck(attach);
-		attach.scaleX = Math.min(1, 230 / attach.width);
+		flux.accessibility.FluxAccessibility.fitWidth(attach, 230);
 		//attach.text = text;
 
 		bind.kill();

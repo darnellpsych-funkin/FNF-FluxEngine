@@ -25,6 +25,7 @@ import states.TitleState;
 	public var camZooms:Bool = true;
 	public var hideHud:Bool = false;
 	public var noteOffset:Int = 0;
+	public var videoOffset:Int = 0; // Flux Engine: el retraso de la pantalla (source/flux/options/FluxOffsetLane.hx)
 	public var arrowRGB:Array<Array<FlxColor>> = [
 		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
 		[0xFF00FFFF, 0xFFFFFFFF, 0xFF1542B7],
@@ -84,6 +85,9 @@ import states.TitleState;
 	public var colorblindIntensity:Int = 100;
 	public var dyslexicFont:Bool = false;
 	public var hudScale:Int = 100;
+	public var arrowPalette:String = 'No'; // los colores de las flechas para daltónicos
+	public var cameraShake:Int = 100; // cuánto tiembla la cámara (0 a 100)
+	public var menuTextScale:Int = 100; // las letras de los menús (80 a 130)
 
 	// Flux Engine: Flux Options > Pantalla
 	public var rtxQuality:String = 'auto';
