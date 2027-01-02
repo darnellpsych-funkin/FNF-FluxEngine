@@ -135,6 +135,13 @@ import states.TitleState;
 	public var noSpawnFunc:Bool = false;
 	public var noHitFuncs:Bool = false;
 	public var enableGC:Bool = true;
+	public var renderHeight:Int = 0; // la resolución de dibujo (0 = la de la ventana; source/flux/graphics/FluxShaderQuality.hx)
+	public var shaderHeight:Int = #if mobile -1 #else 0 #end; // la de los shaders de las cámaras (-1 = automática)
+
+	// Flux Engine: SK Options > Ayudas para tocar (source/flux/notes)
+	public var laneAlpha:Float = 0; // el fondo de los carriles
+	public var lanesOf:String = 'mine'; // 'mine' o 'all'
+	public var turnCountdown:Bool = false;
 
 	// Flux Engine: Flux Options > Control (source/flux/input/FluxGamepadSticks)
 	public var stickDeadZone:Int = 25;
@@ -243,6 +250,7 @@ class ClientPrefs {
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
 		flux.safety.FluxFileGuard.loaded(); // Flux Engine: el modo seguro de los scripts
 		flux.input.FluxCursor.apply(); // Flux Engine: el tamaño del cursor
+		flux.graphics.FluxShaderQuality.apply(); // Flux Engine: la resolución de dibujo y la calidad de los shaders
 		flux.window.FluxWindowEvents.recover(); // Flux Engine: el escritorio, si la última vez el juego se cerró de golpe
 		
 		if(Main.fpsVar != null)

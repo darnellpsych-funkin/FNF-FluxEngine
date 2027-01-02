@@ -611,6 +611,7 @@ class PlayState extends MusicBeatState
 		uiGroup = new FlxSpriteGroup();
 		comboGroup = new FlxSpriteGroup();
 		noteGroup = new FlxTypedGroup<FlxBasic>();
+		if (flux.notes.FluxLanes.enabled) add(new flux.notes.FluxLanes(this)); // Flux Engine: el fondo de los carriles (SK Options > Ayudas para tocar)
 		add(comboGroup);
 		add(uiGroup);
 		add(noteGroup);
@@ -702,6 +703,7 @@ class PlayState extends MusicBeatState
 		if(ClientPrefs.data.downScroll)
 			botplayTxt.y = healthBar.y + 70;
 
+		if (flux.notes.FluxTurnCountdown.enabled) uiGroup.add(new flux.notes.FluxTurnCountdown(this)); // Flux Engine: la cuenta antes de tu turno (SK Options > Ayudas para tocar)
 		flux.accessibility.FluxAccessibility.scaleHud(this); // Flux Engine: Tamaño del HUD (Flux Options > Accesibilidad)
 
 		uiGroup.cameras = [camHUD];

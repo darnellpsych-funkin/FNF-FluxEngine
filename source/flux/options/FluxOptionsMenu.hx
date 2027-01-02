@@ -2,6 +2,7 @@ package flux.options;
 
 import flux.accessibility.FluxAccessibility;
 import flux.accessibility.FluxArrowPalettes;
+import flux.graphics.FluxShaderQuality;
 import objects.Note;
 import options.BaseOptionsMenu;
 import options.Option;
@@ -38,6 +39,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 		return switch (category)
 		{
 			case 'splashes': 'Splashes y holds';
+			case 'ayudas': 'Ayudas para tocar';
 			case 'optimizacion': 'Optimización';
 			case 'optimizacion/graficos': 'Optimización > Gráficos';
 			case 'optimizacion/notas': 'Optimización > Notas';
@@ -74,13 +76,26 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				option.decimals = 1;
 				addOption(option);
 
+			case 'ayudas':
+				var option:Option = new Option('Fondo de los carriles', 'Una franja negra detrás de las flechas, para ver bien las notas aunque el escenario tenga muchos colores. Con 0% no se ve.', 'laneAlpha', PERCENT);
+				option.scrollSpeed = 1.6;
+				option.minValue = 0;
+				option.maxValue = 1;
+				option.changeValue = 0.1;
+				option.decimals = 1;
+				addOption(option);
+				addChoice('Carriles:', 'Si la franja va solo detrás de tus flechas o también detrás de las del oponente.', 'lanesOf', ['Los tuyos', 'Todos'], ['mine', 'all']);
+				addBool('Cuenta antes de tu turno', 'En los descansos de más de 4 segundos sale, al lado de tus flechas, cuántos segundos faltan para tu próxima nota.', 'turnCountdown');
+
 			case 'optimizacion':
-				addCategory('Gráficos', 'Lo que se dibuja en las canciones: personajes, escenario, calificaciones y la luz de las flechas.', 'optimizacion/graficos');
+				addCategory('Gráficos', 'La resolución, los shaders y lo que se dibuja en las canciones: personajes, escenario y calificaciones.', 'optimizacion/graficos');
 				addCategory('Notas', 'Cuántas notas hay a la vez en la pantalla, y el botplay.', 'optimizacion/notas');
 				addCategory('Scripts', 'Las llamadas a los scripts de los mods en cada nota.', 'optimizacion/scripts');
 				addCategory('Memoria', 'El recolector de basura durante las canciones.', 'optimizacion/memoria');
 
 			case 'optimizacion/graficos':
+				addChoice('Resolución de dibujo:', 'El juego se dibuja más chico y se agranda al tamaño de la ventana. Con menos resolución corre más rápido y se ve más borroso.', 'renderHeight', FluxShaderQuality.GAME_NAMES, FluxShaderQuality.GAME_HEIGHTS).onChange = FluxShaderQuality.apply;
+				addChoice('Calidad de los shaders:', 'Solo baja la resolución de las cámaras con efectos (shaders). En Automática, baja sola si la canción va lenta por los efectos y vuelve a subir cuando puede.', 'shaderHeight', FluxShaderQuality.SHADER_NAMES, FluxShaderQuality.SHADER_HEIGHTS).onChange = FluxShaderQuality.apply;
 				addBool('Personajes y escenario', 'Si lo apagas, en las canciones solo se ve el HUD: no se dibujan los personajes ni el escenario.', 'charsAndBG');
 				addBool('Mostrar calificaciones', 'Los Sick!!, Good, Bad y Shit al pegar una nota.', 'ratingPopups');
 				addBool('Mostrar números de combo', 'Los números del combo al pegar una nota.', 'comboPopups');
@@ -241,6 +256,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 
 			default: // Flux Options
 				addCategory('Splashes y holds', 'El destello de las notas y el brillo de las notas largas: se apagan por separado.', 'splashes');
+				addCategory('Ayudas para tocar', 'El fondo de los carriles y la cuenta antes de tu turno.', 'ayudas');
 				addCategory('Optimización', 'Opciones para que SKEngine corra más rápido en computadoras y celulares lentos.', 'optimizacion');
 				addCategory('Accesibilidad', 'Daltonismo, temblor de la cámara, y el tamaño de las letras y del HUD.', 'accesibilidad');
 				addCategory('Freeplay y menús', 'Cómo salen las canciones en la lista, y los menús propios de los mods.', 'freeplay');
@@ -258,6 +274,17 @@ class FluxOptionsMenu extends BaseOptionsMenu
 		option.getValue = function() return '>';
 		option.setValue = function(value:Dynamic) return value;
 		subcategories.set(option, id);
+		return addOption(option);
+	}
+
+	/** Una opción de la que se ve un nombre y se guarda otra cosa (un número, un texto corto). */
+	function addChoice(name:String, description:String, variable:String, names:Array<String>, values:Array<Dynamic>):Option
+	{
+		var option:Option = new Option(name, description, null, STRING, names);
+		option.getValue = function() return names[Std.int(Math.max(0, values.indexOf(Reflect.getProperty(ClientPrefs.data, variable))))];
+		option.setValue = function(value:Dynamic) { Reflect.setProperty(ClientPrefs.data, variable, values[Std.int(Math.max(0, names.indexOf(value)))]); return value; };
+		option.curOption = names.indexOf(option.getValue()); // (sin variable, la opción no lo busca sola)
+		option.defaultValue = names[Std.int(Math.max(0, values.indexOf(Reflect.getProperty(ClientPrefs.defaultData, variable))))];
 		return addOption(option);
 	}
 
