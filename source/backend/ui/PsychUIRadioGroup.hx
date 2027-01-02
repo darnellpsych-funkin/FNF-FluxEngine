@@ -83,6 +83,8 @@ class PsychUIRadioGroup extends FlxSpriteGroup
 			if(hasArrowDown)
 				arrowDown.x += arrowUp.width + 8;
 		}
+		if(hasArrowUp) flux.input.FluxCursor.over(arrowUp, camera); // Flux Engine: el cursor cambia
+		if(hasArrowDown) flux.input.FluxCursor.over(arrowDown, camera);
 
 		if(FlxG.mouse.justPressed)
 		{

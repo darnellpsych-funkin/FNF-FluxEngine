@@ -1040,6 +1040,7 @@ class VisualScriptEditor extends MusicBeatState implements VsHost
 			var old:Float = zoom;
 			// solo el signo: en el navegador la rueda manda valores grandes (100 por paso)
 			zoom = Math.max(0.25, Math.min(2.5, zoom * (FlxG.mouse.wheel > 0 ? 1.15 : 1 / 1.15)));
+			flux.input.FluxCursor.zoomed(FlxG.mouse.wheel > 0);
 			panX = mx - (mx - panX) * zoom / old;
 			panY = my - (my - panY) * zoom / old;
 			dirty = true;
@@ -1098,6 +1099,8 @@ class VisualScriptEditor extends MusicBeatState implements VsHost
 
 		if (FlxG.mouse.justPressed && !overUI)
 			leftDown(mx, my, wx, wy);
+		if (drag != DRAG_NONE)
+			flux.input.FluxCursor.want(flux.input.FluxCursor.GRAB);
 		if (FlxG.mouse.pressed && drag != DRAG_NONE)
 			leftDrag(mx, my, wx, wy);
 		if (FlxG.mouse.justReleased && drag != DRAG_NONE && drag != DRAG_PAN)

@@ -86,6 +86,8 @@ typedef GameBananaDetails =
 	credits:Array<String>,
 	updates:Int,
 	alternateSources:Array<String>,
+	/** Enlaces de la descripción a otros sitios de descargas (Google Drive, MEGA...) */
+	elsewhere:Array<{site:String, url:String}>,
 	videos:Array<String>,
 	latestFile:Float
 }
@@ -106,6 +108,13 @@ class GameBananaAPI
 	public static final BASE_URL:String = 'https://gamebanana.com/apiv11';
 
 	public static final PER_PAGE:Int = 15;
+
+	/** Sitios donde se suelen subir los mods que no entran en GameBanana. */
+	static final SITES:Array<Array<String>> = [
+		['drive.google.com', 'Google Drive'], ['drive.usercontent.google.com', 'Google Drive'], ['mega.nz', 'MEGA'], ['mega.co.nz', 'MEGA'],
+		['mediafire.com', 'MediaFire'], ['dropbox.com', 'Dropbox'], ['onedrive.live.com', 'OneDrive'], ['1drv.ms', 'OneDrive'],
+		['pixeldrain.com', 'Pixeldrain'], ['gofile.io', 'Gofile'], ['workupload.com', 'workupload']
+	];
 
 	/** "Mod Folders": las carpetas de mods de todos los engines */
 	public static final MOD_FOLDERS:Int = 43771;
@@ -762,6 +771,7 @@ class GameBananaAPI
 			credits: credits,
 			updates: int(Reflect.field(data, '_nUpdatesCount')),
 			alternateSources: alternateSources,
+			elsewhere: downloadSites(html),
 			videos: videos,
 			latestFile: latestFile
 		};
@@ -797,6 +807,24 @@ class GameBananaAPI
 		if (base.length == 0 || file.length == 0)
 			return null;
 		return '$base/$file';
+	}
+
+	/** Los enlaces de una descripción (HTML) a otros sitios de descargas, sin repetir. */
+	public static function downloadSites(html:String):Array<{site:String, url:String}>
+	{
+		final found:Array<{site:String, url:String}> = [];
+		final link:EReg = ~/https?:\/\/([^\/\s"'<>]+)\/[^\s"'<>]+/i;
+		var rest:String = html;
+		while (link.match(rest))
+		{
+			final host:String = link.matched(1).toLowerCase();
+			final url:String = link.matched(0).replace('&amp;', '&');
+			rest = link.matchedRight();
+			for (site in SITES)
+				if ((host == site[0] || host.endsWith('.' + site[0])) && !found.exists(one -> one.url == url))
+					found.push({site: site[1], url: url});
+		}
+		return found;
 	}
 
 	public static function youtubeIds(text:String):Array<String>

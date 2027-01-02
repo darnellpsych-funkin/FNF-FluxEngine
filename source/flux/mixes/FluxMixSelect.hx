@@ -109,6 +109,7 @@ class FluxMixSelect extends MusicBeatSubstate
 		super.update(elapsed);
 		if (closing) return;
 
+		for (card in cards) if (flux.input.FluxCursor.over(card, camera)) break;
 		if (controls.UI_LEFT_P) move(-1);
 		if (controls.UI_RIGHT_P) move(1);
 		if (FlxG.mouse.justPressed)

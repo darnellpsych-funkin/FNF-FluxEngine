@@ -38,6 +38,9 @@ class GameBananaTask
 
 	public final modsFolder:String;
 
+	/** Otro sitio de descargas que nombra la página del mod ("Google Drive"), o null. */
+	public final elsewhere:Null<String>;
+
 	#if (sys && target.threaded)
 	final mutex:sys.thread.Mutex = new sys.thread.Mutex();
 	#end
@@ -48,6 +51,7 @@ class GameBananaTask
 	var _install:Float = 0;
 	var _error:Null<String> = null;
 	var _folders:Array<String> = [];
+	var _notice:Null<String> = null;
 
 	@:allow(flux.gamebanana.GameBananaInstaller)
 	var cancelRequested:Bool = false;
@@ -55,7 +59,7 @@ class GameBananaTask
 	@:allow(flux.gamebanana.GameBananaInstaller)
 	var handled:Bool = false;
 
-	public function new(mod:GameBananaMod, file:GameBananaFile, latestFile:Float, previousFolders:Array<String>, modsFolder:String)
+	public function new(mod:GameBananaMod, file:GameBananaFile, latestFile:Float, previousFolders:Array<String>, modsFolder:String, ?elsewhere:String)
 	{
 		this.id = nextId++;
 		this.mod = mod;
@@ -63,6 +67,7 @@ class GameBananaTask
 		this.latestFile = latestFile;
 		this.previousFolders = previousFolders;
 		this.modsFolder = modsFolder;
+		this.elsewhere = elsewhere;
 		_total = file.size;
 	}
 
@@ -162,7 +167,8 @@ class GameBananaTask
 			case Waiting: 'Esperando';
 			case Downloading: 'Bajando ' + GameBananaAPI.formatSize(_loaded) + (_total > 0 ? ' de ' + GameBananaAPI.formatSize(_total) : '');
 			case Installing: 'Instalando ${Math.round(_install * 100)}%';
-			case Done: _folders.length > 1 ? 'Instalado en ${_folders.length} carpetas' : 'Instalado en mods/' + (_folders.length > 0 ? _folders[0] : '');
+			case Done: (_folders.length > 1 ? 'Instalado en ${_folders.length} carpetas' : 'Instalado en mods/' + (_folders.length > 0 ? _folders[0] : ''))
+				+ (_notice != null ? '. $_notice' : '');
 			case Failed: 'Error: ' + (_error != null ? _error : '?');
 			case Cancelled: 'Cancelado';
 		}
@@ -171,7 +177,7 @@ class GameBananaTask
 	}
 
 	@:allow(flux.gamebanana.GameBananaInstaller)
-	function set(?stage:GameBananaStage, ?loaded:Float, ?total:Float, ?install:Float, ?error:String, ?folders:Array<String>):Void
+	function set(?stage:GameBananaStage, ?loaded:Float, ?total:Float, ?install:Float, ?error:String, ?folders:Array<String>, ?notice:String):Void
 	{
 		lock();
 		if (stage != null)
@@ -186,6 +192,8 @@ class GameBananaTask
 			_error = error;
 		if (folders != null)
 			_folders = folders;
+		if (notice != null)
+			_notice = notice;
 		unlock();
 	}
 }
@@ -216,7 +224,7 @@ class GameBananaInstaller
 	}
 
 	/** Pone un archivo de un mod en la cola. */
-	public static function enqueue(mod:GameBananaMod, file:GameBananaFile, latestFile:Float):GameBananaTask
+	public static function enqueue(mod:GameBananaMod, file:GameBananaFile, latestFile:Float, ?elsewhere:String):GameBananaTask
 	{
 		final existing:Null<GameBananaTask> = forMod(mod.id);
 		if (existing != null && !existing.finished)
@@ -226,7 +234,7 @@ class GameBananaInstaller
 		#else
 		final modsFolder:String = 'mods/';
 		#end
-		final task:GameBananaTask = new GameBananaTask(mod, file, latestFile, GameBananaLibrary.linkedFolders(mod.id), modsFolder);
+		final task:GameBananaTask = new GameBananaTask(mod, file, latestFile, GameBananaLibrary.linkedFolders(mod.id), modsFolder, elsewhere);
 		if (!canInstall)
 			task.set(Failed, null, null, null, 'Instalar mods solo funciona en la versión de PC y de celular.');
 		tasks.push(task);
@@ -261,7 +269,7 @@ class GameBananaInstaller
 		if (!task.finished || task.stage == Done)
 			return null;
 		tasks.remove(task);
-		return enqueue(task.mod, task.file, task.latestFile);
+		return enqueue(task.mod, task.file, task.latestFile, task.elsewhere);
 	}
 
 	public static function remove(task:GameBananaTask):Void
@@ -371,29 +379,39 @@ class GameBananaInstaller
 				(loaded, total) -> task.set(null, loaded, total), cancelled);
 
 			task.set(Installing, null, null, 0);
-			final roots = GameBananaArchive.findRoots(GameBananaArchive.listNames(archive));
-			if (roots.length == 0)
+			GameBananaArchive.removeTree(staging);
+			sys.FileSystem.createDirectory(staging);
+			var start:Float = 0; // (abrir un .zip que está adentro de otro es la primera mitad)
+			final found = GameBananaArchive.findMods(archive, task.mod.name, haxe.io.Path.join([staging, '.inner']), value ->
+			{
+				start = 0.5;
+				task.set(null, null, null, value * 0.5);
+			}, cancelled);
+			if (found.length == 0)
 				throw 'No hay nada adentro del archivo.';
 
 			// a qué carpeta de mods/ va cada mod del archivo
 			final chosen:Array<String> = [];
-			final targets:Array<{root:String, destination:String, name:String, replaces:Bool}> = [];
-			for (root in roots)
+			final targets:Array<{archive:String, root:String, destination:String, name:String, replaces:Bool}> = [];
+			for (one in found)
 			{
-				var name:String = GameBananaArchive.folderName(root.root, task.mod.name);
+				var name:String = one.name;
 				var replaces:Bool = false;
 				if (task.previousFolders.contains(name) && !chosen.contains(name))
 					replaces = true; // una actualización: va al mismo lugar
 				else
 					name = GameBananaArchive.uniqueName(name, n -> chosen.contains(n) || sys.FileSystem.exists(haxe.io.Path.join([task.modsFolder, n])));
 				chosen.push(name);
-				targets.push({root: root.root, destination: haxe.io.Path.join([staging, name]), name: name, replaces: replaces});
+				targets.push({archive: one.archive, root: one.root, destination: haxe.io.Path.join([staging, name]), name: name, replaces: replaces});
 			}
 
-			GameBananaArchive.removeTree(staging);
-			sys.FileSystem.createDirectory(staging);
-			GameBananaArchive.extract(archive, [for (t in targets) {root: t.root, destination: t.destination}], value -> task.set(null, null, null, value),
-				cancelled);
+			final archives:Array<String> = [];
+			for (t in targets)
+				if (!archives.contains(t.archive))
+					archives.push(t.archive);
+			for (i => path in archives)
+				GameBananaArchive.extract(path, [for (t in targets) if (t.archive == path) {root: t.root, destination: t.destination}],
+					value -> task.set(null, null, null, start + (1 - start) * (i + value) / archives.length), cancelled);
 			if (task.cancelRequested)
 				throw 'cancelado';
 
@@ -432,7 +450,7 @@ class GameBananaInstaller
 			}
 			// las carpetas viejas de este mod que la versión nueva ya no trae se dejan (pueden tener cosas del jugador)
 			cleanup(archive, staging);
-			task.set(Done, null, null, 1, null, [for (t in targets) t.name]);
+			task.set(Done, null, null, 1, null, [for (t in targets) t.name], noticeFor(task, [for (one in found) one.kind], [for (t in targets) t.name]));
 		}
 		catch (e:Dynamic)
 		{
@@ -443,6 +461,21 @@ class GameBananaInstaller
 			else
 				task.set(Failed, null, null, null, message);
 		}
+	}
+
+	/** Lo que conviene saber de lo que se instaló, o null si está todo bien. */
+	static function noticeFor(task:GameBananaTask, kinds:Array<String>, names:Array<String>):Null<String>
+	{
+		if (!kinds.contains('psych') && !kinds.contains('polymod'))
+			return 'No parece un mod completo'
+				+ (task.elsewhere != null ? ': la página tiene un enlace a ${task.elsewhere}, quizás está ahí.' : ': mira en la página cómo se instala.');
+		for (name in names)
+		{
+			final version:Null<String> = GameBananaArchive.psychVersion(haxe.io.Path.join([task.modsFolder, name, 'pack.json']));
+			if (version != null && !~/^[^0-9]*1\.0/.match(version))
+				return 'Dice que es para Psych $version: algo puede fallar.';
+		}
+		return null;
 	}
 
 	/** La extensión con la que se guarda la descarga (el formato de verdad se ve por los primeros bytes). */

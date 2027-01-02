@@ -11,7 +11,8 @@ package flux.gamebanana;
  * (_polymod_meta.json) y de Psych/Codename (pack.json, weeks/, characters/, data/ con songs/...),
  * porque Flux carga los dos; los nombres de carpeta que Flux no acepta como mod (data, images...)
  * se cambian por el nombre del mod; los archivos de más de 2 GB y los .zip que dicen tener más de
- * 8 GB adentro se rechazan; se puede cancelar en medio.
+ * 8 GB adentro se rechazan; se puede cancelar en medio; y si adentro no hay un mod sino otro .zip, .rar o .7z, se abre ese
+ * (la idea es de Cheetah Engine, de Cheetah e IamDanteDev, https://github.com/Cheetahbrawl291/FNFCheetahEngine).
  */
 
 #if (sys && !js)
@@ -38,8 +39,21 @@ typedef GameBananaModRoot =
 	kind:String
 }
 
+/** Un mod para instalar: de qué archivo sale, en qué carpeta de adentro está y el nombre para su carpeta de mods/. */
+typedef GameBananaFoundMod =
+{
+	archive:String,
+	root:String,
+	kind:String,
+	name:String
+}
+
 class GameBananaArchive
 {
+	/** Cuántas veces se abre un archivo que está adentro de otro, y cuántos de cada uno. */
+	static inline var MAX_DEPTH:Int = 3;
+	static inline var MAX_INNER:Int = 12;
+
 	/** Lo más que puede decir tener un archivo comprimido adentro (para no llenar el disco con una bomba). */
 	public static var MAX_TOTAL_SIZE:Float = 8.0 * 1024 * 1024 * 1024;
 
@@ -314,6 +328,61 @@ class GameBananaArchive
 		return candidates;
 	}
 
+	/** Los .zip, .rar y .7z que hay adentro de otro (de un .rar en partes, solo la primera). */
+	public static function innerArchives(names:Array<String>):Array<String>
+	{
+		final found:Array<String> = [];
+		for (raw in names)
+		{
+			final name:String = normalizeName(raw);
+			if (isJunk(name) || !canOpen(Path.extension(name).toLowerCase()) || ~/\.part0*([2-9]|[1-9][0-9]+)\.rar$/i.match(name))
+				continue;
+			if (!found.contains(name) && found.length < MAX_INNER)
+				found.push(name);
+		}
+		return found;
+	}
+
+	/**
+	 * Los mods que trae un archivo. Si adentro no hay un mod sino otros .zip, .rar o .7z ("Mod.rar" con "Mod PC.zip"
+	 * adentro), los extrae en `work` y busca en esos.
+	 */
+	public static function findMods(archive:String, modName:String, work:String, ?progress:Float->Void, ?cancelled:Void->Bool,
+			depth:Int = 0):Array<GameBananaFoundMod>
+	{
+		final names:Array<String> = listNames(archive);
+		final roots:Array<GameBananaModRoot> = findRoots(names);
+		final own:Array<GameBananaFoundMod> = [for (root in roots) {archive: archive, root: root.root, kind: root.kind, name: folderName(root.root, modName)}];
+		if (depth >= MAX_DEPTH || roots.exists(root -> root.kind != 'unknown'))
+			return own;
+		final inner:Array<String> = innerArchives(names);
+		if (inner.length == 0)
+			return own;
+
+		final targets = [for (i => name in inner) {root: name, destination: Path.join([work, '$i.' + Path.extension(name).toLowerCase()])}];
+		extract(archive, targets, progress, cancelled);
+		var found:Array<GameBananaFoundMod> = [];
+		for (i => target in targets)
+		{
+			if (!FileSystem.exists(target.destination))
+				continue;
+			try
+			{
+				final name:String = Path.withoutExtension(Path.withoutDirectory(target.root));
+				found = found.concat(findMods(target.destination, inner.length == 1 && depth == 0 ? modName : name, Path.join([work, '$i']), progress, cancelled, depth + 1));
+			}
+			catch (e:Dynamic)
+			{
+				if (cancelled != null && cancelled())
+					throw e;
+				trace('GameBanana: no se pudo abrir "${target.root}": $e');
+			}
+		}
+		// si algunos son mods y otros no (un engine, una carpeta con charts), van solo los mods
+		final real:Array<GameBananaFoundMod> = found.filter(mod -> mod.kind != 'unknown');
+		return real.length > 0 ? real : (found.length > 0 ? found : own);
+	}
+
 	/**
 	 * Junta una ruta de adentro del .zip con la carpeta donde se escribe, o null si la ruta trata
 	 * de salirse (`..`, rutas absolutas, `C:`).
@@ -382,6 +451,8 @@ class GameBananaArchive
 		for (candidate in targets)
 		{
 			var relative:Null<String> = null;
+			if (candidate.root == name)
+				return candidate.destination; // (un archivo solo, ver findMods)
 			if (candidate.root == '')
 				relative = name;
 			else if (name.startsWith(candidate.root + '/'))
@@ -618,6 +689,25 @@ class GameBananaArchive
 		return written;
 	}
 	#end
+
+	/** Para qué versión de Psych dice ser un mod en su pack.json (null si no lo dice; `version` es la del mod). */
+	public static function psychVersion(pack:String):Null<String>
+	{
+		try
+		{
+			if (!FileSystem.exists(pack))
+				return null;
+			final data:Dynamic = haxe.Json.parse(File.getContent(pack));
+			for (field in ['psychVersion', 'psychEngineVersion', 'requiredPsychVersion', 'psychEngine', 'engineVersion'])
+			{
+				final value:Dynamic = Reflect.field(data, field);
+				if (value != null && ~/[0-9]+\.[0-9]/.match(Std.string(value)))
+					return Std.string(value).trim();
+			}
+		}
+		catch (e:Dynamic) {}
+		return null;
+	}
 
 	/** Borra una carpeta con todo lo que tiene adentro. */
 	public static function removeTree(path:String):Void

@@ -48,6 +48,8 @@ class PsychUINumericStepper extends PsychUIInputText
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
+		if(buttonPlus != null && buttonPlus.exists) flux.input.FluxCursor.over(buttonPlus, camera); // Flux Engine: el cursor cambia
+		if(buttonMinus != null && buttonMinus.exists) flux.input.FluxCursor.over(buttonMinus, camera);
 
 		if(FlxG.mouse.justPressed)
 		{

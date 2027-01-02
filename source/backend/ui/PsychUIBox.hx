@@ -102,6 +102,7 @@ class PsychUIBox extends FlxSpriteGroup
 		{
 			tab.scrollFactor.set(scrollFactor.x, scrollFactor.y);
 			tab.text.scrollFactor.set(scrollFactor.x, scrollFactor.y);
+			flux.input.FluxCursor.over(tab, camera, _draggingBox ? flux.input.FluxCursor.GRAB : flux.input.FluxCursor.HAND); // Flux Engine: el cursor cambia
 		}
 
 		var _ignoreTabUpdate:Bool = false;

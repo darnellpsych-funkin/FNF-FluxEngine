@@ -62,6 +62,8 @@ class PsychUISlider extends FlxSpriteGroup
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
+		if(movingHandle) flux.input.FluxCursor.want(flux.input.FluxCursor.GRAB); // Flux Engine: el cursor cambia
+		else if(!flux.input.FluxCursor.over(handle, camera)) flux.input.FluxCursor.over(bar, camera);
 
 		if(FlxG.mouse.justMoved || FlxG.mouse.justPressed || forceNextUpdate)
 		{

@@ -652,7 +652,9 @@ class FluxCustomMenu extends MusicBeatSubstate
 			buttons[current].press();
 		else if (FlxG.mouse.justPressed)
 			click();
-		else if (FlxG.mouse.justMoved)
+		else if (buttonAt() >= 0)
+			flux.input.FluxCursor.want(flux.input.FluxCursor.HAND);
+		if (FlxG.mouse.justMoved && !FlxG.mouse.justPressed)
 		{
 			var over:Int = buttonAt();
 			if (over >= 0 && over != current)

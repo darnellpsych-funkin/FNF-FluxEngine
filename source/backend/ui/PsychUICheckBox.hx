@@ -39,6 +39,7 @@ class PsychUICheckBox extends FlxSpriteGroup
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
+		flux.input.FluxCursor.over(this, camera); // Flux Engine: el cursor cambia
 
 		if(FlxG.mouse.justPressed)
 		{

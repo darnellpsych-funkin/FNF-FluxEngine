@@ -270,6 +270,7 @@ class MainMenuState extends MusicBeatState
 				timeNotMoving += elapsed;
 				if(timeNotMoving > 2) FlxG.mouse.visible = false;
 			}
+			if(FlxG.mouse.visible) for (memb in menuItems) if(flux.input.FluxCursor.over(memb)) break; // Flux Engine: el cursor cambia
 
 			if (!freeKeys) switch(curColumn)
 			{

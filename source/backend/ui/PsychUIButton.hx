@@ -70,6 +70,7 @@ class PsychUIButton extends FlxSpriteGroup
 			isClicked = false;
 		}
 
+		flux.input.FluxCursor.over(bg, camera); // Flux Engine: el cursor cambia
 		if(forceCheckNext || FlxG.mouse.justMoved || FlxG.mouse.justPressed)
 		{
 			var overlapped:Bool = (FlxG.mouse.overlaps(bg, camera));

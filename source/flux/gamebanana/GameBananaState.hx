@@ -11,6 +11,7 @@ package flux.gamebanana;
  * mouse y teclado); abre en las carpetas de mods de Psych; se elige qué archivo instalar.
  */
 
+import flux.input.FluxCursor;
 import flixel.FlxSprite;
 import flixel.graphics.FlxGraphic;
 import flixel.group.FlxSpriteGroup;
@@ -868,12 +869,13 @@ class GameBananaState extends MusicBeatState
 			return;
 		if (details.files.length == 0)
 		{
-			filesText.text = 'Este mod no tiene archivos para bajar acá.';
+			filesText.text = 'Este mod no tiene archivos para bajar acá.' + (details.elsewhere.length > 0 ? '\nSe baja de ${details.elsewhere[0].site}: elige la última opción.' : '');
 			return;
 		}
 		final lines:Array<String> = ['Archivos (' + details.files.length + ')' + (details.files.length > 1 ? ', Tab para cambiar:' : ':')];
-		final start:Int = Std.int(Math.max(0, Math.min(fileIndex - 2, details.files.length - 5)));
-		for (i in start...Std.int(Math.min(details.files.length, start + 5)))
+		final shown:Int = details.elsewhere.length > 0 ? 3 : 5; // (abajo va el aviso de la otra descarga)
+		final start:Int = Std.int(Math.max(0, Math.min(fileIndex - Std.int(shown / 2), details.files.length - shown)));
+		for (i in start...Std.int(Math.min(details.files.length, start + shown)))
 		{
 			final file:GameBananaFile = details.files[i];
 			var line:String = (i == fileIndex ? '> ' : '  ') + file.name + '  (' + GameBananaAPI.formatSize(file.size) + ')';
@@ -888,6 +890,8 @@ class GameBananaState extends MusicBeatState
 					lines.push('    ' + file.problem);
 			}
 		}
+		if (details.elsewhere.length > 0)
+			lines.push('Ojo: la descripción tiene un enlace a ${details.elsewhere[0].site}. Quizás el mod completo está ahí.');
 		filesText.text = lines.join('\n');
 	}
 
@@ -918,7 +922,7 @@ class GameBananaState extends MusicBeatState
 			case 'website': 'ABRIR LA PÁGINA';
 			case 'author': 'MÁS DE ESTE AUTOR';
 			case 'videos': 'VER EL VIDEO';
-			case 'mirror': 'OTRA DESCARGA (FUERA DE GAMEBANANA)';
+			case 'mirror': details != null && details.elsewhere.length > 0 ? 'ABRIR ${details.elsewhere[0].site.toUpperCase()} EN EL NAVEGADOR' : 'OTRA DESCARGA (FUERA DE GAMEBANANA)';
 			default: id.toUpperCase();
 		}
 	}
@@ -928,7 +932,7 @@ class GameBananaState extends MusicBeatState
 		final ids:Array<String> = [installState(), 'favorite', 'website', 'author'];
 		if (details != null && details.videos.length > 0)
 			ids.push('videos');
-		if (details != null && details.alternateSources.length > 0)
+		if (details != null && (details.alternateSources.length > 0 || details.elsewhere.length > 0))
 			ids.push('mirror');
 		for (action in actions)
 		{
@@ -993,7 +997,9 @@ class GameBananaState extends MusicBeatState
 				if (details != null && details.videos.length > 0)
 					CoolUtil.browserLoad('https://www.youtube.com/watch?v=' + details.videos[0]);
 			case 'mirror':
-				if (details != null && details.alternateSources.length > 0)
+				if (details != null && details.elsewhere.length > 0)
+					CoolUtil.browserLoad(details.elsewhere[0].url);
+				else if (details != null && details.alternateSources.length > 0)
 					CoolUtil.browserLoad(details.alternateSources[0]);
 		}
 	}
@@ -1025,7 +1031,7 @@ class GameBananaState extends MusicBeatState
 			setStatus('Instalar mods solo funciona en la versión de PC y de celular.', 0xFFFF7070);
 			return;
 		}
-		GameBananaInstaller.enqueue(selected, file, details.latestFile);
+		GameBananaInstaller.enqueue(selected, file, details.latestFile, details.elsewhere.length > 0 ? details.elsewhere[0].site : null);
 		FlxG.sound.play(Paths.sound('confirmMenu'), 0.6);
 		setStatus('Bajando ${file.name}: sigue aunque salgas de acá (pestaña DESCARGAS).');
 		refreshActions();
@@ -1214,8 +1220,23 @@ class GameBananaState extends MusicBeatState
 		keys();
 	}
 
+	/** El cursor cambia sobre lo que se puede tocar. */
+	function pointer():Void
+	{
+		for (one in tabTexts) if (FluxCursor.over(one)) return;
+		if (details != null)
+		{
+			if (FluxCursor.over(arrowLeft) || FluxCursor.over(arrowRight)) return;
+			for (one in actions) if (FluxCursor.over(one.text)) return;
+			return;
+		}
+		for (one in chips) if (FluxCursor.over(one.bg)) return;
+		for (one in cards) if (FluxCursor.over(one)) return;
+	}
+
 	function mouse():Void
 	{
+		pointer();
 		if (FlxG.mouse.justPressed)
 		{
 			for (i in 0...tabTexts.length)

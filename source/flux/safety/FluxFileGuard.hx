@@ -55,7 +55,8 @@ class FluxFileGuard
 	/** Cuántos avisos salen en la pantalla (todos quedan en la consola). */
 	static inline var MAX_SHOWN:Int = 4;
 
-	static final OPTIONS:Array<String> = ['safeMode', 'fileAccessData', 'fileAccessScripts', 'fileAccessImages', 'fileAccessAudio', 'fileAccessOther'];
+	static final OPTIONS:Array<String> = ['safeMode', 'fileAccessData', 'fileAccessScripts', 'fileAccessImages', 'fileAccessAudio', 'fileAccessOther',
+		'windowDesktop', 'windowWallpaper', 'windowScreen']; // (los de SK Options > Ventana y escritorio)
 
 	/** true si el modo seguro está prendido. */
 	public static var safe(get, never):Bool;
@@ -63,6 +64,10 @@ class FluxFileGuard
 	// (antes de que se carguen las opciones, prendido)
 	static function get_safe():Bool
 		return rules == null || rules.get('safeMode');
+
+	/** Un interruptor del jugador que los scripts no pueden cambiar (antes de que se carguen las opciones, apagado). */
+	public static function option(name:String):Bool
+		return rules != null && rules.get(name) == true;
 
 	/** Al cargar las opciones: la primera vez se leen; después quedan las que puso el jugador. */
 	public static function loaded():Void

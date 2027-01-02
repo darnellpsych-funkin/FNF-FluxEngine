@@ -47,6 +47,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 			case 'archivos': 'Archivos de los mods';
 			case 'freeplay': 'Freeplay y menús';
 			case 'pantalla': 'Pantalla';
+			case 'ventana': 'Ventana y escritorio';
 			case 'control': 'Control';
 			default: 'SK Options';
 		}
@@ -179,6 +180,19 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				option.setValue = function(value:Dynamic) { FluxFullscreen.set(value == true); return value; };
 				addOption(option);
 
+				var option:Option = new Option('Cursor del sistema', 'Usa el cursor de tu computadora en vez del de SKEngine.', 'systemCursor', BOOL);
+				option.onChange = flux.input.FluxCursor.apply;
+				addOption(option);
+
+				var option:Option = new Option('Tamaño del cursor', 'El tamaño del cursor del mouse de SKEngine.', 'cursorSize', INT);
+				option.displayFormat = '%v%';
+				option.minValue = 75;
+				option.maxValue = 250;
+				option.changeValue = 25;
+				option.scrollSpeed = 50;
+				option.onChange = flux.input.FluxCursor.apply;
+				addOption(option);
+
 				#if FLUX3DRTX_ALLOWED
 				var names:Array<String> = ['Automática', 'Baja', 'Media', 'Alta', 'RTX', 'RTX Ultra'];
 				var values:Array<String> = ['auto', 'low', 'medium', 'high', 'rtx', 'ultra'];
@@ -214,13 +228,25 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				addBool('Diagonales con las palancas', 'En las canciones, mover una palanca en diagonal aprieta dos flechas a la vez.\nEn los menús nunca cuentan.', 'stickDiagonals');
 				addBool('Tocar notas con las palancas', 'En las canciones de 4 teclas, las dos palancas del control también tocan las flechas.', 'stickNotes');
 
+			case 'ventana':
+				addBool('Eventos de la ventana', 'Una canción puede cambiar la ventana del juego: el título, los colores, hacerla temblar o transparente,\ny poner efectos en toda la pantalla del juego. Al salir de la canción vuelve a como estaba.', 'windowEvents');
+				#if windows
+				var back:String = '\nAl salir de la canción vuelve a como estaba.';
+				addBool('Barra de tareas e íconos', 'Una canción puede esconder la barra de tareas y los íconos del escritorio, o correrlos.' + back, 'windowDesktop');
+				addBool('Fondo de pantalla', 'Una canción puede cambiar el fondo de pantalla de tu computadora.' + back, 'windowWallpaper');
+				addBool('Fotos de la pantalla', 'Una canción puede sacarle una foto a toda tu pantalla y guardarla en la carpeta del juego.\nPuede salir algo privado: préndelo solo con mods en los que confías.', 'windowScreen');
+				for (option in optionsArray) option.onChange = flux.safety.FluxFileGuard.apply;
+				addBool('Borrar las fotos al salir', 'Al cerrar el juego se borran las fotos de la pantalla que sacaron las canciones.', 'windowCleanPhotos');
+				#end
+
 			default: // Flux Options
 				addCategory('Splashes y holds', 'El destello de las notas y el brillo de las notas largas: se apagan por separado.', 'splashes');
 				addCategory('Optimización', 'Opciones para que SKEngine corra más rápido en computadoras y celulares lentos.', 'optimizacion');
 				addCategory('Accesibilidad', 'Daltonismo, temblor de la cámara, y el tamaño de las letras y del HUD.', 'accesibilidad');
 				addCategory('Freeplay y menús', 'Cómo salen las canciones en la lista, y los menús propios de los mods.', 'freeplay');
 				addCategory('Archivos de los mods', 'El modo seguro: qué archivos de la computadora pueden tocar los scripts de los mods.', 'archivos');
-				addCategory('Pantalla', 'La pantalla completa y la calidad de las escenas en 3D.', 'pantalla');
+				addCategory('Pantalla', 'La pantalla completa, el cursor del mouse y la calidad de las escenas en 3D.', 'pantalla');
+				addCategory('Ventana y escritorio', 'Qué pueden cambiar las canciones de la ventana del juego y de tu escritorio.', 'ventana');
 				addCategory('Control', 'Las palancas del control: zona muerta, diagonales y si tocan las notas.', 'control');
 		}
 	}

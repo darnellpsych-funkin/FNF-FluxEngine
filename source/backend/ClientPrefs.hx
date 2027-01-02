@@ -94,6 +94,17 @@ import states.TitleState;
 	public var freeplayCharacter:String = 'bf';
 	public var modMenus:Bool = true; // los menús que cambian los mods
 
+	// Flux Engine: el cursor del mouse (source/flux/input/FluxCursor.hx)
+	public var systemCursor:Bool = false;
+	public var cursorSize:Int = 100;
+
+	// Flux Engine: SK Options > Ventana y escritorio (source/flux/window)
+	public var windowEvents:Bool = true;
+	public var windowDesktop:Bool = false; // la barra de tareas y los íconos
+	public var windowWallpaper:Bool = false;
+	public var windowScreen:Bool = false; // las fotos de la pantalla
+	public var windowCleanPhotos:Bool = true;
+
 	// Flux Engine: SK Options > Archivos de los mods (source/flux/safety)
 	public var safeMode:Bool = true;
 	public var fileAccessData:Bool = true;
@@ -231,6 +242,8 @@ class ClientPrefs {
 			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
 		flux.safety.FluxFileGuard.loaded(); // Flux Engine: el modo seguro de los scripts
+		flux.input.FluxCursor.apply(); // Flux Engine: el tamaño del cursor
+		flux.window.FluxWindowEvents.recover(); // Flux Engine: el escritorio, si la última vez el juego se cerró de golpe
 		
 		if(Main.fpsVar != null)
 			Main.fpsVar.visible = data.showFPS;
