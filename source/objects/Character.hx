@@ -869,8 +869,18 @@ class Character extends #if FLUX_ANIMATE animate.FlxAnimate #else FlxSprite #end
 	public var isAnimateAtlas(default, null):Bool = false;
 	#if flxanimate
 	public var atlas:FlxAnimate;
+	// Flux Engine: los personajes que se cargan antes de tiempo (alpha = 0.00001) se dibujan una sola vez, para que su imagen ya
+	// esté lista: no se ven, pero la placa de video los dibujaba igual en todos los cuadros
+	var drawnInvisible:Bool = false;
+
 	public override function draw()
 	{
+		if(alpha < 0.00196 && shader == null)
+		{
+			if(drawnInvisible) return;
+			drawnInvisible = true;
+		}
+
 		var lastAlpha:Float = alpha;
 		var lastColor:FlxColor = color;
 		if(missingCharacter)

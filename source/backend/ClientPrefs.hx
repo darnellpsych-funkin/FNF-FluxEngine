@@ -89,6 +89,12 @@ import states.TitleState;
 	public var rtxQuality:String = 'auto';
 	public var rtxNotes:String = 'no'; // Flux Engine: las notas en 3D ('no', 'arrows' o 'skin')
 
+	// Flux Engine: SK Options > Splashes y holds (source/flux/options, source/flux/notes/FluxHoldSplash.hx)
+	public var noteSplashes:Bool = true;
+	public var holdSplashes:Bool = true;
+	public var holdSkin:String = 'SK';
+	public var holdSplashAlpha:Float = 0.6;
+
 	// Flux Engine: Flux Options > Optimización (source/flux/options; los mismos nombres que en JS Engine)
 	public var charsAndBG:Bool = true;
 	public var ratingPopups:Bool = true;

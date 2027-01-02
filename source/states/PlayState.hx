@@ -212,6 +212,7 @@ class PlayState extends MusicBeatState
 	public var opponentStrums:FlxTypedGroup<StrumNote> = new FlxTypedGroup<StrumNote>();
 	public var playerStrums:FlxTypedGroup<StrumNote> = new FlxTypedGroup<StrumNote>();
 	public var grpNoteSplashes:FlxTypedGroup<NoteSplash> = new FlxTypedGroup<NoteSplash>();
+	public var grpHoldSplashes:FlxTypedGroup<flux.notes.FluxHoldSplash> = new FlxTypedGroup<flux.notes.FluxHoldSplash>(); // Flux Engine: el brillo de las notas largas
 
 	public var camZooming:Bool = false;
 	public var camZoomingMult:Float = 1;
@@ -636,6 +637,7 @@ class PlayState extends MusicBeatState
 
 		generateSong();
 
+		noteGroup.add(grpHoldSplashes); // Flux Engine
 		noteGroup.add(grpNoteSplashes);
 
 		camFollow = new FlxObject();
@@ -3339,6 +3341,7 @@ class PlayState extends MusicBeatState
 		var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('opponentNoteHit', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]); // Flux Engine: noHitFuncs
 		if(!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
 
+		flux.notes.FluxHoldSplash.onHit(this, note); // Flux Engine: el brillo de las notas largas
 		if (!note.isSustainNote) invalidateNote(note);
 	}
 
@@ -3450,6 +3453,7 @@ class PlayState extends MusicBeatState
 		stagesFunc(function(stage:BaseStage) stage.goodNoteHit(note));
 		var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('goodNoteHit', [notes.members.indexOf(note), leData, leType, isSus]); // Flux Engine: noHitFuncs
 		if(!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('goodNoteHit', [note]);
+		flux.notes.FluxHoldSplash.onHit(this, note); // Flux Engine: el brillo de las notas largas
 		if(!note.isSustainNote) invalidateNote(note);
 	}
 
@@ -3460,7 +3464,7 @@ class PlayState extends MusicBeatState
 	}
 
 	public function spawnNoteSplashOnNote(note:Note) {
-		if(note != null) {
+		if(note != null && ClientPrefs.data.noteSplashes) { // Flux Engine: SK Options > Splashes y holds
 			var strum:StrumNote = playerStrums.members[note.noteData];
 			if(strum != null)
 				spawnNoteSplash(strum.x, strum.y, note.noteData, note, strum);

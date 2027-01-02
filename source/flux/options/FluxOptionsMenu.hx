@@ -35,6 +35,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 	{
 		return switch (category)
 		{
+			case 'splashes': 'Splashes y holds';
 			case 'optimizacion': 'Optimización';
 			case 'optimizacion/graficos': 'Optimización > Gráficos';
 			case 'optimizacion/notas': 'Optimización > Notas';
@@ -51,6 +52,23 @@ class FluxOptionsMenu extends BaseOptionsMenu
 	{
 		switch (category)
 		{
+			case 'splashes':
+				addBool('Splashes de notas', 'El destello de las flechas al pegar una nota muy bien.\nSu estilo y su transparencia se cambian en Visuals.', 'noteSplashes');
+				addBool('Splashes de holds', 'El brillo de las flechas mientras mantienes una nota larga.', 'holdSplashes');
+				var skins:Array<String> = Mods.mergeAllTextsNamed('images/holdCovers/list.txt');
+				if(skins.length > 1)
+				{
+					if(!skins.contains(ClientPrefs.data.holdSkin)) ClientPrefs.data.holdSkin = ClientPrefs.defaultData.holdSkin;
+					addOption(new Option('Estilo de los holds:', 'Cómo se ve el brillo de las notas largas.', 'holdSkin', STRING, skins));
+				}
+				var option:Option = new Option('Opacidad de los holds', 'Cuánto se ve el brillo de las notas largas.', 'holdSplashAlpha', PERCENT);
+				option.scrollSpeed = 1.6;
+				option.minValue = 0.1;
+				option.maxValue = 1;
+				option.changeValue = 0.1;
+				option.decimals = 1;
+				addOption(option);
+
 			case 'optimizacion':
 				addCategory('Gráficos', 'Lo que se dibuja en las canciones: personajes, escenario, calificaciones y la luz de las flechas.', 'optimizacion/graficos');
 				addCategory('Notas', 'Cuántas notas hay a la vez en la pantalla, y el botplay.', 'optimizacion/notas');
@@ -155,6 +173,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				addBool('Tocar notas con las palancas', 'En las canciones de 4 teclas, las dos palancas del control también tocan las flechas.', 'stickNotes');
 
 			default: // Flux Options
+				addCategory('Splashes y holds', 'El destello de las notas y el brillo de las notas largas: se apagan por separado.', 'splashes');
 				addCategory('Optimización', 'Opciones para que SKEngine corra más rápido en computadoras y celulares lentos.', 'optimizacion');
 				addCategory('Accesibilidad', 'Daltonismo, letra para dislexia y tamaño del HUD.', 'accesibilidad');
 				addCategory('Pantalla', 'La pantalla completa y la calidad de las escenas en 3D.', 'pantalla');
