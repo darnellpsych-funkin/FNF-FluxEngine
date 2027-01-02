@@ -173,8 +173,20 @@ class Song
 				if(daveSong != null) return daveSong;
 			}
 			#end
+			#if FLUX_CODENAME
+			// Flux Engine: o el de Codename Engine (songs/<canción>/charts/<dificultad>.json)
+			if(!Assets.exists(_lastPath))
+			{
+				var codenameSong:SwagSong = flux.codename.CodenameSongs.getChart(jsonInput, folder);
+				if(codenameSong != null)
+				{
+					_lastPath = flux.codename.CodenameSongs.lastChartPath; // el editor guarda al lado del original
+					return codenameSong;
+				}
+			}
+			#end
 			#if MOONCHART_ALLOWED
-			// Flux Engine: charts de osu!mania, StepMania, Quaver y Codename (Moonchart)
+			// Flux Engine: charts de osu!mania, StepMania y Quaver (Moonchart)
 			if(!Assets.exists(_lastPath))
 			{
 				var moonSong:SwagSong = flux.moonchart.FluxMoonchart.getChart(jsonInput, folder);

@@ -46,7 +46,7 @@ typedef MoonchartAudio =
  *   - osu!mania (.osu, solo 4 teclas), una dificultad por archivo (Version)
  *   - Quaver (.qua, solo 4 teclas), una dificultad por archivo (DifficultyName)
  *   - StepMania (.sm) y StepMania 5 (.ssc), solo los charts dance-single
- *   - Codename Engine: charts/<dificultad>.json + meta.json, audio en song/
+ *   - Codename Engine: charts/<dificultad>.json + meta.json, audio en song/ (solo si FLUX_CODENAME está apagado)
  * Lo convierte al formato de Psych y lo carga como cualquier chart.
  *
  * El audio que pide el chart se registra aquí y Paths.inst() / Paths.voices()
@@ -252,11 +252,6 @@ class FluxMoonchart
 				for (line in lines)
 					if (line.position == 'girlfriend') hasGf = true;
 			if (!hasGf) song.gfVersion = 'gf';
-
-			#if FLUX_CODENAME
-			// eventos de Codename (del chart y de events.json) con todos sus parámetros
-			flux.codename.CodenameEvents.applyToSong(song, chart, Path.join([Path.directory(Path.directory(file.path)), 'events.json']));
-			#end
 		}
 		else song.needsVoices = false; // osu!mania, Quaver y StepMania traen un solo audio
 	}
@@ -313,7 +308,8 @@ class FluxMoonchart
 				}
 			}
 
-			// Codename Engine: charts/<dificultad>.json y meta.json
+			#if !FLUX_CODENAME
+			// Codename Engine: charts/<dificultad>.json y meta.json (con FLUX_CODENAME los lee CodenameSongs, con todo lo demás del mod)
 			var chartsDir:String = '$dir/charts';
 			if (FileSystem.exists(chartsDir) && FileSystem.isDirectory(chartsDir))
 			{
@@ -329,6 +325,7 @@ class FluxMoonchart
 							diffs: [Path.withoutExtension(name)]
 						});
 			}
+			#end
 		}
 		return files;
 	}

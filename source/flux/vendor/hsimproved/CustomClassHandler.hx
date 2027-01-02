@@ -46,7 +46,7 @@ class CustomClassHandler implements IHScriptCustomConstructor implements IHScrip
 
 	@:access(flux.vendor.hsimproved.Interp)
 	function initStatic() {
-		__interp = new Interp();
+		__interp = ogInterp.fork(); // Flux: (era new Interp())
 		__interp.errorHandler = ogInterp.errorHandler;
 		__interp.importFailedCallback = ogInterp.importFailedCallback;
 

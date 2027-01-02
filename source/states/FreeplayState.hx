@@ -641,6 +641,7 @@ class FreeplayState extends MusicBeatState
 		if(bottomText != null) updateInstrumental();
 		#end
 		#if FLUX_VSLICE flux.vslice.FluxVSlice.fixDifficulties(songs[curSelected].songName); #end // Flux Engine: y en V-Slice también
+		#if FLUX_CODENAME flux.codename.CodenameSongs.fixDifficulties(songs[curSelected].songName); #end // Flux Engine: y en Codename
 		
 		var savedDiff:String = songs[curSelected].lastDifficulty;
 		var lastDiff:Int = Difficulty.list.indexOf(lastDifficultyName);

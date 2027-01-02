@@ -56,6 +56,7 @@
 	<define name="FLUX_ANIMATE" if="FLUX_VSLICE" /> <!-- los personajes y props de V-Slice hechos con Adobe Animate, con flixel-animate, la librería de V-Slice (source/flux/vendor/flixelanimate) -->
 	<define name="FLUX_VSLICE_SCRIPTS" if="FLUX_VSLICE RULESCRIPT_ALLOWED" /> <!-- módulos .hxc de V-Slice (fase 5, usa RuleScript) -->
 	<define name="FLUX_LUASLICE" if="LUA_ALLOWED FLUX_VSLICE_SCRIPTS" /> <!-- los .lua/.luag de los mods de LuaSlice (fork de V-Slice con Lua) con su API -->
+	<define name="FLUX_CODENAME_SCRIPTS" if="MODS_ALLOWED HSCRIPT_IMPROVED_ALLOWED" /> <!-- las canciones de Codename Engine con sus scripts (.hx), sus eventos, todas sus strumLines y sus personajes de más -->
 	<define name="FLUX_CODENAME" if="MODS_ALLOWED" /> <!-- mods de Codename Engine: personajes, escenarios y semanas en XML, eventos de los charts -->
 	<define name="FLUX_DAVE" if="MODS_ALLOWED" /> <!-- mods de Dave Engine (VS Dave and Bambi Volume 1): canciones y Freeplay -->
 	<define name="FLUX_DAVE_SCRIPTS" if="FLUX_DAVE FLUX_VSLICE_SCRIPTS" /> <!-- personajes y escenarios de Dave Engine con sus .hxc (usa RuleScript) -->

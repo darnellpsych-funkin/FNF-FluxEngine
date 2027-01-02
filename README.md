@@ -1073,31 +1073,62 @@ Cómo agregar una canción:
 2. Agrega la canción a una semana (`weeks/*.json`) con esas dificultades en `"difficulties"`, por ejemplo `"Easy, Hard, Insane"`. Si el chart trae una sola dificultad, sirve para todas. Si falta una, Freeplay muestra cuáles trae el chart.
 3. Audio: SKEngine usa el que pide el chart (`AudioFilename` de osu!, `AudioFile` de Quaver, `#MUSIC` de StepMania) o `Inst.ogg`, en `.ogg`, `.mp3`, `.wav`, `.flac` o `.mp4` (ver [Audio y videos](#audio-y-videos-de-los-mods)); si no está, prueba el mismo nombre en los otros formatos. En Codename se usan `song/Inst.ogg` y `song/Voices.ogg`.
 
-- En osu!mania, Quaver y StepMania todas las notas son del jugador (esos juegos no tienen oponente). En Codename, las notas de cada personaje van a su lado y la cámara sigue los eventos `Camera Movement`.
-- Las minas de StepMania y las `Hurt Note` son notas de daño. Los otros tipos de nota de Codename pasan con su nombre: para que hagan algo, crea en `custom_notetypes/` un script con ese nombre.
+- En osu!mania, Quaver y StepMania todas las notas son del jugador (esos juegos no tienen oponente). Los de Codename se leen aparte (ver [Mods de Codename Engine](#mods-de-codename-engine)).
+- Las minas de StepMania y las `Hurt Note` son notas de daño. Los otros tipos de nota de Codename pasan con su nombre: se usa su script (`data/notes/<nombre>.hx`) o uno de `custom_notetypes/`.
 - Para tenerlo como chart de Psych, abre la canción en el editor de charts (tecla 7) y guarda con Ctrl+S: se guarda al lado del original (`<canción>-<dificultad>.json`). Si estaba en `data/<canción>/`, la próxima vez SKEngine carga ese.
 - SKEngine arregla dos cosas de Moonchart 0.5.1: el `AudioLeadIn` de osu! (adelantaba las notas) y los `.ssc` con varias dificultades (salían todas iguales).
 
 Para desactivarlo, comenta `MOONCHART_ALLOWED` en `Project.xml`.
 
-## Mods de Codename Engine (fase 1)
+## Mods de Codename Engine
 
-SKEngine carga mods hechos para [Codename Engine](https://github.com/CodenameCrew/CodenameEngine): copia la carpeta del mod a `mods/` tal cual.
+SKEngine carga mods hechos para [Codename Engine](https://github.com/CodenameCrew/CodenameEngine), **con sus scripts `.hx`**: copia la carpeta del mod a `mods/` tal cual.
 
 | De Codename | En SKEngine |
 |---|---|
-| `songs/<canción>/charts/*.json`, `meta.json`, `song/Inst.ogg` y `Voices.ogg` | Charts y audio (con Moonchart, ver arriba) |
-| `songs/<canción>/events.json` y los eventos del chart | Eventos de la canción (ver abajo) |
-| `data/characters/<nombre>.xml` | Personajes (si no hay uno de Psych o de V-Slice con ese nombre) |
-| `data/stages/<nombre>.xml` | Escenarios (si no hay uno de Psych o de V-Slice) |
+| `songs/<canción>/charts/*.json`, `meta.json`, `events.json` | Charts, con todas sus `strumLines`: también las que tienen más personajes, otra cantidad de teclas o sus propias flechas |
+| `songs/<canción>/song/` | `Inst`, `Voices`, las voces de cada `strumLine` y las de cada dificultad |
+| `songs/<canción>/scripts/*.hx` (y `scripts/<dificultad>/`) | Scripts de la canción |
+| `songs/*.hx` y `data/charts/*.hx` | Scripts que corren en todas las canciones |
+| `data/stages/<nombre>.xml` y `.hx` | Escenarios y su script |
+| `data/characters/<nombre>.xml` y `.hx` | Personajes y su script (también los hechos con Adobe Animate) |
+| `data/events/<nombre>.hx` y `data/notes/<nombre>.hx` | Eventos y tipos de nota propios |
 | `data/weeks/weeks/*.xml` (y el orden de `weeks.txt`) | Semanas en Story Mode y Freeplay; el ícono y el color salen del `meta.json` de cada canción |
+| `images/game/notes/<nombre>.png`, `images/icons/<nombre>/icon.png` | Notas e íconos |
 
 - **Personajes**: animaciones con `indices` (`"2..12,0,1"`), offsets, escala, `x`/`y`, `camx`/`camy`, `holdTime`, `flipX`, `icon`, `color`, `antialiasing`, `interval` y `gameOverChar`. Si un personaje se usa del otro lado (un oponente como jugador), se cambian izquierda y derecha como en Codename.
-- **Escenarios**: `sprite`, `box`/`solid`, `boyfriend`/`girlfriend`/`dad` (con `camxoffset`, `camyoffset`, `scroll` y `alpha`), `high-memory`/`low-memory` (con "Low Quality"), `type="beat"` (baila en el beat, con `beatInterval` y `beatOffset`), `type="loop"`, `<property>`, `zoom` y `startCamPosX`/`startCamPosY`. Cada sprite queda en las variables del juego con su nombre (`getProperty('bg')` en Lua).
-- **Eventos**: `Add Camera Zoom`, `Camera Bop`, `Play Animation`, `Character Change`, `Scroll Speed Change` y `Camera Position` pasan a los de Psych; `Camera Zoom`, `Camera Flash`, `Camera Modulo Change`, `HScript Call` (llama la función en todos los scripts) y `Alt Animation Toggle` los hace SKEngine. `Camera Movement` y `BPM Change` ya van en las secciones. Los eventos de scripts llegan a `onEvent` con sus dos primeros parámetros.
-- Los scripts `.hx` de Codename (de canción, escenario, personaje y globales) todavía no se cargan: es la fase 2. Tampoco los personajes del menú del Story Mode en XML (se usan los de Psych con el mismo nombre o BF y GF).
+- **Escenarios**: `sprite`, `box`/`solid`, `boyfriend`/`girlfriend`/`dad`/`character` (con `camxoffset`, `camyoffset`, `scroll` y `alpha`), `high-memory`/`low-memory` (con "Low Quality"), `type="beat"` (baila en el beat, con `beatInterval` y `beatOffset`), `type="loop"`, `<property>`, `<use-extension>`, `zoom` y `startCamPosX`/`startCamPosY`. Cada sprite queda en las variables del juego con su nombre (`getProperty('bg')` en Lua).
+- **Lo que el mod usa de fábrica**: si pide una imagen o un sonido que trae Codename y no está en el mod (`stages/limo/limoSunset`, `characters/bf`, `game/ready`, `pixel/gameOver`...), se usa el mismo de Psych. En una canción de Codename, el escenario y los personajes del mod reemplazan a los de Psych que se llaman igual.
 
-Para desactivarlo, comenta `FLUX_CODENAME` en `Project.xml`.
+### Scripts de Codename
+
+Los corre hscript-improved, el lenguaje del propio Codename, con los nombres de su `PlayState`. Un script puede usar sin nada delante:
+
+- **Personajes y flechas**: `dad`, `boyfriend`/`bf`, `gf`, `strumLines`, `playerStrums`, `cpuStrums` (con `members`, `notes`, `characters`, `onHit`, `onMiss`, `cpu`, `altAnim`...), `playAnim(nombre, forzar, 'LOCK')`, `playSingAnim`, `cameraOffset`, `getCameraPosition()`.
+- **Juego**: `SONG.meta`, `curStep`, `curBeat`, `curMeasure` (y con `Float`), `health`, `maxHealth`, `songScore`, `misses`, `accuracy`, `combo`, `scrollSpeed`, `inst`, `vocals`, `canDie`, `gameOverSong`, `executeEvent(...)`, `add`/`insert`/`remove`.
+- **Cámaras y pantalla**: `camGame`, `camHUD`, `camFollow`, `defaultCamZoom`, `defaultHudZoom`, `camZooming`, `camZoomingInterval`, `camZoomingStrength`, `curCameraTarget`, `healthBar`, `healthBarBG`, `iconP1`, `iconP2`, `scoreTxt`, `missesTxt`, `accuracyTxt`, y los sprites del escenario por su nombre.
+- **Clases**: `FunkinSprite` (`addAnim`, `playAnim`, atlas de Animate), `FunkinText`, `CustomShader`, `Character`, `HealthIcon`, `Alphabet`, `Paths`, `Assets`, `Conductor`, `Options`, `CoolUtil`, `FlxBackdrop`, `FlxTween`, `FlxTimer`... `import funkin...` no hace falta, pero no molesta.
+- **Entre scripts**: `public var` y `public function` las ven todos, `static var` no se borra al reiniciar la canción, e `importScript('data/scripts/algo')` carga otro.
+
+Y estas funciones (las que llevan evento se cancelan con `event.cancel()`):
+
+| Función | Cuándo |
+|---|---|
+| `create`, `postCreate`, `update(elapsed)`, `postUpdate(elapsed)`, `destroy` | Lo de siempre |
+| `stepHit`, `beatHit`, `measureHit` | En cada paso, beat y compás (también los de la cuenta regresiva, que son negativos) |
+| `onStartCountdown`, `onCountdown(event)`, `onPostCountdown`, `onSongStart`, `onSongEnd` | Empieza y termina la canción |
+| `onPlayerHit`, `onDadHit`, `onNoteHit`, `onPostNoteHit`, `onPlayerMiss`, `onPostPlayerMiss` | Las notas: `event.character`, `direction`, `healthGain`, `score`, `animSuffix`, `preventAnim()`, `preventStrumGlow()`, `deleteNote`... |
+| `onNoteCreation`, `onPostNoteCreation`, `onStrumCreation`, `onPreGenerateStrums`, `onPostGenerateStrums` | Para cambiar cómo se ven las notas y las flechas |
+| `onEvent(event)` | Cada evento del chart: `event.event.name`, `params` |
+| `onCameraMove(event)` | A dónde va la cámara (`event.position`, `event.strumLine`) |
+| `onGamePause`, `onSubstateOpen`, `onSubstateClose`, `onGameOver(event)`, `onPostGameOver`, `onCharacterChange` | Pausa, game over y cambios de personaje |
+| En el script de un personaje: `onPlayAnim`, `onPlaySingAnim`, `onDance`, `onTryDance`, `beatHit`... | Solo de él (`this` es el personaje) |
+
+Todavía no van: los menús propios (`data/states/*.hx`), `data/global.hx`, la pausa y el game over con script (`PauseSubState.script`, `GameOverSubstate.script`), las cinemáticas con script o diálogo de Codename, los `ndlls`, y los personajes del menú del Story Mode en XML (se usan los de Psych con el mismo nombre, o BF y GF).
+
+En una canción de Codename los eventos del chart los hace SKEngine como Codename. Si cambias los eventos en el editor de charts (tecla 7), mandan los del editor.
+
+Para apagar solo los scripts, comenta `FLUX_CODENAME_SCRIPTS` en `Project.xml`; para apagar todo, `FLUX_CODENAME`. Los formatos, los nombres y cómo se comporta cada cosa son de Codename Engine, de CodenameCrew (licencia Apache 2.0).
 
 ## Mods de Dave Engine (VS Dave and Bambi Volume 1)
 

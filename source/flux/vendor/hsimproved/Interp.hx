@@ -110,7 +110,7 @@ class Interp {
 					_scriptObjectType = SCustomClass;
 				} else if(v is IHScriptCustomAccessBehaviour) {
 					_scriptObjectType = SAccessBehaviourObject;
-				} else if(v is IHScriptCustomBehaviour) {
+				} else if(v is IHScriptCustomBehaviour && !knowsFields(v)) { // Flux: knowsFields
 					_scriptObjectType = SBehaviourClass;
 				} else {
 					_scriptObjectType = SClass;
@@ -134,6 +134,21 @@ class Interp {
 		hasScriptObject = v != null;
 		return scriptObject = v;
 	}
+
+	// Flux: lo que el script usa sin nada delante (los campos de scriptObject), y el intérprete de las clases que
+	// define. Los cambia flux.codename.CodenameInterp.
+	function getOwn(id:String):Dynamic
+		return FluxFields.get(scriptObject, id);
+
+	function setOwn(id:String, v:Dynamic):Void
+		FluxFields.set(scriptObject, id, v);
+
+	public function fork():Interp
+		return new Interp();
+
+	// Flux: si los campos del objeto son los de __instanceFields (lo demás es del script), aunque los lea con hget
+	function knowsFields(v:Dynamic):Bool
+		return false;
 
 	var inCustomClass(default, null):Bool = false;
 
@@ -418,7 +433,7 @@ class Interp {
 					UnsafeReflect.setField(scriptObject, id, v);
 					return v;
 				}
-				FluxFields.set(scriptObject, id, v); // Flux
+				setOwn(id, v); // Flux
 				return v;
 			case VCustomClassBypass:
 				var obj:IHScriptCustomAccessBehaviour = cast scriptObject;
@@ -471,7 +486,7 @@ class Interp {
 					UnsafeReflect.setField(scriptObject, id, v);
 					return v;
 				} else {
-					FluxFields.set(scriptObject, id, v); // Flux
+					setOwn(id, v); // Flux
 					return v;
 				}
 			} else if (__instanceFields.exists('set_$id')) { // setter
@@ -710,7 +725,7 @@ class Interp {
 					case VGlobal: getProperty(variables.get(id), id, allowProperty);
 					case VPublic: getProperty(publicVariables.get(id), id, allowProperty);
 					case VStatic: getProperty(staticVariables.get(id), id, allowProperty);
-					case VScriptObject: isBypassAccessor ? UnsafeReflect.field(scriptObject, id) : FluxFields.get(scriptObject, id); // Flux
+					case VScriptObject: isBypassAccessor ? UnsafeReflect.field(scriptObject, id) : getOwn(id); // Flux
 					case VScriptObjectGetter: UnsafeReflect.getProperty(scriptObject, 'get_$id')();
 					case VCustomClass: (cast scriptObject:IHScriptCustomAccessBehaviour).hget(id);
 					case VCustomClassBypass:
@@ -805,7 +820,7 @@ class Interp {
 					return UnsafeReflect.field(scriptObject, id);
 				} else {
 					varLocationCache.set(id, VScriptObject);
-					return FluxFields.get(scriptObject, id); // Flux
+					return getOwn(id); // Flux
 				}
 			} else if (__instanceFields.exists('get_$id')) { // getter
 				return UnsafeReflect.getProperty(scriptObject, 'get_$id')();
@@ -1662,7 +1677,7 @@ class Interp {
 				if (_scriptObjectType == SObject || isBypassAccessor)
 					UnsafeReflect.setField(scriptObject, id, value);
 				else
-					FluxFields.set(scriptObject, id, value); // Flux
+					setOwn(id, value); // Flux
 			case VCustomClassBypass:
 				var obj:IHScriptCustomAccessBehaviour = cast scriptObject;
 				obj.__allowSetGet = false;
