@@ -1286,6 +1286,7 @@ Créditos: 2hot es de **Kawai Sprite** (Friday Night Funkin', The Funkin' Crew) 
   - **Scripts**: *Sin onSpawnNote en los scripts* y *Sin eventos de notas en los scripts* (sin `goodNoteHit`, `opponentNoteHit` ni sus `Pre`). Muchos mods los usan: van apagadas.
   - **Memoria**: *Recolector de basura en canciones*. Apagado evita tirones pero usa más RAM; al salir de la canción se vuelve a prender.
 - **Accesibilidad**: lo de abajo.
+- **Archivos de los mods**: el modo seguro de los scripts (ver [Archivos de los mods](#archivos-de-los-mods-modo-seguro)).
 - **Pantalla**: *Pantalla completa*. F11 ahora se escucha en el stage, así funciona aunque un estado apague el teclado de Flixel, y mantenerlo apretado no la prende y apaga varias veces. Si la ventana estaba maximizada, primero se restaura, porque en Windows la pantalla completa no tapaba toda la pantalla; al salir vuelve a maximizarse.
 - **Control**: las palancas del control (ver [Palancas del control](#palancas-del-control)).
 
@@ -1314,6 +1315,21 @@ Para los scripts, las opciones están en `ClientPrefs.data` (`colorblindMode`, `
 Suena un metrónomo y las notas caen con cada golpe, igual que en una canción, así que se pueden tocar para probar: salen los milisegundos de cada toque y el promedio de los últimos. Con **TAB** (RB en el control) se calibran los dos solos, con diez toques cada uno: primero con cada golpe que oyes, sin mirar, y después, sin sonido, cuando la nota llega a su lugar. Si los toques salen muy distintos entre sí, lo dice y deja los números como estaban.
 
 La idea del retraso del video aparte y de calibrar con toques viene de [Cheetah Engine](https://github.com/Cheetahbrawl291/FNFCheetahEngine). El metrónomo está hecho para SKEngine. Código: `source/flux/options/FluxOffsetLane.hx` y `FluxOffsetMath.hx`.
+
+## Archivos de los mods (modo seguro)
+
+Los scripts de un mod son código: sin cuidado, pueden guardar, borrar o leer cualquier archivo de la computadora y abrir programas. En **Opciones > SK Options > Archivos de los mods** está el **modo seguro**, prendido de entrada:
+
+- Un script solo puede **guardar y borrar** adentro de `mods/` (también en `custom_scripts/` y `saves/`), y **leer** lo que hay en la carpeta del juego.
+- No puede **abrir programas** ni comandos de la consola, ni guardar programas (`.exe`, `.bat`, `.dll`...), ni siquiera en `mods/`. Abrir páginas web sí se puede.
+- Si un mod lo intenta, no se hace, el script sigue, y sale un aviso naranja en la canción con el archivo.
+- Las partidas guardadas (`initSaveData`, `FlxSave`) y las ventanas de guardar donde elige el jugador funcionan como siempre.
+
+Vale para todos los lenguajes: las funciones (`saveFile`, `deleteFile`, `getTextFromFile`...), las clases `File`, `FileSystem`, `Sys` y `Process` en los scripts tipo Haxe, aunque se pidan con `Type.resolveClass`, y `io`, `os`, `package` y `ffi` en los `.lua`. Con `ffi` se siguen pudiendo hacer los efectos de la ventana; no se pueden declarar las funciones de Windows de archivos, de programas, del registro ni del fondo de pantalla. Un script no puede apagar el modo seguro.
+
+Con el modo seguro apagado, cada tipo de archivo tiene su interruptor: datos, scripts, imágenes, audios y los demás.
+
+No es una caja fuerte: evita los problemas comunes, pero igual conviene bajar mods solo de gente conocida. Para quien hace mods: `saveFile` y `deleteFile` devuelven `false` si no se pudo, así que se puede avisar al jugador. La idea y los interruptores vienen de [Cheetah Engine](https://github.com/Cheetahbrawl291/FNFCheetahEngine). Código: `source/flux/safety/`.
 
 ## Palancas del control
 
@@ -1476,7 +1492,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * [ZSolarDev](https://github.com/ZSolarDev/FoxPhysX) - FoxPhysX (MIT; de ahí sale la idea de ponerle física a FoxLite).
 * [lunarcleint](https://github.com/lunarcleint/3D-HaxeFlixel) y Ne_Eo - Flx3D (MIT), y los autores de [Away3D](https://github.com/openfl/away3d) (Apache 2.0). SKEngine tiene sus clases más usadas hechas de nuevo encima de FoxLite, con sus mismos nombres y medidas (`source/flux/foxlite/away/`).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
-* [Cheetah e IamDanteDev](https://github.com/Cheetahbrawl291/FNFCheetahEngine) - Cheetah Engine (Apache 2.0; de ahí salen las ideas de los colores de flechas para daltónicos, del temblor de la cámara, del tamaño de las letras de los menús y del calibrador de retraso, hechas de nuevo para SKEngine).
+* [Cheetah e IamDanteDev](https://github.com/Cheetahbrawl291/FNFCheetahEngine) - Cheetah Engine (Apache 2.0; de ahí salen las ideas de los colores de flechas para daltónicos, del temblor de la cámara, del tamaño de las letras de los menús, del calibrador de retraso y del modo seguro de los archivos, hechas de nuevo para SKEngine).
 * Abbie Gonzalez - OpenDyslexic (SIL Open Font License 1.1; la letra para dislexia, en `assets/fonts` con su licencia).
 * [JordanSantiago](https://github.com/JordanSantiagoYT/FNF-JS-Engine) - JS Engine (Apache 2.0; las opciones de SK Options > Optimización vienen de las suyas, hechas de nuevo para Psych 1.0).
 

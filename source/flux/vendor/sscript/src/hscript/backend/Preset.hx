@@ -32,7 +32,13 @@ class Preset
         }
 
         for (i in hArray.copy()) {
-            script.setClass(i);
+            // SKEngine: las clases de archivos, como las ven los scripts (source/flux/safety)
+            var name = Type.getClassName(i);
+            var seen:Dynamic = Type.resolveClass(name);
+            if (seen != null && seen != i)
+                script.set(name.split('.').pop(), seen, true);
+            else
+                script.setClass(i);
         }
     }
 }

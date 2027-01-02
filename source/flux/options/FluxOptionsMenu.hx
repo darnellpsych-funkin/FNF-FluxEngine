@@ -44,6 +44,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 			case 'optimizacion/scripts': 'Optimización > Scripts';
 			case 'optimizacion/memoria': 'Optimización > Memoria';
 			case 'accesibilidad': 'Accesibilidad';
+			case 'archivos': 'Archivos de los mods';
 			case 'pantalla': 'Pantalla';
 			case 'control': 'Control';
 			default: 'SK Options';
@@ -156,6 +157,16 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				option.scrollSpeed = 30;
 				addOption(option);
 
+			case 'archivos':
+				addBool('Modo seguro', 'Los scripts de los mods solo guardan y borran adentro de la carpeta mods, leen los archivos del juego\ny no abren programas. Apágalo solo si un mod lo necesita y confías en quien lo hizo.', 'safeMode');
+				var rest:String = '\nSolo cuenta con el modo seguro apagado.';
+				addBool('Archivos de datos', 'Si los scripts pueden tocar los .txt, .json, .xml, .csv, shaders...' + rest, 'fileAccessData');
+				addBool('Scripts', 'Si los scripts pueden tocar otros scripts (.lua, .hx, .flux, .luaj...).' + rest, 'fileAccessScripts');
+				addBool('Imágenes', 'Si los scripts pueden tocar las imágenes (.png, .jpg, .astc...).' + rest, 'fileAccessImages');
+				addBool('Audios', 'Si los scripts pueden tocar los audios (.ogg, .mp3, .wav, .flac).' + rest, 'fileAccessAudio');
+				addBool('Otros archivos', 'Si los scripts pueden tocar cualquier otro tipo de archivo.' + rest, 'fileAccessOther');
+				for (option in optionsArray) option.onChange = flux.safety.FluxFileGuard.apply;
+
 			case 'pantalla':
 				var option:Option = new Option('Pantalla completa',
 					'Pone o saca la pantalla completa. También con F11 (en algunas laptops, Fn+F11) o Alt+Enter.', null, BOOL);
@@ -202,6 +213,7 @@ class FluxOptionsMenu extends BaseOptionsMenu
 				addCategory('Splashes y holds', 'El destello de las notas y el brillo de las notas largas: se apagan por separado.', 'splashes');
 				addCategory('Optimización', 'Opciones para que SKEngine corra más rápido en computadoras y celulares lentos.', 'optimizacion');
 				addCategory('Accesibilidad', 'Daltonismo, temblor de la cámara, y el tamaño de las letras y del HUD.', 'accesibilidad');
+				addCategory('Archivos de los mods', 'El modo seguro: qué archivos de la computadora pueden tocar los scripts de los mods.', 'archivos');
 				addCategory('Pantalla', 'La pantalla completa y la calidad de las escenas en 3D.', 'pantalla');
 				addCategory('Control', 'Las palancas del control: zona muerta, diagonales y si tocan las notas.', 'control');
 		}

@@ -289,6 +289,8 @@
 	<haxeflag name="--macro" value="include('my.pack')" />
 	<haxeflag name="--macro" value="addMetadata('@:build(flux.graphics.FluxShaderText.build())', 'lime._internal.backend.native.NativeOpenGLRenderContext')" /> <!-- Flux: un shader con acentos o ñ (aunque sea en un comentario) también compila -->
 
+	<haxeflag name="--macro" value="addMetadata('@:build(flux.safety.FluxSafeTypeMacro.build())', 'Type')" /> <!-- Flux: las clases de archivos que ven los scripts (SK Options > Archivos de los mods) -->
+	<haxeflag name="--macro" value="addMetadata('@:build(flux.safety.FluxSafeTypeMacro.build())', 'lime.system.System')" />
 	<haxeflag name="--macro" value="addMetadata('@:build(flux.accessibility.FluxShakeMacro.build())', 'flixel.FlxCamera')" /> <!-- Flux: SK Options > Accesibilidad > Temblor de la cámara -->
 
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />

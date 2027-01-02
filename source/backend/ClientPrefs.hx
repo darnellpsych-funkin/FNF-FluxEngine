@@ -89,6 +89,14 @@ import states.TitleState;
 	public var cameraShake:Int = 100; // cuánto tiembla la cámara (0 a 100)
 	public var menuTextScale:Int = 100; // las letras de los menús (80 a 130)
 
+	// Flux Engine: SK Options > Archivos de los mods (source/flux/safety)
+	public var safeMode:Bool = true;
+	public var fileAccessData:Bool = true;
+	public var fileAccessScripts:Bool = true;
+	public var fileAccessImages:Bool = true;
+	public var fileAccessAudio:Bool = true;
+	public var fileAccessOther:Bool = true;
+
 	// Flux Engine: Flux Options > Pantalla
 	public var rtxQuality:String = 'auto';
 	public var rtxNotes:String = 'no'; // Flux Engine: las notas en 3D ('no', 'arrows' o 'skin')
@@ -195,6 +203,7 @@ class ClientPrefs {
 	}
 
 	public static function saveSettings() {
+		flux.safety.FluxFileGuard.keep(); // Flux Engine: un script no puede apagar el modo seguro
 		for (key in Reflect.fields(data))
 			Reflect.setField(FlxG.save.data, key, Reflect.field(data, key));
 
@@ -216,6 +225,7 @@ class ClientPrefs {
 		for (key in Reflect.fields(data))
 			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
+		flux.safety.FluxFileGuard.loaded(); // Flux Engine: el modo seguro de los scripts
 		
 		if(Main.fpsVar != null)
 			Main.fpsVar.visible = data.showFPS;

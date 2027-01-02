@@ -5,6 +5,8 @@ class CallbackHandler
 {
 	public static inline function call(l:State, fname:String):Int
 	{
+		if(fname == flux.safety.FluxSafeLua.CALLBACK) return flux.safety.FluxSafeLua.answer(l); // Flux Engine: el modo seguro de los archivos
+
 		// Flux Engine: los .luag tienen sus propias funciones
 		#if LUA_GLOBAL_ALLOWED
 		var luaGlobal = flux.scripting.FluxLuaGlobal.ofState(l);

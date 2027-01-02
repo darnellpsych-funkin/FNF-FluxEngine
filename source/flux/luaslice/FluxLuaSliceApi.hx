@@ -472,15 +472,15 @@ class FluxLuaSliceApi
 			var space:String = str(a, 1, '');
 			return haxe.Json.stringify(arg(a, 0), null, space.length > 0 ? space : null);
 		});
-		ls.add('fileExists', a -> sys.FileSystem.exists(str(a, 0, '')) && !sys.FileSystem.isDirectory(str(a, 0, '')));
-		ls.add('directoryExists', a -> sys.FileSystem.exists(str(a, 0, '')) && sys.FileSystem.isDirectory(str(a, 0, '')));
+		ls.add('fileExists', a -> flux.safety.FluxSafeClasses.FluxSafeFileSystem.exists(str(a, 0, '')) && !flux.safety.FluxSafeClasses.FluxSafeFileSystem.isDirectory(str(a, 0, '')));
+		ls.add('directoryExists', a -> flux.safety.FluxSafeClasses.FluxSafeFileSystem.isDirectory(str(a, 0, '')));
 		ls.add('readTextFile', function(a) {
 			var path:String = str(a, 0, '');
-			return (sys.FileSystem.exists(path) && !sys.FileSystem.isDirectory(path)) ? sys.io.File.getContent(path) : null;
+			return (flux.safety.FluxSafeClasses.FluxSafeFileSystem.exists(path) && !flux.safety.FluxSafeClasses.FluxSafeFileSystem.isDirectory(path)) ? flux.safety.FluxSafeClasses.FluxSafeFile.getContent(path) : null;
 		});
 		ls.add('writeTextFile', function(a) {
 			var path:String = str(a, 0, '');
-			if (path.length == 0 || path.contains('..'))
+			if (path.length == 0 || path.contains('..') || !flux.safety.FluxFileGuard.check(flux.safety.FluxFileGuard.WRITE, path))
 				return false;
 			try
 			{
