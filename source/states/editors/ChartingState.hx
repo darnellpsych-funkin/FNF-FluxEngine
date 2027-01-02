@@ -86,7 +86,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		['Set Property', "Value 1: Variable name\nValue 2: New value"],
 		['Play Sound', "Value 1: Sound file name\nValue 2: Volume (Default: 1), ranges from 0 to 1"]
 		#if ACHIEVEMENTS_ALLOWED , ['Unlock Achievement', "Consigue un logro.\n\nValue 1: el id del logro\n(el del Achievement Editor).\nCon botplay o en modo práctica no cuenta."] #end // Flux Engine: viene de Cheetah Engine
-	] #if FLUX_PSLICE .concat(flux.pslice.PSliceEvents.EDITOR) #end; // Flux Engine: los eventos de P-Slice
+	] #if FLUX_PSLICE .concat(flux.pslice.PSliceEvents.EDITOR) #end // Flux Engine: los eventos de P-Slice
+	.concat(flux.window.FluxWindowEvents.EDITOR); // Flux Engine: los de la ventana y el escritorio
 	
 	public static var keysArray:Array<FlxKey> = [ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT]; //Used for Vortex Editor
 	public static var SHOW_EVENT_COLUMN = true;
@@ -1121,6 +1122,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 						curZoom = zoomList[Std.int(Math.max(zoomList.indexOf(curZoom) - 1, 0))];
 					else
 						curZoom = zoomList[Std.int(Math.min(zoomList.indexOf(curZoom) + 1, zoomList.length - 1))];
+					flux.input.FluxCursor.zoomed(FlxG.keys.justPressed.X); // Flux Engine: el cursor cambia
 	
 					notes.sort(PlayState.sortByTime);
 					var noteSec:Int = 0;
@@ -1212,6 +1214,12 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		if(isMovingNotes && FlxG.mouse.justReleased)
 			stopMovingNotes();
+
+		// Flux Engine: el cursor cambia sobre las notas
+		if(isMovingNotes) flux.input.FluxCursor.want(flux.input.FluxCursor.GRAB);
+		else if(FlxG.mouse.x >= minX && FlxG.mouse.x < gridBg.x + gridBg.width)
+			for (note in curRenderedNotes)
+				if(flux.input.FluxCursor.over(note)) break;
 
 		if(FlxG.mouse.x >= minX && FlxG.mouse.x < gridBg.x + gridBg.width)
 		{

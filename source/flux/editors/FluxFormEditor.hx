@@ -2,6 +2,7 @@ package flux.editors;
 
 import backend.ui.PsychUIInputText;
 import flixel.input.keyboard.FlxKey;
+import flux.input.FluxCursor;
 import states.editors.MasterEditorMenu;
 
 enum FluxFieldKind
@@ -607,6 +608,8 @@ class FluxFormEditor extends MusicBeatState
 		var writing:Bool = PsychUIInputText.focusOn != null;
 		ClientPrefs.toggleVolumeKeys(!writing);
 
+		pointer();
+
 		if (editing != null)
 		{
 			if (FlxG.keys.justPressed.ESCAPE) endInput(false);
@@ -700,6 +703,18 @@ class FluxFormEditor extends MusicBeatState
 		inFields = true;
 		field = FlxMath.wrap(field + by, 0, fields.length - 1);
 		showFields();
+	}
+
+	/** El cursor: una mano sobre lo que se puede tocar. */
+	function pointer():Void
+	{
+		var y:Float = FlxG.mouse.screenY;
+		var touch:Bool = false;
+		if (picking != null) touch = over(pickX, 144, pickWidth, PICK_ROWS * 32) && pickShown[pickTop + Math.floor((y - 144) / 32)] != null;
+		else if (editing != null) return;
+		else if (over(listX, listY + 36, listWidth, listLines * listRow)) touch = rows[listTop + Math.floor((y - listY - 36) / listRow)] != null;
+		else if (over(fieldX, fieldY + 13, fieldWidth, fieldRows * fieldRow)) touch = fields[fieldTop + Math.floor((y - fieldY - 13) / fieldRow)] != null;
+		if (touch) FluxCursor.want(FluxCursor.HAND);
 	}
 
 	static function over(x:Float, y:Float, width:Float, height:Float):Bool

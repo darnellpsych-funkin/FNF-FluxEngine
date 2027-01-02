@@ -7,6 +7,7 @@ import flixel.FlxState;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.math.FlxPoint;
 import flux.editors.FluxFormEditor;
+import flux.input.FluxCursor;
 
 /**
  * Flux Engine: el editor de menús (menú de editores, tecla 7 > Menu Editor). Cambia el menú principal del mod elegido abajo en el
@@ -1063,6 +1064,8 @@ class FluxMenuEditor extends FluxFormEditor
 			return;
 		}
 		if (!FluxFormEditor.over(16, 52, 832, 468)) return;
+		var below = under();
+		if (below != null && !['bg', 'flash', 'menu'].contains(below.id)) FluxCursor.want(FluxCursor.HAND);
 		if (FlxG.mouse.wheel != 0) scaleBy(FlxG.mouse.wheel > 0 ? 1 : -1);
 		if (!FlxG.mouse.justPressed && !FlxG.mouse.justPressedRight) return;
 
@@ -1122,6 +1125,7 @@ class FluxMenuEditor extends FluxFormEditor
 		}
 		if (!moving && Math.abs(mousePoint.x - startX) + Math.abs(mousePoint.y - startY) < 5) return;
 		moving = true;
+		FluxCursor.want(FluxCursor.GRAB);
 		var sprite:FlxSprite = held.sprite;
 		var x:Float = mousePoint.x - grabX, y:Float = mousePoint.y - grabY;
 		var middleX:Bool = Math.abs(x + sprite.width * 0.5 - FlxG.width * 0.5) < 10;

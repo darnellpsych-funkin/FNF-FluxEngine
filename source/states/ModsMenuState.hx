@@ -374,6 +374,10 @@ class ModsMenuState extends MusicBeatState
 			var lastMode = hoveringOnMods;
 			if(modsList.all.length > 1)
 			{
+				// Flux Engine: el cursor cambia
+				if(holdingMod) flux.input.FluxCursor.want(flux.input.FluxCursor.GRAB);
+				else for (i in centerMod-2...centerMod+3) if(flux.input.FluxCursor.over(modsGroup.members[i])) break;
+
 				if(FlxG.mouse.justPressed)
 				{
 					for (i in centerMod-2...centerMod+3)
@@ -1004,6 +1008,7 @@ class MenuButton extends FlxSpriteGroup
 		if(!ignoreCheck && !Controls.instance.controllerMode && (FlxG.mouse.justPressed || FlxG.mouse.justMoved) && FlxG.mouse.visible)
 			onFocus = FlxG.mouse.overlaps(this);
 		
+		if(onClick != null) flux.input.FluxCursor.over(this); // Flux Engine: el cursor cambia
 		if(onFocus && onClick != null && FlxG.mouse.justPressed)
 			onClick();
 

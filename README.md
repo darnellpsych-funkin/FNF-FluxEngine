@@ -1258,7 +1258,8 @@ En el menú de mods está el botón **GAMEBANANA**. Si todavía no tienes mods, 
 - **Explorar**: abre en las carpetas de mods de Psych. Arriba se busca (`/` o Ctrl+F), se cambia el orden (Tab: destacados, más nuevos, actualizados, más descargados, más likes, más vistos o de la A a la Z) y la categoría (T: Psych y sus subcategorías, V-Slice, Codename, otras carpetas de mods o todo FNF). Los mods +18 están ocultos (M los muestra). `[` y `]` cambian de página, y la rueda del mouse también.
 - **La página del mod** (Enter o clic): las capturas (izquierda y derecha), la descripción (rueda o RePág/AvPág), los créditos y los archivos (Tab elige otro). Las acciones son Instalar, Agregar a favoritos (F), Abrir la página, Más de este autor y Ver el video.
 - **Instalar**: el archivo se baja en segundo plano. La descarga sigue aunque salgas del navegador y se ve en la pestaña Descargas. Al terminar, se revisa con el tamaño y el MD5 que da GameBanana.
-- **Dónde queda**: SKEngine busca dónde está el mod adentro del `.zip`, `.rar` o `.7z` (la carpeta con `pack.json`, la de un mod de V-Slice con `_polymod_meta.json`, la de un mod de Codename o los mods de una carpeta `mods/`) y lo pone en `mods/`, activado. Si el archivo trae varios mods, se instalan todos.
+- **Dónde queda**: SKEngine busca dónde está el mod adentro del `.zip`, `.rar` o `.7z` (la carpeta con `pack.json`, la de un mod de V-Slice con `_polymod_meta.json`, la de un mod de Codename o los mods de una carpeta `mods/`) y lo pone en `mods/`, activado. Si el archivo trae varios mods, se instalan todos, y si adentro hay otro `.zip`, `.rar` o `.7z` en vez del mod, también se abre (hasta 3 veces).
+- **Google Drive, MEGA, MediaFire...**: si la descripción tiene un enlace a otro sitio de descargas, avisa y suma una opción para abrirlo en el navegador. Si lo que se instaló no parece un mod completo, también lo dice.
 - **Nombres repetidos**: si ya hay una carpeta con ese nombre, el mod nuevo va a `Nombre (2)`. Si es el mismo mod (instalar de nuevo o actualizar), reemplaza al anterior, recién cuando el nuevo ya está extraído; si algo falla a mitad de camino, `mods/` queda como estaba.
 - **Actualizaciones**: SKEngine recuerda qué carpeta vino de qué mod. Si el mod sube un archivo nuevo, aparece en Actualizaciones y con la etiqueta ACTUALIZAR.
 - **.rar y .7z**: se instalan igual que los `.zip`, con unrar y el decodificador de 7-Zip compilados dentro del juego (`source/flux/vendor/archives`). Sirven los `.rar` de RAR 4 y RAR 5, y los `.7z` con LZMA, LZMA2 o PPMd (lo normal de 7-Zip). No se pueden instalar los que tienen contraseña, los `.rar` divididos en partes ni los `.7z` con Deflate, BZip2 o Zstandard: para esos sale un aviso con el motivo y "Abrir la página". Para compilar sin unrar ni 7-Zip, comenta `FLUX_RAR_7Z` en `Project.xml` (quedan solo los `.zip`).
@@ -1286,9 +1287,10 @@ Créditos: 2hot es de **Kawai Sprite** (Friday Night Funkin', The Funkin' Crew) 
   - **Scripts**: *Sin onSpawnNote en los scripts* y *Sin eventos de notas en los scripts* (sin `goodNoteHit`, `opponentNoteHit` ni sus `Pre`). Muchos mods los usan: van apagadas.
   - **Memoria**: *Recolector de basura en canciones*. Apagado evita tirones pero usa más RAM; al salir de la canción se vuelve a prender.
 - **Accesibilidad**: lo de abajo.
+- **Ventana y escritorio**: qué pueden cambiar las canciones de la ventana y del escritorio (ver [Ventana y escritorio](#ventana-y-escritorio)).
 - **Freeplay y menús**: *Juntar los mixes* (ver [Mixes en Freeplay](#mixes-en-freeplay)) y *Menús de los mods* (ver [Menús de los mods](#menús-de-los-mods)).
 - **Archivos de los mods**: el modo seguro de los scripts (ver [Archivos de los mods](#archivos-de-los-mods-modo-seguro)).
-- **Pantalla**: *Pantalla completa*. F11 ahora se escucha en el stage, así funciona aunque un estado apague el teclado de Flixel, y mantenerlo apretado no la prende y apaga varias veces. Si la ventana estaba maximizada, primero se restaura, porque en Windows la pantalla completa no tapaba toda la pantalla; al salir vuelve a maximizarse.
+- **Pantalla**: *Pantalla completa*. F11 ahora se escucha en el stage, así funciona aunque un estado apague el teclado de Flixel, y mantenerlo apretado no la prende y apaga varias veces. Si la ventana estaba maximizada, primero se restaura, porque en Windows la pantalla completa no tapaba toda la pantalla; al salir vuelve a maximizarse. También el **cursor del mouse**: cambia según lo que hay abajo (una mano en los botones, un puño al arrastrar, la barra de escribir en los textos, una lupa al acercar en los editores). Se puede agrandar o usar el del sistema, y un mod pone los suyos en `images/cursor/` (40 x 40: `normal`, `hand`, `grab`, `text`, `wait`, `blocked`, `zoomIn`, `zoomOut` y `move`). Desde un script: `FluxCursor.want('hand')` en cada cuadro (`flux.input.FluxCursor`).
 - **Control**: las palancas del control (ver [Palancas del control](#palancas-del-control)).
 
 Para sumar una opción o una subcategoría: un `case` en `fill` de `source/flux/options/FluxOptionsMenu.hx` (`addCategory` para las filas con `>`) y, si guarda algo, su variable en `SaveVariables` (`backend/ClientPrefs.hx`). Una `Option` con `variable = null` no toca `ClientPrefs` y usa su propio `getValue`/`setValue`.
@@ -1392,6 +1394,16 @@ Un mod suma sus logros con `data/achievements.json`, como en Psych 1.0. En SKEng
 - El evento de chart **Unlock Achievement** da un logro en un momento de la canción: en *Value 1* va su `save`.
 
 El **Achievement Editor** (Editores) crea y cambia los logros del mod elegido, los ordena, muestra cómo sale el aviso y guarda el archivo. El dibujo va en `images/achievements/<save>.png` (150 x 150). La idea del editor y del evento viene de [Cheetah Engine](https://github.com/Cheetahbrawl291/FNFCheetahEngine). Código: `source/flux/achievements/`.
+
+## Ventana y escritorio
+
+Eventos de chart que cambian la ventana del juego y, si el jugador lo permite, su escritorio. Al salir de la canción, todo vuelve a como estaba; también si el juego se cierra por un error.
+
+- **La ventana**: `Window Title`, `Window Shake`, `Center Window`, `Window Opacity`, `Window Dark Mode` (Windows 10 1809 o más nuevo), y en Windows 11 `Window Border Color`, `Window Title Color`, `Window Text Color` y `Window Corner`. Se apagan todos juntos en **SK Options > Ventana y escritorio**.
+- **El escritorio de Windows**: `Hide Taskbar`, `Hide Desktop Icons`, `Move Desktop Icons`, `Change Wallpaper` y `Screen Capture` (una foto de la pantalla). Están **apagados** hasta que el jugador prenda el interruptor de cada uno, y un script no lo puede prender. El fondo de pantalla no queda guardado en Windows: aunque el juego se cierre de golpe, al volver a entrar está el de siempre.
+- **Efectos**: `GDI Effect` con `ScreenTunnel`, `ScreenGlitches`, `ScreenBlink`, `ScreenShake`, `DrawIcons` o `SetTitleTextToWindows` en *Value 1*, y `on` u `off` en *Value 2* (`on:50`: cada 50 ms). Se dibujan adentro del juego, no sobre las otras ventanas. `ScreenBlink` no sale con las luces que titilan apagadas, y en la pausa se detienen.
+
+Desde un script: `triggerEvent('Window Shake', '0.5', '20')`. Los nombres, los valores y los interruptores son los de [Cheetah Engine](https://github.com/Cheetahbrawl291/FNFCheetahEngine), así que sus charts funcionan acá. Código: `source/flux/window/`.
 
 ## Palancas del control
 
@@ -1554,7 +1566,7 @@ There you can learn how to use the 212 PlayState funcions in your mod!
 * [ZSolarDev](https://github.com/ZSolarDev/FoxPhysX) - FoxPhysX (MIT; de ahí sale la idea de ponerle física a FoxLite).
 * [lunarcleint](https://github.com/lunarcleint/3D-HaxeFlixel) y Ne_Eo - Flx3D (MIT), y los autores de [Away3D](https://github.com/openfl/away3d) (Apache 2.0). SKEngine tiene sus clases más usadas hechas de nuevo encima de FoxLite, con sus mismos nombres y medidas (`source/flux/foxlite/away/`).
 * David Reid - dr_libs (dr_mp3, dr_flac y dr_wav, dominio público o MIT-0; el audio `.mp3`, `.flac` y `.wav` de los mods).
-* [Cheetah e IamDanteDev](https://github.com/Cheetahbrawl291/FNFCheetahEngine) - Cheetah Engine (Apache 2.0; de ahí salen las ideas de los colores de flechas para daltónicos, del temblor de la cámara, del tamaño de las letras de los menús, del calibrador de retraso, del modo seguro de los archivos, de los mixes de Freeplay, del editor de menús y del editor de logros, hechas de nuevo para SKEngine).
+* [Cheetah e IamDanteDev](https://github.com/Cheetahbrawl291/FNFCheetahEngine) - Cheetah Engine (Apache 2.0; de ahí salen las ideas de los colores de flechas para daltónicos, del temblor de la cámara, del tamaño de las letras de los menús, del calibrador de retraso, del modo seguro de los archivos, de los mixes de Freeplay, del editor de menús, del editor de logros, de los eventos de la ventana, del cursor que cambia y de abrir un archivo adentro de otro al instalar mods, hechas de nuevo para SKEngine). Sus eventos de la ventana usan SL-Windows-API, de [Slushi](https://github.com/Slushi-Github); los de SKEngine no, pero siguen sus nombres.
 * Abbie Gonzalez - OpenDyslexic (SIL Open Font License 1.1; la letra para dislexia, en `assets/fonts` con su licencia).
 * [JordanSantiago](https://github.com/JordanSantiagoYT/FNF-JS-Engine) - JS Engine (Apache 2.0; las opciones de SK Options > Optimización vienen de las suyas, hechas de nuevo para Psych 1.0).
 

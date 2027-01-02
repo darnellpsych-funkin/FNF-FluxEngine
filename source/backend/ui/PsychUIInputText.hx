@@ -392,6 +392,7 @@ class PsychUIInputText extends FlxSpriteGroup
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
+		flux.input.FluxCursor.over(behindText, camera, flux.input.FluxCursor.TEXT); // Flux Engine: el cursor cambia
 
 		if(FlxG.mouse.justPressed)
 		{

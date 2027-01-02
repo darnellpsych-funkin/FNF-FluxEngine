@@ -155,6 +155,8 @@ class Main extends Sprite
 		Controls.instance = new Controls();
 		ClientPrefs.loadDefaultKeys();
 		#if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
+		flux.input.FluxCursor.init(); // Flux Engine: el cursor del mouse cambia según lo que hay abajo
+		flux.window.FluxWindowEvents.init(); // Flux Engine: los eventos de la ventana y del escritorio (al cerrar el juego vuelve todo a su lugar)
 		flux.menus.FluxMenuLook.init(); // Flux Engine: los menús de los mods (data/mainmenu.json y data/menu_custom.json); antes de los scripts
 		#if FLUX_SCRIPTS_ALLOWED
 		flux.scripting.FluxStateScripts.init(); // scripts globales y de menús (scripts/global/, states/<Estado>.hxs)
@@ -309,6 +311,7 @@ class Main extends Sprite
 		#if DISCORD_ALLOWED
 		DiscordClient.shutdown();
 		#end
+		flux.window.FluxWindowEvents.exit(); // Flux Engine: el escritorio vuelve a como estaba
 		Sys.exit(1);
 	}
 	#end

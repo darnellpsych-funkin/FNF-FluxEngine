@@ -311,6 +311,10 @@ class NoteOffsetState extends MusicBeatState
 				//trace('dead');
 			}
 
+			// Flux Engine: el cursor cambia
+			if(holdingObjectType != null) flux.input.FluxCursor.want(flux.input.FluxCursor.GRAB);
+			else if(!flux.input.FluxCursor.over(comboNums, camHUD)) flux.input.FluxCursor.over(rating, camHUD);
+
 			if(holdingObjectType != null)
 			{
 				if(FlxG.mouse.justMoved || analogMoved)

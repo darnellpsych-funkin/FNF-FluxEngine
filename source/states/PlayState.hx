@@ -2583,6 +2583,7 @@ class PlayState extends MusicBeatState
 		}
 
 		#if FLUX_VSLICE flux.vslice.FluxVSliceEvents.trigger(this, eventName, value1, value2); #end
+		flux.window.FluxWindowEvents.trigger(eventName, value1, value2); // Flux Engine: los eventos de la ventana y del escritorio
 		#if FLUX_PSLICE flux.pslice.PSliceEvents.trigger(this, eventName, value1, value2, flValue1, flValue2); #end // Flux Engine: eventos de P-Slice (Zoom Camera, Target Camera...)
 		#if FLUX_CODENAME flux.codename.CodenameEvents.trigger(this, eventName, value1, value2); #end // eventos de Codename (Camera Zoom, Camera Flash...) // eventos de V-Slice (ZoomCamera, SetCameraBop, SetHealthIcon, SetTargetBopSpeed)
 		#if FLUX_NIGHTMAREVISION flux.nightmarevision.NMVEvents.trigger(this, eventName, value1, value2); #end // Flux Engine: eventos de NightmareVision (HUD Fade, Set Cam Zoom...) y el onTrigger de sus scripts
@@ -3485,6 +3486,7 @@ class PlayState extends MusicBeatState
 	}
 
 	override function destroy() {
+		flux.window.FluxWindowEvents.restore(); // Flux Engine: la ventana y el escritorio vuelven a como estaban
 		#if FLUX_VSLICE flux.vslice.FluxVSliceNoteStyle.clear(); #end // Flux Engine: la skin de notas de V-Slice es solo de la partida
 		#if cpp cpp.vm.Gc.enable(true); #end // Flux Engine: el recolector de basura vuelve al salir de la canción (Flux Options > Optimización > Memoria)
 		#if FLUX_LUASLICE flux.luaslice.FluxLuaSlice.endGameplay(this); #end // Flux Engine: onDestroy de los scripts de LuaSlice

@@ -1443,6 +1443,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		if (FlxG.keys.justPressed.UP) moveY -= 5 * shiftMult * ctrlMult;
 		if (FlxG.keys.justPressed.DOWN) moveY += 5 * shiftMult * ctrlMult;
 
+		if(FlxG.mouse.pressedRight) flux.input.FluxCursor.want(flux.input.FluxCursor.GRAB); // Flux Engine: el cursor cambia
 		if(FlxG.mouse.pressedRight && (FlxG.mouse.deltaScreenX != 0 || FlxG.mouse.deltaScreenY != 0))
 		{
 			moveX += FlxG.mouse.deltaScreenX * ctrlMult;

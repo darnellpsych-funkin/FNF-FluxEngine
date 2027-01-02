@@ -941,6 +941,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		}
 		else holdingArrowsTime = 0;
 
+		if(FlxG.mouse.pressedRight) flux.input.FluxCursor.want(flux.input.FluxCursor.GRAB); // Flux Engine: el cursor cambia
 		if(FlxG.mouse.pressedRight && (FlxG.mouse.deltaScreenX != 0 || FlxG.mouse.deltaScreenY != 0))
 		{
 			character.offset.x -= FlxG.mouse.deltaScreenX;
