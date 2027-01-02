@@ -2442,6 +2442,11 @@ class PlayState extends MusicBeatState
 					char.recalculateDanceIdle();
 				}
 
+			#if ACHIEVEMENTS_ALLOWED
+			case 'Unlock Achievement': // Flux Engine: el evento de Cheetah Engine
+				flux.achievements.FluxAchievementRules.event(this, value1);
+			#end
+
 			case 'Screen Shake':
 				var valuesArray:Array<String> = [value1, value2];
 				var targetsArray:Array<FlxCamera> = [camGame, camHUD];
@@ -2716,6 +2721,7 @@ class PlayState extends MusicBeatState
 		#if ACHIEVEMENTS_ALLOWED
 		var weekNoMiss:String = WeekData.getWeekFileName() + '_nomiss';
 		checkForAchievement([weekNoMiss, 'ur_bad', 'ur_good', 'hype', 'two_keys', 'toastie' #if BASE_GAME_FILES, 'debugger' #end]);
+		flux.achievements.FluxAchievementRules.songEnded(this); // Flux Engine: los logros que dicen cómo se consiguen
 		#end
 
 		var ret:Dynamic = callOnScripts('onEndSong', null, true);

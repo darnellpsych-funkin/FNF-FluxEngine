@@ -19,6 +19,8 @@ class MasterEditorMenu extends MusicBeatState
 		'Dialogue Portrait Editor',
 		'Note Splash Editor'
 		#if VISUALSCRIPT_ALLOWED , 'Visual Script Editor' #end // Flux Engine: el editor de nodos de Visual Script
+		, 'Mixes Editor' // Flux Engine: de qué canción es cada mix (source/flux/mixes)
+		#if ACHIEVEMENTS_ALLOWED , 'Achievement Editor' #end // Flux Engine: los logros de un mod (source/flux/achievements)
 	];
 	private var grpTexts:FlxTypedGroup<Alphabet>;
 	private var directories:Array<String> = [null];
@@ -122,6 +124,12 @@ class MasterEditorMenu extends MusicBeatState
 					LoadingState.loadAndSwitchState(new DialogueCharacterEditorState(), false);
 				case 'Note Splash Editor':
 					MusicBeatState.switchState(new NoteSplashEditorState());
+				case 'Mixes Editor': // Flux Engine
+					MusicBeatState.switchState(new flux.mixes.FluxMixEditor());
+				#if ACHIEVEMENTS_ALLOWED
+				case 'Achievement Editor': // Flux Engine
+					MusicBeatState.switchState(new flux.achievements.FluxAchievementEditor());
+				#end
 				#if VISUALSCRIPT_ALLOWED
 				case 'Visual Script Editor': // Flux Engine
 					MusicBeatState.switchState(new flux.visualscript.VisualScriptEditor());
