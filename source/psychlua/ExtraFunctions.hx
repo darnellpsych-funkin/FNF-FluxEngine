@@ -151,9 +151,10 @@ class ExtraFunctions
 		// File management
 		Lua_helper.add_callback(lua, "checkFileExists", function(filename:String, ?absolute:Bool = false) {
 			#if MODS_ALLOWED
-			if(absolute) return FileSystem.exists(filename);
+			// Flux Engine: los archivos, con el modo seguro (source/flux/safety)
+			if(absolute) return flux.safety.FluxSafeClasses.FluxSafeFileSystem.exists(filename);
 
-			return FileSystem.exists(Paths.getPath(filename, TEXT));
+			return flux.safety.FluxSafeClasses.FluxSafeFileSystem.exists(Paths.getPath(filename, TEXT));
 
 			#else
 			if(absolute) return Assets.exists(filename, TEXT);
@@ -166,12 +167,9 @@ class ExtraFunctions
 			try {
 				#if MODS_ALLOWED
 				if(!absolute)
-					File.saveContent(Paths.mods(path), content);
-				else
+					return flux.safety.FluxSafeClasses.FluxSafeFile.saveContent(Paths.mods(path), content);
 				#end
-					File.saveContent(path, content);
-
-				return true;
+				return flux.safety.FluxSafeClasses.FluxSafeFile.saveContent(path, content);
 			} catch (e:Dynamic) {
 				FunkinLua.luaTrace("saveFile: Error trying to save " + path + ": " + e, false, false, FlxColor.RED);
 			}
@@ -182,24 +180,22 @@ class ExtraFunctions
 			try {
 				var lePath:String = path;
 				if(!absolute) lePath = Paths.getPath(path, TEXT, !ignoreModFolders);
-				if(FileSystem.exists(lePath))
-				{
-					FileSystem.deleteFile(lePath);
-					return true;
-				}
+				if(flux.safety.FluxSafeClasses.FluxSafeFileSystem.exists(lePath))
+					return flux.safety.FluxSafeClasses.FluxSafeFileSystem.deleteFile(lePath);
 			} catch (e:Dynamic) {
 				FunkinLua.luaTrace("deleteFile: Error trying to delete " + path + ": " + e, false, false, FlxColor.RED);
 			}
 			return false;
 		});
 		Lua_helper.add_callback(lua, "getTextFromFile", function(path:String, ?ignoreModFolders:Bool = false) {
+			if(!flux.safety.FluxFileGuard.check(flux.safety.FluxFileGuard.READ, Paths.getPath(path, TEXT, !ignoreModFolders))) return null; // Flux Engine: el modo seguro
 			return Paths.getTextFromFile(path, ignoreModFolders);
 		});
 		Lua_helper.add_callback(lua, "directoryFileList", function(folder:String) {
 			var list:Array<String> = [];
 			#if sys
-			if(FileSystem.exists(folder)) {
-				for (folder in FileSystem.readDirectory(folder)) {
+			if(flux.safety.FluxSafeClasses.FluxSafeFileSystem.exists(folder)) {
+				for (folder in flux.safety.FluxSafeClasses.FluxSafeFileSystem.readDirectory(folder)) {
 					if (!list.contains(folder)) {
 						list.push(folder);
 					}

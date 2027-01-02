@@ -146,8 +146,8 @@ class HScript extends Iris
 		// Some very commonly used classes
 		set('Type', Type);
 		#if sys
-		set('File', File);
-		set('FileSystem', FileSystem);
+		set('File', flux.safety.FluxSafeClasses.FluxSafeFile); // Flux Engine: el modo seguro
+		set('FileSystem', flux.safety.FluxSafeClasses.FluxSafeFileSystem);
 		#end
 		set('FlxG', flixel.FlxG);
 		set('FlxMath', flixel.math.FlxMath);

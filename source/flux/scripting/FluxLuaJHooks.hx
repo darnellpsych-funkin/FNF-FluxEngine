@@ -37,7 +37,7 @@ class FluxLuaJHooks
 	}
 
 	public static function readFile(path:String):String
-		return FluxFiles.getContent(path);
+		return flux.safety.FluxFileGuard.check(flux.safety.FluxFileGuard.READ, path) ? FluxFiles.getContent(path) : null;
 
 	/** Clases con otro nombre y abstracts (`flixel.util.FlxColor`...). */
 	public static function resolveImport(path:String):Dynamic

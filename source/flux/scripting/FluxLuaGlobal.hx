@@ -55,6 +55,7 @@ class FluxLuaGlobal extends FluxScript
 		language = 'Lua';
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
+		flux.safety.FluxSafeLua.apply(lua);
 		instances.push(this);
 		FluxLuaGlobalFunctions.implement(this);
 	}

@@ -279,8 +279,8 @@ class FluxPsych
 		script.set('FlxAnimate', flxanimate.PsychFlxAnimate);
 		#end
 		#if sys
-		script.set('File', File);
-		script.set('FileSystem', FileSystem);
+		script.set('File', fileClass());
+		script.set('FileSystem', folderClass());
 		#end
 
 		script.set('game', FlxG.state);
@@ -1773,26 +1773,33 @@ class FluxPsych
 	// Archivos y textos
 	// ------------------------------------------------------------------
 
+	#if sys
+	// las clases de archivos como las ven los scripts: un engine puede cuidarlas en Type.resolveClass (el modo seguro de SKEngine)
+	static function fileClass():Dynamic return Type.resolveClass('sys.io.File');
+	static function folderClass():Dynamic return Type.resolveClass('sys.FileSystem');
+	#end
+
 	static function files(script:FluxScript):Void
 	{
 		script.set('checkFileExists', function(filename:String, ?absolute:Bool = false):Bool {
 			#if MODS_ALLOWED
-			return FileSystem.exists(absolute ? filename : Paths.getPath(filename, TEXT));
+			return folderClass().exists(absolute ? filename : Paths.getPath(filename, TEXT));
 			#else
 			return Assets.exists(absolute ? filename : Paths.getPath(filename, TEXT), TEXT);
 			#end
 		});
-		script.set('getTextFromFile', function(path:String, ?ignoreModFolders:Bool = false):String return Paths.getTextFromFile(path, ignoreModFolders));
+		script.set('getTextFromFile', function(path:String, ?ignoreModFolders:Bool = false):String {
+			#if (sys && MODS_ALLOWED)
+			if (!folderClass().exists(Paths.getPath(path, TEXT, null, !ignoreModFolders))) return null;
+			#end
+			return Paths.getTextFromFile(path, ignoreModFolders);
+		});
 		#if sys
 		script.set('saveFile', function(path:String, content:String, ?absolute:Bool = false):Bool {
 			try
 			{
-				#if MODS_ALLOWED
-				File.saveContent(absolute ? path : Paths.mods(path), content);
-				#else
-				File.saveContent(path, content);
-				#end
-				return true;
+				// (File de Haxe no devuelve nada; la de un engine con modo seguro, false si no se pudo)
+				return fileClass().saveContent(#if MODS_ALLOWED absolute ? path : Paths.mods(path) #else path #end, content) != false;
 			}
 			catch (e:Dynamic)
 			{
@@ -1804,11 +1811,8 @@ class FluxPsych
 			try
 			{
 				var file:String = absolute ? path : Paths.getPath(path, TEXT, null, !ignoreModFolders);
-				if (FileSystem.exists(file))
-				{
-					FileSystem.deleteFile(file);
-					return true;
-				}
+				if (folderClass().exists(file))
+					return folderClass().deleteFile(file) != false;
 			}
 			catch (e:Dynamic)
 			{
@@ -1818,8 +1822,8 @@ class FluxPsych
 		});
 		script.set('directoryFileList', function(folder:String):Array<String> {
 			var list:Array<String> = [];
-			if (FileSystem.exists(folder) && FileSystem.isDirectory(folder))
-				for (entry in FileSystem.readDirectory(folder))
+			if (folderClass().exists(folder) && folderClass().isDirectory(folder))
+				for (entry in (folderClass().readDirectory(folder) : Array<String>))
 					if (!list.contains(entry))
 						list.push(entry);
 			return list;

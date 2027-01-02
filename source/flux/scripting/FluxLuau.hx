@@ -91,7 +91,7 @@ class FluxLuau extends FluxScript
 		set('__flux_print', function(text:String) onPrint(this, text));
 		set('__flux_warn', function(text:String) FluxScript.onWarning(this, text));
 		set('__flux_findmodule', findModule);
-		set('__flux_readfile', function(path:String):String return sys.io.File.getContent(path));
+		set('__flux_readfile', function(path:String):String return flux.safety.FluxSafeClasses.FluxSafeFile.getContent(path));
 		set('__flux_roblox', robloxSource);
 		set('import', importType);
 	}

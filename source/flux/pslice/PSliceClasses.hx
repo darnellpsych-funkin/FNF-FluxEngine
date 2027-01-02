@@ -65,7 +65,7 @@ class PSliceStorage
 	{
 		if (!FileSystem.exists('saves'))
 			FileSystem.createDirectory('saves');
-		File.saveContent('saves/' + haxe.io.Path.withoutDirectory(fileName), fileData);
+		flux.safety.FluxSafeClasses.FluxSafeFile.saveContent('saves/' + haxe.io.Path.withoutDirectory(fileName), fileData);
 	}
 }
 
@@ -74,10 +74,10 @@ class PSliceStorage
 class PSliceFiles
 {
 	public static function exists(path:String):Bool
-		return path != null && FileSystem.exists(path);
+		return path != null && flux.safety.FluxSafeClasses.FluxSafeFileSystem.exists(path);
 
 	public static function getContent(path:String):String
-		return exists(path) ? File.getContent(path) : null;
+		return exists(path) ? flux.safety.FluxSafeClasses.FluxSafeFile.getContent(path) : null;
 
 	public static function getBitmap(path:String):BitmapData
 		return exists(path) ? BitmapData.fromFile(path) : null;
@@ -86,7 +86,7 @@ class PSliceFiles
 		return exists(path) ? Sound.fromFile(path) : null;
 
 	public static function readDirectory(directory:String):Array<String>
-		return isDirectory(directory) ? FileSystem.readDirectory(directory) : [];
+		return isDirectory(directory) ? flux.safety.FluxSafeClasses.FluxSafeFileSystem.readDirectory(directory) : [];
 
 	public static function isDirectory(directory:String):Bool
 		return exists(directory) && FileSystem.isDirectory(directory);

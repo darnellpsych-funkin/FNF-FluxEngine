@@ -61,6 +61,7 @@ class FunkinLua {
 	public function new(scriptName:String, ?code:String) { // Flux Engine: `code` = Lua ya armado (un .zs pasado a Lua)
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
+		flux.safety.FluxSafeLua.apply(lua); // Flux Engine: io, os y ffi con el modo seguro
 
 		//trace('Lua version: ' + Lua.version());
 		//trace("LuaJIT version: " + Lua.versionJIT());

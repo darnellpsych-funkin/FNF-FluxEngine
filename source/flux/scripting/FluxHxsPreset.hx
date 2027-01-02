@@ -350,7 +350,7 @@ class FluxHxsPreset
 		script.set('fileExists', function(path:String):Bool return findFile(path) != null);
 		script.set('readFile', function(path:String):String {
 			var file:String = findFile(path);
-			return file != null ? File.getContent(file) : null;
+			return file != null ? flux.safety.FluxSafeClasses.FluxSafeFile.getContent(file) : null;
 		});
 		script.set('parseJson', function(text:String):Dynamic return haxe.Json.parse(text));
 		script.set('toJson', function(value:Dynamic, ?pretty:Bool = false):String return haxe.Json.stringify(value, null, pretty ? '\t' : null));
@@ -397,7 +397,7 @@ class FluxHxsPreset
 				FluxScript.onWarning(script, 'importScript: no existe "$path"');
 				return false;
 			}
-			return script.executeCode(File.getContent(file));
+			return script.executeCode(flux.safety.FluxSafeClasses.FluxSafeFile.getContent(file));
 		});
 
 		// ---------- Estados ----------

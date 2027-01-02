@@ -136,6 +136,7 @@ class CoolUtil
 
 			#if windows folder = folder.replace('/', '\\'); #end // Flux Engine: solo en Windows (en Linux y Mac la carpeta no existía)
 			if(folder.endsWith('/')) folder.substr(0, folder.length - 1);
+			if(!FileSystem.exists(folder) || !FileSystem.isDirectory(folder)) return; // Flux Engine: solo carpetas (con un .exe lo abría)
 
 			#if linux
 			var command:String = '/usr/bin/xdg-open';

@@ -1158,25 +1158,24 @@ class FluxLuaGlobalFunctions
 
 		script.addCallback('checkFileExists', function(filename:String, ?absolute:Bool = false) {
 			if (absolute)
-				return FileSystem.exists(filename);
-			return FileSystem.exists(Paths.getPath(filename, TEXT));
+				return flux.safety.FluxSafeClasses.FluxSafeFileSystem.exists(filename);
+			return flux.safety.FluxSafeClasses.FluxSafeFileSystem.exists(Paths.getPath(filename, TEXT));
 		});
-		script.addCallback('getTextFromFile', function(path:String, ?ignoreModFolders:Bool = false) return Paths.getTextFromFile(path, ignoreModFolders));
+		script.addCallback('getTextFromFile', function(path:String, ?ignoreModFolders:Bool = false) {
+			if (!flux.safety.FluxFileGuard.check(flux.safety.FluxFileGuard.READ, Paths.getPath(path, TEXT, !ignoreModFolders)))
+				return null;
+			return Paths.getTextFromFile(path, ignoreModFolders);
+		});
 		script.addCallback('directoryFileList', function(folder:String) {
 			var list:Array<String> = [];
-			if (FileSystem.exists(folder) && FileSystem.isDirectory(folder))
-				for (entry in FileSystem.readDirectory(folder))
+			if (flux.safety.FluxSafeClasses.FluxSafeFileSystem.exists(folder) && flux.safety.FluxSafeClasses.FluxSafeFileSystem.isDirectory(folder))
+				for (entry in flux.safety.FluxSafeClasses.FluxSafeFileSystem.readDirectory(folder))
 					if (!list.contains(entry))
 						list.push(entry);
 			return list;
 		});
 		script.addCallback('saveFile', function(path:String, content:String, ?absolute:Bool = false) {
-			#if MODS_ALLOWED
-			File.saveContent(absolute ? path : Paths.mods(path), content);
-			#else
-			File.saveContent(path, content);
-			#end
-			return true;
+			return flux.safety.FluxSafeClasses.FluxSafeFile.saveContent(#if MODS_ALLOWED absolute ? path : Paths.mods(path) #else path #end, content);
 		});
 
 		// guardado propio del script (no se pierde al cambiar de menú)

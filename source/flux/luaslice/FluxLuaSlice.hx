@@ -165,6 +165,7 @@ class FluxLuaSlice
 	{
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
+		flux.safety.FluxSafeLua.apply(lua);
 		id = nextId++;
 		Lua.pushinteger(lua, id);
 		Lua.setfield(lua, Lua.LUA_REGISTRYINDEX, '__fluxLuaSlice');

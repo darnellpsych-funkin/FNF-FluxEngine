@@ -453,8 +453,8 @@ class FluxScriptHandler
 		script.set('Math', Math);
 		script.set('StringTools', StringTools);
 		#if sys
-		script.set('File', File);
-		script.set('FileSystem', FileSystem);
+		script.set('File', flux.safety.FluxSafeClasses.FluxSafeFile);
+		script.set('FileSystem', flux.safety.FluxSafeClasses.FluxSafeFileSystem);
 		#end
 		script.set('FlxG', FlxG);
 		script.set('FlxMath', FlxMath);
